@@ -12,7 +12,7 @@
   {
     "anchor_id": "fig-4-6-7",
     "original_page": "adaptation.html",
-    "target_anchor": "topic-4-6-问-glm-loader-和-bridge-各复用了什么-自定义层或自定义权重应该改哪里"
+    "target_anchor": "topic-4-6-组合-a-qwen3-next-接入-swift-bridge-与-megatron-core"
   },
   {
     "anchor_id": "fig-A-3-1",
@@ -72,12 +72,12 @@
   {
     "anchor_id": "fig-4-6-6",
     "original_page": "adaptation.html",
-    "target_anchor": "topic-4-6-问-build_model-从哪一步进入-各种并行又在哪一步生效"
+    "target_anchor": "topic-4-6-组合-a-qwen3-next-接入-swift-bridge-与-megatron-core"
   },
   {
     "anchor_id": "fig-4-6-12",
     "original_page": "adaptation.html",
-    "target_anchor": "topic-4-6-问-对比-ms-swift-与-lazyllm-如何看自己的实现和对后端的依赖"
+    "target_anchor": "topic-4-6-三种组合怎样分工"
   },
   {
     "anchor_id": "fig-6-6-5",
@@ -123,5 +123,35 @@
     "anchor_id": "fig-1-4-8",
     "original_page": "pipeline-parallel.html",
     "target_anchor": "topic-1-4-在-trace-上选择下一次实验"
+  },
+  {
+    "anchor_id": "fig-4-6-3",
+    "original_page": "adaptation.html",
+    "target_anchor": "topic-4-6-权重分片实例"
+  },
+  {
+    "anchor_id": "fig-4-6-4",
+    "original_page": "adaptation.html",
+    "target_anchor": "topic-4-6-组合-a-qwen3-next-接入-swift-bridge-与-megatron-core"
+  },
+  {
+    "anchor_id": "fig-4-6-8",
+    "original_page": "adaptation.html",
+    "target_anchor": "topic-4-6-组合-c-transformers-trl-peft-与-deepspeed-接入-qwen3-0-6b"
+  },
+  {
+    "anchor_id": "fig-4-6-9",
+    "original_page": "adaptation.html",
+    "target_anchor": "topic-4-6-组合-c-transformers-trl-peft-与-deepspeed-接入-qwen3-0-6b"
+  },
+  {
+    "anchor_id": "fig-4-6-10",
+    "original_page": "adaptation.html",
+    "target_anchor": "topic-4-6-所有组合都按同一顺序验收"
+  },
+  {
+    "anchor_id": "fig-4-6-11",
+    "original_page": "adaptation.html",
+    "target_anchor": "topic-1-4"
   }
 ]

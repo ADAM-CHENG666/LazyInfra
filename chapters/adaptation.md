@@ -1,278 +1,165 @@
 # 新模型适配与验收
 
-> 以发布权重和原始实现为参照，逐步核对模型配置、模块连接和权重分片。每一步都用相同输入比较中间结果，找到新实现最先偏离参考的位置。
+> 适配不是让训练命令不报错，而是让一份发布权重、一份样本和一套训练配置，在目标框架里得到可解释的前向、反向、更新与保存结果。本节先建立通用方法，再用三种框架组合说明代码该放哪里、怎样启动、出了问题怎样定位。
 
-## 4.6 三仓适配的完整路径
+## 4.6 把新模型接进训练栈
 
-新模型接入的结果应是：同一份样本和源权重，在参考实现与训练栈中得到可对齐的输出、梯度和更新。先让样本编码一致，再确认层构对了、权重装对了，最后逐轴增加并行。以下用 GLM-5.3-Flash 串起三仓职责，先看通用路径，再进入固定版本的源码实例。[权重归属检查](training-onboarding.html#topic-8-1-从全局权重追到每张卡的行号)
+拿到模型发布目录时，先不要修改分布式训练代码。发布件通常有 `config.json`、tokenizer 或 processor、权重文件、生成配置，有时还有自定义模型源码。它们回答的问题不同：配置描述**该建什么层**，权重给出**层里的数值**，tokenizer 和模板决定**输入及监督位置**。三个文件分别能加载，仍不足以说明它们指向同一个模型。
 
-先区分接入时的三种输入：模型配置描述层数、头数和层型等结构；checkpoint 提供这些层要使用的参数值；样本与模板决定模型实际读取哪些 token、在哪些位置受监督。层规格（layer spec）把结构描述落实成模块构造规则，权重转换再把参数值写入已经存在的目标模块。
+新模型接入至少要交付六件事：正确编码样本；按配置建出每个全局层；把源权重放进对应参数；在目标并行布局下执行前反向；能保存、恢复并继续更新；能说明精度和速度与参考实现的差异。推理模型还要验收缓存与逐 token 解码，多模态模型还要验收 processor、占位符和模态特征的顺序。
 
-适配需要同时成立三条对应关系：原始样本对应监督位置，模型配置对应实际层，发布权重对应各 rank 的本地参数。下面先给这三条关系的通用检查和 GLM 实例；实际训练的[调用链](training-onboarding.html#topic-8-1-实际调用入口)、[进程组选择](training-onboarding.html#topic-8-2)、[CPU 到多卡验证](training-onboarding.html#topic-8-3)分别给出运行入口。LoRA 和框架比较属于已有主路径上的定制选择，不是接入每个模型都必须增加的模块。
-
-:::flow 从样本和权重到训练
-ms-swift｜注册、模板、processor、启动 > mcore-bridge｜配置、layer spec、checkpoint 映射 > Megatron Core｜训练模块、并行与调度 > 双向转换、精度与稳态验收
+:::flow 一次模型适配的依赖顺序
+固定参考发布件与输入 > 样本编码和监督位置 > 配置与逐层结构 > 权重映射与本地分片 > 单卡前反向 > 多卡多步与恢复 > 稳态性能
 :::
 
-**准备参考。** 固定模型 revision、tokenizer、processor 与一个短样本，列出全局层号、层型、权重名和形状。混合模型要让参考覆盖每种层型，再检查构建结果与转换规则。
+### 先判断“新”在哪里
 
-Swift 负责用户入口、模型注册、模板和可运行的训练脚本。以参考实现为准核对特殊 token、对话和工具角色、生成后缀以及标签。对多模态样本，还要分别检查无图、单图、多图和混合任务批次里的占位符与损失掩码。
+有的模型已被 Transformers 和训练后端支持，只需接入数据与模板；有的只有 HF 参考实现，必须新增目标框架的层；还有的虽能构图，却缺少并行权重映射、反向算子或 checkpoint 转换。先按下表检查差距，再决定改哪些仓库。
 
-Bridge 读取模型配置时要计算派生字段，并处理命令行覆盖。构建层时，层规格（layer spec）决定投影采用融合还是分离形式，也参与指定 MoE、视觉、MTP 模块和 PP/VPP 的层布局。权重需要支持 HF→MCore 导入和反向导出。计算优先复用 Core 已有模块，只有现有模块无法满足计算、并行或自动求导要求时，才在 Core 增加实现。
-
-小配置先验证模块连接，再用发布权重抽取真实层，检查原始宽度和量化路径。[CPU、单卡到目标拓扑](training-onboarding.html#topic-8-3)给出两类探针各自的范围，以及多步更新和恢复步骤。
-
-### 权重分片实例
-
-假设 HF 的线性权重按 `[out, in]` 存放，行对应输出通道。每头占 128 行，有 32 个查询头 Q、8 个键头 K 和 8 个值头 V。这里用分组查询注意力（GQA），每组 4 个 Q 头共用 1 个 K 头和 1 个 V 头。Q/K/V 总行数为 4096/1024/1024。假设张量并行度为 4（TP4），按连续的完整组均分，每个 TP rank 得到 2 个查询组，即 Q=1024、K=256、V=256 行。
-
-若源权重按 [Q_all;K_all;V_all] 拼接，直接均分 6144 行会破坏每张卡上查询头与键值头的对应关系。先按投影和头组取片，再依目标模块的布局在本地拼接。导回 HF 时恢复原有顺序。写转换器前要确认目标模块的组数和布局。这里引用的 Core `SelfAttention` 在查询组少于 TP 时会先聚合投影输出再取组，此时需要按实际取组规则转换。
-
-为了手算，另设一个更小的配置：4 个 Q 头、2 个 K/V 头、TP=2，每头宽度和输入宽度都为 1；每组由 2 个 Q 头共享 1 个 K/V 头。它保留了按完整组取片的规则，头数和并行度均与上面的 TP4 配置不同。第一张卡保留前两个查询头及它们共用的键值头，第二张卡按同样的规则取剩下的一组。令四个查询权重为 1、2、3、4，两个键权重为 10、20，两个值权重为 100、200。输入等于 2 时，第二张卡应该依次得到 6、8、40、400。若直接在源文件行序上一刀平分，第二张卡拿到的是两行键和两行值，输出变成 20、40、200、400。
-
-两种映射得到的矩阵都有四行，前向也能返回结果。先核对这四个局部输出，就能在计算最终损失前发现权重排布错误。
-
-:::flow 为四个查询头、两个键值头恢复两卡权重
-源权重｜Q0 Q1 Q2 Q3、K0 K1、V0 V1 > 两卡各从源取片｜rank 0 取 Q0 Q1 K0 V0，rank 1 取 Q2 Q3 K1 V1 > 对照一次局部乘法｜各行仍属于原来的投影
-:::
-
-**如果导入时把一个 Q 头和一个 K 头写反，HF→Core→HF 的往返比对还能通过吗？** 可以。沿用上面的两卡算例，若导入时交换 rank 1 上 `Q2` 和 `K1` 的槽位，局部输出会从 `6, 8, 40, 400` 变成 `40, 8, 6, 400`。导出时再交换一次，源权重就会原样恢复。用同一输入在进入 RoPE 前按逻辑头比较投影，可以直接发现这两个槽位写反。
-
-实际每个头占多行时，用头号和头内通道号共同映射整块，保证原有旋转位置编码的配对也随正确的查询和键进入本地算子。
-
-### 把适配变成可定位的契约
-
-复现一次差异，需要同时保留输入、源权重和运行配置。对样本记录词元编号、位置编号、标签和图像网格；对权重记录全局名称、形状、数据类型和共享关系；对运行配置记录模块规格、并行组和后端。
-
-构图前核对完整的逐层配置，构图后按全局层号遍历模块，确认实际选中的分支与参数。以一份假设的配置为例，只保留前三层时，原注意力序列开头是 [KDA,DSA,KDA]，MLP 序列开头是 [dense,dense,sparse]。分别截取两个列表的前三项，再安排流水线归属。按固定频率重建列表，或按局部层号取模，在遇到不规则层型序列或 VPP 布局时可能选错层。
-
-要判断一行权重从哪里切来，先建立一份独立的整数标记张量，用 INT64 保存 `(projection_id, global_row)`，EP 再加上全局 expert ID。让标记经过与权重相同的切片和重排，逐坐标比较来源；不要把大整数直接灌进 BF16 权重充当唯一标记。例如 100000 和 100001 转成 BF16 后都为 99840，交换这两行会漏检。实际局部前向另用目标 dtype 能精确表示且彼此不同的小值，并在运行前断言转换后的值仍可区分。取 TP4 的 rank 1，沿用按连续头组分片的布局，应读 Q 的 [1024:2048)、K/V 的 [256:512)。本地存储可能按 GQA 组交错，因此要按目标模块的顺序重排，再逐坐标读回或运行局部前向，与参考值比较。最后将整数来源标记按导出规则还原，核对每个全局坐标；数值权重则独立执行导入、局部前向和导出对照。
-
-:::flow 检查 rank 1 的 fused QKV
-全局 [Q:4096,K:1024,V:1024] > rank 1 的 Q 行范围为 [1024,2048)，K、V 各为 [256,512) > 根据本地 GQA group 拼接｜逐坐标核对 > 本地前向和 HF 导出｜两个独立验收
-:::
-
-**用投影定位差异。** 同一 token 输入参考层和 TP4 局部层，按逻辑头比较 Q/K/V。投影已错时查权重、偏置和转置；三路投影一致而注意力输出错时，查 KV 分组、RoPE 和 mask。
-
-回到 32 个 Q 头、8 个 K/V 头、头宽 128 的 TP4 配置，rank 1 应持有 Q8–Q15、K2–K3、V2–V3。为单独检验其中几行，可把输入宽度暂设为 1，令 Q8/K2/V2 的头内通道 0 的权重分别为 3、20、200，其余行固定不变，完整来源仍由前述 INT64 标记检查。输入为 2 时，这三个逻辑坐标应输出 6、40、400；Q8 与 K2 的通道 0 错置就会得到 40、6、400。这里在 RoPE 前比较，既不依赖最终 loss，也不会被互逆的导出转换掩盖。
-
-**再验反向。** 给两侧同一组非零上游梯度，检查共享 KV 是否累加所有查询头的贡献。记录首次偏差的源/目标张量名及逻辑坐标，后续转换复用这组回归输入。
-
-SwiGLU 的 gate/up 也要保持同号通道配对，完整数值演算与分片记录见[从全局权重追到每张卡的行号](training-onboarding.html#topic-8-1-从全局权重追到每张卡的行号)。可运行[融合权重分片实验](fused_shard_probe.py)检验切片与本地拼接；导入、导出往返和独立前向分别验收。
-
-在更大的模型里，还要核对专家、层和训练状态各归哪个进程。EP=2 时，按全局专家编号只导入当前 rank 拥有的专家；ETP=2 时，再把这些专家的矩阵沿相应 FFN 维度切开。PP/VPP 需要把局部层号映射回全局层号，并单独检查跨流水段的共享 embedding 与输出头的梯度同步，以及 MTP 的参数共享规则。新检查点还要单独验证优化器状态归属。
-
-中间结果应随层型选择。GLM 的起始 dense 层与后续 MoE 层要分开检查，indexer、MTP 和检查点规则也要各自追踪。Qwen Flash-Next 的 QSA 层先比索引选出的 top-k，再核对 GDN 层的线性递推状态，最后比较 logits。多模态先独立核对预处理输出和文本占位。训练跑通后再测真实热点，依次验证低精度、融合、布局、合包、重叠与重算，每轮记下实际执行路径和版本。
-
-下表按验收阶段列出要比较的结果，以及出现偏差时应先查的位置。
-
-| 阶段 | 验收证据 | 失败优先看 |
+| 交付物 | 从哪里查 | 最小判定 |
 |---|---|---|
-| 结构构建 | key 与 shape 全覆盖、按层区分 module、显式允许遗漏 | layer schedule、head dim、bias、模板 |
-| 权重转换 | round trip 数值、并行 rank-local shapes | concat 顺序、EP 全局编号、PP 重编号 |
-| 单卡对齐 | 同输入逐层激活、logits、loss、dX/dW 和参数更新 | mask、position、归一化、运算 dtype |
-| 多卡多轮 | TP/PP/CP/EP/ETP 与相关组合、checkpoint 恢复 | collective order、激活归属、跨 step 生命周期 |
-| 性能 | 稳态比较、峰值、真实 shape 热点和功能实际命中 | 拷贝、fallback、过度同步、graph/重算交叉 |
+| 输入契约 | tokenizer、chat template、processor、固定样本 | `input_ids`、位置、标签、忽略位置和文档边界可重放 |
+| 结构契约 | `config.json`、参考源码、每层参数清单 | 层数、层型、头数、专家数、共享权重与实际模块一致 |
+| 数值契约 | 发布权重和参考实现 | 每个源键有去向；同输入的关键中间结果可比较 |
+| 分布式契约 | 后端的并行规则 | 每张卡持有的全局坐标、通信和状态归属明确 |
+| 训练契约 | 优化器、调度器、checkpoint | 连续两次更新和保存后恢复的下一次更新一致 |
+| 性能契约 | 稳态日志、profiler、显存记录 | 记录实际命中的算子、有效 token、吞吐和瓶颈 |
 
-### GLM-5.3-Flash 的 XLM 纵切
+这里有四个容易混淆的名字：产品名、HF `config.model_type`、训练前端的 `model_type`、后端注册名。它们可以不同。不要靠模型目录名猜结构；以发布件中的配置、权重键和参考源码为准。先固定模型 revision、依赖版本、精度、训练目标和一小份输入，之后才讨论“对齐”。
 
-本例使用的 XLM 源码版本为 ms-swift `fd008278e`、mcore-bridge `64814a361`、Megatron `b073652e5`。接口随版本变化，复现时先核对当前分支的注册入口。数值参考的模型快照固定为 `zai-org/GLM-5.3-Flash-BF16` 的 `f9fed3bbc82291073373d67452e9f25317ef7577`。[发布配置](https://huggingface.co/zai-org/GLM-5.3-Flash-BF16/blob/f9fed3bbc82291073373d67452e9f25317ef7577/config.json)记录了 `transformers_version="5.16.0"`；这是保存配置时的版本信息，不代表本教程已经在该环境运行过模型。建立参考环境时还要固定实际使用的 Transformers、PyTorch 和算子依赖，记录成功执行的输入与后端。
+**适配边界也要写清。** 是只支持纯文本，还是图像、视频、音频都支持？是从 HF 权重导入训练，还是只从随机初始化开始？要导回 HF 吗？支持哪些 TP、PP、CP、EP、FSDP 组合？没有验收过的组合应列为待验证，不能从单卡结果推断它们可用。
 
-从 Swift 的注册项进入时，先区分带视觉和视频模板的 `glm5_next` 与常规 `glm_moe_dsa`。[模型文档](https://huggingface.co/docs/transformers/main/en/model_doc/glm5_next)
+### 三种组合怎样分工
 
-| 读取顺序 | 本地源码定位 | 要看到的数据 |
+| 组合与适用场景 | 输入和训练入口 | 模型层、配置和切分 | 权重与训练状态 |
+|---|---|---|---|
+| **ms-swift + mcore-bridge + Megatron Core**：大模型全参训练、TP/PP/EP 等模型并行 | Swift 注册模型、模板、processor、数据与 `megatron sft` 等入口 | Bridge 把 HF 配置变成 Core 配置、注册 Loader 和 layer spec；Core 提供并行模块与调度 | Bridge 做 HF↔Core 权重映射；训练器保存分布式训练状态 |
+| **ms-swift + TorchTitan + FSDP2**：希望用 Swift 的数据与模板、由 PyTorch 原生训练栈执行 | Swift 编码样本；两者之间需要明确的数据适配器；TorchTitan recipe 启动训练 | TorchTitan 的 `model.py`、`flavors.py`、`sharding.py` 和 recipe 定义结构、切分与训练设置 | `state_dict_adapter.py` 负责 HF 映射；TorchTitan checkpointer 保存权重与训练状态 |
+| **Transformers + TRL + PEFT + DeepSpeed**：模型已有 HF 实现，做 SFT/LoRA 并按需用 ZeRO 节省显存 | HF tokenizer/processor 与 TRL `SFTTrainer` | Transformers 定义层；PEFT 选可训练参数；DeepSpeed ZeRO 切参数、梯度和优化器状态 | HF/PEFT 格式保存基座或 adapter；Trainer/DeepSpeed 保存恢复状态 |
+
+第二种是**组合方案**，不是所有版本的 ms-swift 都自带 `swift titan` 命令。先检查当前版本是否已有数据桥接；没有时，实现 Swift 编码结果到 TorchTitan data loader 的适配。模型结构仍由 TorchTitan 定义，不能让两边各构造一份互不一致的模型。[Swift 自定义模型文档](https://github.com/modelscope/ms-swift/blob/main/docs/source_en/Customization/Custom-model.md) · [TorchTitan 添加模型指南](https://github.com/pytorch/torchtitan/blob/main/torchtitan/models/README.md) · [TRL SFT](https://huggingface.co/docs/trl/sft_trainer)
+
+### 权重分片实例：先确定坐标，再确定存储顺序
+
+先在**全局逻辑模型**上描述一个参数，再写它怎样落到 rank。HF 线性层权重常按 `[out, in]` 存储。以 4 个 Q 头、2 个 K 头、2 个 V 头、TP=2 为例，每两个 Q 头共用一组 K/V。若在头维切分，rank 0 应拿 `Q0,Q1,K0,V0`，rank 1 应拿 `Q2,Q3,K1,V1`。源文件即使按 `[全部 Q;全部 K;全部 V]` 排列，也不能直接把整个拼接张量平分，因为那会拆散查询头与它对应的 K/V 组。
+
+真正的转换器要再考虑每个头内的通道、融合 QKV 的本地顺序、RoPE 的配对、偏置和词表 padding。常见 TP 方案把 QKV、gate/up 的输出通道切给不同 rank，把 attention 输出投影、FFN down 投影的输入通道切开并在需要处归约；具体轴和通信仍以目标模块为准，GDN 的短卷积与递推状态也要跟所属头一起定位。MoE 还要区分“哪个 rank 拥有专家”（EP）与“专家矩阵在拥有它的 rank 间怎样再切”（专家 TP）。PP 决定全局层落在哪一段。**FSDP/ZeRO 的参数分片主要是状态存储与按需聚合，不等于给模型的 Q/K/V 或专家重新定义语义。**
+
+验收时先给全局参数的每个坐标一个整数来源标记，检查切片和重排后的本地来源；再用同一权重与输入比较本地投影。只做“导入→导出”的往返测试不够：若导入和导出都把同两行写反，往返仍可能相等。更多按行号追权重的手算例见[训练实战](training-onboarding.html#topic-8-1-从全局权重追到每张卡的行号)。
+
+### 组合 A：Qwen3-Next 接入 Swift、Bridge 与 Megatron Core
+
+以 [Qwen3-Next-80B-A3B-Instruct 的发布配置](https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct/blob/main/config.json)为例，HF `model_type` 是 `qwen3_next`，配置中有 48 层、`full_attention_interval=4`、512 个专家及每 token 选 10 个专家。它同时有线性注意力和全注意力层，因此不能把“第一层能跑”当作整模型已适配。这里选 BF16、纯文本 SFT 作为验收范围；FP8、超长上下文和其他训练目标需要另加证据。
+
+**1. 前端认出模型和样本。** Swift 的 `swift/model/models/qwen.py` 通过 `ModelMeta` 注册模型 ID、架构名与模板：此例的 Instruct 版本关联 `qwen3_nothinking`，Thinking 版本关联 `qwen3_thinking`。在 `swift/template/templates/qwen.py` 定义的对应模板中核对角色、终止符、生成后缀和 loss mask，不能只因网络结构相同就混用。先打印一个问题和回答编码后的 token、标签及忽略位置。Swift 的 `model_type` 是前端注册键，不能代替 HF 配置里的 `qwen3_next`。[Swift 自定义模型文档](https://github.com/modelscope/ms-swift/blob/main/docs/source_en/Customization/Custom-model.md)
+
+**2. Bridge 按配置建逐层模块。** `src/mcore_bridge/config/parser.py` 把 HF 字段映射到 Core 的模型配置；`src/mcore_bridge/model/gpts/qwen3_next_gdn.py` 一类 Loader 按全局层型选择 GDN 或全注意力 layer spec，配置归一化、MoE 与本地 PP/VPP 层号，并用 `register_model(ModelMeta(...))` 把 `qwen3_next` 关联到 Loader 和 Bridge。先复用 Core 原语；只有计算、通信或反向确实缺少能力时才改 Core。此例还要记录最终选中 Core GDN 还是其他实现，避免同名配置在不同后端走出不同的数值和速度。不要根据平均频率重建不规则的逐层表，也不要把 PP 段内层号误当全局层号。[Bridge 配置解析](https://github.com/modelscope/mcore-bridge/blob/main/src/mcore_bridge/config/parser.py) · [Qwen3-Next 模型定义](https://github.com/modelscope/mcore-bridge/blob/main/src/mcore_bridge/model/gpts/qwen3_next_gdn.py)
+
+| 发布配置字段 | Bridge/Core 中的含义 | 最先检查的证据 |
 |---|---|---|
-| Swift 模型和模板 | `swift/model/models/glm.py` 的 `MLLMModelType.glm5_next`、`swift/template/templates/glm.py` 的 `GLM5NextTemplate` | processor、视觉占位、generation suffix、padding-free 输入 |
-| HF config→Core config | Bridge `src/mcore_bridge/config/parser.py` 的 `hf_to_mcore_config` | `layer_types` 与 `mlp_layer_types` 的逐层转换，NoPE、KDA gate LoRA、pooled DSA 与 mHC 选项 |
-| 按实际层型构图 | Bridge `model/mm_gpts/glm5_next.py` 的 `Glm5NextLoader` | 用 Core hybrid spec 选择 KDA/DSA；包装 HF vision tower；保留与 reference 一致的部分非量化投影 |
-| 转换权重 | `Glm5NextBridge`、通用 `GPTBridge.load_weights/export_weights` | KDA 的 `f_a_proj/f_b_proj` 与 forget gate 映射、`index_kpool_compress_*`、视觉前缀和专家 TP/ETP 维 |
-| 核心训练 | Core `megatron/core/ssm/gated_delta_net/kda.py` 与 `transformer/experimental_attention_variant/dsa.py` | state/可见性与 sparse index；前后向、CP、mHC 与 PP 状态 |
-| recipe 与证据 | Swift `examples/megatron/moe/packing_glm5.3.sh`、`tests/megatron_moe_single/glm5_3_flash.sh`、工作区 GLM 两份分析报告 | 前者使用内部路径执行 `export.py --to_cached_dataset true` 生成数据缓存。后者进入 Megatron SFT。记录实际后端和生效参数。 |
+| `num_hidden_layers` | `num_layers`，再由 PP/VPP 分配全局层 | 所有 48 个全局层各出现一次，层型和顺序一致 |
+| `full_attention_interval` | `linear_attention_freq` 与 layer spec 的选择 | GDN 与全注意力的层号逐一对应参考实现 |
+| `num_key_value_heads` | `num_query_groups`，与 Q 头一起约束 TP | 每个 TP rank 的 Q/K/V 头来源和数量正确 |
+| `num_experts`、`num_experts_per_tok` | `num_moe_experts`、`moe_router_topk` | 专家 owner、路由 top-k 与参考实现一致 |
 
-:::flow 同一 GLM 样本逐级验证
-BF16 checkpoint / 固定图文输入 > 模板与 processor｜id / grid / mask > spec + 转换｜KDA、DSA、dense、MoE、视觉 > 激活 / 梯度 / 导出｜定位首个不一致层
-:::
+**3. Bridge 映射权重。** 在模型专属 Bridge 的 attention/MLP 转换方法中，把 GDN 投影、全注意力 QKV、路由器、共享专家和普通专家的源键映到目标模块；反向导出也要定义。对每个全局层记录源键、目标键、形状和 owner，明确 TP 切哪一维、EP 分哪些专家、PP 拿哪些层。缺失键要逐项解释，不能靠宽松加载掩盖。Core 负责已注册模块的前反向和分布式调度，权重名字不一致本身通常不需要改 Core。[Bridge 权重接口](https://github.com/modelscope/mcore-bridge/blob/main/src/mcore_bridge/bridge/gpt_bridge.py)
 
-以一段短文本加一张图为例，将处理器得到的图像网格、视觉标记所在的词序位置和模型实际接收的视觉特征数放在一起核对。两边的占位数可能相同，填入顺序仍可能错误。保存首个图像位置替换前后的特征，并与参考实现中同一位置比较。单独跑一次纯文本输入，就能判断差异是否也出现在语言路径。
-
-按发布配置裁剪时，全局第 0–2 层都是 KDA+dense，第 3 层才是首个 DSA+MoE。至少保留前 4 个 backbone 层才覆盖这四种分支。若只保留 3 层，数值通过也只验到了 KDA 和 dense。需要覆盖 MTP 时，再单独启用并核对权重索引和训练输出。对保留的层，分别记录 KDA 层的输入和输出、DSA indexer 的可见集合和选块结果、mHC 汇聚后的隐藏状态以及最终 logits。离散 top-k 平局要与连续浮点误差分开。纯文本和图文样本都检查 padding-free 边界。
-
-检查权重时，从检查点的源键追到模型层里的目标键，同时记录实际写入的分片。遇到局部数值偏差，这三项信息可以用来独立验证装载过程。
-
-例如 Bridge 的 `src/mcore_bridge/model/mm_gpts/glm5_next.py` 中，`Glm5NextBridge._set_kda_attn_state` 把 KDA 的 `f_a_proj.weight` 写入 `forget_gate_down_proj.weight`，把 `f_b_proj.weight` 写入 `forget_gate_up_proj.weight`。同文件的 Loader 先分别构造完整复制的下投影与按输出通道切分的上投影；转换器随后沿各自规则装载。在每层完整名称之外保留这两个末级键，以及 TP rank 和实际行区间，就能区分“层未构建”“源键选错”和“上投影切错行”。这里的低秩门控是已发布模型结构的一部分，与后面另行插入的 PEFT LoRA 适配器分开。
-
-检查混合层时，在第一处层型切换前截取输入，并将同一份输入交给两个实现。若该层输出仍有差异，优先查本层算子与权重映射；若输出一致，再回查前面各层。
-
-**逐层数值检查。** DSA 中，`qk_rope_head_dim=0` 表示 NoPE，缩放仍用实际 Q/K 宽度。若误用 0 计算缩放，DSA 的数值就会偏离基线。参考模式下，未设置训练系数时 pooled indexer 应冻结，要核对 `requires_grad`、梯度和 top-k 结果。
-
-对齐默认 HF logits 时可以关闭额外的 MTP 层。显式开启 MTP 训练后，即使裁剪了主干，MTP 权重也要按原 checkpoint 的 `num_hidden_layers+mtp_idx` 读取。若从裁剪截止处读取，就可能把第一个略去的普通层当作 MTP。最后核对 mHC 汇聚采用均值还是学习得到的输出头，因为这一步直接决定送入 LM head 的隐藏状态。
-
-**三步训练验证。** 在八卡 H800、CUDA 12.9 或更新版本的 Swift smoke 环境中，令 `$GLM_SNAPSHOT` 指向上面固定 revision 的本地快照，`$FIXED_JSONL` 指向固定输入，用同一条文本问答重复生成 JSONL，例如 `{"messages":[{"role":"user","content":"1+1 等于几？"},{"role":"assistant","content":"2"}]}`。记录模板编码结果与有效监督 token 数。
-
-接着检查 DP 分流和合包后的批数。DP=2、全局 batch=8、micro batch=1，因此每个 DP rank 每步需要 4 个合包后的微批。增加重复行，直至每个 rank 单次遍历能交付至少 12 个完整微批。将 `MCORE_SOURCE` 和 `MCORE_BRIDGE_SOURCE` 指向上述固定提交的源码目录，再从 Swift 仓库根目录运行三步训练。
+**4. 分两次启动。** 先用缩小层数、保留至少一个 GDN 层、一个全注意力层和一个 MoE 层的配置做短程结构与数值检查；这一步不能声称完整发布权重已被验证。再用发布配置、足够的设备和真实权重跑多步。下面是 Swift 的 Megatron SFT **命令骨架**；`TP`、`PP`、`EP`、进程数和批量大小需按参数量、显存与整除条件确定，80B 模型没有通用的“单机八卡配方”。
 
 ```bash
-GLM5_3_FLASH_MODEL_PATH="$GLM_SNAPSHOT" SMOKE_DATASET_PATH="$FIXED_JSONL" \
-TRAIN_ITERS=3 SMOKE_KEEP_OUTPUT=1 bash tests/megatron_moe_single/glm5_3_flash.sh
+NPROC_PER_NODE="$LOCAL_GPUS" megatron sft \
+  --model Qwen/Qwen3-Next-80B-A3B-Instruct \
+  --dataset /path/to/sft.jsonl \
+  --tuner_type full \
+  --finetune true \
+  --load_hf_weights true \
+  --tensor_model_parallel_size "$TP" \
+  --pipeline_model_parallel_size "$PP" \
+  --expert_model_parallel_size "$EP" \
+  --micro_batch_size "$MBS" \
+  --global_batch_size "$GBS" \
+  --lr "$LR" \
+  --train_iters 2 \
+  --output_dir /path/to/run
 ```
 
-这个入口使用六层、MTP 关闭、BF16 权重和 blockwise FP8 计算。验收时查第 1–3 步的有限损失，并核对 `checkpoint-3` 的迭代标记为 3、`iter_0000003` 的分片元数据和专家权重。若只生成了数据缓存，先查入口。若有训练日志却缺分片，查保存阶段。脚本省略优化器和 RNG 状态，恢复训练需要另做带状态的对照。
+启动后先看日志里的实际模型类型、模板、每段全局层号、并行组和 checkpoint 加载覆盖率，不能仅凭进程未报错判断装载成功。[Megatron-SWIFT 快速开始](https://github.com/modelscope/ms-swift/blob/main/docs/source_en/Megatron-SWIFT/Quick-start.md)
 
-这些检查说明指定路径完成了三次更新和保存，不能替代与参考实现的逐层数值比较。先在双方都支持的计算精度下对齐输出、梯度和更新，再把 FP8 作为单独的变量评估误差。BF16 检查点说明参数的存储类型，不表示这个 smoke 的前向全程使用 BF16。
+**5. 验收与优化。** 在参考实现和目标实现间固定同一输入，先比 token 与 mask，再按 GDN 状态更新、全注意力 Q/K/V 与 RoPE、router top-k 与专家输出的顺序找首次偏差；随后比较 logits、loss、输入梯度和参数梯度。验证两次更新、保存、恢复后的第三次更新，最后做 HF 导回对照。性能排查先按 GDN/全注意力/MoE 分层计时，查看专家 dispatch/combine、TP/PP 通信、重算、算子 fallback、BF16/FP8 实际路径及数据等待。先确认数值和工作量相同，再比较稳态 token/s 与显存。
 
-### 具体验收顺序与失败处理
+### 组合 B：Swift 数据与 TorchTitan/FSDP2 接入 Qwen3.5-9B
 
-1. 固定一个文本样本和一个最小图文样本，打印 processor 网格、各占位区间、位置和标签，检查图像 token 数是否与替换位置一致。对无监督样本，另核对损失的分子、分母和框架对无有效标签的处理，避免对空集合求均值。
-2. 按上一小节的裁层条件建立单进程参考，再用合法的 TP/CP/EP/ETP 逐项增加并行度，按同一全局逻辑样本合回输出和梯度。另测 PP2/VPP 的边界张量、共享状态、全局层编号和 checkpoint 世界大小。记录 packed、FP8、重算每个实际命中后端，避免静默 fallback 通过。
-3. 测多步损失、梯度和参数更新，再测保存→恢复的第一个 step；导出 HF 格式后，用固定输入比较参考实现的 logits 和损失。数值对齐与恢复检查通过后，再关闭逐层探针，固定分支、软件、拓扑、有效 token 和工作量，独立测量稳态性能。这里给出源码复现链和验收条件，未运行新的 GPU 任务。
+[Qwen/Qwen3.5-9B 的配置](https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/config.json)同时包含 `text_config` 和 `vision_config`；文本部分有 32 层，`layer_types` 明确列出三层 GDN 后接一层全注意力的重复结构。本例只接入**纯文本 SFT**：先决定如何跳过视觉输入，再核对文本 tokenizer、模板和标签。若要训练图文，必须另接 processor、视觉塔、图文特征拼接及其 checkpoint，不能沿用这里的纯文本结论。
 
-再用一个独立的小模型做完整对照：此例每个优化器 step 恰好含一个微批，不沿用前面 GLM smoke 的四微批累积配置。固定两个依次更新的微批，记录单卡在第一次更新前、第一次更新后和第二次更新后的三份逻辑参数。切到两卡时只开启 TP=2，保持逻辑样本和梯度归一分母，按目标布局导入第一份参数；对齐第一批时同时比较损失的分子和分母，避免取局部平均造成表面接近。
+**1. 模型归 TorchTitan。** 当前 Qwen3.5 实现的 `torchtitan/models/qwen3_5/model.py` 定义单卡模块，`flavors.py` 的 `MODEL_FLAVORS` 注册规格名及对应的架构参数，`build_model_config()` 再按并行配置构造逐层模型配置。选 `9B` 得到纯文本 decoder；`9B_mm` 才会加视觉塔。新层或新注意力模式先在 `model.py` 写出清晰的单卡前向。
 
-两卡完成第一次更新后，保存包含优化器、调度器和随机状态的原生检查点，并记录下一微批的位置。确认保存完成后退出进程，再从该检查点恢复，用同一第二微批继续更新。先用单卡参数核对分片和同步，再把恢复后的更新与连续执行的双卡结果比较。如果恢复后第一份前向就不同，检查权重、数据游标和随机状态；前向一致但第二次更新偏离，先对比反向后实际交给优化器的梯度；梯度一致时，再检查优化器步数、学习率及其状态，例如 Adam 的一阶矩和二阶矩。
+`sharding.py` 为 embedding、GDN/全注意力、MLP、norm 和输出头声明 TP/SP 等 placement，公共训练流程再调用模型的 `parallelize()` 并应用激活重算、编译与 FSDP2；`state_dict_adapter.py` 映射 HF 权重。比如启用 TP 时，GDN 投影沿输出/头维切，depthwise conv 权重沿输出通道切，本地递推只处理本卡的头，输出投影再按输入维切并汇总。只启用 FSDP2 时，TP 轴不切头；FSDP2 沿数据并行 mesh 切参数、梯度和优化器状态。若再加 TP、CP，需明确各自 mesh 轴与每层输入/输出布局。[TorchTitan Qwen3.5 配置](https://github.com/pytorch/torchtitan/blob/main/torchtitan/models/qwen3_5/flavors.py) · [TorchTitan 分片定义](https://github.com/pytorch/torchtitan/blob/main/torchtitan/models/qwen3_5/sharding.py) · [TorchTitan checkpoint 指南](https://github.com/pytorch/torchtitan/blob/main/docs/checkpoint.md)
 
-:::flow 同一小模型从单进程走到两卡恢复
-单卡固定样本｜逐层比较输出及梯度 > 双卡只开 TP｜重组两个本地分片 > 一次更新后保存｜记录原生检查点与下一微批 > 从检查点重启｜比较下一批输入与第二次更新
-:::
+**2. 数据归 Swift，接口由适配器负责。** 用 Swift 模板产生 `input_ids`、`labels`、位置和文档边界，写一个 TorchTitan data loader 适配器或使用当前版本已经验证的桥接实现。适配器必须让 Titan 的一个训练微批保留相同的有效 token、监督 token 和 packing 边界；不要把 Swift 的原始对话 JSON 直接交给另一个默认模板再编码一次。先把这批张量落盘，独立于分布式训练比对。若使用视觉数据，还要传递图像网格和 patch 对应关系。
 
-最后先按训练时的布局完整载入检查点，再将各分片导出为参考格式，用固定输入做单进程推理对照。HF 导出不要求先把某个并行度改成 1。若还要验证改变并行布局后的恢复，应单独确认原生检查点的重分片能力，并比较恢复后的权重、优化器状态和下一步更新。每次只改变一个开关，出现误差时才能追到具体的切分轴。
+**3. 配置与启动。** 在自己的 `your_recipes/qwen35.py` 中定义 `qwen35_9b_text_sft()`，先创建 `ParallelismConfig(data_parallel_shard_degree=N)`，再用 `build_model_config("9B", parallelism=parallelism)` 构造与之匹配的模型配置，最后返回 `Trainer.Config`，填入 HF 初始权重路径、Swift 数据适配器、loss、优化器、激活重算、checkpoint 和短步数。这个顺序重要：模型的 `ShardingConfig` 要根据 recipe 的并行设置生成。TorchTitan 官方 Qwen3.5 文档提供模型实现，但没有把这些发布规格的训练 recipe 标为端到端验证；`your_recipes.qwen35` 是适配者创建的可导入 Python 模块。先以 `N=1` 完成参考对齐，再改为目标 FSDP 度数，并让 `NGPU` 等于并行度乘积。可先用 `--print-config` 检查最终配置，再真正启动。[TorchTitan 配置指南](https://github.com/pytorch/torchtitan/blob/main/torchtitan/config/README.md) · [Qwen3.5 模型说明](https://github.com/pytorch/torchtitan/blob/main/torchtitan/models/qwen3_5/README.md)
 
-### 问：build_model 从哪一步进入，各种并行又在哪一步生效？
+```bash
+NGPU="$LOCAL_GPUS" MODULE=your_recipes.qwen35 CONFIG=qwen35_9b_text_sft ./run_train.sh --print-config
+NGPU="$LOCAL_GPUS" MODULE=your_recipes.qwen35 CONFIG=qwen35_9b_text_sft ./run_train.sh
+```
 
-在前述 XLM 版本中，可以从 `swift/megatron/trainers/base.py` 的 `prepare_model` 开始跟。它把模板持有的 HF 配置交给 Swift 的 `model/utils.py::get_mcore_model`。Swift 整理运行配置后调用 Bridge 的 `model/register.py::get_mcore_model`。
+**4. 验收与优化。** 用 HF→Titan 权重映射覆盖率、每种层型的同输入前向与梯度、FSDP2 分片前后的全局结果、两步更新和分布式 checkpoint 恢复做精度验收。Qwen3.5 的 GDN 要查递推状态和文档边界，全注意力要查 RoPE、mask 与 packed 输入；不能只比最后一个 logit。速度从 data loader 等待、GDN 与全注意力 kernel、FSDP all-gather/reshard、激活重算和编译开销分别采样。若引入 TP/CP，再查 mesh 布局变换与通信重叠；若只是 FSDP2，先别把 TP 的 QKV 行切分规则套上去。
 
-Bridge 从模型注册信息取得 Loader，按当前物理和虚拟 PP rank 构建本地模块块，并设置 `pre_process/post_process`。`ModelLoader.build_model` 按该块的层规格选择或替换 Transformer 层、注意力、MoE 路由和 MTP，再实例化模型。
+### 组合 C：Transformers、TRL、PEFT 与 DeepSpeed 接入 Qwen3-0.6B
 
-模块构成后才有权重的写入位置。`_prepare_peft_model` 在未指定 `mcore_model` 时按 `load_hf_weights` 导入 HF 基座或保留初始化，并负责 PEFT 包装及符合条件的 LoRA adapter 导入。原生 checkpoint 的入口是优化器和调度器构造后的 `_load_checkpoint`。
+对于 [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/config.json)，Transformers 已有 `qwen3` 模型类：配置在 `src/transformers/models/qwen3/configuration_qwen3.py`，逐层结构与前向在 `modeling_qwen3.py`。这个组合的“适配”主要是确认 HF 版本能按发布配置构图和加载、TRL 监督位置正确、LoRA 确实覆盖预期模块，以及 DeepSpeed 切分和保存可恢复。无需复制一套 Transformer 层。如果某个**真正的新架构**还未进入 Transformers，则先在对应模型包实现 `PretrainedConfig`、`PreTrainedModel` 和因果语言模型输出，让配置类的 `model_type` 与模型类的 `config_class` 对上，再注册到 `AutoConfig` / `AutoModelForCausalLM`。独立发布的自定义模型可通过 `register_for_auto_class()` 写入 `auto_map`；调用者加载远程代码前要固定并检查代码 revision。TRL 和 PEFT 不负责补齐缺失的网络计算。[Qwen3 模型层](https://github.com/huggingface/transformers/blob/main/src/transformers/models/qwen3/modeling_qwen3.py) · [Transformers 自定义模型](https://huggingface.co/docs/transformers/en/custom_models)
 
+**1. 确认模型与数据。** 先用 `AutoConfig`、tokenizer 和 `AutoModelForCausalLM` 在单卡装载发布权重，检查 missing/unexpected keys、共享词嵌入和一次前向。TRL 的 `SFTTrainer` 接对话数据时，检查 chat template 生成的角色边界、`<|im_end|>`、label mask 和截断位置。若目标是只训练 assistant 回复，要设置 `assistant_only_loss=True` 并验证模板生成了正确的 assistant token mask；默认的对话语言模型数据可能对整段文本计算 loss。PEFT 的 `LoraConfig` 要明确目标模块；`target_modules="all-linear"` 是一种覆盖策略，必须打印实际被包装的层，并确认输出头是否在预期范围内。[TRL SFT 指南](https://huggingface.co/docs/trl/sft_trainer) · [PEFT LoRA 配置](https://huggingface.co/docs/peft/package_reference/lora)
 
+**2. 定义训练配置并启动。** 在 TRL 的 SFT 配置里放模型、数据、模板、序列长度、LoRA、batch 与学习率；在 `ds_zero2.json` 中选择 ZeRO 阶段和 BF16。下面的两卡、20 步命令用于展示配置关系，不代表推荐超参数；第 10 步的 checkpoint 可供恢复对照。`trl sft` 的具体参数名以所安装 TRL 版本的 `--help` 为准；也可在 Python 中构造 `SFTConfig`、`SFTTrainer` 和 `LoraConfig`。ZeRO-2 切优化器状态和梯度，不在这里重定义 QKV 等层的计算；模型仍放不下时再评估 ZeRO-3 的参数分片及其额外通信。[TRL CLI](https://github.com/huggingface/trl/blob/main/docs/source/clis.md) · [DeepSpeed ZeRO 指南](https://huggingface.co/docs/transformers/deepspeed)
 
-模板和训练数据在哪一步整理成批次，取决于训练入口。跟代码时记下注册、构建和取批次各自发生的时间。
+```json
+{
+  "bf16": {"enabled": "auto"},
+  "zero_optimization": {"stage": 2},
+  "train_micro_batch_size_per_gpu": "auto",
+  "gradient_accumulation_steps": "auto"
+}
+```
 
-并行参数先决定各组有哪些进程，随后才在构建和装载阶段落实本地模块与权重的归属。执行微批时，各组按对应规则交换激活、梯度或状态。
+```bash
+trl sft \
+  --model_name_or_path Qwen/Qwen3-0.6B \
+  --dataset_name trl-lib/Capybara \
+  --use_peft \
+  --lora_target_modules all-linear \
+  --assistant_only_loss true \
+  --eos_token '<|im_end|>' \
+  --deepspeed ds_zero2.json \
+  --nproc_per_node 2 \
+  --dtype bfloat16 \
+  --bf16 true \
+  --max_length 1024 \
+  --per_device_train_batch_size 1 \
+  --gradient_accumulation_steps 4 \
+  --learning_rate 2e-4 \
+  --max_steps 20 \
+  --save_strategy steps \
+  --save_steps 10 \
+  --output_dir ./qwen3-sft
+```
 
-| 并行维 | 构建/加载阶段 | 执行阶段 |
+**3. 验收与优化。** 先比较模板编码和训练前 logits，再核对 LoRA 可训练参数清单、非零梯度、一次更新后的输出，以及禁用 adapter、启用 adapter、合并 adapter 三条路径。恢复测试要包含优化器、调度器和数据进度，不能只重新加载 adapter。速度先看有效 token 占比、padding/packing、data loader、注意力实现、ZeRO 通信和 CPU offload；小模型用 ZeRO-3 未必更快，选择哪一级要看显存压力与稳态测量。
+
+### 所有组合都按同一顺序验收
+
+下面的顺序可以避免把数据错误误判成算子错误，也避免用单次前向替代训练验收。比较不同框架时，先固定逻辑样本、初始权重、loss 分子和分母、有效 token 数、随机种子及训练状态；允许不同内核存在合理的浮点误差，但要事先写出容差和比较位置。
+
+| 阶段 | 保存的证据 | 出现偏差先查 |
 |---|---|---|
-| TP/SP | TP rank 决定投影、FFN、词表 shard；SP 通常不另切同一参数 | TP 做 row/column 归约，Megatron SP 在该组切激活 |
-| PP/VPP | `pre_process/post_process` 和全局层 offset 决定 embedding、head 与本地 decoder chunk | scheduler 发收边界 activation、梯度；不同 chunk 共享一个物理 rank |
-| EP/ETP | 专家 owner 与专家内矩阵切维各自决定 checkpoint 对应段 | EP dispatch/combine，ETP 专家内矩阵协作 |
-| CP | batch 的 position、mask、算子/配置和 CP group 对齐；常规 CP 不另切投影权重 | 按层型交换 KV、状态或执行序列/head 重排 |
-| DP / GTP | DP 提供副本/状态组；启用 GTP 时另核对参数 remat shard 的 checkpoint 所有权 | DP 同步梯度，GTP 用前恢复相应 TP-local 权重 |
+| 输入 | token、位置、模板边界、label mask、processor 输出 | 模板、padding、packing、截断、特殊 token |
+| 结构 | 按全局层号的层型、参数名、形状、dtype、共享关系 | 配置解析、逐层表、模型注册、PP 层号 |
+| 权重 | 源键覆盖率、本地坐标、HF 导出与独立前向 | 融合顺序、转置、TP/EP/PP owner、量化尺度 |
+| 单卡数值 | 各种层型的中间激活、logits、loss、输入和参数梯度 | mask、RoPE、GDN 状态、路由、norm、kernel/dtype |
+| 分布式训练 | 多卡重组后的结果、至少两次更新、保存恢复后的下一次更新 | 梯度归约、loss 归一、optimizer/RNG/数据游标、通信顺序 |
+| 性能 | 同工作量稳态 token/s、显存峰值、profiler 和实际后端 | 数据等待、fallback、重算、collective、布局转换、小算子 |
 
-:::flow 并行在四个阶段分别做什么
-初始化进程组｜每种通信的参加者 > 构建本地模块｜哪些层和通道属于我 > 装载局部权重｜取源权重的对应坐标 > 执行微批｜哪些数据在何时被交换
-:::
+**保存与恢复要做同一下一批。** 完成第一次更新后保存模型、优化器、调度器、随机状态和数据游标；一路不退出直接处理第二批，另一路重启后处理同一第二批。比较恢复后的输入、前向、梯度、参数和优化器状态。若前向一致但更新不同，先看优化器步数、学习率及一阶、二阶矩。
 
-例如进程拿到一个两行的局部权重，只知道行数无法推出它属于哪一组头。先打印张量并行组的全局成员和当前组内序号，再打印流水线阶段号、虚拟阶段号和模块的全局层号。确定目标投影后，按该投影的分片和融合规则把本地行映射回源张量。
-
-随后用同一份规范化输入跑局部矩阵乘，按本地输出顺序记录各通道的全局坐标；融合 QKV 时同时标出投影、头号和头内通道。上下文并行交换还需要记录当前进程负责的序列位置，这个位置一般不能从权重名字反推。
-
-进程初始化时一次打印组信息，模型构建时逐层打印归属，训练时仅在固定微批抽取几个坐标，既能重建实际映射，也能避免每步日志掩盖第一处异常。
-
-排查时沿这几个阶段找第一处偏差。缺少全局第 i 层，先查 PP 布局；层已构建但类型不符，查配置和层规格；类型和形状都对而数值偏离，再查转换和本地切片。若差异出现在 CP 的序列位置，沿输入重排和运行时通信检查。
-
-### 问：GLM Loader 和 Bridge 各复用了什么，自定义层或自定义权重应该改哪里？
-
-`Glm5NextLoader` 继承 `ModelLoader`，沿用公共构建流程和 pre/post/vp_stage 参数。它的 `get_transformer_layer_spec` 从 Core hybrid block spec 出发，替换 GLM 所需的 KDA 投影类、DSA 分支和 MTP 规则。它在通用构模之后还按参考路径决定 indexer 的冻结状态。
-
-`Glm5NextBridge` 继承 `MultimodalGPTBridge`，后者继承 `GPTBridge`。它复用 safetensor 的按需读取、模块遍历、参数装载和导出，只对 KDA、pooled DSA、MTP、专家和视觉所需的映射做覆盖。
-
-新增结构先改 config 和 spec 让模块实际存在；名称、切片或张量顺序不同，再在对应模型的转换 hook 特化。统一使用已有 `_set_state_dict` / `_set_weight` 路径维持 TP/ETP 和格式约束。多处模型都需要的公共能力才进入共享基类。
-
-跟一条权重的装载过程，`GPTBridge.load_weights` 去掉模型包装，经 `SafetensorLazyLoader` 得到权重视图，再对每个 PP/VPP 本地模型调用 `_convert`。`_set_layer_state` 选择该层的注意力与 MLP 子转换。`_set_state_dict` / `_set_weight` 读取 HF 权重键，准备数据类型和缩放，再切分写入本地模块。导出时按反向映射恢复权重。
-
-调试时按投影键和全局层号找到本地张量，核对形状及写入的标记值。如果自定义层和通用层的形状一致但行排列不同，只有本地 forward 或哨兵才能发现；互逆 round-trip 仍可能通过。
-
-:::flow 一层自定义投影的两种故障
-参考权重存在｜记录原名与坐标 > 构造模型｜目标层是否含对应参数 > 加载后对点｜是否切对行和列 > 重放局部输入｜是否使用了已加载的参数
-:::
-
-假设新投影比普通层多一个门控分支。先不加载发布权重，按最小配置构造模型，用 `named_parameters()` 枚举全部参数，确认门控矩阵的存在、尺寸和精度；随后单独核对 `requires_grad` 是否符合预期训练范围。冻结参数仍然需要构建和装载，不能因它不参与优化就判为缺失。如果全部参数中没有该名字，转换程序无处写入，优先检查配置解析和层构造分支。
-
-若参数存在但全是初始化值，跟踪转换时哪个源键被消费、写入哪一层，检查是否有允许缺失键的宽松模式跳过了它。
-
-为了确认执行时确实用了这份参数，可以在测试副本中把门控矩阵的一行替换成独特的小值，选择会激活该分支的输入，观察预期位置的前向变化，再恢复原值。若专家没有被选中或门恰好为零，输出不变还不能说明参数未被使用，需要换一份能区分两种实现的输入。
-
-反向检查取决于该分支的训练规则。可训练矩阵应收到与参考实现一致的参数梯度；仅冻结权重时，`weight.grad is None` 是正常现象，若输入需要梯度，仍要核对传回前层的输入梯度。若参考路径有意使用 `no_grad`，或只输出离散索引，则按它的约定检查前向值、选中索引与梯度是否截断。不能仅凭“该参数没有梯度”判定模块未执行。
-
-### 问：模型 Spec、模型特化和 LoRA 是同一类改动吗？
-
-Spec 规定模块类型、子模块和构造参数。模型特化的范围还包括模型家族特有的布局、前后处理和检查点规则，这些要求分别落实在配置、专用 Loader、Bridge 和运行脚本里。
-
-常规迁移学习可以复用特征提取层，再为目标任务更换输出层。更换输出层会改变计算图的模块结构。
-
-LoRA 则在选定权重上引入可训练的低秩更新，导出时可以把更新合入基座。采用列向量约定时，冻结基础矩阵 $W\in\mathbb R^{d_{\mathrm{out}}\times d_{\mathrm{in}}}$，在 LoRA 原论文的缩放规则下训练 $A\in\mathbb R^{r\times d_{\mathrm{in}}}$、$B\in\mathbb R^{d_{\mathrm{out}}\times r}$，其中 $r$ 是低秩维数，$\alpha$ 是控制更新幅度的缩放超参数。$A$ 先把宽 $d_{\mathrm{in}}$ 的输入压到 $r$ 维，$B$ 再把这 $r$ 个系数映射到输出宽度。可训练元素由完整矩阵的 $d_{\mathrm{out}}d_{\mathrm{in}}$ 个变成 $r(d_{\mathrm{in}}+d_{\mathrm{out}})$ 个；当 $r$ 足够小时，参数梯度和优化器状态随之减少。基座权重仍要保存和参与前向。
-
-$$
-y=Wx+\frac{\alpha}{r}B(Ax),\qquad
-W_{\mathrm{merged}}=W+\frac{\alpha}{r}BA.
-$$
-
-冻结 $W$ 免去它的参数梯度，前层仍可通过 $W$ 分支收到输入梯度。用 $W=I_2$、$x=(1,2)^\top$、$A=(1,1)$、$B=(0.5,-0.5)^\top$、$\alpha/r=1$ 手算，$Ax=3$，增量为 $(1.5,-1.5)^\top$，$y=(2.5,0.5)^\top$。若训练分支启用 adapter dropout，关闭 dropout 后再与合并权重的同输入输出比对。
-
-用同一个输入分别比较禁用适配器的基座、带独立增量的模型和合并后的模型。沿用上例并关闭 adapter dropout，把 $B$ 清零。此时输出等于基座的 $(1,2)^\top$。取两项输出之和为损失，反向应得到 $\partial L/\partial B=(3,3)^\top$，因为 $Ax=3$ 且两项输出的上游梯度都是 1。$A$ 的梯度应为 $(0,0)$，因为传回它的梯度要乘当前为零的 $B^\top$。这个差别能帮助区分正常初始化和适配器意外脱离计算图。
-
-完成一次更新后，再次记录相同输入的输出及两个因子的梯度。
-
-按输出行切分的 TP 若把例中的两行分别放到两卡，A 可以复制，每卡的 B 各保留一行，并按需同步共享 A 的梯度。按输入列切分时，通常切 A、共享 B。低秩中间结果和输出在哪一步归约，要看实际实现。可以在 Bridge 的 `tuners/lora.py::LoraParallelLinear` 和 `bridge/gpt_bridge.py::_set_state_dict` 追踪适配器包装与 PEFT 权重键。遇到不同的 adapter 编排或分组专家路径，需要重新核对切分与归约规则。[LoRA 论文](https://arxiv.org/abs/2106.09685)
-
-如果换成两卡，两张卡分别保存局部输出行，先按输出坐标拼回完整结果，再检查复制因子的梯度是否按实际所有权正确归约。还要核对本地适配器分片、基座是否保持冻结，以及保存、重载和合并使用的数据类型。
-
-导出时保留基座版本和缩放规则。分别加载基座加独立增量及已合并矩阵，比较两条路径的 logits。若两条路径只在低精度导出后有偏差，用更高精度暂存合并矩阵做对照，可以定位误差产生于合并舍入还是权重索引。
-
-:::flow 同一个样本核对三种 LoRA 运行状态
-基座｜冻结 W 并保存输出 > 独立适配器｜加上低秩支路并检查梯度 > 导出合并矩阵｜重载后用相同样本比较
-:::
-
-### 问：适配是谁做的、是搬官方代码吗，为什么不直接升到最新版本？
-
-GLM 模型报告和 HF 配置说明官方模型如何运行。Megatron 上游合并的提交或 PR 能追到 Core 实现的引入时间。本地的 `git log --follow`、`git blame` 和对应 MR 记录权重映射、并行支持和回移植分别由谁引入。
-
-对 GLM-5.3-Flash，可见本地 loader 实际复用 Core KDA/DSA 和框架通用 GPT，同时有不量化投影、MTP 等本地契约。确认各部分的作者时，要沿调用追到对应实现和提交。DeepSeek V4 / Qwen3.8 也分别核对上游 Core 回移植、Bridge 模型拼装和 Swift 数据入口。
-
-评估升级时，从实际远端和共同历史基点比较提交与文件，逐项确认哪些改动已进入上游、哪些会冲突、哪些仍需保留。迁移也可能改变配置默认值、kernel ABI、检查点兼容性和训练语义，因此 rebase 后要重跑同一组数值、并行和性能回归。
-
-:::flow 给升级候选建立可比较的历史
-记录两个版本｜各自的依赖和后端 > 固定样本与参数｜保存可重放基线 > 仅替换一层实现｜观察第一处分歧 > 打开并行和恢复｜验证接口兼容
-:::
-
-实际比较时，先固定基线提交、接口和执行后端，再一次只换一项实现。例如上游加入同名注意力时，先对照本地支持的掩码、位置编号、精度和缓存布局。两份代码都能接收同一形状的输入，并不保证对文档边界给出同样的权重。准备两个独立文档合包的例子，故意改变前一个文档的一个词，如果目标契约要求文档隔离，后一个文档的输出应保持在参考误差内。
-
-再做一个共用键值头的例子，比较共享参数收到的梯度。只有这两项都符合既有契约，才能继续用真实长序列、不同并行度和恢复运行检验升级成本。需要报告来源时将可追溯的引入提交与实际跑通的实验分列，读者可以分别复查代码归属和功能能力。
-
-没有 GPU 时，可以检查配置结构、权重键和形状，追踪静态调用路径，运行 CPU 参考实现以及部分导入导出验证。有 GPU 时，至少测 reference 对齐、相关并行组合、多步参数更新及恢复，确认目标 kernel 实际命中；速度与 timeline 要分别按受控稳态和 profiler run 采集。能连接到 GPU 仅代表可启动这些验证，具体结论还要看可用设备、数据、软件和证据范围。
-
-### 问：dsv4_single 为什么用 3113，3122 和 3221 会怎样？
-
-在所读 Swift `examples/megatron/moe/dsv4_single.sh` 中，教学缩层配置为 8 层，PP=2、VPP=2，布局 `Ettt|t|t|tttL`。四段按 (VPP0,PP0)、(VPP0,PP1)、(VPP1,PP0)、(VPP1,PP1) 读，E/L 分别给首尾的 embedding / loss 标记。物理 PP0 承担第 1、3 段，物理 PP1 承担第 2、4 段。
-
-这份教学布局把前三层与 embedding 放在同一段。实际模型若使用哈希路由，或后端要求模块共置，要查看对应代码与配置。
-
-按虚拟阶段优先的顺序给四段填入连续的全局层号。3113 中，第一张卡持有第 0–2 层和第 4 层，第二张卡持有第 3 层和第 5–7 层。前向从左卡出发，三次跨过物理设备边界。对同一微批，第一张卡的第二段要等第二张卡跑完第一段并发回激活。反向沿相反顺序走，最靠近输入的一段最后才得到上游梯度。
-
-:::flow 八个 decoder 层按 3113 映射
-物理 0 首个 chunk｜层 0、1、2 > 物理 1 首个 chunk｜层 3 > 物理 0 第二个 chunk｜层 4 > 物理 1 第二个 chunk｜层 5、6、7
-:::
-
-切换到 3122 时，第一张卡持有第 0–2 层和第 4–5 层，第二张卡持有第 3 层和第 6–7 层。转换检查点时，按新布局将段内层号映射回全局层号，再取源权重。如果每段都从全局零号开始读取，张量形状仍可能匹配，数值却会从第二段开始偏离。
-
-按各卡所持流水段的层数合计，3113 在两卡上各放四层，3122 和 3221 都是五层对三层。
-
-对于 3122 和 3221，假设每层每微批的前反向计算共耗时 τ，并暂略首尾模块，两卡每微批分别承担 5τ 和 3τ 的计算。处理 N 个微批的计算时间下界为 5Nτ。单个微批三次跨卡传递带来的延迟还要结合调度判断，能与其他微批计算重叠的部分不直接计入稳态等待。若后面的稀疏层实际耗时更大，三层的设备反过来也可能更慢。
-
-上面的推演采用等宽边界激活和固定层号。实际测量时，列出每卡持有的全局层号，按段合计同卡前反向耗时，并比较整步 P50/P95。耗时受注意力层型、权重和激活开销，以及 embedding 和输出头负载影响。再从多微批时间线观察暖机气泡、通信与等待。图文模型还要单独核算首尾负载。
-
-### 问：对比 ms-swift 与 LazyLLM，如何看自己的实现和对后端的依赖？
-
-以微调同一个检查点为例，从启动入口沿调用链找到实际执行者。在 XLM 的 Megatron 路径上，Swift 处理参数和模板、样本拼接或合包，以及训练器如何取用数据。Bridge 负责 HF 到 Core 的配置转换、层规格、构模和权重转换。Core 提供分布式训练模块、调度和组通信，具体计算还可能调用 TE 等算子后端。入口参数只说明可以选择哪种配置。切换 Swift 的训练后端后，需要沿新的调用路径确认模块和算子的归属。
-
-LazyLLM 的公开入口侧重应用和工作流编排，可连接模型、数据处理和训练组件。比较数据预处理、应用编排和分布式训练时，各自选定相同的输入和目标，固定版本。沿入口和配置找到实际调用的实现或第三方后端，再比较输出、可运行的配置和性能。判断组件由谁实现时，以实际调用到的源码为准。[ms-swift 源码](https://github.com/modelscope/ms-swift) · [LazyLLM 源码](https://github.com/LazyAGI/LazyLLM)
-
-:::flow 从示例命令跟到真实执行者
-用户入口｜展开启动参数 > 后端选择｜记录具体类和配置 > 输入与权重｜查调用前的真实对象 > 运行验证｜查看输出和实际算子
-:::
-
-取一个很小的因果语言模型，准备完全相同的两条对话作为对照。先从各入口打印模板编码后的整数序列、标签和忽略位置，核对哪些回答词参与梯度计算。再固定权重，在相同位置比较一次前向的词表分数。
-
-若输出一致，再沿优化器构造、并行组创建和梯度归约找到具体实现。两个框架可以分别选择配置、封装训练循环，同时把矩阵乘交给同一个底层库。
-
-若两个入口都能跑通同一份脚本，但一个默认为填充输入、另一个默认为打包输入，吞吐差异可能来自实际处理的 token 和掩码布局。记录两边每步监督位置数和实际参与前向的位置数，再交换单一开关重测，比较结果才能对应到明确的实现差异。
+性能优化从**已对齐的基线**开始：锁定代码版本、模型与数据、有效 token、全局 batch、精度、并行拓扑和测量窗口；一次只改一个开关。先看时间线判定瓶颈属于计算、通信、数据还是内存，再决定改 kernel、融合、切分、重算、通信重叠或数据流水。若更换 kernel 后变快却出现首个梯度偏差，应回到该算子的数值对照。单机短步、纯结构检查或成功注册都只是阶段证据，不等于完整模型的精度、收敛和性能验收。[TorchTitan 模型验收建议](https://github.com/pytorch/torchtitan/blob/main/torchtitan/models/README.md) · [Megatron-SWIFT 快速开始](https://github.com/modelscope/ms-swift/blob/main/docs/source_en/Megatron-SWIFT/Quick-start.md)

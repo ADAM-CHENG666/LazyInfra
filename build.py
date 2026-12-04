@@ -225,6 +225,7 @@ def render(markdown):
 
 # Keep bookmarks and previously published links valid when a heading is edited.
 HEADING_PERMALINKS = {
+    ("topic-4-6", "权重分片实例：先确定坐标，再确定存储顺序"): "权重分片实例",
     ("topic-0-1", "从预测下一个 token 到一次参数更新"): "从一个词表分数算到一次参数更新",
     ("topic-2-1", "激活、旋转与索引"): "激活、旋转、索引与优化器",
     ("topic-2-1", "从形状推出线性层"): "从形状推出线性层与专家 GEMM",
@@ -369,6 +370,28 @@ for section, old_title, new_title in (
     for parent_url, child_url in list(MOVED.items()):
         if child_url == destination and parent_url.endswith("#" + new):
             MOVED[parent_url.split("#", 1)[0] + "#" + old] = destination
+
+# The former model-adaptation chapter used site-specific headings. Keep old
+# bookmarks useful after replacing it with a framework-neutral workflow.
+for old_title, new_title in (
+    ("把适配变成可定位的契约", "先判断“新”在哪里"),
+    ("GLM-5.3-Flash 的 XLM 纵切", "组合 A：Qwen3-Next 接入 Swift、Bridge 与 Megatron Core"),
+    ("具体验收顺序与失败处理", "所有组合都按同一顺序验收"),
+    ("问：build_model 从哪一步进入，各种并行又在哪一步生效？", "组合 A：Qwen3-Next 接入 Swift、Bridge 与 Megatron Core"),
+    ("问：GLM Loader 和 Bridge 各复用了什么，自定义层或自定义权重应该改哪里？", "组合 A：Qwen3-Next 接入 Swift、Bridge 与 Megatron Core"),
+    ("问：模型 Spec、模型特化和 LoRA 是同一类改动吗？", "组合 C：Transformers、TRL、PEFT 与 DeepSpeed 接入 Qwen3-0.6B"),
+    ("问：适配是谁做的、是搬官方代码吗，为什么不直接升到最新版本？", "先判断“新”在哪里"),
+    ("问：对比 ms-swift 与 LazyLLM，如何看自己的实现和对后端的依赖？", "三种组合怎样分工"),
+):
+    old = quote(subanchor("topic-4-6", old_title))
+    new = quote(subanchor("topic-4-6", new_title))
+    destination = TARGETS[new]
+    TARGETS[old] = destination
+    MOVED["adaptation.html#" + old] = destination
+
+old_dsv4_layout = quote(subanchor("topic-4-6", "问：dsv4_single 为什么用 3113，3122 和 3221 会怎样？"))
+MOVED["adaptation.html#" + old_dsv4_layout] = "pipeline-parallel.html#topic-1-4"
+TARGETS[old_dsv4_layout] = "pipeline-parallel.html#topic-1-4"
 
 
 # Preserve entry points for teaching material promoted or moved across sections.

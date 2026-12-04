@@ -97,7 +97,7 @@ $$
 
 **参数。** 同一层处理不同样本时复用同一组权重。序列从 8 Ki token 加长到 16 Ki token，权重元素数保持恒定。Q/K/V/O 无 bias 矩阵合计 4096×(4096+1024+1024+4096)=41,943,040 参数。gate/up/down 为 3×4096×14336=176,160,768。32 层合计约 6.98B，两个词表矩阵再加入 2×128256×4096≈1.05B；每层两次 RMSNorm 各有 4096 个可学习缩放系数，最后一层输出另有一次 RMSNorm，共 $(2\times32+1)\times4096=266240$ 个。合计 8,030,261,248 个参数。
 
-线性层权重的维度按前向矩阵乘法书写。HF Linear checkpoint 的权重存储顺序见[三仓转换](adaptation.html#topic-4-6)。
+线性层权重的维度按前向矩阵乘法书写。HF Linear checkpoint 的权重存储顺序见[权重分片实例](adaptation.html#topic-4-6-权重分片实例)。
 
 输入 embedding 和输出 head 若绑定（tied），参数账本只数一份 V×H，查表和 logits 的梯度都汇入同一套权重。本节的 Llama 3.1 8B checkpoint 使用两套独立权重（untied）。
 
@@ -340,7 +340,7 @@ KDA 是一种线性注意力：它把历史压入固定大小的矩阵，并让�
 查询层号｜读取配置中的层型 > 选择一个注意力分支｜KDA 更新卷积与矩阵状态，pooled DSA 选择可见历史并读取 KV > 返回本层残差流｜按 mHC 的混合系数合并 > 前进一个层号｜再次依据层表选分支
 :::
 
-XLM 的 `glm5_next` 适配针对 Flash 模型族。判断用哪套桥接要看配置，加载时分别匹配拆开的 Q/K/V、各自的卷积权重、低秩门和池化索引参数。XLM 的公开 HF 参考对齐与可训练 MTP 路径各有验收条件，详见[适配纵切](adaptation.html#topic-4-6-glm-5-3-flash-的-xlm-纵切)。[GLM-5.3](https://huggingface.co/zai-org/GLM-5.3) · [GLM-5.3-Flash 模型文档](https://huggingface.co/docs/transformers/main/en/model_doc/glm5_next) · [BF16 权重对应的配置](https://huggingface.co/zai-org/GLM-5.3-Flash-BF16/blob/f9fed3bbc82291073373d67452e9f25317ef7577/config.json)
+把 Flash 接到训练栈时，应按配置逐层选 KDA/DSA，并分别匹配拆开的 Q/K/V、各自的卷积权重、低秩门和池化索引参数。公开 HF 参考的数值对齐与 MTP 训练还需要分别验收；通用顺序见[新模型适配与验收](adaptation.html#topic-4-6)。[GLM-5.3](https://huggingface.co/zai-org/GLM-5.3) · [GLM-5.3-Flash 模型文档](https://huggingface.co/docs/transformers/main/en/model_doc/glm5_next) · [BF16 权重对应的配置](https://huggingface.co/zai-org/GLM-5.3-Flash-BF16/blob/f9fed3bbc82291073373d67452e9f25317ef7577/config.json)
 
 导入权重时，直接把通用字段 `head_dim` 传给各内核会得到 0。DSA 主分支的 Q/K 宽度由 `qk_nope_head_dim` 与 `qk_rope_head_dim` 相加得到，两项分别为 256 和 0，值头宽 256。池化索引分支另有 32 个宽 128 的头。分别打印主查询、索引查询和各自的分数形状，再核对权重映射。 [Transformers 参考实现](https://github.com/huggingface/transformers/blob/fc1adcd98cb4fb95c0939c3e2123a673982f9e0e/src/transformers/models/glm5_next/modeling_glm5_next.py)
 

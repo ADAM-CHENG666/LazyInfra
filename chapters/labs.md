@@ -159,7 +159,7 @@ C 在与 A 相同的探针条件下跑完十步。对每组分别在八个 rank�
 | MoT 生命周期 A/B | 分别核对原始前向峰值、整步峰值和分配器统计 | [少重算](performance.html#topic-6-4) |
 | LazyAttention | GEN/UND 分段、range/index 寻址、真实输入与整网接入审计 | [算子](attention.html#topic-2-2) |
 | Qwen 混合层技术讨论 | QSA、GDN、full attention 的 CP 路径是不同实现 | [Qwen](qwen.html#topic-4-4) |
-| GLM loader/bridge | 逐层 graph 与 checkpoint 分支的一致性 | [新模型适配](adaptation.html#topic-4-6) |
+| 模型 Loader 与权重映射 | 逐层 graph 与 checkpoint 分支的一致性 | [新模型适配](adaptation.html#topic-4-6) |
 | Verl/Mimo | 推理端生成 token，verifier 判分，worker 写入训练队列。教学脚本包含 4 个 session、7 条轨迹和 11 个有效动作。`experiments/tj-smoke/results/results.json` 分别记录 Mimo 本地工具 smoke 和 Verl 单轮 RL 两步 smoke | [Agent Rollout](agent-rollout.html#topic-7-2) |
 
 ### 证据入口与范围

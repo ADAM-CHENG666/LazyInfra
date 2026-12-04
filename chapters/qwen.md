@@ -414,7 +414,7 @@ C500/NeMo 第二步案例使用另一份原生 VLM 配方。64 token 小模型�
 
 复查同类偏差时，导出第一步梯度、更新后的参数与 Adam moments，再以同一份已保存状态重放第二步。若同一起点仍有差异，检查本步算子和布局。若偏差消失，追第一步写入的状态。[C500/NeMo 第二步案例](training-onboarding.html#topic-8-4)
 
-与[GLM、MiniMax、Kimi](model-variants.html#topic-4-5)比较时，优先看状态更新和历史选择。MiniMax Lightning Attention 用衰减加法写状态，GDN 用预测误差写回；MSA 按 GQA 组选择块，QSA 的选择规则另按本节检查。权重接入见[三仓适配](adaptation.html#topic-4-6)。
+与[GLM、MiniMax、Kimi](model-variants.html#topic-4-5)比较时，优先看状态更新和历史选择。MiniMax Lightning Attention 用衰减加法写状态，GDN 用预测误差写回；MSA 按 GQA 组选择块，QSA 的选择规则另按本节检查。权重接入见[新模型适配](adaptation.html#topic-4-6)。
 
 ### 问：Qwen3-VL-32B 是基于公开 Qwen3-32B 加一个 ViT 头得到的吗？
 
