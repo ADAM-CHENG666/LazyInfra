@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="720" viewBox="0 0 1500 720" role="img" aria-label="两个 rank 的四个小批怎样得到全局平均梯度"><title>两个 rank 的四个小批怎样得到全局平均梯度</title>
+<rect width="1500" height="720" fill="#fbfcfa"/>
+<style>text{font-family:Arial,"PingFang SC","Noto Sans CJK SC",sans-serif;fill:#163d39}.muted{fill:#566e69}</style>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="none" stroke="#163d39" stroke-width="1.2"/></marker></defs>
+<text x="50" y="52" font-size="36" text-anchor="start" font-weight="bold">两个 rank 的四个小批，共同得到一次参数更新</text>
+<text x="50" y="92" font-size="24" text-anchor="start">N：监督位置数　G：这些位置的梯度和　｜　四个小批均使用同一参数 w</text>
+<text x="390" y="145" font-size="26" text-anchor="middle" font-weight="bold">Microbatch 0</text>
+<text x="760" y="145" font-size="26" text-anchor="middle" font-weight="bold">Microbatch 1</text>
+<text x="1210" y="145" font-size="26" text-anchor="middle" font-weight="bold">rank 合计</text>
+<text x="76" y="243" font-size="34" text-anchor="start" font-weight="bold">R0</text>
+<rect x="220" y="180" width="300" height="110" rx="12" fill="#e1f1ec" stroke="#adcac1" stroke-width="2"/>
+<text x="370" y="228" font-size="28" text-anchor="middle" style="fill:#16796f" font-weight="bold">N = 2</text>
+<text x="370" y="267" font-size="28" text-anchor="middle" style="fill:#bc7c20" font-weight="bold">G = 6</text>
+<rect x="590" y="180" width="300" height="110" rx="12" fill="#e1f1ec" stroke="#adcac1" stroke-width="2"/>
+<text x="740" y="228" font-size="28" text-anchor="middle" style="fill:#16796f" font-weight="bold">N = 1</text>
+<text x="740" y="267" font-size="28" text-anchor="middle" style="fill:#bc7c20" font-weight="bold">G = -1</text>
+<rect x="1060" y="180" width="300" height="110" rx="12" fill="#fff0ce" stroke="#adcac1" stroke-width="2"/>
+<text x="1210" y="228" font-size="28" text-anchor="middle" style="fill:#16796f" font-weight="bold">N = 3</text>
+<text x="1210" y="267" font-size="28" text-anchor="middle" style="fill:#bc7c20" font-weight="bold">G = 5</text>
+<text x="555" y="247" font-size="34" text-anchor="middle">+</text>
+<line x1="915" y1="235" x2="1043" y2="235" stroke="#163d39" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="76" y="393" font-size="34" text-anchor="start" font-weight="bold">R1</text>
+<rect x="220" y="330" width="300" height="110" rx="12" fill="#e1f1ec" stroke="#adcac1" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="370" y="378" font-size="28" text-anchor="middle" style="fill:#16796f" font-weight="bold">N = 0</text>
+<text x="370" y="417" font-size="28" text-anchor="middle" style="fill:#bc7c20" font-weight="bold">G = 0</text>
+<rect x="590" y="330" width="300" height="110" rx="12" fill="#e1f1ec" stroke="#adcac1" stroke-width="2"/>
+<text x="740" y="378" font-size="28" text-anchor="middle" style="fill:#16796f" font-weight="bold">N = 5</text>
+<text x="740" y="417" font-size="28" text-anchor="middle" style="fill:#bc7c20" font-weight="bold">G = 10</text>
+<rect x="1060" y="330" width="300" height="110" rx="12" fill="#fff0ce" stroke="#adcac1" stroke-width="2"/>
+<text x="1210" y="378" font-size="28" text-anchor="middle" style="fill:#16796f" font-weight="bold">N = 5</text>
+<text x="1210" y="417" font-size="28" text-anchor="middle" style="fill:#bc7c20" font-weight="bold">G = 10</text>
+<text x="555" y="397" font-size="34" text-anchor="middle">+</text>
+<line x1="915" y1="385" x2="1043" y2="385" stroke="#163d39" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="370" y="465" font-size="22" text-anchor="middle">空组也贡献一对零</text>
+<rect x="220" y="515" width="1140" height="86" rx="12" fill="#fff0ce" stroke="#adcac1" stroke-width="2"/>
+<text x="790" y="550" font-size="27" text-anchor="middle">跨 rank 求和：N = 3 + 5 = 8，G = 5 + 10 = 15</text>
+<text x="790" y="585" font-size="29" text-anchor="middle" font-weight="bold">全局平均梯度：G / N = 15 / 8 = 1.875</text>
+<path d="M1385 235 L1420 235 L1420 480 L1280 480 L1280 505" fill="none" stroke="#163d39" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="1385" y1="385" x2="1420" y2="385" stroke="#163d39" stroke-width="2.5"/>
+<text x="50" y="655" font-size="25" text-anchor="start" style="fill:#8a4b34">错误路径：先算各 rank 均值再等权平均，得到 (5/3 + 10/5) / 2 ≈ 1.8333。</text>
+<text x="50" y="690" font-size="23" text-anchor="start">原因：两份副本拥有 3 票与 5 票，目标要求每个监督位置等权，而不是每个 rank 等权。</text>
+</svg>

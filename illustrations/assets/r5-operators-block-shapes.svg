@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 760" role="img" aria-labelledby="title desc">
+  <title id="title">一个 pre-norm 解码器块的两个残差分支与形状</title>
+  <desc id="desc">输入 x_l 是 B×S×H。第一分支先归一化，再投影为 Q、K、V，经过 RoPE 和因果注意力、输出投影回 B×S×H，与原输入相加为 x'。第二分支先归一化，再以 gate/up 投影到 B×S×F，经过 SiLU 和逐元素乘法、down 投影回 B×S×H，与 x' 相加得到 x_(l+1)。</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 10 5 0 10 Z" fill="#4e8278"/></marker></defs>
+  <rect width="1500" height="760" rx="20" fill="#f6f8fc"/>
+  <text x="42" y="52" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#193e3a">再看一个块：Attention 分支与前馈分支各保留 [B, S, H] 的外形</text>
+  <text x="42" y="88" font-family="Arial, sans-serif" font-size="22" fill="#405b58">pre-norm 表示每条分支在计算前先归一化；残差加法把该分支的输入与输出相加。</text>
+  <rect x="38" y="120" width="1424" height="251" rx="18" fill="#edf5f3" stroke="#b4cec7" stroke-width="2"/>
+  <text x="62" y="162" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#22665b">① Attention：一个位置按 Q/K 匹配历史位置，再按权重读取 V</text>
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <rect x="62" y="204" width="150" height="112" rx="12" fill="#e3ebf3" stroke="#8da6bd" stroke-width="2"/>
+    <text x="137" y="247" font-size="25" font-weight="700" fill="#19324f">输入 xₗ</text><text x="137" y="283" font-size="20" fill="#19324f">[B, S, H]</text>
+    <rect x="247" y="204" width="160" height="112" rx="12" fill="#d8eee7" stroke="#72a99c" stroke-width="2"/>
+    <text x="327" y="247" font-size="25" font-weight="700" fill="#174d45">RMSNorm</text><text x="327" y="283" font-size="20" fill="#174d45">[B, S, H]</text>
+    <rect x="442" y="185" width="263" height="150" rx="12" fill="#e4f2ed" stroke="#72a99c" stroke-width="2"/>
+    <text x="573" y="222" font-size="24" font-weight="700" fill="#174d45">Q / K / V 投影</text>
+    <text x="573" y="253" font-size="19" fill="#174d45">Q: [B,S,hq,d]</text>
+    <text x="573" y="281" font-size="19" fill="#174d45">K: [B,S,hkv,d]</text>
+    <text x="573" y="309" font-size="19" fill="#174d45">V: [B,S,hkv,dv]</text>
+    <rect x="741" y="204" width="211" height="112" rx="12" fill="#d8eee7" stroke="#72a99c" stroke-width="2"/>
+    <text x="846" y="245" font-size="23" font-weight="700" fill="#174d45">RoPE + Attention</text><text x="846" y="283" font-size="19" fill="#174d45">[B,S,hq,dv]</text>
+    <rect x="970" y="204" width="178" height="112" rx="12" fill="#d8eee7" stroke="#72a99c" stroke-width="2"/>
+    <text x="1059" y="232" font-size="21" font-weight="700" fill="#174d45">拼头 + W_O</text>
+    <text x="1059" y="262" font-size="17" fill="#174d45">输入 [B,S,hq·dv]</text>
+    <text x="1059" y="291" font-size="18" fill="#174d45">输出 [B,S,H]</text>
+    <rect x="1182" y="204" width="240" height="112" rx="12" fill="#fff0db" stroke="#d5a253" stroke-width="2"/>
+    <text x="1302" y="246" font-size="24" font-weight="700" fill="#734714">加原输入 xₗ</text><text x="1302" y="283" font-size="20" fill="#734714">x′: [B, S, H]</text>
+  </g>
+  <g fill="none" stroke="#4e8278" stroke-width="4" marker-end="url(#arrow)"><path d="M218 260 H235"/><path d="M413 260 H430"/><path d="M711 260 H729"/><path d="M958 260 H966"/><path d="M1153 260 H1170"/></g>
+  <path d="M137 320 V350 H1230 V323" fill="none" stroke="#4e8278" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#arrow)"/>
+  <text x="610" y="344" font-family="Arial, sans-serif" font-size="17" fill="#405b58">残差旁路：xₗ [B,S,H]</text>
+  <rect x="38" y="408" width="1424" height="251" rx="18" fill="#f4f0e6" stroke="#d9c8a1" stroke-width="2"/>
+  <text x="62" y="450" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#806229">② 前馈网络：每个位置独立扩宽、门控，再收回隐藏宽度</text>
+  <g font-family="Arial, sans-serif" text-anchor="middle">
+    <rect x="62" y="492" width="150" height="112" rx="12" fill="#e3ebf3" stroke="#8da6bd" stroke-width="2"/>
+    <text x="137" y="535" font-size="25" font-weight="700" fill="#19324f">输入 x′</text><text x="137" y="571" font-size="20" fill="#19324f">[B, S, H]</text>
+    <rect x="247" y="492" width="160" height="112" rx="12" fill="#f5eacb" stroke="#cbb77c" stroke-width="2"/>
+    <text x="327" y="535" font-size="25" font-weight="700" fill="#6f5620">RMSNorm</text><text x="327" y="571" font-size="20" fill="#6f5620">[B, S, H]</text>
+    <rect x="442" y="492" width="263" height="112" rx="12" fill="#f5eacb" stroke="#cbb77c" stroke-width="2"/>
+    <text x="573" y="535" font-size="25" font-weight="700" fill="#6f5620">gate / up 投影</text><text x="573" y="571" font-size="20" fill="#6f5620">各 [B, S, F]</text>
+    <rect x="741" y="492" width="211" height="112" rx="12" fill="#f5eacb" stroke="#cbb77c" stroke-width="2"/>
+    <text x="846" y="535" font-size="23" font-weight="700" fill="#6f5620">SiLU(g) × up</text><text x="846" y="571" font-size="20" fill="#6f5620">[B, S, F]</text>
+    <rect x="987" y="492" width="160" height="112" rx="12" fill="#f5eacb" stroke="#cbb77c" stroke-width="2"/>
+    <text x="1067" y="535" font-size="25" font-weight="700" fill="#6f5620">down 投影</text><text x="1067" y="571" font-size="20" fill="#6f5620">[B, S, H]</text>
+    <rect x="1182" y="492" width="240" height="112" rx="12" fill="#fff0db" stroke="#d5a253" stroke-width="2"/>
+    <text x="1302" y="534" font-size="24" font-weight="700" fill="#734714">加分支输入 x′</text><text x="1302" y="571" font-size="20" fill="#734714">xₗ₊₁: [B, S, H]</text>
+  </g>
+  <g fill="none" stroke="#9c874e" stroke-width="4" marker-end="url(#arrow)"><path d="M218 548 H235"/><path d="M413 548 H430"/><path d="M711 548 H729"/><path d="M958 548 H975"/><path d="M1153 548 H1170"/></g>
+  <path d="M137 608 V638 H1230 V611" fill="none" stroke="#9c874e" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#arrow)"/>
+  <text x="610" y="632" font-family="Arial, sans-serif" font-size="17" fill="#725e38">残差旁路：x′ [B,S,H]</text>
+  <path d="M1302 323 V388 H137 V480" fill="none" stroke="#9caebb" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#arrow)"/>
+  <text x="45" y="712" font-family="Arial, sans-serif" font-size="21" fill="#405b58">hq：查询头数；hkv：键值头数；d：Q/K 每头宽度；dv：V 每头宽度；F：前馈中间宽度。</text>
+</svg>

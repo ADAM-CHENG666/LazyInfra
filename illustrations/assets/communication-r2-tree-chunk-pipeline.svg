@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="660" viewBox="0 0 1500 660" role="img" aria-label="树广播分块：两跳两块的流水依赖"><title>树广播分块：两跳两块的流水依赖</title><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse"><path d="M0,0 L9,4.5 L0,9 Z" fill="#127863"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
+<text x="40" y="48" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="bold" fill="#163c42" text-anchor="start">分块怎样让相邻树边同时工作</text>
+<text x="40" y="88" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="normal" fill="#4d6369" text-anchor="start">只看广播阶段的一条两跳路径；每块过一跳用 1 ms，两条边可独立并发，中继可同时接收和发送。</text>
+<rect x="70" y="115" width="300" height="65" rx="12" fill="#d6eee8" stroke="#b4c9ca" stroke-width="2"/>
+<text x="220" y="157" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="27" font-weight="bold" fill="#163c42" text-anchor="middle">根</text>
+<rect x="590" y="115" width="300" height="65" rx="12" fill="#d6eee8" stroke="#b4c9ca" stroke-width="2"/>
+<text x="740" y="157" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="27" font-weight="bold" fill="#163c42" text-anchor="middle">中继</text>
+<rect x="1110" y="115" width="300" height="65" rx="12" fill="#d6eee8" stroke="#b4c9ca" stroke-width="2"/>
+<text x="1260" y="157" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="27" font-weight="bold" fill="#163c42" text-anchor="middle">叶</text>
+<line x1="385" y1="148" x2="570" y2="148" stroke="#127863" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="905" y1="148" x2="1090" y2="148" stroke="#127863" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="475" y="134" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="normal" fill="#163c42" text-anchor="middle">边 A</text>
+<text x="995" y="134" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="normal" fill="#163c42" text-anchor="middle">边 B</text>
+<line x1="280" y1="240" x2="280" y2="475" stroke="#127863" stroke-width="3" stroke-dasharray="7 6"/>
+<text x="280" y="218" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="normal" fill="#163c42" text-anchor="middle">0 ms</text>
+<line x1="630" y1="240" x2="630" y2="475" stroke="#127863" stroke-width="3" stroke-dasharray="7 6"/>
+<text x="630" y="218" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="normal" fill="#163c42" text-anchor="middle">1 ms</text>
+<line x1="980" y1="240" x2="980" y2="475" stroke="#127863" stroke-width="3" stroke-dasharray="7 6"/>
+<text x="980" y="218" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="normal" fill="#163c42" text-anchor="middle">2 ms</text>
+<line x1="1330" y1="240" x2="1330" y2="475" stroke="#127863" stroke-width="3" stroke-dasharray="7 6"/>
+<text x="1330" y="218" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="normal" fill="#163c42" text-anchor="middle">3 ms</text>
+<text x="40" y="310" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="normal" fill="#163c42" text-anchor="start">边 A：根 → 中继</text>
+<text x="40" y="430" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="normal" fill="#163c42" text-anchor="start">边 B：中继 → 叶</text>
+<rect x="285" y="275" width="340" height="64" rx="8" fill="#d6eee8" stroke="#b4c9ca" stroke-width="2"/>
+<text x="455.0" y="317" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="bold" fill="#163c42" text-anchor="middle">块 0</text>
+<rect x="635" y="275" width="340" height="64" rx="8" fill="#fff0c9" stroke="#b4c9ca" stroke-width="2"/>
+<text x="805.0" y="317" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="bold" fill="#163c42" text-anchor="middle">块 1</text>
+<rect x="635" y="395" width="340" height="64" rx="8" fill="#d6eee8" stroke="#b4c9ca" stroke-width="2"/>
+<text x="805.0" y="437" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="bold" fill="#163c42" text-anchor="middle">块 0</text>
+<rect x="985" y="395" width="340" height="64" rx="8" fill="#fff0c9" stroke="#b4c9ca" stroke-width="2"/>
+<text x="1155.0" y="437" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="bold" fill="#163c42" text-anchor="middle">块 1</text>
+<line x1="630" y1="339" x2="630" y2="390" stroke="#127863" stroke-width="3" marker-end="url(#arrow)"/>
+<line x1="980" y1="339" x2="980" y2="390" stroke="#127863" stroke-width="3" marker-end="url(#arrow)"/>
+<text x="40" y="522" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="normal" fill="#163c42" text-anchor="start">1–2 ms：边 A 送块 1，同时边 B 送已收到的块 0；同一条边没有两块重叠。</text>
+<text x="40" y="563" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="normal" fill="#163c42" text-anchor="start">首块到叶需要 2 ms，下一块在 3 ms 到达。若等两块全到中继才转发，末块要到 4 ms。</text>
+<text x="40" y="614" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="normal" fill="#4d6369" text-anchor="start">时间为教学假设，未计启动、归约或争用；这不是整次 Tree AllReduce 的总时长。</text>
+</svg>

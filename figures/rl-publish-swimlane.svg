@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 660" role="img" aria-labelledby="t d"><title id="t">两轮同步 RL 采样、评分和权重发布</title><desc id="d">按从上到下的时间顺序，生成端用 v0 采样，评分反馈给训练端，发布 v1 后再采样。第二次更新后发布 v2。</desc><style>text{font-family:system-ui,sans-serif;fill:#173d35;text-anchor:middle}</style><defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#266859"/></marker></defs><rect width="760" height="660" fill="#f7faf6"/>
+<text x="380" y="36" font-size="22" font-weight="650">同步采样与权重发布 · 时间向下</text>
+<rect x="45" y="55" width="210" height="42" rx="6" fill="#dbeedc" stroke="#9bb4a9"/>
+<text x="150" y="82" font-size="17" font-weight="650">Rollout · 生成</text>
+<path d="M150 98V610" stroke="#a3b8ac" stroke-dasharray="5 5"/>
+<rect x="275" y="55" width="210" height="42" rx="6" fill="#dbeedc" stroke="#9bb4a9"/>
+<text x="380" y="82" font-size="17" font-weight="650">RM / Verifier · 评分</text>
+<path d="M380 98V610" stroke="#a3b8ac" stroke-dasharray="5 5"/>
+<rect x="505" y="55" width="210" height="42" rx="6" fill="#dbeedc" stroke="#9bb4a9"/>
+<text x="610" y="82" font-size="17" font-weight="650">Actor · 训练</text>
+<path d="M610 98V610" stroke="#a3b8ac" stroke-dasharray="5 5"/>
+<rect x="51" y="118" width="198" height="54" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="150" y="140" font-size="16" font-weight="650">以 v0 采样</text>
+<text x="150" y="161" font-size="14" font-weight="400">记录动作与行为概率</text>
+<path d="M249 144 H266 V190 H279" fill="none" stroke="#266859" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="281" y="164" width="198" height="54" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="380" y="186" font-size="16" font-weight="650">核对提交与任务</text>
+<text x="380" y="207" font-size="14" font-weight="400">返回样本的奖励</text>
+<path d="M479 190 H497 V235 H509" fill="none" stroke="#266859" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="511" y="209" width="198" height="54" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="610" y="231" font-size="16" font-weight="650">更新 v0 → v1</text>
+<text x="610" y="252" font-size="14" font-weight="400">训练端固定动作重评分</text>
+<path d="M610 263 V292 H150 V313" fill="none" stroke="#266859" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="380" y="284" font-size="15" font-weight="400">发布 v1 · 分片齐全并确认服务就绪</text>
+<rect x="51" y="316" width="198" height="54" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="150" y="338" font-size="16" font-weight="650">以 v1 再采样</text>
+<text x="150" y="359" font-size="14" font-weight="400">新请求记录实际承载版本</text>
+<path d="M249 343 H266 V391 H279" fill="none" stroke="#266859" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="281" y="365" width="198" height="54" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="380" y="387" font-size="16" font-weight="650">第二轮评分</text>
+<text x="380" y="408" font-size="14" font-weight="400">绑定本轮真实轨迹</text>
+<path d="M479 392 H497 V440 H509" fill="none" stroke="#266859" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="511" y="414" width="198" height="54" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="610" y="436" font-size="16" font-weight="650">更新 v1 → v2</text>
+<text x="610" y="457" font-size="14" font-weight="400">训练器提交下一版参数</text>
+<path d="M610 469 V500 H150 V522" fill="none" stroke="#266859" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="380" y="491" font-size="15" font-weight="400">发布 v2 · 接收副本确认版本</text>
+<rect x="51" y="524" width="198" height="54" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="150" y="546" font-size="16" font-weight="650">v2 服务就绪</text>
+<text x="150" y="567" font-size="14" font-weight="400">可重放固定请求验收</text>
+<text x="380" y="612" font-size="17" font-weight="650">固定同一前缀和动作可检验新权重是否生效。</text>
+<text x="380" y="638" font-size="15" font-weight="400">旧样本中的行为概率始终对应它生成时的权重版本。</text>
+</svg>

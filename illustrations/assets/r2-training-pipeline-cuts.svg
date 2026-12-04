@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="940" viewBox="0 0 1500 940" role="img"><title>流水线切口：同样四个微批，完成时间由较慢段决定</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8" fill="#193248"/></marker></defs>
+<rect width="1500" height="100%" fill="white"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#193248">
+<text x="44" y="48" font-size="30" text-anchor="start" font-weight="bold" fill="#193248">流水线切口：同样四个微批，完成时间由较慢段决定</text>
+<text x="44" y="90" font-size="23" text-anchor="start" font-weight="normal" fill="#193248">仅前向、无通信开销，允许缓存已产出的激活；每段按微批顺序连续执行。白色区为空闲。</text>
+<rect x="30" y="120" width="1440" height="232" rx="8" fill="#f8fafc" stroke="#8598a7" stroke-width="1.5"/>
+<text x="50" y="155" font-size="25" text-anchor="start" font-weight="bold" fill="#193248">切在第 4 层后：首段 4 ms，末段 10 ms；四批结束于 44 ms</text>
+<line x1="205" y1="184" x2="205" y2="310" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="205" y="336" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">0</text>
+<line x1="330" y1="184" x2="330" y2="310" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="330" y="336" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">5</text>
+<line x1="455" y1="184" x2="455" y2="310" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="455" y="336" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">10</text>
+<line x1="580" y1="184" x2="580" y2="310" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="580" y="336" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">15</text>
+<line x1="705" y1="184" x2="705" y2="310" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="705" y="336" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">20</text>
+<line x1="830" y1="184" x2="830" y2="310" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="830" y="336" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">25</text>
+<line x1="955" y1="184" x2="955" y2="310" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="955" y="336" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">30</text>
+<line x1="1080" y1="184" x2="1080" y2="310" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="1080" y="336" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">35</text>
+<line x1="1205" y1="184" x2="1205" y2="310" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="1205" y="336" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">40</text>
+<line x1="1330" y1="184" x2="1330" y2="310" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="1330" y="336" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">45</text>
+<text x="1404" y="336" font-size="21" text-anchor="start" font-weight="normal" fill="#193248">ms</text>
+<rect x="205" y="193" width="100" height="50" rx="8" fill="#c4ded7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="255.0" y="225.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m0</text>
+<rect x="305" y="258" width="250" height="50" rx="8" fill="#c4ded7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="430.0" y="290.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m0</text>
+<line x1="305" y1="243" x2="305" y2="258" stroke="#718693" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<rect x="305" y="193" width="100" height="50" rx="8" fill="#d9e8bd" stroke="#8598a7" stroke-width="1.5"/>
+<text x="355.0" y="225.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m1</text>
+<rect x="555" y="258" width="250" height="50" rx="8" fill="#d9e8bd" stroke="#8598a7" stroke-width="1.5"/>
+<text x="680.0" y="290.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m1</text>
+<line x1="405" y1="243" x2="555" y2="258" stroke="#718693" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<rect x="405" y="193" width="100" height="50" rx="8" fill="#f6d9b9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="455.0" y="225.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m2</text>
+<rect x="805" y="258" width="250" height="50" rx="8" fill="#f6d9b9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="930.0" y="290.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m2</text>
+<line x1="505" y1="243" x2="805" y2="258" stroke="#718693" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<rect x="505" y="193" width="100" height="50" rx="8" fill="#d4e1f5" stroke="#8598a7" stroke-width="1.5"/>
+<text x="555.0" y="225.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m3</text>
+<rect x="1055" y="258" width="250" height="50" rx="8" fill="#d4e1f5" stroke="#8598a7" stroke-width="1.5"/>
+<text x="1180.0" y="290.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m3</text>
+<line x1="605" y1="243" x2="1055" y2="258" stroke="#718693" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<text x="52" y="225" font-size="21" text-anchor="start" font-weight="normal" fill="#193248">首段 / 卡0</text>
+<text x="52" y="290" font-size="21" text-anchor="start" font-weight="normal" fill="#193248">末段 / 卡1</text>
+<line x1="1305" y1="185" x2="1305" y2="312" stroke="#a83240" stroke-width="2"/>
+<rect x="30" y="372" width="1440" height="232" rx="8" fill="#f8fafc" stroke="#8598a7" stroke-width="1.5"/>
+<text x="50" y="407" font-size="25" text-anchor="start" font-weight="bold" fill="#193248">切在第 5 层后：首段 5 ms，末段 9 ms；四批结束于 41 ms</text>
+<line x1="205" y1="436" x2="205" y2="562" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="205" y="588" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">0</text>
+<line x1="330" y1="436" x2="330" y2="562" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="330" y="588" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">5</text>
+<line x1="455" y1="436" x2="455" y2="562" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="455" y="588" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">10</text>
+<line x1="580" y1="436" x2="580" y2="562" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="580" y="588" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">15</text>
+<line x1="705" y1="436" x2="705" y2="562" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="705" y="588" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">20</text>
+<line x1="830" y1="436" x2="830" y2="562" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="830" y="588" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">25</text>
+<line x1="955" y1="436" x2="955" y2="562" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="955" y="588" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">30</text>
+<line x1="1080" y1="436" x2="1080" y2="562" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="1080" y="588" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">35</text>
+<line x1="1205" y1="436" x2="1205" y2="562" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="1205" y="588" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">40</text>
+<line x1="1330" y1="436" x2="1330" y2="562" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="1330" y="588" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">45</text>
+<text x="1404" y="588" font-size="21" text-anchor="start" font-weight="normal" fill="#193248">ms</text>
+<rect x="205" y="445" width="125" height="50" rx="8" fill="#c4ded7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="267.5" y="477.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m0</text>
+<rect x="330" y="510" width="225" height="50" rx="8" fill="#c4ded7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="442.5" y="542.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m0</text>
+<line x1="330" y1="495" x2="330" y2="510" stroke="#718693" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<rect x="330" y="445" width="125" height="50" rx="8" fill="#d9e8bd" stroke="#8598a7" stroke-width="1.5"/>
+<text x="392.5" y="477.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m1</text>
+<rect x="555" y="510" width="225" height="50" rx="8" fill="#d9e8bd" stroke="#8598a7" stroke-width="1.5"/>
+<text x="667.5" y="542.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m1</text>
+<line x1="455" y1="495" x2="555" y2="510" stroke="#718693" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<rect x="455" y="445" width="125" height="50" rx="8" fill="#f6d9b9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="517.5" y="477.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m2</text>
+<rect x="780" y="510" width="225" height="50" rx="8" fill="#f6d9b9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="892.5" y="542.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m2</text>
+<line x1="580" y1="495" x2="780" y2="510" stroke="#718693" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<rect x="580" y="445" width="125" height="50" rx="8" fill="#d4e1f5" stroke="#8598a7" stroke-width="1.5"/>
+<text x="642.5" y="477.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m3</text>
+<rect x="1005" y="510" width="225" height="50" rx="8" fill="#d4e1f5" stroke="#8598a7" stroke-width="1.5"/>
+<text x="1117.5" y="542.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m3</text>
+<line x1="705" y1="495" x2="1005" y2="510" stroke="#718693" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<text x="52" y="477" font-size="21" text-anchor="start" font-weight="normal" fill="#193248">首段 / 卡0</text>
+<text x="52" y="542" font-size="21" text-anchor="start" font-weight="normal" fill="#193248">末段 / 卡1</text>
+<line x1="1230" y1="437" x2="1230" y2="564" stroke="#a83240" stroke-width="2"/>
+<rect x="30" y="624" width="1440" height="232" rx="8" fill="#f8fafc" stroke="#8598a7" stroke-width="1.5"/>
+<text x="50" y="659" font-size="25" text-anchor="start" font-weight="bold" fill="#193248">切在第 6 层后：首段 6 ms，末段 8 ms；四批结束于 38 ms</text>
+<line x1="205" y1="688" x2="205" y2="814" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="205" y="840" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">0</text>
+<line x1="330" y1="688" x2="330" y2="814" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="330" y="840" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">5</text>
+<line x1="455" y1="688" x2="455" y2="814" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="455" y="840" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">10</text>
+<line x1="580" y1="688" x2="580" y2="814" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="580" y="840" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">15</text>
+<line x1="705" y1="688" x2="705" y2="814" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="705" y="840" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">20</text>
+<line x1="830" y1="688" x2="830" y2="814" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="830" y="840" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">25</text>
+<line x1="955" y1="688" x2="955" y2="814" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="955" y="840" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">30</text>
+<line x1="1080" y1="688" x2="1080" y2="814" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="1080" y="840" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">35</text>
+<line x1="1205" y1="688" x2="1205" y2="814" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="1205" y="840" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">40</text>
+<line x1="1330" y1="688" x2="1330" y2="814" stroke="#b4bec6" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="1330" y="840" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">45</text>
+<text x="1404" y="840" font-size="21" text-anchor="start" font-weight="normal" fill="#193248">ms</text>
+<rect x="205" y="697" width="150" height="50" rx="8" fill="#c4ded7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="280.0" y="729.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m0</text>
+<rect x="355" y="762" width="200" height="50" rx="8" fill="#c4ded7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="455.0" y="794.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m0</text>
+<line x1="355" y1="747" x2="355" y2="762" stroke="#718693" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<rect x="355" y="697" width="150" height="50" rx="8" fill="#d9e8bd" stroke="#8598a7" stroke-width="1.5"/>
+<text x="430.0" y="729.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m1</text>
+<rect x="555" y="762" width="200" height="50" rx="8" fill="#d9e8bd" stroke="#8598a7" stroke-width="1.5"/>
+<text x="655.0" y="794.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m1</text>
+<line x1="505" y1="747" x2="555" y2="762" stroke="#718693" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<rect x="505" y="697" width="150" height="50" rx="8" fill="#f6d9b9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="580.0" y="729.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m2</text>
+<rect x="755" y="762" width="200" height="50" rx="8" fill="#f6d9b9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="855.0" y="794.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m2</text>
+<line x1="655" y1="747" x2="755" y2="762" stroke="#718693" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<rect x="655" y="697" width="150" height="50" rx="8" fill="#d4e1f5" stroke="#8598a7" stroke-width="1.5"/>
+<text x="730.0" y="729.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m3</text>
+<rect x="955" y="762" width="200" height="50" rx="8" fill="#d4e1f5" stroke="#8598a7" stroke-width="1.5"/>
+<text x="1055.0" y="794.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">m3</text>
+<line x1="805" y1="747" x2="955" y2="762" stroke="#718693" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="5 5"/>
+<text x="52" y="729" font-size="21" text-anchor="start" font-weight="normal" fill="#193248">首段 / 卡0</text>
+<text x="52" y="794" font-size="21" text-anchor="start" font-weight="normal" fill="#193248">末段 / 卡1</text>
+<line x1="1155" y1="689" x2="1155" y2="816" stroke="#a83240" stroke-width="2"/>
+<text x="44" y="916" font-size="23" text-anchor="start" font-weight="normal" fill="#193248">每批的末段必须等同批首段完成，且末段不能同时执行两批；总时长 = a + b + 3 × max(a,b)。</text>
+</g></svg>

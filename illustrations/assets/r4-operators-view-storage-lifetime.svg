@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 370" role="img" aria-labelledby="title desc">
+  <title id="title">保存视图与复制小块对底层存储寿命的影响</title>
+  <desc id="desc">左侧：保存的四千字节视图仍指向八兆字节底层分配，直到最后引用释放，整块都必须存活。右侧：复制四千字节到独立分配后，原八兆字节分配在没有其他引用时可以释放；复制瞬间两块存储会同时存在。</desc>
+  <rect width="1000" height="370" rx="20" fill="#f6f8fc"/>
+  <text x="44" y="44" font-size="25" font-weight="700" fill="#19324f">一个小 view 为什么可能留住整块显存</text>
+  <line x1="500" y1="68" x2="500" y2="310" stroke="#c9d5e4" stroke-width="2"/>
+  <text x="54" y="91" font-size="19" font-weight="700" fill="#945123">方案 A：保存 view 引用</text>
+  <text x="538" y="91" font-size="19" font-weight="700" fill="#207267">方案 B：复制所需小块</text>
+  <rect x="54" y="116" width="405" height="70" rx="10" fill="#e9eff7" stroke="#7796b8" stroke-width="2"/>
+  <text x="74" y="146" font-size="18" fill="#19324f">原底层分配：8 MiB</text>
+  <rect x="362" y="123" width="88" height="55" rx="7" fill="#f4ae5d" stroke="#9d5c13" stroke-width="2"/>
+  <text x="372" y="156" font-size="15" font-weight="700" fill="#4b2a0a">4 KiB</text>
+  <path d="M404 188 V217 H260 V230" fill="none" stroke="#ad6a25" stroke-width="3" marker-end="url(#orangeArrow)"/>
+  <rect x="80" y="231" width="357" height="57" rx="10" fill="#fff0df" stroke="#d99d57"/>
+  <text x="100" y="255" font-size="17" fill="#64380d">反向保存的 view 仍引用原分配</text>
+  <text x="100" y="276" font-size="16" fill="#64380d">最后引用消失前，8 MiB 仍存活</text>
+  <rect x="538" y="116" width="405" height="70" rx="10" fill="#e9eff7" stroke="#7796b8" stroke-width="2"/>
+  <text x="558" y="146" font-size="18" fill="#19324f">原底层分配：8 MiB</text>
+  <rect x="847" y="123" width="88" height="55" rx="7" fill="#f4ae5d" stroke="#9d5c13" stroke-width="2"/>
+  <text x="857" y="156" font-size="15" font-weight="700" fill="#4b2a0a">4 KiB</text>
+  <path d="M888 188 V216 H747 V230" fill="none" stroke="#27877a" stroke-width="3" marker-end="url(#greenArrow)"/>
+  <rect x="562" y="231" width="357" height="57" rx="10" fill="#ddf4ef" stroke="#66b4a7"/>
+  <text x="582" y="255" font-size="17" fill="#125f55">反向保存独立的 4 KiB 副本</text>
+  <text x="582" y="276" font-size="16" fill="#125f55">原分配无其他引用时才可释放</text>
+  <text x="54" y="337" font-size="17" fill="#40566d">复制时两块分配会短暂共存；是否降低整步峰值，要看峰值发生的时间。</text>
+  <defs>
+    <marker id="orangeArrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#ad6a25"/></marker>
+    <marker id="greenArrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="#27877a"/></marker>
+  </defs>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#177c75"/></marker></defs>
+<rect width="1200" height="700" fill="#f7faf8"/>
+<text x="40" y="54" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" text-anchor="start" fill="#183d3b">工具验收：每一层证据回答不同的问题</text>
+<text x="40" y="99" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#183d3b">用同一逻辑操作 ID 关联请求、回执与产物；谁负责业务验收，由执行协议约定。</text>
+<rect x="40" y="165" width="250" height="270" rx="8" fill="#ffffff" stroke="#c6d9d2"/>
+<rect x="40" y="165" width="250" height="65" rx="8" fill="#d7e8e2" stroke="#c6d9d2"/>
+<text x="165" y="207" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="27" font-weight="600" text-anchor="middle" fill="#183d3b">① 调用请求</text>
+<text x="165" y="282" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#183d3b">调用 ID 与操作 ID</text>
+<text x="165" y="332" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#183d3b">输入版本、参数</text>
+<text x="165" y="382" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#183d3b">证明动作已被提出</text>
+<line x1="292" y1="310" x2="327" y2="310" stroke="#177c75" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="330" y="165" width="250" height="270" rx="8" fill="#ffffff" stroke="#c6d9d2"/>
+<rect x="330" y="165" width="250" height="65" rx="8" fill="#d7e8e2" stroke="#c6d9d2"/>
+<text x="455" y="207" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="27" font-weight="600" text-anchor="middle" fill="#183d3b">② 执行回执</text>
+<text x="455" y="282" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#183d3b">关联原操作与尝试</text>
+<text x="455" y="332" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#183d3b">受理、完成或失败</text>
+<text x="455" y="382" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#183d3b">证明哪一步已执行</text>
+<line x1="582" y1="310" x2="617" y2="310" stroke="#177c75" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="620" y="165" width="250" height="270" rx="8" fill="#ffffff" stroke="#c6d9d2"/>
+<rect x="620" y="165" width="250" height="65" rx="8" fill="#d7e8e2" stroke="#c6d9d2"/>
+<text x="745" y="207" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="27" font-weight="600" text-anchor="middle" fill="#183d3b">③ 可读产物</text>
+<text x="745" y="282" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#183d3b">实际文件及其哈希</text>
+<text x="745" y="332" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#183d3b">版本与完整预览</text>
+<text x="745" y="382" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#183d3b">证明产物可被读取</text>
+<line x1="872" y1="310" x2="907" y2="310" stroke="#177c75" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="910" y="165" width="250" height="270" rx="8" fill="#ffffff" stroke="#c6d9d2"/>
+<rect x="910" y="165" width="250" height="65" rx="8" fill="#d7e8e2" stroke="#c6d9d2"/>
+<text x="1035" y="207" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="27" font-weight="600" text-anchor="middle" fill="#183d3b">④ 业务验收</text>
+<text x="1035" y="282" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#183d3b">对照步骤要求</text>
+<text x="1035" y="332" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#183d3b">页数、内容、可读性</text>
+<text x="1035" y="382" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="middle" fill="#183d3b">记录通过或具体差异</text>
+<rect x="40" y="482" width="1120" height="160" rx="8" fill="#fff3d4" stroke="#c6d9d2"/>
+<text x="63" y="522" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="600" text-anchor="start" fill="#183d3b">本章历史例子：已经发布了 13 页完整预览，任务要求 12 页。</text>
+<text x="63" y="568" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="400" text-anchor="start" fill="#183d3b">文件可读、发布有回执，仍然不能通过页数要求；需要修复后重新验收。</text>
+<text x="63" y="611" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#183d3b">这里只重述历史故障，用于说明证据层次；本轮没有重跑工作流。</text>
+</svg>

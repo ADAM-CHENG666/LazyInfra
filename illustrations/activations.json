@@ -1,0 +1,28 @@
+[
+  {
+    "section": "2.1",
+    "heading": "GELU",
+    "file": "operator-pytorch-gelu.png",
+    "caption": "GELU 的横轴是输入，纵轴是激活值。看零点左侧，负输入仍能产生小幅负输出；靠近零点时是平滑过渡。手算精确版本的反向时还要考虑高斯累积分布函数的导数。",
+    "source": "https://github.com/pytorch/docs/blob/be5d7fea37b49394264b7a358ebc403fd22bd3ba/main/_images/GELU.png",
+    "author": "PyTorch 文档贡献者",
+    "license": "PyTorch BSD 许可",
+    "license_url": "https://github.com/pytorch/pytorch/blob/main/LICENSE",
+    "method": "source",
+    "anchor_text": "乘子在零点为 0.5，正向远端趋近 1，负输入仍可留下小幅负输出。",
+    "anchor_id": "fig-2-1-11"
+  },
+  {
+    "section": "2.1",
+    "heading": "前馈支路：SwiGLU",
+    "file": "operator-pytorch-silu.png",
+    "caption": "SwiGLU 的门分支先做 SiLU。沿横轴从左往右读，门将幅度很大的负输入压向零，大的正输入近似原值。另一条线性分支与这个结果逐元素相乘，得到 SwiGLU 中间态。",
+    "source": "https://github.com/pytorch/docs/blob/be5d7fea37b49394264b7a358ebc403fd22bd3ba/main/_images/SiLU.png",
+    "author": "PyTorch 文档贡献者",
+    "license": "PyTorch BSD 许可",
+    "license_url": "https://github.com/pytorch/pytorch/blob/main/LICENSE",
+    "method": "source",
+    "anchor_text": "SiLU 是 SwiGLU 门分支里的标量函数",
+    "anchor_id": "fig-2-1-6"
+  }
+]

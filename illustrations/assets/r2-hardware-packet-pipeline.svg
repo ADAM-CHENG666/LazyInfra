@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="680" viewBox="0 0 1400 680" role="img" aria-labelledby="title desc">
+<title id="title">64 MiB 分成八块：带宽下界与分块完成时间不同</title><desc id="desc">每块8MiB，三段速率15.75、50、15.75GB/s。按存储转发的三段独立流水模型，最后一块于4.961ms到达。</desc>
+<defs><marker id="green" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#087c72"/></marker><marker id="amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#b27816"/></marker></defs>
+<rect width="1400" height="680" fill="#f8fbf8"/>
+<g font-family="PingFang SC,Noto Sans CJK SC,Arial,sans-serif" fill="#173e37">
+<text x="36" y="50" font-size="31" fill="#173e37" text-anchor="start" font-weight="bold">64 MiB 分成八块：带宽下界与分块完成时间不同</text>
+<text x="36" y="91" font-size="21" fill="#173e37" text-anchor="start" font-weight="normal">教学模型：三段独立并行；每块完整通过前一段后才能进入下一段；不计传播与提交开销。</text>
+<path d="M285 145L285 465" fill="none" stroke="#d4e0d9" stroke-width="1"/>
+<text x="285" y="498" font-size="20" fill="#173e37" text-anchor="middle" font-weight="normal">0</text>
+<path d="M480 145L480 465" fill="none" stroke="#d4e0d9" stroke-width="1"/>
+<text x="480" y="498" font-size="20" fill="#173e37" text-anchor="middle" font-weight="normal">1</text>
+<path d="M675 145L675 465" fill="none" stroke="#d4e0d9" stroke-width="1"/>
+<text x="675" y="498" font-size="20" fill="#173e37" text-anchor="middle" font-weight="normal">2</text>
+<path d="M870 145L870 465" fill="none" stroke="#d4e0d9" stroke-width="1"/>
+<text x="870" y="498" font-size="20" fill="#173e37" text-anchor="middle" font-weight="normal">3</text>
+<path d="M1065 145L1065 465" fill="none" stroke="#d4e0d9" stroke-width="1"/>
+<text x="1065" y="498" font-size="20" fill="#173e37" text-anchor="middle" font-weight="normal">4</text>
+<path d="M1260 145L1260 465" fill="none" stroke="#d4e0d9" stroke-width="1"/>
+<text x="1260" y="498" font-size="20" fill="#173e37" text-anchor="middle" font-weight="normal">5</text>
+<text x="36" y="200" font-size="21" fill="#173e37" text-anchor="start" font-weight="normal">源 GPU → 本机 NIC</text>
+<text x="36" y="231" font-size="19" fill="#516c66" text-anchor="start" font-weight="normal">15.75 GB/s；每块 0.533 ms</text>
+<rect x="285" y="175" width="103.86" height="54" rx="3" fill="#cae6dc" stroke="#087c72"/>
+<text x="336.9294780952381" y="210" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">1</text>
+<rect x="388.86" y="175" width="103.86" height="54" rx="3" fill="#d9efea" stroke="#087c72"/>
+<text x="440.7884342857143" y="210" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">2</text>
+<rect x="492.72" y="175" width="103.86" height="54" rx="3" fill="#c3ddd3" stroke="#087c72"/>
+<text x="544.6473904761905" y="210" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">3</text>
+<rect x="596.58" y="175" width="103.86" height="54" rx="3" fill="#e0eee6" stroke="#087c72"/>
+<text x="648.5063466666667" y="210" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">4</text>
+<rect x="700.44" y="175" width="103.86" height="54" rx="3" fill="#b9dfd2" stroke="#087c72"/>
+<text x="752.3653028571429" y="210" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">5</text>
+<rect x="804.29" y="175" width="103.86" height="54" rx="3" fill="#d1e9dc" stroke="#087c72"/>
+<text x="856.2242590476191" y="210" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">6</text>
+<rect x="908.15" y="175" width="103.86" height="54" rx="3" fill="#b0d9ca" stroke="#087c72"/>
+<text x="960.0832152380952" y="210" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">7</text>
+<rect x="1012.01" y="175" width="103.86" height="54" rx="3" fill="#beded6" stroke="#087c72"/>
+<text x="1063.9421714285716" y="210" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">8</text>
+<text x="36" y="305" font-size="21" fill="#173e37" text-anchor="start" font-weight="normal">本机 NIC → 远端 NIC</text>
+<text x="36" y="336" font-size="19" fill="#516c66" text-anchor="start" font-weight="normal">50 GB/s；每块 0.168 ms</text>
+<rect x="388.86" y="280" width="32.72" height="54" rx="3" fill="#cae6dc" stroke="#087c72"/>
+<text x="405.2167417904762" y="315" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">1</text>
+<rect x="492.72" y="280" width="32.72" height="54" rx="3" fill="#d9efea" stroke="#087c72"/>
+<text x="509.0756979809524" y="315" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">2</text>
+<rect x="596.58" y="280" width="32.72" height="54" rx="3" fill="#c3ddd3" stroke="#087c72"/>
+<text x="612.9346541714285" y="315" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">3</text>
+<rect x="700.44" y="280" width="32.72" height="54" rx="3" fill="#e0eee6" stroke="#087c72"/>
+<text x="716.7936103619047" y="315" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">4</text>
+<rect x="804.29" y="280" width="32.72" height="54" rx="3" fill="#b9dfd2" stroke="#087c72"/>
+<text x="820.6525665523809" y="315" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">5</text>
+<rect x="908.15" y="280" width="32.72" height="54" rx="3" fill="#d1e9dc" stroke="#087c72"/>
+<text x="924.5115227428571" y="315" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">6</text>
+<rect x="1012.01" y="280" width="32.72" height="54" rx="3" fill="#b0d9ca" stroke="#087c72"/>
+<text x="1028.3704789333333" y="315" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">7</text>
+<rect x="1115.87" y="280" width="32.72" height="54" rx="3" fill="#beded6" stroke="#087c72"/>
+<text x="1132.2294351238095" y="315" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">8</text>
+<text x="36" y="410" font-size="21" fill="#173e37" text-anchor="start" font-weight="normal">远端 NIC → 目标 GPU</text>
+<text x="36" y="441" font-size="19" fill="#516c66" text-anchor="start" font-weight="normal">15.75 GB/s；每块 0.533 ms</text>
+<rect x="421.57" y="385" width="103.86" height="54" rx="3" fill="#cae6dc" stroke="#087c72"/>
+<text x="473.5040054857143" y="420" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">1</text>
+<rect x="525.43" y="385" width="103.86" height="54" rx="3" fill="#d9efea" stroke="#087c72"/>
+<text x="577.3629616761905" y="420" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">2</text>
+<rect x="629.29" y="385" width="103.86" height="54" rx="3" fill="#c3ddd3" stroke="#087c72"/>
+<text x="681.2219178666668" y="420" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">3</text>
+<rect x="733.15" y="385" width="103.86" height="54" rx="3" fill="#e0eee6" stroke="#087c72"/>
+<text x="785.080874057143" y="420" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">4</text>
+<rect x="837.01" y="385" width="103.86" height="54" rx="3" fill="#b9dfd2" stroke="#087c72"/>
+<text x="888.9398302476192" y="420" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">5</text>
+<rect x="940.87" y="385" width="103.86" height="54" rx="3" fill="#d1e9dc" stroke="#087c72"/>
+<text x="992.7987864380952" y="420" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">6</text>
+<rect x="1044.73" y="385" width="103.86" height="54" rx="3" fill="#b0d9ca" stroke="#087c72"/>
+<text x="1096.6577426285717" y="420" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">7</text>
+<rect x="1148.59" y="385" width="103.86" height="54" rx="3" fill="#beded6" stroke="#087c72"/>
+<text x="1200.5166988190476" y="420" font-size="19" fill="#173e37" text-anchor="middle" font-weight="bold">8</text>
+<path d="M285 470L1325 470" fill="none" stroke="#087c72" stroke-width="3" marker-end="url(#green)"/>
+<text x="1240" y="526" font-size="21" fill="#173e37" text-anchor="start" font-weight="normal">时间（ms）</text>
+<path d="M1252.4461769142858 420L1252.4461769142858 468" fill="none" stroke="#b27816" stroke-width="2" stroke-dasharray="5 5"/>
+<text x="1242.4461769142858" y="454" font-size="21" fill="#b27816" text-anchor="end" font-weight="bold">4.96 ms</text>
+<rect x="36" y="550" width="1328" height="90" rx="10" fill="#fff1d3" stroke="#9db9af"/>
+<text x="57" y="586" font-size="23" fill="#173e37" text-anchor="start" font-weight="normal">只按最慢段算：64 MiB ÷ 15.75 GB/s = 4.26 ms（下界）</text>
+<text x="57" y="619" font-size="21" fill="#173e37" text-anchor="start" font-weight="normal">八块流水：首块三段用时 + 7 个最慢段间隔 ≈ 4.96 ms（用未舍入值计算）</text>
+</g></svg>

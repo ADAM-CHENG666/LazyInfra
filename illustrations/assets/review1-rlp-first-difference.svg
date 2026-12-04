@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650" role="img" aria-labelledby="title desc">
+<title id="title">查首个偏差：后面重新相等，不能排除前面出错</title>
+<desc id="desc">查首个偏差：后面重新相等，不能排除前面出错。本书根据正文数据绘制的确定性示意图。</desc>
+<rect width="1200" height="650" fill="#f7faf7"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#346e60"/></marker></defs>
+<g font-family="PingFang SC, Noto Sans CJK SC, sans-serif" fill="#183e36">
+<text x="46" y="60" font-size="30" text-anchor="start" fill="#183e36" font-weight="600">查首个偏差：后面重新相等，不能排除前面出错</text>
+<text x="46" y="111" font-size="23" text-anchor="start" fill="#4b6861" font-weight="400">沿计算依赖排列可比较的检查点，并固定相同输入、权重与版本。</text>
+<rect x="295" y="155" width="165" height="65" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="377.5" y="195.32" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">检查点 1</text>
+<line x1="465" y1="188" x2="490" y2="188" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="500" y="155" width="165" height="65" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="582.5" y="195.32" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">检查点 2</text>
+<line x1="670" y1="188" x2="695" y2="188" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="705" y="155" width="165" height="65" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="787.5" y="195.32" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">检查点 3</text>
+<line x1="875" y1="188" x2="900" y2="188" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="910" y="155" width="165" height="65" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="992.5" y="195.32" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">检查点 4</text>
+<text x="46" y="313" font-size="25" text-anchor="start" fill="#183e36" font-weight="400">参考</text>
+<rect x="295" y="270" width="165" height="70" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="377.5" y="314.86" font-size="29" text-anchor="middle" fill="#183e36" font-weight="400">2</text>
+<rect x="500" y="270" width="165" height="70" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="582.5" y="314.86" font-size="29" text-anchor="middle" fill="#183e36" font-weight="400">3</text>
+<rect x="705" y="270" width="165" height="70" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="787.5" y="314.86" font-size="29" text-anchor="middle" fill="#183e36" font-weight="400">5</text>
+<rect x="910" y="270" width="165" height="70" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="992.5" y="314.86" font-size="29" text-anchor="middle" fill="#183e36" font-weight="400">7</text>
+<text x="46" y="403" font-size="25" text-anchor="start" fill="#183e36" font-weight="400">待查</text>
+<rect x="295" y="360" width="165" height="70" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="377.5" y="404.86" font-size="29" text-anchor="middle" fill="#183e36" font-weight="400">2</text>
+<rect x="500" y="360" width="165" height="70" rx="12" fill="#f8e6ce" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="582.5" y="404.86" font-size="29" text-anchor="middle" fill="#183e36" font-weight="400">4</text>
+<rect x="705" y="360" width="165" height="70" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="787.5" y="404.86" font-size="29" text-anchor="middle" fill="#183e36" font-weight="400">5</text>
+<rect x="910" y="360" width="165" height="70" rx="12" fill="#f8e6ce" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="992.5" y="404.86" font-size="29" text-anchor="middle" fill="#183e36" font-weight="400">8</text>
+<text x="378" y="480" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">相等</text>
+<text x="583" y="480" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">首次不同</text>
+<text x="788" y="480" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">此处又相等</text>
+<text x="993" y="480" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">不同</text>
+<text x="46" y="553" font-size="26" text-anchor="start" fill="#183e36" font-weight="400">第三处相等只描述第三处；首个偏差仍在第二处。</text>
+<text x="46" y="605" font-size="21" text-anchor="start" fill="#4b6861" font-weight="400">分段布置探针后，继续检查区间内的依赖；“相等 / 不同”通常不满足二分所需的单调性。</text>
+</g></svg>

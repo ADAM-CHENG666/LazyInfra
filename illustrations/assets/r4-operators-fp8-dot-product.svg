@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="690" viewBox="0 0 1500 690" role="img" aria-labelledby="title desc">
+  <title id="title">E4M3 两元素点积的缩放与还原</title>
+  <desc id="desc">x 为 112 与 0.03125，w 为 0 与 32。x 的反量化尺度为 0.25，w 的反量化尺度为 1/14。E4M3 码值分别为 448、0.125 与 0、448；编码点积为 56，乘尺度积 1/56 后结果为 1。大值 112 决定尺度，却因对应权重为零而不贡献点积。</desc>
+  <rect width="1500" height="690" fill="#fbfdfb"/>
+  <g font-family="PingFang SC,Arial,sans-serif" fill="#174540">
+    <text x="50" y="65" font-size="36" font-weight="600">FP8 点积：大值可决定尺度，却不贡献最终结果</text>
+    <text x="50" y="107" font-size="24">E4M3、当前峰值缩放；本例所有码值都恰好可表示，忽略尺度存储舍入。</text>
+    <rect x="50" y="148" width="1400" height="405" rx="14" fill="#edf5f2" stroke="#aac9c0" stroke-width="2"/>
+    <g font-size="25" font-weight="600">
+      <text x="85" y="211">索引 i</text><text x="225" y="211">原始 xᵢ</text><text x="434" y="211">原始 wᵢ</text><text x="658" y="211">E4M3 q_x</text><text x="891" y="211">E4M3 q_w</text><text x="1168" y="211">编码乘积</text>
+    </g>
+    <line x1="84" y1="229" x2="1418" y2="229" stroke="#aac9c0" stroke-width="2"/>
+    <g font-size="30">
+      <text x="90" y="286">0</text><text x="225" y="286">112</text><text x="434" y="286">0</text><text x="661" y="286">448</text><text x="895" y="286">0</text><text x="1172" y="286">448 × 0 = 0</text>
+      <text x="90" y="365">1</text><text x="225" y="365">0.03125</text><text x="434" y="365">32</text><text x="661" y="365">0.125</text><text x="895" y="365">448</text><text x="1172" y="365">0.125 × 448 = 56</text>
+    </g>
+    <line x1="84" y1="314" x2="1418" y2="314" stroke="#c8ddd6" stroke-width="2"/>
+    <line x1="84" y1="395" x2="1418" y2="395" stroke="#c8ddd6" stroke-width="2"/>
+    <g font-size="26">
+      <text x="90" y="456">x 的尺度 s_x = 112 / 448 = 0.25</text>
+      <text x="728" y="456">w 的尺度 s_w = 32 / 448 = 1/14</text>
+      <text x="90" y="511">先加编码部分积：0 + 56 = 56</text>
+      <text x="728" y="511">再乘两侧尺度：56 × 0.25 × 1/14 = 1</text>
+    </g>
+    <rect x="50" y="580" width="1400" height="72" rx="10" fill="#fff3d5" stroke="#d6bc82" stroke-width="2"/>
+    <text x="75" y="625" font-size="26">原始点积也是 112×0 + 0.03125×32 = 1。分块尺度不同的部分积须先各自还原，再相加。</text>
+  </g>
+</svg>

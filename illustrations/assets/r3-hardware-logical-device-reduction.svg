@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1050" viewBox="0 0 1500 1050" role="img" aria-labelledby="title desc">
+<title id="title">先分清逻辑 GPU，再看各分片计算的是哪些输出坐标</title><desc id="desc">一个逻辑GPU内部的芯粒由设备执行路径协作，不因芯粒数增加rank。两个逻辑GPU沿K切分得[7,4]和[11,12]，需要求和；沿N切分得[18]和[16]，完整输出需要拼接。</desc>
+<defs>
+<marker id="green" markerWidth="8" markerHeight="8" refX="7.3" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#087c72"/></marker>
+<marker id="amber" markerWidth="8" markerHeight="8" refX="7.3" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#a36d13"/></marker>
+<marker id="red" markerWidth="8" markerHeight="8" refX="7.3" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#a14f42"/></marker>
+</defs>
+<rect width="1500" height="1050" fill="#f8fbf8"/>
+<g font-family="PingFang SC,Noto Sans CJK SC,Arial,sans-serif" fill="#173e37">
+<text x="35" y="49" font-size="31" fill="#173e37" text-anchor="start" font-weight="bold">先分清逻辑 GPU，再看各分片计算的是哪些输出坐标</text>
+<text x="35" y="87" font-size="22" fill="#173e37" text-anchor="start" font-weight="normal">矩阵算例：x = [1,2,3,4]，W = [[1,2],[3,1],[1,0],[2,3]]；K = 4 个输入特征，N = 2 个输出特征。</text>
+<rect x="35" y="115" width="1430" height="230" rx="10" fill="#f0f6f2" stroke="#9db9af"/>
+<text x="58" y="153" font-size="25" fill="#173e37" text-anchor="start" font-weight="bold">① 两个芯粒属于一个逻辑 GPU：芯粒数量不等于并行 rank 数</text>
+<rect x="70" y="182" width="248" height="104" rx="10" fill="#fff1d3" stroke="#9db9af"/>
+<text x="194" y="223" font-size="24" fill="#173e37" text-anchor="middle" font-weight="bold">一个 rank</text>
+<text x="194" y="259" font-size="22" fill="#173e37" text-anchor="middle" font-weight="normal">向设备提交计算</text>
+<path d="M318 233L402 233" fill="none" stroke="#087c72" stroke-width="3" marker-end="url(#green)"/>
+<rect x="405" y="175" width="675" height="125" rx="10" fill="#fff" stroke="#087c72"/>
+<text x="428" y="202" font-size="22" fill="#173e37" text-anchor="start" font-weight="bold">一个逻辑 GPU</text>
+<rect x="432" y="219" width="180" height="57" rx="10" fill="#e2f2ed" stroke="#9db9af"/>
+<text x="522" y="256" font-size="23" fill="#173e37" text-anchor="middle" font-weight="normal">芯粒 A</text>
+<rect x="840" y="219" width="180" height="57" rx="10" fill="#e2f2ed" stroke="#9db9af"/>
+<text x="930" y="256" font-size="23" fill="#173e37" text-anchor="middle" font-weight="normal">芯粒 B</text>
+<path d="M625 238L825 238" fill="none" stroke="#087c72" stroke-width="3" marker-end="url(#green)"/>
+<path d="M825 258L625 258" fill="none" stroke="#087c72" stroke-width="3" marker-end="url(#green)"/>
+<text x="725" y="289" font-size="19" fill="#173e37" text-anchor="middle" font-weight="normal">设备内互联与归并</text>
+<path d="M1080 233L1166 233" fill="none" stroke="#087c72" stroke-width="3" marker-end="url(#green)"/>
+<rect x="1170" y="182" width="250" height="104" rx="10" fill="#fff1d3" stroke="#9db9af"/>
+<text x="1295" y="223" font-size="24" fill="#173e37" text-anchor="middle" font-weight="bold">输出</text>
+<text x="1295" y="259" font-size="22" fill="#173e37" text-anchor="middle" font-weight="normal">由设备执行路径完成</text>
+<text x="60" y="325" font-size="21" fill="#516c66" text-anchor="start" font-weight="normal">这里只画逻辑边界；不规定真实内核如何把矩阵块分配到两个芯粒。</text>
+<rect x="35" y="365" width="1430" height="295" rx="10" fill="#f0f6f2" stroke="#9db9af"/>
+<text x="58" y="405" font-size="25" fill="#173e37" text-anchor="start" font-weight="bold">② 两个逻辑 GPU，沿 K 切权重行：同一输出坐标的部分和必须相加</text>
+<rect x="70" y="431" width="360" height="145" rx="10" fill="#fff" stroke="#9db9af"/>
+<text x="250" y="465" font-size="23" fill="#173e37" text-anchor="middle" font-weight="bold">rank 0 / GPU 0</text>
+<text x="250" y="502" font-size="21" fill="#173e37" text-anchor="middle" font-weight="normal">x 前两项 [1,2] × W 前两行</text>
+<text x="250" y="547" font-size="26" fill="#087c72" text-anchor="middle" font-weight="bold">部分和 [7,4]</text>
+<rect x="490" y="431" width="360" height="145" rx="10" fill="#fff" stroke="#9db9af"/>
+<text x="670" y="465" font-size="23" fill="#173e37" text-anchor="middle" font-weight="bold">rank 1 / GPU 1</text>
+<text x="670" y="502" font-size="21" fill="#173e37" text-anchor="middle" font-weight="normal">x 后两项 [3,4] × W 后两行</text>
+<text x="670" y="547" font-size="26" fill="#087c72" text-anchor="middle" font-weight="bold">部分和 [11,12]</text>
+<path d="M430 540L455 540L455 606L960 606L960 522L1043 522" fill="none" stroke="#a36d13" stroke-width="3" marker-end="url(#amber)"/>
+<path d="M850 522L1043 522" fill="none" stroke="#a36d13" stroke-width="3" marker-end="url(#amber)"/>
+<text x="920" y="499" font-size="21" fill="#a36d13" text-anchor="middle" font-weight="normal">逐坐标求和</text>
+<rect x="1050" y="445" width="370" height="135" rx="10" fill="#fff1d3" stroke="#9db9af"/>
+<text x="1235" y="485" font-size="30" fill="#173e37" text-anchor="middle" font-weight="bold">[18,16]</text>
+<text x="1235" y="523" font-size="21" fill="#173e37" text-anchor="middle" font-weight="normal">AR：每个 rank 得到完整和</text>
+<text x="1235" y="556" font-size="21" fill="#173e37" text-anchor="middle" font-weight="normal">RS：把和分到两个 rank</text>
+<text x="58" y="641" font-size="21" fill="#516c66" text-anchor="start" font-weight="normal">例如 RS 沿特征分发：[18] 给 rank 0，[16] 给 rank 1；归约不能被显存互访替代。</text>
+<rect x="35" y="680" width="1430" height="275" rx="10" fill="#f0f6f2" stroke="#9db9af"/>
+<text x="58" y="720" font-size="25" fill="#173e37" text-anchor="start" font-weight="bold">③ 两个逻辑 GPU，沿 N 切权重列：输出坐标互不重叠</text>
+<rect x="70" y="745" width="360" height="140" rx="10" fill="#fff" stroke="#9db9af"/>
+<text x="250" y="779" font-size="23" fill="#173e37" text-anchor="middle" font-weight="bold">rank 0 / GPU 0</text>
+<text x="250" y="815" font-size="23" fill="#173e37" text-anchor="middle" font-weight="normal">完整 x × W 第 0 列</text>
+<text x="250" y="856" font-size="25" fill="#087c72" text-anchor="middle" font-weight="bold">输出特征 0：[18]</text>
+<rect x="490" y="745" width="360" height="140" rx="10" fill="#fff" stroke="#9db9af"/>
+<text x="670" y="779" font-size="23" fill="#173e37" text-anchor="middle" font-weight="bold">rank 1 / GPU 1</text>
+<text x="670" y="815" font-size="23" fill="#173e37" text-anchor="middle" font-weight="normal">完整 x × W 第 1 列</text>
+<text x="670" y="856" font-size="25" fill="#087c72" text-anchor="middle" font-weight="bold">输出特征 1：[16]</text>
+<path d="M430 850L455 850L455 911L960 911L960 817L1043 817" fill="none" stroke="#087c72" stroke-width="3" marker-end="url(#green)"/>
+<path d="M850 817L1043 817" fill="none" stroke="#087c72" stroke-width="3" marker-end="url(#green)"/>
+<rect x="1050" y="758" width="370" height="127" rx="10" fill="#fff1d3" stroke="#9db9af"/>
+<text x="1235" y="800" font-size="23" fill="#173e37" text-anchor="middle" font-weight="normal">需要完整特征时，用 AG</text>
+<text x="1235" y="841" font-size="27" fill="#173e37" text-anchor="middle" font-weight="bold">按列拼成 [18,16]</text>
+<text x="58" y="935" font-size="21" fill="#516c66" text-anchor="start" font-weight="normal">下游若直接消费各自的输出分片，可以继续保留分片；此处不对 [18] 与 [16] 求和。</text>
+<text x="35" y="997" font-size="25" fill="#173e37" text-anchor="start" font-weight="bold">设备边界决定数据在哪里；输出坐标与下游需求决定做求和、拼接，还是继续保留分片。</text>
+</g></svg>

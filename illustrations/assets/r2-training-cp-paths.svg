@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1100" viewBox="0 0 1500 1100" role="img"><title>CP 的三种数据路径：汇集、序列与头换位、左侧历史</title>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8" fill="#193248"/></marker></defs>
+<rect width="1500" height="100%" fill="white"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#193248">
+<text x="44" y="48" font-size="30" text-anchor="start" font-weight="bold" fill="#193248">CP 的三种数据路径：汇集、序列与头换位、左侧历史</text>
+<text x="44" y="88" font-size="22" text-anchor="start" font-weight="normal" fill="#193248">各面板是独立小算例；GDN 小格用绿色和橙色分别标记最初来自 R0、R1 的元素。</text>
+<rect x="30" y="115" width="1440" height="220" rx="8" fill="#f8fafc" stroke="#8598a7" stroke-width="1.5"/>
+<text x="52" y="151" font-size="25" text-anchor="start" font-weight="bold" fill="#193248">QSA：查询留在本卡，两卡都取得完整 K/V</text>
+<rect x="60" y="178" width="310" height="60" rx="8" fill="#d7eee7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="215.0" y="215.0" font-size="21" text-anchor="middle" font-weight="normal" fill="#193248">R0：Q[0,1]；KV[0,1]</text>
+<rect x="60" y="255" width="310" height="60" rx="8" fill="#fae5c9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="215.0" y="292.0" font-size="21" text-anchor="middle" font-weight="normal" fill="#193248">R1：Q[2,3]；KV[2,3]</text>
+<line x1="392" y1="243" x2="663" y2="243" stroke="#193248" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="525" y="218" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">AllGather K/V</text>
+<rect x="690" y="178" width="710" height="60" rx="8" fill="#d7eee7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="1045.0" y="199.5" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">R0：Q[0,1]；完整 KV[0,1,2,3]</text>
+<text x="1045.0" y="230.5" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">只选择当前文档内的因果可见键</text>
+<rect x="690" y="255" width="710" height="60" rx="8" fill="#fae5c9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="1045.0" y="276.5" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">R1：Q[2,3]；完整 KV[0,1,2,3]</text>
+<text x="1045.0" y="307.5" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">只选择当前文档内的因果可见键</text>
+<rect x="30" y="355" width="1440" height="425" rx="8" fill="#f8fafc" stroke="#8598a7" stroke-width="1.5"/>
+<text x="52" y="393" font-size="25" text-anchor="start" font-weight="bold" fill="#193248">GDN：S=4，H=2，B=D=1；每个 t×h 元素恰好出现一次</text>
+<text x="52" y="428" font-size="22" text-anchor="start" font-weight="normal" fill="#193248">换位前：每卡 [local S=2, B=1, H=2, D=1]</text>
+<text x="825" y="428" font-size="22" text-anchor="start" font-weight="normal" fill="#193248">换位后：每卡 [S=4, B=1, local H=1, D=1]</text>
+<text x="173" y="463" font-size="23" text-anchor="middle" font-weight="bold" fill="#193248">R0</text>
+<rect x="70" y="480" width="96" height="55" rx="8" fill="#d7eee7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="118.0" y="514.5" font-size="21" text-anchor="middle" font-weight="normal" fill="#193248">t0 h0</text>
+<rect x="173" y="480" width="96" height="55" rx="8" fill="#d7eee7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="221.0" y="514.5" font-size="21" text-anchor="middle" font-weight="normal" fill="#193248">t0 h1</text>
+<rect x="70" y="542" width="96" height="55" rx="8" fill="#d7eee7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="118.0" y="576.5" font-size="21" text-anchor="middle" font-weight="normal" fill="#193248">t1 h0</text>
+<rect x="173" y="542" width="96" height="55" rx="8" fill="#d7eee7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="221.0" y="576.5" font-size="21" text-anchor="middle" font-weight="normal" fill="#193248">t1 h1</text>
+<text x="443" y="463" font-size="23" text-anchor="middle" font-weight="bold" fill="#193248">R1</text>
+<rect x="340" y="480" width="96" height="55" rx="8" fill="#fae5c9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="388.0" y="514.5" font-size="21" text-anchor="middle" font-weight="normal" fill="#193248">t2 h0</text>
+<rect x="443" y="480" width="96" height="55" rx="8" fill="#fae5c9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="491.0" y="514.5" font-size="21" text-anchor="middle" font-weight="normal" fill="#193248">t2 h1</text>
+<rect x="340" y="542" width="96" height="55" rx="8" fill="#fae5c9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="388.0" y="576.5" font-size="21" text-anchor="middle" font-weight="normal" fill="#193248">t3 h0</text>
+<rect x="443" y="542" width="96" height="55" rx="8" fill="#fae5c9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="491.0" y="576.5" font-size="21" text-anchor="middle" font-weight="normal" fill="#193248">t3 h1</text>
+<text x="947" y="463" font-size="23" text-anchor="middle" font-weight="bold" fill="#193248">R0 只算头 0</text>
+<rect x="865" y="480" width="165" height="43" rx="8" fill="#d7eee7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="947.5" y="508.5" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">t0 h0</text>
+<rect x="865" y="528" width="165" height="43" rx="8" fill="#d7eee7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="947.5" y="556.5" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">t1 h0</text>
+<rect x="865" y="576" width="165" height="43" rx="8" fill="#fae5c9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="947.5" y="604.5" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">t2 h0</text>
+<rect x="865" y="624" width="165" height="43" rx="8" fill="#fae5c9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="947.5" y="652.5" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">t3 h0</text>
+<text x="1232" y="463" font-size="23" text-anchor="middle" font-weight="bold" fill="#193248">R1 只算头 1</text>
+<rect x="1150" y="480" width="165" height="43" rx="8" fill="#d7eee7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="1232.5" y="508.5" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">t0 h1</text>
+<rect x="1150" y="528" width="165" height="43" rx="8" fill="#d7eee7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="1232.5" y="556.5" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">t1 h1</text>
+<rect x="1150" y="576" width="165" height="43" rx="8" fill="#fae5c9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="1232.5" y="604.5" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">t2 h1</text>
+<rect x="1150" y="624" width="165" height="43" rx="8" fill="#fae5c9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="1232.5" y="652.5" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">t3 h1</text>
+<line x1="580" y1="540" x2="810" y2="540" stroke="#193248" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="695" y="513" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">All-to-All</text>
+<text x="695" y="576" font-size="20" text-anchor="middle" font-weight="normal" fill="#193248">按目的头分组发送</text>
+<line x1="810" y1="715" x2="580" y2="715" stroke="#193248" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="695" y="750" font-size="21" text-anchor="middle" font-weight="normal" fill="#193248">局部递推后逆交换</text>
+<text x="70" y="661" font-size="21" text-anchor="start" font-weight="normal" fill="#193248">每卡读取 2 个位置的全部头</text>
+<text x="70" y="697" font-size="21" text-anchor="start" font-weight="normal" fill="#193248">逆交换后按原位置回到同一 rank。</text>
+<rect x="30" y="800" width="1440" height="268" rx="8" fill="#f8fafc" stroke="#8598a7" stroke-width="1.5"/>
+<text x="52" y="838" font-size="25" text-anchor="start" font-weight="bold" fill="#193248">PLE halo：S=8、核宽 3、步长 1、无扩张；R1 只需左侧两项历史</text>
+<rect x="65" y="873" width="360" height="70" rx="8" fill="#d7eee7" stroke="#8598a7" stroke-width="1.5"/>
+<text x="245.0" y="915.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">R0 本地位置：0  1  2  3</text>
+<rect x="895" y="873" width="515" height="70" rx="8" fill="#fae5c9" stroke="#8598a7" stroke-width="1.5"/>
+<text x="1152.5" y="915.0" font-size="22" text-anchor="middle" font-weight="normal" fill="#193248">R1 计算输入：2  3 | 4  5  6  7</text>
+<line x1="445" y1="892" x2="872" y2="892" stroke="#193248" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="653" y="876" font-size="21" text-anchor="middle" font-weight="normal" fill="#193248">前向：复制 R0 尾部 2、3</text>
+<line x1="872" y1="986" x2="445" y2="986" stroke="#193248" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="653" y="1021" font-size="21" text-anchor="middle" font-weight="normal" fill="#193248">反向：历史梯度加回 R0 的位置 2、3</text>
+<text x="52" y="1050" font-size="21" text-anchor="start" font-weight="normal" fill="#193248">这里只画实际消费关系：固定实现用 AllGather 收集尾部；每个 rank 仅使用前一片，独立文档起点仍需掩码。</text>
+</g></svg>

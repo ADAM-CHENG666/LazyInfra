@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="748" height="680" viewBox="0 0 748 680" role="img" aria-labelledby="title desc"><title id="title">四个 token 的 MoE 派发和回程</title><desc id="desc">R0 有 token a、b 和专家 E0、E1；R1 有 token c、d 和专家 E2、E3。派发矩阵按源行、目标列为 [1,3] 和 [2,2]，combine 的矩阵是其转置。a 的两个输出回到 R0 后按 0.7 和 0.3 加权。</desc><style>text{font-family:system-ui,sans-serif;fill:#173734}.mono{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}</style>
+<rect width="748" height="680" fill="#fafcf9"/>
+<text x="24" y="36" text-anchor="start" font-size="24" font-weight="650" class="">四个 token 的八个专家槽位</text>
+<text x="24" y="64" text-anchor="start" font-size="16" font-weight="400" class="">一槽一行，按目标设备派发。图中的本地行也计入 split。</text>
+<rect x="24" y="83" width="343" height="98" rx="6" fill="#d9eee7" stroke="none"/>
+<text x="36" y="109" text-anchor="start" font-size="17" font-weight="650" class="">源 R0 持有 a、b</text>
+<text x="36" y="137" text-anchor="start" font-size="16" font-weight="400" class="mono">a   E0 × 0.7     E2 × 0.3</text>
+<text x="36" y="162" text-anchor="start" font-size="16" font-weight="400" class="mono">b   E2 × 0.6     E3 × 0.4</text>
+<rect x="381" y="83" width="343" height="98" rx="6" fill="#fae6cc" stroke="none"/>
+<text x="393" y="109" text-anchor="start" font-size="17" font-weight="650" class="">源 R1 持有 c、d</text>
+<text x="393" y="137" text-anchor="start" font-size="16" font-weight="400" class="mono">c   E1 × 0.8     E3 × 0.2</text>
+<text x="393" y="162" text-anchor="start" font-size="16" font-weight="400" class="mono">d   E0 × 0.55     E3 × 0.45</text>
+<text x="24" y="220" text-anchor="start" font-size="20" font-weight="650" class="">派发：从原 token 所在卡到专家所在卡</text>
+<text x="286" y="251" text-anchor="middle" font-size="16" font-weight="650" class="">目的 R0 · E0、E1</text>
+<text x="560" y="251" text-anchor="middle" font-size="16" font-weight="650" class="">目的 R1 · E2、E3</text>
+<text x="31" y="293" text-anchor="start" font-size="16" font-weight="650" class="">源 R0</text>
+<rect x="142" y="265" width="261" height="48" rx="3" fill="#d9eee7" stroke="none"/>
+<text x="153" y="295" text-anchor="start" font-size="16" font-weight="400" class="mono">a→E0</text>
+<text x="389" y="295" text-anchor="end" font-size="14" font-weight="650" class="">1 行</text>
+<rect x="414" y="265" width="261" height="48" rx="3" fill="#fae6cc" stroke="none"/>
+<text x="425" y="295" text-anchor="start" font-size="16" font-weight="400" class="mono">a→E2   b→E2   b→E3</text>
+<text x="661" y="295" text-anchor="end" font-size="14" font-weight="650" class="">3 行</text>
+<text x="31" y="350" text-anchor="start" font-size="16" font-weight="650" class="">源 R1</text>
+<rect x="142" y="322" width="261" height="48" rx="3" fill="#d9eee7" stroke="none"/>
+<text x="153" y="352" text-anchor="start" font-size="16" font-weight="400" class="mono">d→E0   c→E1</text>
+<text x="389" y="352" text-anchor="end" font-size="14" font-weight="650" class="">2 行</text>
+<rect x="414" y="322" width="261" height="48" rx="3" fill="#fae6cc" stroke="none"/>
+<text x="425" y="352" text-anchor="start" font-size="16" font-weight="400" class="mono">c→E3   d→E3</text>
+<text x="661" y="352" text-anchor="end" font-size="14" font-weight="650" class="">2 行</text>
+<text x="24" y="398" text-anchor="start" font-size="16" font-weight="400" class="">按列读取 recv splits：R0 收 [1,2]，R1 收 [3,2]（来源顺序 R0、R1）。</text>
+<text x="24" y="437" text-anchor="start" font-size="20" font-weight="650" class="">专家执行：同一专家的行合并为本次 GEMM 输入</text>
+<rect x="24" y="451" width="164" height="52" rx="3" fill="#d9eee7" stroke="none"/>
+<text x="34" y="474" text-anchor="start" font-size="15" font-weight="650" class="">E0 · R0</text>
+<text x="34" y="494" text-anchor="start" font-size="15" font-weight="400" class="">输入 a, d</text>
+<rect x="200" y="451" width="164" height="52" rx="3" fill="#d9eee7" stroke="none"/>
+<text x="210" y="474" text-anchor="start" font-size="15" font-weight="650" class="">E1 · R0</text>
+<text x="210" y="494" text-anchor="start" font-size="15" font-weight="400" class="">输入 c</text>
+<rect x="376" y="451" width="164" height="52" rx="3" fill="#fae6cc" stroke="none"/>
+<text x="386" y="474" text-anchor="start" font-size="15" font-weight="650" class="">E2 · R1</text>
+<text x="386" y="494" text-anchor="start" font-size="15" font-weight="400" class="">输入 a, b</text>
+<rect x="552" y="451" width="164" height="52" rx="3" fill="#fae6cc" stroke="none"/>
+<text x="562" y="474" text-anchor="start" font-size="15" font-weight="650" class="">E3 · R1</text>
+<text x="562" y="494" text-anchor="start" font-size="15" font-weight="400" class="">输入 b, c, d</text>
+<text x="24" y="542" text-anchor="start" font-size="20" font-weight="650" class="">回程：按源 token 和槽号还原，再乘 gate</text>
+<text x="24" y="571" text-anchor="start" font-size="16" font-weight="400" class="">专家 R1 → 源 R0：3 行（a:E2、b:E2、b:E3）。</text>
+<text x="24" y="596" text-anchor="start" font-size="16" font-weight="400" class="">专家 R0 → 源 R1：2 行（d:E0、c:E1）。其余 3 行在本卡合并。</text>
+<rect x="24" y="612" width="700" height="48" rx="4" fill="#eaf1ec" stroke="none"/>
+<text x="37" y="642" text-anchor="start" font-size="16" font-weight="400" class="">沿 a 核对：R0 保留 E0(a)=6，收到 E2(a)=10，合并 0.7×6+0.3×10=7.2。</text>
+</svg>

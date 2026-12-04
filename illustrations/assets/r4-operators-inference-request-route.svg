@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="770" viewBox="0 0 1600 770" role="img" aria-labelledby="title desc">
+  <title id="title">一条推理请求经过路由、预填充、KV 交接和逐 token 解码</title>
+  <desc id="desc">单条请求的 prompt ID 形状为 S，路由后由 P 实例产生每层 S 行 K 和 V 并交付输出一；P 和 D 分离时交接 KV，D 每次输入上一个输出 ID，追加一行 KV 并交付下一个输出。P 和 D 内部可有 MoE 专家分发与合并。时间轴标出 TTFT 与 ITL。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#23766d"/></marker>
+    <style>
+      .main { font-family: PingFang SC, Noto Sans CJK SC, Arial, sans-serif; fill: #174540; }
+      .title { font-size: 37px; font-weight: 700; }
+      .subtitle { font-size: 22px; }
+      .head { font-size: 29px; font-weight: 700; }
+      .body { font-size: 23px; }
+      .small { font-size: 20px; }
+      .shape { font-family: Menlo, Consolas, monospace; font-size: 22px; }
+    </style>
+  </defs>
+  <rect width="1600" height="770" fill="#fbfdfb"/>
+  <g class="main">
+    <text class="title" x="45" y="59">一条请求如何穿过推理系统</text>
+    <text class="subtitle" x="46" y="99">先看谁接收请求、谁生成 KV、谁交付输出；形状只表示一条逻辑请求。</text>
+
+    <rect x="40" y="145" width="260" height="440" rx="18" fill="#eaf3ee" stroke="#6b9788" stroke-width="3"/>
+    <text class="head" x="60" y="191">请求与路由</text>
+    <text class="body" x="60" y="242">prompt IDs</text>
+    <text class="shape" x="60" y="276">[S]</text>
+    <text class="body" x="60" y="326">到达时刻 t₀</text>
+    <path d="M60 348H280" stroke="#bfd7cc" stroke-width="2"/>
+    <text class="body" x="60" y="392">Router 选实例</text>
+    <text class="small" x="60" y="429">比较预计排队</text>
+    <text class="small" x="60" y="461">与可复用前缀</text>
+
+    <rect x="330" y="145" width="400" height="440" rx="18" fill="#dff1e9" stroke="#23806d" stroke-width="3"/>
+    <text class="head" x="352" y="191">P worker｜prefill</text>
+    <text class="body" x="352" y="235">输入 prompt IDs [S]</text>
+    <text class="body" x="352" y="276">每层 K [S,h_kv,d]</text>
+    <text class="body" x="352" y="315">每层 V [S,h_kv,d_v]</text>
+    <text class="body" x="352" y="354">末位置词表分数 → 采样</text>
+    <text class="body" x="352" y="397">交付输出 1 [1]</text>
+    <rect x="349" y="446" width="362" height="119" rx="12" fill="#f7fcf8" stroke="#509482" stroke-width="2" stroke-dasharray="8 7"/>
+    <text class="small" x="364" y="477">若该层是 MoE：</text>
+    <text class="small" x="364" y="509">dispatch [n_route,H]</text>
+    <text class="small" x="364" y="540">→ 专家 → combine [n_token,H]</text>
+
+    <rect x="760" y="145" width="280" height="440" rx="18" fill="#fff7df" stroke="#b98b34" stroke-width="3"/>
+    <text class="head" x="780" y="191">KV 交接</text>
+    <text class="body" x="780" y="239">P/D 分离时才搬运</text>
+    <text class="body" x="780" y="285">每层历史 K/V：</text>
+    <text class="shape" x="780" y="324">K [S,h_kv,d]</text>
+    <text class="shape" x="780" y="359">V [S,h_kv,d_v]</text>
+    <path d="M780 392H1020" stroke="#d5be8a" stroke-width="2"/>
+    <text class="small" x="780" y="433">传输与等待计入</text>
+    <text class="small" x="780" y="466">实际请求时间</text>
+    <text class="small" x="780" y="534">同实例可不跨机</text>
+
+    <rect x="1070" y="145" width="490" height="440" rx="18" fill="#e6f0f7" stroke="#477c9d" stroke-width="3"/>
+    <text class="head" x="1092" y="191">D worker｜decode</text>
+    <text class="body" x="1092" y="235">每次输入上一个输出 ID [1]</text>
+    <text class="body" x="1092" y="276">每层追加 K [1,h_kv,d]</text>
+    <text class="body" x="1092" y="315">每层追加 V [1,h_kv,d_v]</text>
+    <text class="body" x="1092" y="354">利用历史 KV 算下一位置</text>
+    <text class="body" x="1092" y="397">交付输出 2、3… 各 [1]</text>
+    <rect x="1089" y="446" width="452" height="119" rx="12" fill="#f8fbfe" stroke="#6794ae" stroke-width="2" stroke-dasharray="8 7"/>
+    <text class="small" x="1104" y="477">若该层是 MoE：</text>
+    <text class="small" x="1104" y="509">dispatch [n_route,H]</text>
+    <text class="small" x="1104" y="540">→ 专家 → combine [n_token,H]</text>
+
+    <g fill="none" stroke="#23766d" stroke-width="4" marker-end="url(#arrow)">
+      <path d="M301 300H326"/><path d="M731 300H756"/><path d="M1041 300H1066"/>
+    </g>
+    <text class="small" x="45" y="636">时间轴：同一请求的交付边界</text>
+    <g fill="none" stroke="#23766d" stroke-width="3" marker-end="url(#arrow)">
+      <path d="M100 681H700"/><path d="M766 681H1452"/>
+    </g>
+    <text class="small" x="48" y="688">t₀</text>
+    <text class="small" x="710" y="688">输出 1</text>
+    <text class="small" x="1462" y="688">输出 2</text>
+    <text class="body" x="358" y="671">TTFT</text>
+    <text class="body" x="1080" y="671">ITL</text>
+    <text class="small" x="45" y="741">实际 worker 可合批多个请求；P 与 D 也可以在同一实例。</text>
+  </g>
+</svg>

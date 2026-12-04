@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="725" viewBox="0 0 1200 725">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#177c75"/></marker></defs>
+<rect width="1200" height="725" fill="#f7faf8"/>
+<text x="40" y="54" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" text-anchor="start" fill="#183d3b">乱序回执：选中产物和入队次数一起核对</text>
+<text x="40" y="99" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#183d3b">离线构造的预期状态；队列消费暂停。尝试一租约已失效，尝试二持有新租约且已验收。</text>
+<rect x="40" y="160" width="70" height="65" rx="0" fill="#d7e8e2" stroke="#c6d9d2"/>
+<text x="75.0" y="202" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="600" text-anchor="middle" fill="#183d3b">次序</text>
+<rect x="110" y="160" width="280" height="65" rx="0" fill="#d7e8e2" stroke="#c6d9d2"/>
+<text x="250.0" y="202" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="600" text-anchor="middle" fill="#183d3b">收到的回执</text>
+<rect x="390" y="160" width="400" height="65" rx="0" fill="#d7e8e2" stroke="#c6d9d2"/>
+<text x="590.0" y="202" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="600" text-anchor="middle" fill="#183d3b">处理结果</text>
+<rect x="790" y="160" width="220" height="65" rx="0" fill="#d7e8e2" stroke="#c6d9d2"/>
+<text x="900.0" y="202" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="600" text-anchor="middle" fill="#183d3b">选中产物</text>
+<rect x="1010" y="160" width="150" height="65" rx="0" fill="#d7e8e2" stroke="#c6d9d2"/>
+<text x="1085.0" y="202" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="600" text-anchor="middle" fill="#183d3b">累计入队</text>
+<rect x="40" y="225" width="70" height="90" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="75.0" y="280" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#183d3b">1</text>
+<rect x="110" y="225" width="280" height="90" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="250.0" y="280" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#183d3b">尝试二：成功</text>
+<rect x="390" y="225" width="400" height="90" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="590.0" y="280" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#183d3b">接纳并记下完成结果</text>
+<rect x="790" y="225" width="220" height="90" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="900.0" y="280" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="600" text-anchor="middle" fill="#177c75">尝试二标签</text>
+<rect x="1010" y="225" width="150" height="90" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="1085.0" y="280" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="31" font-weight="600" text-anchor="middle" fill="#177c75">1</text>
+<rect x="40" y="315" width="70" height="90" rx="0" fill="#edf4f0" stroke="#c6d9d2"/>
+<text x="75.0" y="370" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#183d3b">2</text>
+<rect x="110" y="315" width="280" height="90" rx="0" fill="#edf4f0" stroke="#c6d9d2"/>
+<text x="250.0" y="370" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#183d3b">尝试一：迟到</text>
+<rect x="390" y="315" width="400" height="90" rx="0" fill="#edf4f0" stroke="#c6d9d2"/>
+<text x="590.0" y="370" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#183d3b">拒绝旧租约，保留拒绝记录</text>
+<rect x="790" y="315" width="220" height="90" rx="0" fill="#edf4f0" stroke="#c6d9d2"/>
+<text x="900.0" y="370" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="600" text-anchor="middle" fill="#177c75">尝试二标签</text>
+<rect x="1010" y="315" width="150" height="90" rx="0" fill="#edf4f0" stroke="#c6d9d2"/>
+<text x="1085.0" y="370" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="31" font-weight="600" text-anchor="middle" fill="#177c75">1</text>
+<rect x="40" y="405" width="70" height="90" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="75.0" y="460" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#183d3b">3</text>
+<rect x="110" y="405" width="280" height="90" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="250.0" y="460" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#183d3b">尝试二：相同回执</text>
+<rect x="390" y="405" width="400" height="90" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="590.0" y="460" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#183d3b">返回原结果，不重复入队</text>
+<rect x="790" y="405" width="220" height="90" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="900.0" y="460" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="600" text-anchor="middle" fill="#177c75">尝试二标签</text>
+<rect x="1010" y="405" width="150" height="90" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="1085.0" y="460" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="31" font-weight="600" text-anchor="middle" fill="#177c75">1</text>
+<rect x="40" y="540" width="1120" height="135" rx="8" fill="#fff3d4" stroke="#c6d9d2"/>
+<text x="65" y="581" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="600" text-anchor="start" fill="#183d3b">三次处理后的 selected 都应指向尝试二；累计接纳次数是 1、1、1。</text>
+<text x="65" y="622" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="400" text-anchor="start" fill="#183d3b">恢复消费后，再从最终 batch 的样本标识追到尝试二的测试标签。</text>
+<text x="65" y="658" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" text-anchor="start" fill="#183d3b">教学状态表不替代真实服务的租约、事务与持久化故障验收。</text>
+</svg>

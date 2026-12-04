@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="690" viewBox="0 0 1200 690">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#237f72"/></marker></defs>
+<rect width="1200" height="690" rx="20" fill="#f5f9fa"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#173b3a">
+<text x="40" y="53" font-size="30" font-weight="700">QSA：位置 9 只读取入选块与未满尾部</text>
+<text x="40" y="94" font-size="22" font-weight="400">同一文档，零起始位置；块长 r=4，完整块历史预算 K=4，因此只选 1 块。</text>
+<rect x="60" y="132" width="420" height="151" rx="12" fill="#e9eef0" stroke="#b9cdcc"/>
+<text x="84" y="173" font-size="26" font-weight="700">完整块 0：位置 0–3</text>
+<text x="84" y="218" font-size="25" font-weight="400">索引分数 0.2</text>
+<text x="84" y="256" font-size="23" font-weight="400" fill="#526870">本次落选</text>
+<rect x="500" y="132" width="420" height="151" rx="12" fill="#d7eee7" stroke="#237f72"/>
+<text x="524" y="173" font-size="26" font-weight="700">完整块 1：位置 4–7</text>
+<text x="524" y="218" font-size="25" font-weight="400">索引分数 0.8</text>
+<text x="524" y="256" font-size="23" font-weight="400">入选后展开 4 个原始位置</text>
+<rect x="940" y="132" width="200" height="151" rx="12" fill="#fde7d5" stroke="#d27b32"/>
+<text x="959" y="173" font-size="25" font-weight="700">尾部 8、9</text>
+<text x="959" y="218" font-size="23" font-weight="400">尚未满块</text>
+<text x="959" y="256" font-size="23" font-weight="400">直接加入</text>
+<text x="60" y="323" font-size="23" font-weight="400">原始 KV 缓存（每格一个位置，落选块仍保留）</text>
+<line x1="710" y1="284" x2="710" y2="350" stroke="#237f72" stroke-width="2.5" marker-end="url(#arrow)"/>
+<line x1="1040" y1="284" x2="1040" y2="350" stroke="#237f72" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="78" y="356" width="90" height="76" rx="6" fill="#e9eef0" stroke="#b9cdcc"/>
+<text x="112" y="405" font-size="29" font-weight="700">0</text>
+<rect x="184" y="356" width="90" height="76" rx="6" fill="#e9eef0" stroke="#b9cdcc"/>
+<text x="218" y="405" font-size="29" font-weight="700">1</text>
+<rect x="290" y="356" width="90" height="76" rx="6" fill="#e9eef0" stroke="#b9cdcc"/>
+<text x="324" y="405" font-size="29" font-weight="700">2</text>
+<rect x="396" y="356" width="90" height="76" rx="6" fill="#e9eef0" stroke="#b9cdcc"/>
+<text x="430" y="405" font-size="29" font-weight="700">3</text>
+<rect x="502" y="356" width="90" height="76" rx="6" fill="#d7eee7" stroke="#b9cdcc"/>
+<text x="536" y="405" font-size="29" font-weight="700">4</text>
+<rect x="608" y="356" width="90" height="76" rx="6" fill="#d7eee7" stroke="#b9cdcc"/>
+<text x="642" y="405" font-size="29" font-weight="700">5</text>
+<rect x="714" y="356" width="90" height="76" rx="6" fill="#d7eee7" stroke="#b9cdcc"/>
+<text x="748" y="405" font-size="29" font-weight="700">6</text>
+<rect x="820" y="356" width="90" height="76" rx="6" fill="#d7eee7" stroke="#b9cdcc"/>
+<text x="854" y="405" font-size="29" font-weight="700">7</text>
+<rect x="926" y="356" width="90" height="76" rx="6" fill="#fde7d5" stroke="#b9cdcc"/>
+<text x="960" y="405" font-size="29" font-weight="700">8</text>
+<rect x="1032" y="356" width="90" height="76" rx="6" fill="#fde7d5" stroke="#b9cdcc"/>
+<text x="1066" y="405" font-size="29" font-weight="700">9</text>
+<text x="128" y="475" font-size="24" font-weight="400" fill="#526870">本查询不读 0–3</text>
+<text x="558" y="475" font-size="24" font-weight="400">主注意力读取 4–7</text>
+<text x="953" y="475" font-size="23" font-weight="400">再读 8、9</text>
+<rect x="60" y="516" width="1080" height="134" rx="10" fill="#ffffff" stroke="#b9cdcc"/>
+<text x="83" y="555" font-size="25" font-weight="700">最终集合 S₉ = {4, 5, 6, 7, 8, 9}：对这六条原始 KV 做 softmax。</text>
+<text x="83" y="595" font-size="23" font-weight="400">若六个主 logits 相同，六个 V 分量依次为 1、2、3、4、5、6，读出为 3.5。</text>
+<text x="83" y="632" font-size="22" font-weight="400">块表示只用于索引；主注意力保留六个位置各自的 logit 和 value。</text>
+</g>
+</svg>

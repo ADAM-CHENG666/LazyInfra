@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 475" role="img" aria-labelledby="t d"><title id="t">如何从输入构造逐行策略损失</title><desc id="d">每列是 logits 的一行。第零、二、三列的目标来自策略生成，工具观察仅提供上下文。</desc><style>text{font-family:system-ui,sans-serif;fill:#173d35;text-anchor:middle}</style><defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="none" stroke="#266859"/></marker></defs><rect width="720" height="475" fill="#f7faf6"/>
+<text x="360" y="38" font-size="22" font-weight="650">每列固定一行 logits，再沿列读取它的目标</text>
+<text x="77" y="97" font-size="16" font-weight="650">logits 行号</text>
+<rect x="140" y="70" width="84" height="42" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="182" y="97" font-size="17" font-weight="400">0</text>
+<rect x="234" y="70" width="84" height="42" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="276" y="97" font-size="17" font-weight="400">1</text>
+<rect x="328" y="70" width="84" height="42" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="370" y="97" font-size="17" font-weight="400">2</text>
+<rect x="422" y="70" width="84" height="42" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="464" y="97" font-size="17" font-weight="400">3</text>
+<rect x="516" y="70" width="84" height="42" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="558" y="97" font-size="17" font-weight="400">4</text>
+<rect x="610" y="70" width="84" height="42" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="652" y="97" font-size="17" font-weight="400">5</text>
+<text x="77" y="148" font-size="16" font-weight="650">输入 token</text>
+<rect x="140" y="121" width="84" height="42" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="182" y="148" font-size="17" font-weight="400">U</text>
+<rect x="234" y="121" width="84" height="42" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="276" y="148" font-size="17" font-weight="400">A₁</text>
+<rect x="328" y="121" width="84" height="42" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="370" y="148" font-size="17" font-weight="400">O</text>
+<rect x="422" y="121" width="84" height="42" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="464" y="148" font-size="17" font-weight="400">A₂</text>
+<rect x="516" y="121" width="84" height="42" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="558" y="148" font-size="17" font-weight="400">EOS</text>
+<rect x="610" y="121" width="84" height="42" rx="6" fill="#fff" stroke="#9bb4a9"/>
+<text x="652" y="148" font-size="17" font-weight="400">PAD</text>
+<text x="77" y="199" font-size="16" font-weight="650">下一 token</text>
+<rect x="140" y="172" width="84" height="42" rx="6" fill="#e2f0d6" stroke="#9bb4a9"/>
+<text x="182" y="199" font-size="17" font-weight="650">A₁</text>
+<rect x="234" y="172" width="84" height="42" rx="6" fill="#eeeae0" stroke="#9bb4a9"/>
+<text x="276" y="199" font-size="17" font-weight="650">O</text>
+<rect x="328" y="172" width="84" height="42" rx="6" fill="#e2f0d6" stroke="#9bb4a9"/>
+<text x="370" y="199" font-size="17" font-weight="650">A₂</text>
+<rect x="422" y="172" width="84" height="42" rx="6" fill="#e2f0d6" stroke="#9bb4a9"/>
+<text x="464" y="199" font-size="17" font-weight="650">EOS</text>
+<rect x="516" y="172" width="84" height="42" rx="6" fill="#eeeae0" stroke="#9bb4a9"/>
+<text x="558" y="199" font-size="17" font-weight="650">PAD</text>
+<rect x="610" y="172" width="84" height="42" rx="6" fill="#eeeae0" stroke="#9bb4a9"/>
+<text x="652" y="199" font-size="17" font-weight="650">—</text>
+<text x="77" y="250" font-size="16" font-weight="650">目标来源</text>
+<rect x="140" y="223" width="84" height="42" rx="6" fill="#e2f0d6" stroke="#9bb4a9"/>
+<text x="182" y="250" font-size="17" font-weight="400">模型</text>
+<rect x="234" y="223" width="84" height="42" rx="6" fill="#eeeae0" stroke="#9bb4a9"/>
+<text x="276" y="250" font-size="17" font-weight="400">工具</text>
+<rect x="328" y="223" width="84" height="42" rx="6" fill="#e2f0d6" stroke="#9bb4a9"/>
+<text x="370" y="250" font-size="17" font-weight="400">模型</text>
+<rect x="422" y="223" width="84" height="42" rx="6" fill="#e2f0d6" stroke="#9bb4a9"/>
+<text x="464" y="250" font-size="17" font-weight="400">模型</text>
+<rect x="516" y="223" width="84" height="42" rx="6" fill="#eeeae0" stroke="#9bb4a9"/>
+<text x="558" y="250" font-size="17" font-weight="400">填充</text>
+<rect x="610" y="223" width="84" height="42" rx="6" fill="#eeeae0" stroke="#9bb4a9"/>
+<text x="652" y="250" font-size="17" font-weight="400">—</text>
+<text x="77" y="301" font-size="16" font-weight="650">动作掩码</text>
+<rect x="140" y="274" width="84" height="42" rx="6" fill="#e2f0d6" stroke="#9bb4a9"/>
+<text x="182" y="301" font-size="17" font-weight="650">1</text>
+<rect x="234" y="274" width="84" height="42" rx="6" fill="#eeeae0" stroke="#9bb4a9"/>
+<text x="276" y="301" font-size="17" font-weight="650">0</text>
+<rect x="328" y="274" width="84" height="42" rx="6" fill="#e2f0d6" stroke="#9bb4a9"/>
+<text x="370" y="301" font-size="17" font-weight="650">1</text>
+<rect x="422" y="274" width="84" height="42" rx="6" fill="#e2f0d6" stroke="#9bb4a9"/>
+<text x="464" y="301" font-size="17" font-weight="650">1</text>
+<rect x="516" y="274" width="84" height="42" rx="6" fill="#eeeae0" stroke="#9bb4a9"/>
+<text x="558" y="301" font-size="17" font-weight="650">0</text>
+<rect x="610" y="274" width="84" height="42" rx="6" fill="#eeeae0" stroke="#9bb4a9"/>
+<text x="652" y="301" font-size="17" font-weight="650">—</text>
+<text x="77" y="352" font-size="16" font-weight="650">行为概率</text>
+<rect x="140" y="325" width="84" height="42" rx="6" fill="#e2f0d6" stroke="#9bb4a9"/>
+<text x="182" y="352" font-size="17" font-weight="400">0.50</text>
+<rect x="234" y="325" width="84" height="42" rx="6" fill="#eeeae0" stroke="#9bb4a9"/>
+<text x="276" y="352" font-size="17" font-weight="400">—</text>
+<rect x="328" y="325" width="84" height="42" rx="6" fill="#e2f0d6" stroke="#9bb4a9"/>
+<text x="370" y="352" font-size="17" font-weight="400">0.25</text>
+<rect x="422" y="325" width="84" height="42" rx="6" fill="#e2f0d6" stroke="#9bb4a9"/>
+<text x="464" y="352" font-size="17" font-weight="400">0.80</text>
+<rect x="516" y="325" width="84" height="42" rx="6" fill="#eeeae0" stroke="#9bb4a9"/>
+<text x="558" y="352" font-size="17" font-weight="400">—</text>
+<rect x="610" y="325" width="84" height="42" rx="6" fill="#eeeae0" stroke="#9bb4a9"/>
+<text x="652" y="352" font-size="17" font-weight="400">—</text>
+<text x="360" y="408" font-size="18" font-weight="650">O 出现在输入第 2 行，预测 A₂ 的位置正是这一行。</text>
+<text x="360" y="442" font-size="15" font-weight="400">本例由策略生成 EOS。有效动作共三个，负对数概率只在三行上取值。</text>
+</svg>

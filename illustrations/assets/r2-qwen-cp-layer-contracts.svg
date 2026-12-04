@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="710" viewBox="0 0 1200 710">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#237f72"/></marker></defs>
+<rect width="1200" height="710" rx="20" fill="#f5f9fa"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#173b3a">
+<text x="40" y="53" font-size="30" font-weight="700">三种 CP 路径：各自对齐自己的 CP=1 参考</text>
+<text x="40" y="94" font-size="22" font-weight="400">先固定检查点与层型，再比较相同权重、输入、文档边界下的输出和梯度。</text>
+<rect x="40" y="132" width="275" height="63" rx="0" fill="#d9ece6" stroke="#b9cdcc"/>
+<rect x="315" y="132" width="440" height="63" rx="0" fill="#d9ece6" stroke="#b9cdcc"/>
+<rect x="755" y="132" width="405" height="63" rx="0" fill="#d9ece6" stroke="#b9cdcc"/>
+<rect x="40" y="195" width="275" height="147" rx="0" fill="#fff" stroke="#b9cdcc"/>
+<rect x="315" y="195" width="440" height="147" rx="0" fill="#fff" stroke="#b9cdcc"/>
+<rect x="755" y="195" width="405" height="147" rx="0" fill="#fff" stroke="#b9cdcc"/>
+<rect x="40" y="342" width="275" height="147" rx="0" fill="#edf5f2" stroke="#b9cdcc"/>
+<rect x="315" y="342" width="440" height="147" rx="0" fill="#edf5f2" stroke="#b9cdcc"/>
+<rect x="755" y="342" width="405" height="147" rx="0" fill="#edf5f2" stroke="#b9cdcc"/>
+<rect x="40" y="489" width="275" height="147" rx="0" fill="#fff" stroke="#b9cdcc"/>
+<rect x="315" y="489" width="440" height="147" rx="0" fill="#fff" stroke="#b9cdcc"/>
+<rect x="755" y="489" width="405" height="147" rx="0" fill="#fff" stroke="#b9cdcc"/>
+<text x="60" y="173" font-size="25" font-weight="700">检查点与层</text>
+<text x="335" y="173" font-size="25" font-weight="700">数据怎样移动</text>
+<text x="775" y="173" font-size="25" font-weight="700">应保持的计算</text>
+<text x="60" y="238" font-size="24" font-weight="700">Flash-Next · QSA</text>
+<text x="60" y="279" font-size="24" font-weight="400">AllGather 主 KV</text>
+<text x="335" y="235" font-size="23" font-weight="400">本地 Q 读取聚合后的原始 KV</text>
+<text x="335" y="277" font-size="22" font-weight="400">索引器另读聚合的 detached</text>
+<text x="335" y="315" font-size="22" font-weight="400">hidden；选完整块，另补尾部</text>
+<text x="775" y="235" font-size="23" font-weight="400">核对入选位置与文档 mask</text>
+<text x="775" y="277" font-size="23" font-weight="400">在入选集合内做 softmax</text>
+<text x="775" y="315" font-size="22" font-weight="400">远端 dKV 求和后归还所有者</text>
+<text x="60" y="383" font-size="24" font-weight="700">Flash-Next · GDN</text>
+<text x="60" y="424" font-size="23" font-weight="400">All-to-All 按头交换</text>
+<text x="335" y="382" font-size="23" font-weight="400">可整分的头取得完整序列</text>
+<text x="335" y="424" font-size="23" font-weight="400">先交换，再做短卷积与递推</text>
+<text x="335" y="462" font-size="23" font-weight="400">逆交换还原 token 所有权</text>
+<text x="775" y="382" font-size="23" font-weight="400">核对卷积前缀与递推状态</text>
+<text x="775" y="424" font-size="23" font-weight="400">新文档清除历史</text>
+<text x="775" y="462" font-size="22" font-weight="400">此路径没有历史位置 softmax</text>
+<text x="60" y="530" font-size="24" font-weight="700">27B · 全量注意力</text>
+<text x="60" y="571" font-size="24" font-weight="400">TE P2P Ring</text>
+<text x="335" y="529" font-size="23" font-weight="400">保留本地 Q，KV 块逐轮到达</text>
+<text x="335" y="571" font-size="23" font-weight="400">合法块的统计换到同一尺度</text>
+<text x="335" y="609" font-size="22" font-weight="400">最后统一归一，反向归还 dKV</text>
+<text x="775" y="529" font-size="23" font-weight="400">核对全部合法历史位置</text>
+<text x="775" y="571" font-size="23" font-weight="400">整行 softmax 的分母一致</text>
+<text x="775" y="609" font-size="23" font-weight="400">完全不可见的块贡献为零</text>
+<text x="40" y="681" font-size="22" font-weight="400">固定代码：Bridge 64814a361；27B 启动脚本：Swift fd008278e。</text>
+</g>
+</svg>

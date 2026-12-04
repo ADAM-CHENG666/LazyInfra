@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Infra宝典：沿一次模型训练与推理请求，读懂大模型基础设施。">
+<meta name="theme-color" content="#f5f2ea">
+<title>Infra宝典 · 大模型基础设施教程</title>
+<link rel="stylesheet" href="cover.css">
+<script>
+// Keep bookmarks to the former directory page working after adding this cover.
+if (location.hash) location.replace("contents.html" + location.hash);
+</script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="cover-top">
+  <a class="wordmark" href="index.html" aria-label="Infra宝典封面">Infra宝典</a>
+  <nav aria-label="主要导航">
+    <a href="contents.html">全书目录</a>
+    <a href="quick.html#quick">知识速查</a>
+    <a href="https://github.com/LazyAGI/LazyInfra">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+  <div class="cover-frame">
+    <section class="cover-main" aria-labelledby="cover-title">
+      <div class="cover-copy">
+        <p class="cover-kicker">AI INFRA · OPEN HANDBOOK</p>
+        <p class="cover-series">从张量到集群，从训练到推理</p>
+        <h1 id="cover-title">Infra<span>宝典</span></h1>
+        <p class="cover-deck">用可手算的例子和真实工程路径，理解大模型怎样完成一次参数更新，又怎样回答一次请求。</p>
+        <div class="cover-actions">
+          <a class="primary" href="contents.html">进入全书目录</a>
+          <a class="secondary" href="foundations.html">从导论读起</a>
+        </div>
+      </div>
+      <figure class="cover-art">
+        <img src="frontispiece.webp" width="1536" height="1024" alt="从 token 和解码器，延伸到两台通过机间链路连接的 GPU 节点。">
+        <figcaption>从一个 Transformer 块，走到多机训练与推理系统。</figcaption>
+      </figure>
+    </section>
+    <section class="cover-paths" aria-label="阅读入口">
+      <a href="parallel.html"><span>训练系统</span><strong>并行与切分</strong><small>梯度、参数和通信怎样分给多张卡</small></a>
+      <a href="operators.html"><span>计算内核</span><strong>算子与 CUDA</strong><small>从前反向公式走到 GPU 执行</small></a>
+      <a href="rl.html"><span>扩展阅读</span><strong>RL 与 Agent</strong><small>采样、奖励与训练怎样接成闭环</small></a>
+    </section>
+  </div>
+</main>
+<footer class="cover-footer"><span>Infra宝典</span><a href="illustration-notices.txt">插图来源与许可</a></footer>
+</body>
+</html>

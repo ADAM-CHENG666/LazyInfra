@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="680" viewBox="0 0 1500 680" role="img" aria-labelledby="title desc">
+  <title id="title">前缀命中与排队时间共同决定路由</title>
+  <desc id="desc">十个前缀块，实例 A 命中八块、缺两块、排队二十毫秒；实例 B 命中两块、缺八块、排队二毫秒。每个未命中块成本为 lambda 毫秒时，A 成本为二十加二 lambda，B 为二加八 lambda。lambda 大于三才选 A。</desc>
+  <rect width="1500" height="680" fill="#fbfdfb"/>
+  <g font-family="PingFang SC,Arial,sans-serif" fill="#174540">
+    <text x="50" y="65" font-size="36" font-weight="600">缓存命中多，也可能输给更短的队列</text>
+    <text x="50" y="105" font-size="24">同一请求有 10 个连续前缀块；λ 是每个未命中块预计增加的 prefill 时间（ms/块）。</text>
+    <rect x="50" y="150" width="665" height="370" rx="14" fill="#edf5f2" stroke="#aac9c0" stroke-width="2"/>
+    <rect x="785" y="150" width="665" height="370" rx="14" fill="#fff8e6" stroke="#d6bc82" stroke-width="2"/>
+    <text x="80" y="200" font-size="30" font-weight="600">实例 A：命中 8 块，排队 20 ms</text>
+    <text x="815" y="200" font-size="30" font-weight="600">实例 B：命中 2 块，排队 2 ms</text>
+    <g stroke="#98b8ae" stroke-width="2">
+      <rect x="80" y="241" width="58" height="62" rx="5" fill="#66baa7"/><rect x="139" y="241" width="58" height="62" rx="5" fill="#66baa7"/><rect x="198" y="241" width="58" height="62" rx="5" fill="#66baa7"/><rect x="257" y="241" width="58" height="62" rx="5" fill="#66baa7"/><rect x="316" y="241" width="58" height="62" rx="5" fill="#66baa7"/><rect x="375" y="241" width="58" height="62" rx="5" fill="#66baa7"/><rect x="434" y="241" width="58" height="62" rx="5" fill="#66baa7"/><rect x="493" y="241" width="58" height="62" rx="5" fill="#66baa7"/><rect x="552" y="241" width="58" height="62" rx="5" fill="#f4d47c"/><rect x="611" y="241" width="58" height="62" rx="5" fill="#f4d47c"/>
+      <rect x="815" y="241" width="58" height="62" rx="5" fill="#66baa7"/><rect x="874" y="241" width="58" height="62" rx="5" fill="#66baa7"/><rect x="933" y="241" width="58" height="62" rx="5" fill="#f4d47c"/><rect x="992" y="241" width="58" height="62" rx="5" fill="#f4d47c"/><rect x="1051" y="241" width="58" height="62" rx="5" fill="#f4d47c"/><rect x="1110" y="241" width="58" height="62" rx="5" fill="#f4d47c"/><rect x="1169" y="241" width="58" height="62" rx="5" fill="#f4d47c"/><rect x="1228" y="241" width="58" height="62" rx="5" fill="#f4d47c"/><rect x="1287" y="241" width="58" height="62" rx="5" fill="#f4d47c"/><rect x="1346" y="241" width="58" height="62" rx="5" fill="#f4d47c"/>
+    </g>
+    <g font-size="24"><text x="80" y="346">绿色：可复用的连续前缀块</text><text x="815" y="346">黄色：需要重新 prefill 的块</text></g>
+    <g font-size="30" font-weight="600"><text x="80" y="415">Cₐ = 20 + 2λ（ms）</text><text x="815" y="415">Cᵦ = 2 + 8λ（ms）</text></g>
+    <g font-size="24"><text x="80" y="468">λ = 2：24 ms</text><text x="815" y="468">λ = 2：18 ms → 选 B</text></g>
+    <text x="50" y="580" font-size="29" font-weight="600">20 + 2λ &lt; 2 + 8λ ⇔ λ &gt; 3 ms/块，才选实例 A</text>
+    <text x="50" y="625" font-size="24">这只估计首 token 前的排队与前缀重算；真实路由还要测后续 decode、搬运与尾延迟。</text>
+  </g>
+</svg>

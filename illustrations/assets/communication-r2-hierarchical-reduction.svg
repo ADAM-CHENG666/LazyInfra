@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900" role="img" aria-label="两节点四卡的分层归约：同坐标16 MiB分片成对求和"><title>两节点四卡的分层归约：同坐标16 MiB分片成对求和</title><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto-start-reverse"><path d="M0,0 L9,4.5 L0,9 Z" fill="#127863"/></marker></defs><rect width="100%" height="100%" fill="#fff"/>
+<text x="40" y="47" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="bold" fill="#163c42" text-anchor="start">两节点 × 四卡：沿同一坐标区间归约</text>
+<text x="40" y="85" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="normal" fill="#4d6369" text-anchor="start">每卡输入 64 MiB，分成 b0–b3 四块，每块 16 MiB。下列数值代表块内一个对应元素。</text>
+<text x="40" y="123" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="normal" fill="#4d6369" text-anchor="start">输入定义：节点 n、卡 r、块 b 的该元素为 100n + 10r + b；n=0/1，r,b=0…3。</text>
+<text x="40" y="172" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="bold" fill="#163c42" text-anchor="start">① 节点内 ReduceScatter SUM 后，每卡只持一块节点局部和</text>
+<rect x="40" y="195" width="440" height="335" rx="12" fill="#f4faf7" stroke="#b4c9ca" stroke-width="2"/>
+<rect x="1020" y="195" width="440" height="335" rx="12" fill="#f4faf7" stroke="#b4c9ca" stroke-width="2"/>
+<text x="65" y="232" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="bold" fill="#163c42" text-anchor="start">节点 A（n=0）</text>
+<text x="1045" y="232" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="bold" fill="#163c42" text-anchor="start">节点 B（n=1）</text>
+<text x="750" y="226" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="bold" fill="#163c42" text-anchor="middle">② 四对跨机 AllReduce SUM</text>
+<text x="65" y="282" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="normal" fill="#163c42" text-anchor="start">A0 持 b0：60  / 16 MiB</text>
+<text x="1045" y="282" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="normal" fill="#163c42" text-anchor="start">B0 持 b0：460  / 16 MiB</text>
+<line x1="500" y1="275" x2="1000" y2="275" stroke="#127863" stroke-width="3" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="621" y="250" width="258" height="48" rx="6" fill="#fff" stroke="#b4c9ca" stroke-width="2"/>
+<text x="750" y="282" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="bold" fill="#163c42" text-anchor="middle">两端均变为 520</text>
+<text x="65" y="344" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="normal" fill="#163c42" text-anchor="start">A1 持 b1：64  / 16 MiB</text>
+<text x="1045" y="344" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="normal" fill="#163c42" text-anchor="start">B1 持 b1：464  / 16 MiB</text>
+<line x1="500" y1="337" x2="1000" y2="337" stroke="#127863" stroke-width="3" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="621" y="312" width="258" height="48" rx="6" fill="#fff" stroke="#b4c9ca" stroke-width="2"/>
+<text x="750" y="344" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="bold" fill="#163c42" text-anchor="middle">两端均变为 528</text>
+<text x="65" y="406" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="normal" fill="#163c42" text-anchor="start">A2 持 b2：68  / 16 MiB</text>
+<text x="1045" y="406" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="normal" fill="#163c42" text-anchor="start">B2 持 b2：468  / 16 MiB</text>
+<line x1="500" y1="399" x2="1000" y2="399" stroke="#127863" stroke-width="3" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="621" y="374" width="258" height="48" rx="6" fill="#fff" stroke="#b4c9ca" stroke-width="2"/>
+<text x="750" y="406" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="bold" fill="#163c42" text-anchor="middle">两端均变为 536</text>
+<text x="65" y="468" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="normal" fill="#163c42" text-anchor="start">A3 持 b3：72  / 16 MiB</text>
+<text x="1045" y="468" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="normal" fill="#163c42" text-anchor="start">B3 持 b3：472  / 16 MiB</text>
+<line x1="500" y1="461" x2="1000" y2="461" stroke="#127863" stroke-width="3" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="621" y="436" width="258" height="48" rx="6" fill="#fff" stroke="#b4c9ca" stroke-width="2"/>
+<text x="750" y="468" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="bold" fill="#163c42" text-anchor="middle">两端均变为 544</text>
+<text x="65" y="511" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="normal" fill="#4d6369" text-anchor="start">A_r = Σ卡 g[A, 卡, r]</text>
+<text x="1045" y="511" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="normal" fill="#4d6369" text-anchor="start">B_r = Σ卡 g[B, 卡, r]</text>
+<text x="750" y="574" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="normal" fill="#163c42" text-anchor="middle">跨机每卡发、收各 16 MiB；每个节点每方向合计 64 MiB</text>
+<text x="40" y="632" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="bold" fill="#163c42" text-anchor="start">③ 节点内 AllGather：按 b0、b1、b2、b3 拼接八卡和</text>
+<rect x="40" y="657" width="670" height="127" rx="12" fill="#e1ecfa" stroke="#b4c9ca" stroke-width="2"/>
+<text x="65" y="700" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="bold" fill="#163c42" text-anchor="start">节点 A 的四张卡各自得到完整 64 MiB</text>
+<text x="65" y="749" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="normal" fill="#163c42" text-anchor="start">同一元素示例：[520, 528, 536, 544]</text>
+<rect x="790" y="657" width="670" height="127" rx="12" fill="#e1ecfa" stroke="#b4c9ca" stroke-width="2"/>
+<text x="815" y="700" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="bold" fill="#163c42" text-anchor="start">节点 B 的四张卡各自得到完整 64 MiB</text>
+<text x="815" y="749" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="normal" fill="#163c42" text-anchor="start">同一元素示例：[520, 528, 536, 544]</text>
+<text x="40" y="831" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="normal" fill="#163c42" text-anchor="start">机内两阶段均用四卡 Ring：每阶段每卡每方向 3 × 16 MiB；合计 96 MiB。</text>
+<text x="40" y="868" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="normal" fill="#4d6369" text-anchor="start">此图展示数据归属；跨机四对消息是否共享 NIC、PCIe 或上联，需要另查实际物理路径。</text>
+</svg>

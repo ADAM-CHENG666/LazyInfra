@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 432" role="img"><title>位置 3 的 DSA 索引筛选与主注意力计算</title><style>text{font-family:system-ui,sans-serif;fill:#173c35;font-size:18px}.small{font-size:15px}.title{font-size:23px;font-weight:650}</style><rect width="780" height="432" rx="16" fill="#f6faf8"/>
+<text x="24" y="40" text-anchor="start" class="title">位置 3 的一次 DSA 查询</text>
+<text x="24" y="68" text-anchor="start" class="small">每列跟踪同一个缓存位置。灰色列在当前阶段不参与后续计算。</text>
+<text x="229" y="104" text-anchor="middle" class="">位置 0</text>
+<text x="329" y="104" text-anchor="middle" class="">位置 1</text>
+<text x="429" y="104" text-anchor="middle" class="">位置 2</text>
+<text x="529" y="104" text-anchor="middle" class="">位置 3</text>
+<text x="629" y="104" text-anchor="middle" class="">位置 4</text>
+<text x="24" y="143" text-anchor="start" class="">索引候选分数</text>
+<rect x="184" y="118" width="90" height="36" rx="5" fill="#deeee8"/>
+<text x="229.0" y="142.0" text-anchor="middle" class="">0.9</text>
+<rect x="284" y="118" width="90" height="36" rx="5" fill="#deeee8"/>
+<text x="329.0" y="142.0" text-anchor="middle" class="">0.1</text>
+<rect x="384" y="118" width="90" height="36" rx="5" fill="#deeee8"/>
+<text x="429.0" y="142.0" text-anchor="middle" class="">0.8</text>
+<rect x="484" y="118" width="90" height="36" rx="5" fill="#deeee8"/>
+<text x="529.0" y="142.0" text-anchor="middle" class="">0.2</text>
+<rect x="584" y="118" width="90" height="36" rx="5" fill="#f2d9cf"/>
+<text x="629.0" y="142.0" text-anchor="middle" class="">1.0</text>
+<text x="24" y="185" text-anchor="start" class="">因果筛选</text>
+<rect x="184" y="160" width="90" height="36" rx="5" fill="#deeee8"/>
+<text x="229.0" y="184.0" text-anchor="middle" class="">合法</text>
+<rect x="284" y="160" width="90" height="36" rx="5" fill="#deeee8"/>
+<text x="329.0" y="184.0" text-anchor="middle" class="">合法</text>
+<rect x="384" y="160" width="90" height="36" rx="5" fill="#deeee8"/>
+<text x="429.0" y="184.0" text-anchor="middle" class="">合法</text>
+<rect x="484" y="160" width="90" height="36" rx="5" fill="#deeee8"/>
+<text x="529.0" y="184.0" text-anchor="middle" class="">合法</text>
+<rect x="584" y="160" width="90" height="36" rx="5" fill="#f2d9cf"/>
+<text x="629.0" y="184.0" text-anchor="middle" class="">未来</text>
+<text x="24" y="227" text-anchor="start" class="">取前两名</text>
+<rect x="184" y="202" width="90" height="36" rx="5" fill="#c2e4ca"/>
+<text x="229.0" y="226.0" text-anchor="middle" class="">入选</text>
+<rect x="284" y="202" width="90" height="36" rx="5" fill="#dfe5e4"/>
+<text x="329.0" y="226.0" text-anchor="middle" class="">跳过</text>
+<rect x="384" y="202" width="90" height="36" rx="5" fill="#c2e4ca"/>
+<text x="429.0" y="226.0" text-anchor="middle" class="">入选</text>
+<rect x="484" y="202" width="90" height="36" rx="5" fill="#dfe5e4"/>
+<text x="529.0" y="226.0" text-anchor="middle" class="">跳过</text>
+<rect x="584" y="202" width="90" height="36" rx="5" fill="#dfe5e4"/>
+<text x="629.0" y="226.0" text-anchor="middle" class="">屏蔽</text>
+<text x="24" y="269" text-anchor="start" class="">主注意力分数</text>
+<rect x="184" y="244" width="90" height="36" rx="5" fill="#c2e4ca"/>
+<text x="229.0" y="268.0" text-anchor="middle" class="">0</text>
+<rect x="284" y="244" width="90" height="36" rx="5" fill="#dfe5e4"/>
+<text x="329.0" y="268.0" text-anchor="middle" class="">—</text>
+<rect x="384" y="244" width="90" height="36" rx="5" fill="#c2e4ca"/>
+<text x="429.0" y="268.0" text-anchor="middle" class="">ln 3</text>
+<rect x="484" y="244" width="90" height="36" rx="5" fill="#dfe5e4"/>
+<text x="529.0" y="268.0" text-anchor="middle" class="">—</text>
+<rect x="584" y="244" width="90" height="36" rx="5" fill="#dfe5e4"/>
+<text x="629.0" y="268.0" text-anchor="middle" class="">—</text>
+<text x="24" y="311" text-anchor="start" class="">主注意力权重</text>
+<rect x="184" y="286" width="90" height="36" rx="5" fill="#c2e4ca"/>
+<text x="229.0" y="310.0" text-anchor="middle" class="">¼</text>
+<rect x="284" y="286" width="90" height="36" rx="5" fill="#dfe5e4"/>
+<text x="329.0" y="310.0" text-anchor="middle" class="">—</text>
+<rect x="384" y="286" width="90" height="36" rx="5" fill="#c2e4ca"/>
+<text x="429.0" y="310.0" text-anchor="middle" class="">¾</text>
+<rect x="484" y="286" width="90" height="36" rx="5" fill="#dfe5e4"/>
+<text x="529.0" y="310.0" text-anchor="middle" class="">—</text>
+<rect x="584" y="286" width="90" height="36" rx="5" fill="#dfe5e4"/>
+<text x="629.0" y="310.0" text-anchor="middle" class="">—</text>
+<text x="24" y="353" text-anchor="start" class="">值向量标量</text>
+<rect x="184" y="328" width="90" height="36" rx="5" fill="#c2e4ca"/>
+<text x="229.0" y="352.0" text-anchor="middle" class="">4</text>
+<rect x="284" y="328" width="90" height="36" rx="5" fill="#dfe5e4"/>
+<text x="329.0" y="352.0" text-anchor="middle" class="">—</text>
+<rect x="384" y="328" width="90" height="36" rx="5" fill="#c2e4ca"/>
+<text x="429.0" y="352.0" text-anchor="middle" class="">12</text>
+<rect x="484" y="328" width="90" height="36" rx="5" fill="#dfe5e4"/>
+<text x="529.0" y="352.0" text-anchor="middle" class="">—</text>
+<rect x="584" y="328" width="90" height="36" rx="5" fill="#dfe5e4"/>
+<text x="629.0" y="352.0" text-anchor="middle" class="">—</text>
+<text x="24" y="407" text-anchor="start" class="">输出 = ¼ × 4 + ¾ × 12 = 10。索引分数只决定读取哪两列。</text>
+</svg>

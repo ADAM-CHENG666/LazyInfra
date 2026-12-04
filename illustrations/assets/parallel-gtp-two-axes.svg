@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 460" role="img" aria-label="TP2 把权重矩阵分成两个计算片，GTP2 再把每片按常驻片分给两个 owner，计算前分别 AllGather 恢复">
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1 9 5 1 9" fill="none" stroke="#52677d" stroke-width="1.8"/></marker></defs>
+  <rect width="1000" height="460" rx="20" fill="#f6f8fb"/>
+  <text x="45" y="49" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#15283d">TP 决定计算片，GTP 决定每片由谁常驻</text>
+  <text x="45" y="80" font-family="Arial, sans-serif" font-size="17" fill="#43556b">教学布局：TP2 × GTP2，共四个 rank；两列是不同矩阵片，两行是各片的 owner</text>
+  <rect x="45" y="112" width="910" height="51" rx="12" fill="#dce8f8" stroke="#a5bddb"/>
+  <text x="333" y="144" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#234c79">完整层权重 W</text>
+  <path d="M500 166 V182 H270 V196" stroke="#52677d" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M500 182 H730 V196" stroke="#52677d" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="200" y="221" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#184b77">TP 计算片 W₀</text>
+  <text x="663" y="221" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#184b77">TP 计算片 W₁</text>
+  <rect x="95" y="242" width="350" height="82" rx="14" fill="#e9f2fc" stroke="#8eb2d7" stroke-width="2"/>
+  <rect x="555" y="242" width="350" height="82" rx="14" fill="#fff1e8" stroke="#ddb08b" stroke-width="2"/>
+  <text x="143" y="275" font-family="Arial, sans-serif" font-size="18" fill="#15283d">R0 常驻 W₀ 的前半</text>
+  <text x="143" y="302" font-family="Arial, sans-serif" font-size="18" fill="#15283d">R1 常驻 W₀ 的后半</text>
+  <text x="603" y="275" font-family="Arial, sans-serif" font-size="18" fill="#15283d">R2 常驻 W₁ 的前半</text>
+  <text x="603" y="302" font-family="Arial, sans-serif" font-size="18" fill="#15283d">R3 常驻 W₁ 的后半</text>
+  <path d="M270 328 V348" stroke="#52677d" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M730 328 V348" stroke="#52677d" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <rect x="95" y="354" width="350" height="58" rx="12" fill="#e5f4eb" stroke="#8dbfa2"/>
+  <rect x="555" y="354" width="350" height="58" rx="12" fill="#e5f4eb" stroke="#8dbfa2"/>
+  <text x="115" y="389" font-family="Arial, sans-serif" font-size="17" fill="#226245">AG 后临时恢复 W₀ 供本列计算</text>
+  <text x="575" y="389" font-family="Arial, sans-serif" font-size="17" fill="#226245">AG 后临时恢复 W₁ 供本列计算</text>
+  <text x="194" y="442" font-family="Arial, sans-serif" font-size="16" fill="#43556b">反向 RS 按原索引求和，将梯度片交回各自 owner；下一次使用要恢复更新后的版本。</text>
+</svg>

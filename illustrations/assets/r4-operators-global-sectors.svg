@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="690" viewBox="0 0 1500 690" role="img" aria-labelledby="title desc">
+  <title id="title">Warp 全局读取触及的三十二字节 sector 数</title>
+  <desc id="desc">一个 warp 的 32 个 lane 各读取 4 字节，共 128 字节有效数据。对齐连续访问覆盖四个 32 字节 sector；起始地址偏移 4 字节覆盖五个 sector；lane 间隔 32 字节时每 lane 触及独立 sector，共三十二个。图计的是触及 sector，不承诺硬件事务次数。</desc>
+  <rect width="1500" height="690" fill="#fbfdfb"/>
+  <g font-family="PingFang SC,Arial,sans-serif" fill="#174540">
+    <text x="50" y="64" font-size="36" font-weight="600">同样读 128 B，触及的 32 B sector 可以差很多</text>
+    <text x="50" y="105" font-size="24">假设 32 个 lane 各读 1 个 FP32（4 B）；以下数的是地址覆盖的 sector，不直接等同硬件事务次数。</text>
+    <rect x="50" y="149" width="1400" height="470" rx="13" fill="#edf5f2" stroke="#aac9c0" stroke-width="2"/>
+    <g font-size="26" font-weight="600"><text x="77" y="208">① 对齐连续：地址 0…127</text><text x="77" y="344">② 偏移 4 B：地址 4…131</text><text x="77" y="480">③ lane 间隔 32 B：地址 0,32,…,992</text></g>
+    <g stroke="#23766d" stroke-width="2" fill="#66baa7">
+      <rect x="770" y="174" width="130" height="69" rx="5"/><rect x="904" y="174" width="130" height="69" rx="5"/><rect x="1038" y="174" width="130" height="69" rx="5"/><rect x="1172" y="174" width="130" height="69" rx="5"/>
+      <rect x="770" y="310" width="130" height="69" rx="5"/><rect x="904" y="310" width="130" height="69" rx="5"/><rect x="1038" y="310" width="130" height="69" rx="5"/><rect x="1172" y="310" width="130" height="69" rx="5"/><rect x="1306" y="310" width="95" height="69" rx="5"/>
+      <rect x="770" y="446" width="115" height="69" rx="5"/><rect x="890" y="446" width="115" height="69" rx="5"/><rect x="1010" y="446" width="115" height="69" rx="5"/><rect x="1260" y="446" width="115" height="69" rx="5"/>
+    </g>
+    <g font-size="23"><text x="804" y="219">S0</text><text x="938" y="219">S1</text><text x="1072" y="219">S2</text><text x="1206" y="219">S3</text>
+      <text x="804" y="355">S0</text><text x="938" y="355">S1</text><text x="1072" y="355">S2</text><text x="1206" y="355">S3</text><text x="1322" y="355">S4</text>
+      <text x="796" y="491">S0</text><text x="916" y="491">S1</text><text x="1036" y="491">S2</text><text x="1155" y="491">…</text><text x="1280" y="491">S31</text>
+    </g>
+    <g font-size="24"><text x="77" y="254">覆盖 4 个 sector，128 / 128 = 100%</text><text x="77" y="390">覆盖 5 个 sector，128 / 160 = 80%</text><text x="77" y="526">每 lane 一个 sector，共 32 个</text></g>
+    <text x="50" y="665" font-size="24">若缓存命中、请求合并或硬件事务组织不同，实测字节和事务仍要看目标设备的 profiler。</text>
+  </g>
+</svg>

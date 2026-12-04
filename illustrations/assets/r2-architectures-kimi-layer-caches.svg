@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="720" viewBox="0 0 1440 720" role="img" aria-labelledby="title desc">
+<title id="title">Kimi 尾部层型与缓存：第 93 层仍是全局层</title>
+<desc id="desc">从 1 开始编号的 89 到 93 层。两个版本的前三层均为 KDA。K3 的 92 与 93 层为 Gated MLA；K3.1 Pro 同位置为 Gated DSA。各层独立保存自己的状态。</desc>
+<rect width="1440" height="720" fill="#f4f8f7"/>
+<g font-family="PingFang SC, Noto Sans CJK SC, sans-serif" fill="#163e3b">
+<text x="44" y="58" font-size="34" font-weight="650" text-anchor="start" fill="#163e3b">Kimi 的尾部层表：第 93 层仍要读取可检索历史</text>
+<text x="44" y="102" font-size="25" font-weight="400" text-anchor="start" fill="#163e3b">按配置逐层选择机制；相邻层也各自持有权重与缓存。层号从 1 开始。</text>
+<rect x="44" y="150" width="230" height="88" rx="0" fill="#d9e9e4" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="274" y="150" width="224" height="88" rx="0" fill="#d9e9e4" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="498" y="150" width="224" height="88" rx="0" fill="#d9e9e4" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="722" y="150" width="224" height="88" rx="0" fill="#d9e9e4" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="946" y="150" width="224" height="88" rx="0" fill="#d9e9e4" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="1170" y="150" width="224" height="88" rx="0" fill="#d9e9e4" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="44" y="238" width="230" height="88" rx="0" fill="#e3f1ed" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="274" y="238" width="224" height="88" rx="0" fill="#e3f1ed" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="498" y="238" width="224" height="88" rx="0" fill="#e3f1ed" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="722" y="238" width="224" height="88" rx="0" fill="#e3f1ed" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="946" y="238" width="224" height="88" rx="0" fill="#fff0d9" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="1170" y="238" width="224" height="88" rx="0" fill="#fff0d9" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="44" y="326" width="230" height="88" rx="0" fill="#e3f1ed" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="274" y="326" width="224" height="88" rx="0" fill="#e3f1ed" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="498" y="326" width="224" height="88" rx="0" fill="#e3f1ed" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="722" y="326" width="224" height="88" rx="0" fill="#e3f1ed" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="946" y="326" width="224" height="88" rx="0" fill="#fff0d9" stroke="#b6ceca" stroke-width="1.5"/>
+<rect x="1170" y="326" width="224" height="88" rx="0" fill="#fff0d9" stroke="#b6ceca" stroke-width="1.5"/>
+<text x="64" y="204" font-size="28" font-weight="600" text-anchor="start" fill="#163e3b">层号</text>
+<text x="64" y="292" font-size="28" font-weight="600" text-anchor="start" fill="#163e3b">K3</text>
+<text x="64" y="380" font-size="28" font-weight="600" text-anchor="start" fill="#163e3b">K3.1 Pro</text>
+<text x="386.0" y="204" font-size="30" font-weight="600" text-anchor="middle" fill="#163e3b">89</text>
+<text x="386.0" y="292" font-size="27" font-weight="500" text-anchor="middle" fill="#163e3b">KDA</text>
+<text x="386.0" y="380" font-size="27" font-weight="500" text-anchor="middle" fill="#163e3b">KDA</text>
+<text x="610.0" y="204" font-size="30" font-weight="600" text-anchor="middle" fill="#163e3b">90</text>
+<text x="610.0" y="292" font-size="27" font-weight="500" text-anchor="middle" fill="#163e3b">KDA</text>
+<text x="610.0" y="380" font-size="27" font-weight="500" text-anchor="middle" fill="#163e3b">KDA</text>
+<text x="834.0" y="204" font-size="30" font-weight="600" text-anchor="middle" fill="#163e3b">91</text>
+<text x="834.0" y="292" font-size="27" font-weight="500" text-anchor="middle" fill="#163e3b">KDA</text>
+<text x="834.0" y="380" font-size="27" font-weight="500" text-anchor="middle" fill="#163e3b">KDA</text>
+<text x="1058.0" y="204" font-size="30" font-weight="600" text-anchor="middle" fill="#163e3b">92</text>
+<text x="1058.0" y="292" font-size="27" font-weight="500" text-anchor="middle" fill="#163e3b">Gated MLA</text>
+<text x="1058.0" y="380" font-size="27" font-weight="500" text-anchor="middle" fill="#163e3b">Gated DSA</text>
+<text x="1282.0" y="204" font-size="30" font-weight="600" text-anchor="middle" fill="#163e3b">93</text>
+<text x="1282.0" y="292" font-size="27" font-weight="500" text-anchor="middle" fill="#163e3b">Gated MLA</text>
+<text x="1282.0" y="380" font-size="27" font-weight="500" text-anchor="middle" fill="#163e3b">Gated DSA</text>
+<rect x="946" y="147" width="451" height="270" rx="5" fill="none" stroke="#b76925" stroke-width="3"/>
+<text x="1394" y="452" font-size="25" font-weight="600" text-anchor="end" fill="#97551f">92、93 连续两层：不能只按层号对 4 取模</text>
+<rect x="44" y="486" width="430" height="161" rx="12" fill="#e3f1ed" stroke="#b6ceca" stroke-width="1.5"/>
+<text x="64" y="527" font-size="29" font-weight="650" text-anchor="start" fill="#163e3b">KDA 层</text>
+<text x="64" y="570" font-size="24" font-weight="400" text-anchor="start" fill="#163e3b">递推矩阵 + 短卷积历史</text>
+<text x="64" y="612" font-size="22" font-weight="400" text-anchor="start" fill="#163e3b">状态大小由层配置决定</text>
+<rect x="505" y="486" width="430" height="161" rx="12" fill="#fff0d9" stroke="#b6ceca" stroke-width="1.5"/>
+<text x="525" y="527" font-size="29" font-weight="650" text-anchor="start" fill="#163e3b">Gated MLA 层</text>
+<text x="525" y="570" font-size="24" font-weight="400" text-anchor="start" fill="#163e3b">供主注意力读取的历史表示</text>
+<text x="525" y="612" font-size="22" font-weight="400" text-anchor="start" fill="#163e3b">按实际缓存张量宽度记账</text>
+<rect x="966" y="486" width="430" height="161" rx="12" fill="#fff0d9" stroke="#b6ceca" stroke-width="1.5"/>
+<text x="986" y="527" font-size="29" font-weight="650" text-anchor="start" fill="#163e3b">Gated DSA 层</text>
+<text x="986" y="570" font-size="24" font-weight="400" text-anchor="start" fill="#163e3b">历史 KV / 潜在表示 + 索引键</text>
+<text x="986" y="612" font-size="22" font-weight="400" text-anchor="start" fill="#163e3b">选中更少位置 ≠ 删除其余历史</text>
+<text x="44" y="688" font-size="23" font-weight="400" text-anchor="start" fill="#163e3b">全模型：69 个 KDA 层 + 24 个全局层；本图仅展开最后五层。</text>
+</g></svg>

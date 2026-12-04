@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1035" viewBox="0 0 1500 1035" role="img" aria-labelledby="title desc">
+<title id="title">数据继续向前走，拥塞反馈由谁发给谁？</title><desc id="desc">上图：InfiniBand接收信用由直接下一跳通告给上一跳，可用信用不足时该虚拟通道等待。下图：RoCEv2交换机标记ECN，接收端返CNP给源端调速；PFC启用时仅请求直接上一跳暂停指定优先级。</desc>
+<defs>
+<marker id="green" markerWidth="8" markerHeight="8" refX="7.3" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#087c72"/></marker>
+<marker id="amber" markerWidth="8" markerHeight="8" refX="7.3" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#a36d13"/></marker>
+<marker id="red" markerWidth="8" markerHeight="8" refX="7.3" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#a14f42"/></marker>
+</defs>
+<rect width="1500" height="1035" fill="#f8fbf8"/>
+<g font-family="PingFang SC,Noto Sans CJK SC,Arial,sans-serif" fill="#173e37">
+<text x="35" y="49" font-size="31" fill="#173e37" text-anchor="start" font-weight="bold">数据继续向前走，拥塞反馈由谁发给谁？</text>
+<text x="35" y="89" font-size="23" fill="#173e37" text-anchor="start" font-weight="normal">教学路径：只画一个拥塞点。绿色为数据载荷，棕色为反馈；两类网络的机制分别阅读。</text>
+<rect x="35" y="113" width="1430" height="324" rx="10" fill="#f0f6f2" stroke="#9db9af"/>
+<text x="60" y="155" font-size="26" fill="#173e37" text-anchor="start" font-weight="bold">① InfiniBand：链路信用约束直接上一跳</text>
+<rect x="70" y="190" width="290" height="95" rx="10" fill="#fff" stroke="#9db9af"/>
+<text x="215" y="229" font-size="25" fill="#173e37" text-anchor="middle" font-weight="bold">上一跳</text>
+<text x="215" y="264" font-size="22" fill="#173e37" text-anchor="middle" font-weight="normal">源网卡或相邻交换机</text>
+<rect x="620" y="190" width="300" height="95" rx="10" fill="#fff1d3" stroke="#9db9af"/>
+<text x="770" y="228" font-size="25" fill="#173e37" text-anchor="middle" font-weight="bold">本交换机</text>
+<text x="770" y="264" font-size="22" fill="#173e37" text-anchor="middle" font-weight="normal">积压占用接收缓冲</text>
+<rect x="1190" y="190" width="230" height="95" rx="10" fill="#fff" stroke="#9db9af"/>
+<text x="1305" y="229" font-size="25" fill="#173e37" text-anchor="middle" font-weight="bold">下一跳</text>
+<text x="1305" y="264" font-size="20" fill="#173e37" text-anchor="middle" font-weight="normal">接收网卡或交换机</text>
+<path d="M360 220L611 220" fill="none" stroke="#087c72" stroke-width="4" marker-end="url(#green)"/>
+<text x="487" y="208" font-size="21" fill="#173e37" text-anchor="middle" font-weight="normal">数据</text>
+<path d="M920 220L1181 220" fill="none" stroke="#087c72" stroke-width="4" marker-end="url(#green)"/>
+<text x="1050" y="208" font-size="21" fill="#173e37" text-anchor="middle" font-weight="normal">受限的出口</text>
+<path d="M700 285L700 335L215 335L215 290" fill="none" stroke="#a36d13" stroke-width="3" marker-end="url(#amber)" stroke-dasharray="9 6"/>
+<text x="458" y="324" font-size="21" fill="#a36d13" text-anchor="middle" font-weight="normal">沿这条链路反向通告信用</text>
+<text x="75" y="383" font-size="23" fill="#173e37" text-anchor="start" font-weight="normal">上一跳根据该虚拟通道的可用信用发包；信用不足就等待，收到足够信用后继续。</text>
+<text x="75" y="414" font-size="21" fill="#516c66" text-anchor="start" font-weight="normal">这是逐链路流控，不是由最终接收端向源端发送 CNP。</text>
+<rect x="35" y="459" width="1430" height="445" rx="10" fill="#f0f6f2" stroke="#9db9af"/>
+<text x="60" y="502" font-size="26" fill="#173e37" text-anchor="start" font-weight="bold">② RoCEv2：ECN 标记随数据前行，CNP 从接收端返回源端</text>
+<rect x="70" y="545" width="290" height="105" rx="10" fill="#fff" stroke="#9db9af"/>
+<text x="215" y="585" font-size="25" fill="#173e37" text-anchor="middle" font-weight="bold">源网卡</text>
+<text x="215" y="622" font-size="21" fill="#173e37" text-anchor="middle" font-weight="normal">收到 CNP 后按配置调速</text>
+<rect x="620" y="545" width="300" height="105" rx="10" fill="#fff1d3" stroke="#9db9af"/>
+<text x="770" y="585" font-size="25" fill="#173e37" text-anchor="middle" font-weight="bold">拥塞交换机</text>
+<text x="770" y="622" font-size="21" fill="#173e37" text-anchor="middle" font-weight="normal">队列按配置标记 ECN</text>
+<rect x="1190" y="545" width="230" height="105" rx="10" fill="#fff" stroke="#9db9af"/>
+<text x="1305" y="585" font-size="25" fill="#173e37" text-anchor="middle" font-weight="bold">接收端网卡</text>
+<text x="1305" y="622" font-size="20" fill="#173e37" text-anchor="middle" font-weight="normal">收到标记后发 CNP</text>
+<path d="M360 576L611 576" fill="none" stroke="#087c72" stroke-width="4" marker-end="url(#green)"/>
+<text x="487" y="564" font-size="21" fill="#173e37" text-anchor="middle" font-weight="normal">数据</text>
+<path d="M920 576L1181 576" fill="none" stroke="#087c72" stroke-width="4" marker-end="url(#green)"/>
+<text x="1050" y="562" font-size="21" fill="#173e37" text-anchor="middle" font-weight="normal">被标记的数据</text>
+<path d="M690 650L690 709L295 709L295 655" fill="none" stroke="#a14f42" stroke-width="3" marker-end="url(#red)" stroke-dasharray="5 5"/>
+<text x="485" y="698" font-size="21" fill="#a14f42" text-anchor="middle" font-weight="normal">PFC（若启用）</text>
+<text x="485" y="744" font-size="20" fill="#a14f42" text-anchor="middle" font-weight="normal">只请求直接上一跳暂停指定优先级</text>
+<path d="M1305 650L1305 808L150 808L150 655" fill="none" stroke="#a36d13" stroke-width="3" marker-end="url(#amber)" stroke-dasharray="10 6"/>
+<text x="895" y="795" font-size="23" fill="#a36d13" text-anchor="middle" font-weight="bold">CNP：经网络返回源端</text>
+<text x="75" y="869" font-size="22" fill="#173e37" text-anchor="start" font-weight="normal">PFC 在这里暂停的是一个优先级，可连带阻塞该优先级的其他流；CNP 用于源端调速。</text>
+<text x="35" y="948" font-size="24" fill="#173e37" text-anchor="start" font-weight="bold">并非所有反馈都是“交换机通知发送者”：先区分直接上一跳、源网卡和最终接收端。</text>
+<text x="35" y="989" font-size="21" fill="#516c66" text-anchor="start" font-weight="normal">图中省略其他 IB 拥塞管理与实际路由细节；RoCE 的 ECN/PFC 是否启用及阈值以现场配置为准。</text>
+</g></svg>

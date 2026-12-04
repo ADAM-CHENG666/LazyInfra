@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#237f72"/></marker></defs>
+<rect width="1200" height="650" rx="20" fill="#f5f9fa"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#173b3a">
+<text x="40" y="53" font-size="30" font-weight="700">先分清输入，再看语言层怎样读取历史</text>
+<text x="40" y="94" font-size="22" font-weight="400">输入模态与层型堆叠是两个独立维度；下列名称均指具体检查点。</text>
+<rect x="40" y="135" width="205" height="65" rx="0" fill="#d9ece6" stroke="#b9cdcc"/>
+<rect x="245" y="135" width="445" height="65" rx="0" fill="#d9ece6" stroke="#b9cdcc"/>
+<rect x="690" y="135" width="470" height="65" rx="0" fill="#d9ece6" stroke="#b9cdcc"/>
+<rect x="40" y="200" width="205" height="165" rx="0" fill="#d9ece6" stroke="#b9cdcc"/>
+<rect x="245" y="200" width="445" height="165" rx="0" fill="#ffffff" stroke="#b9cdcc"/>
+<rect x="690" y="200" width="470" height="165" rx="0" fill="#ffffff" stroke="#b9cdcc"/>
+<rect x="40" y="365" width="205" height="165" rx="0" fill="#d9ece6" stroke="#b9cdcc"/>
+<rect x="245" y="365" width="445" height="165" rx="0" fill="#ffffff" stroke="#b9cdcc"/>
+<rect x="690" y="365" width="470" height="165" rx="0" fill="#ffffff" stroke="#b9cdcc"/>
+<text x="60" y="176" font-size="25" font-weight="700">输入模态</text>
+<text x="270" y="176" font-size="25" font-weight="700">各语言层都用注意力</text>
+<text x="715" y="176" font-size="25" font-weight="700">GDN 与注意力交替</text>
+<text x="65" y="278" font-size="28" font-weight="700">纯文本</text>
+<text x="65" y="445" font-size="27" font-weight="700">视觉 + 文本</text>
+<text x="270" y="248" font-size="26" font-weight="700">Qwen3-8B</text>
+<text x="270" y="293" font-size="23" font-weight="400">每层保存位置级 KV</text>
+<text x="270" y="332" font-size="23" font-weight="400">按因果范围读取历史</text>
+<text x="715" y="246" font-size="24" font-weight="700">Qwen3-Next-80B-A3B-Instruct</text>
+<text x="715" y="291" font-size="22" font-weight="400">GDN：矩阵状态 + 卷积前缀</text>
+<text x="715" y="330" font-size="23" font-weight="400">全量层：位置级 KV</text>
+<text x="270" y="415" font-size="25" font-weight="700">Qwen2.5-VL-7B-Instruct</text>
+<text x="270" y="460" font-size="22" font-weight="400">视觉特征合并后进入语言序列</text>
+<text x="270" y="499" font-size="23" font-weight="400">语言层仍按位置读取 KV</text>
+<text x="715" y="415" font-size="26" font-weight="700">Qwen3.8-27B</text>
+<text x="715" y="460" font-size="23" font-weight="400">语言主干：48 层 GDN</text>
+<text x="715" y="499" font-size="23" font-weight="400">加 16 层门控全量注意力</text>
+<text x="40" y="580" font-size="23" font-weight="400">层型比较限定在语言主干；视觉编码器另外核对。</text>
+<text x="40" y="619" font-size="22" font-weight="400">因果语言层只读取当前或更早的位置，递推状态沿 token 顺序向前传递。</text>
+</g>
+</svg>

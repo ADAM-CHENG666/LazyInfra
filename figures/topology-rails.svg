@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" role="img" aria-labelledby="title desc">
+<title id="title">两台八卡节点的阶段 0：TP 组与跨机 DP 流</title>
+<desc id="desc">每台机器只画阶段 0 的四个 rank；阶段 1 的另外四卡省略。同一列的两个 rank 对应同一权重分片，需要同步梯度。经过两台机器的所有梯度流共享一个出口。</desc>
+<style>
+text{font:17px system-ui,sans-serif;fill:#173c34;text-anchor:middle}.caption{font-size:15px}.box{fill:#f1f8f4;stroke:#84a698}.gpu{fill:#fff;stroke:#48856f}.link{stroke:#358770;stroke-width:3;fill:none}.wire{stroke:#947346;stroke-width:4;fill:none}
+</style>
+<rect width="800" height="430" fill="#fbfcf9"/>
+<rect class="box" x="20" y="24" width="330" height="335" rx="16"/><rect class="box" x="450" y="24" width="330" height="335" rx="16"/>
+<text x="185" y="60">节点 A · 阶段 0</text><text x="615" y="60">节点 B · 阶段 0</text>
+<g class="link"><path d="M90 123V169H277V123M149 123V169M212 123V169M185 169V194"/><path d="M520 123V169H707V123M579 123V169M642 123V169M615 169V194"/></g>
+<g class="gpu"><rect x="62" y="85" width="55" height="40" rx="6"/><rect x="123" y="85" width="55" height="40" rx="6"/><rect x="185" y="85" width="55" height="40" rx="6"/><rect x="248" y="85" width="55" height="40" rx="6"/><rect x="492" y="85" width="55" height="40" rx="6"/><rect x="553" y="85" width="55" height="40" rx="6"/><rect x="615" y="85" width="55" height="40" rx="6"/><rect x="678" y="85" width="55" height="40" rx="6"/></g>
+<g><text x="90" y="112">R0</text><text x="150" y="112">R1</text><text x="214" y="112">R2</text><text x="276" y="112">R3</text><text x="520" y="112">R8</text><text x="580" y="112">R9</text><text x="643" y="112">R10</text><text x="706" y="112">R11</text></g>
+<g class="box"><rect x="95" y="194" width="180" height="43" rx="8"/><rect x="525" y="194" width="180" height="43" rx="8"/></g>
+<text x="185" y="222">机内高速域</text><text x="615" y="222">机内高速域</text>
+<g class="wire"><path d="M185 237V287H302M615 237V287H498M330 287H468"/></g>
+<rect x="272" y="265" width="58" height="44" rx="5" fill="#f3e4c9"/><text x="301" y="293">NIC</text>
+<rect x="468" y="265" width="58" height="44" rx="5" fill="#f3e4c9"/><text x="496" y="293">NIC</text>
+<text class="caption" x="400" y="256">跨机共享链路</text>
+<text class="caption" x="400" y="388">TP4×PP2×DP2 · 阶段 0：DP 配对 (R0,R8)、(R1,R9)、(R2,R10)、(R3,R11)</text>
+<text class="caption" x="400" y="413">省略阶段 1：A 的 R4–R7、B 的 R12–R15；同向共享出口须合计四路字节。</text>
+</svg>

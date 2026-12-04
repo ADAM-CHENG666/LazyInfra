@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Infra宝典：预训练和 Agent RL 的技术教程，涵盖并行、算子、通信、模型、硬件与规模化优化。">
+<meta name="theme-color" content="#fbfaf6">
+<title>@@TITLE@@</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="book.css?v=@@BOOK_STYLE_VERSION@@">
+<script src="index-data.js" defer></script>
+<script src="reader.js?v=@@READER_VERSION@@" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="top"><a href="index.html" class="brand">Infra宝典</a><div class="reader-tools"><a href="contents.html">全书目录</a><a href="quick.html#quick">知识速查</a><button id="open-search" type="button">搜索知识点 <kbd>/</kbd></button></div></header>
+<div class="shell">
+<aside class="side">
+<div class="book-menu-desktop"><strong class="book-menu-title">全书目录</strong><nav aria-label="全书目录">@@NAV@@</nav></div>
+<details class="book-menu-mobile"><summary>全书目录</summary><nav aria-label="全书目录">@@NAV@@</nav></details>
+</aside>
+<main id="main">
+@@CONTENT@@
+<footer class="colophon"><a href="illustration-notices.txt">插图来源与许可说明</a></footer>
+</main>
+</div>
+<dialog id="index-dialog" aria-labelledby="search-title">
+<div class="search-head"><h2 id="search-title">知识点索引</h2><button id="close-search" type="button" aria-label="关闭索引">×</button></div>
+<label for="query">搜索章节、术语或案例</label>
+<input id="query" type="search" placeholder="例如 GTP、AllReduce、GRPO" autocomplete="off">
+<div class="chips" aria-label="常用术语"><button>GTP</button><button>AllReduce</button><button>CSA2</button><button>16 卡</button><button>GRPO</button></div>
+<p id="result-count" aria-live="polite"></p><ul id="results"></ul>
+</dialog>
+</body>
+</html>

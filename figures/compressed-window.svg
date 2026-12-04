@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 424" role="img"><title>同一位置轴上的 CSA 摘要、HCA 摘要和 SWA 局部窗口</title><style>text{font-family:system-ui,sans-serif;fill:#173c35;font-size:18px}.small{font-size:15px}.title{font-size:23px;font-weight:650}</style><rect width="780" height="424" rx="16" fill="#f6faf8"/>
+<text x="24" y="38" text-anchor="start" class="title">查询位置 8 能通过哪些路径读取历史？</text>
+<text x="24" y="65" text-anchor="start" class="small">教学步长：CSA 每 4 个位置产出一条，HCA 每 8 个位置产出一条，SWA 宽 4。</text>
+<rect x="206" y="85" width="42" height="37" rx="5" fill="#dce7e2"/>
+<text x="227.0" y="109.5" text-anchor="middle" class="">0</text>
+<rect x="251" y="85" width="42" height="37" rx="5" fill="#dce7e2"/>
+<text x="272.0" y="109.5" text-anchor="middle" class="">1</text>
+<rect x="296" y="85" width="42" height="37" rx="5" fill="#dce7e2"/>
+<text x="317.0" y="109.5" text-anchor="middle" class="">2</text>
+<rect x="341" y="85" width="42" height="37" rx="5" fill="#dce7e2"/>
+<text x="362.0" y="109.5" text-anchor="middle" class="">3</text>
+<rect x="386" y="85" width="42" height="37" rx="5" fill="#dce7e2"/>
+<text x="407.0" y="109.5" text-anchor="middle" class="">4</text>
+<rect x="431" y="85" width="42" height="37" rx="5" fill="#dce7e2"/>
+<text x="452.0" y="109.5" text-anchor="middle" class="">5</text>
+<rect x="476" y="85" width="42" height="37" rx="5" fill="#dce7e2"/>
+<text x="497.0" y="109.5" text-anchor="middle" class="">6</text>
+<rect x="521" y="85" width="42" height="37" rx="5" fill="#dce7e2"/>
+<text x="542.0" y="109.5" text-anchor="middle" class="">7</text>
+<rect x="566" y="85" width="42" height="37" rx="5" fill="#f7d9b9"/>
+<text x="587.0" y="109.5" text-anchor="middle" class="">8</text>
+<rect x="611" y="85" width="42" height="37" rx="5" fill="#dce7e2"/>
+<text x="632.0" y="109.5" text-anchor="middle" class="">9</text>
+<rect x="656" y="85" width="42" height="37" rx="5" fill="#dce7e2"/>
+<text x="677.0" y="109.5" text-anchor="middle" class="">10</text>
+<rect x="701" y="85" width="42" height="37" rx="5" fill="#dce7e2"/>
+<text x="722.0" y="109.5" text-anchor="middle" class="">11</text>
+<text x="24" y="173" text-anchor="start" class="">CSA 摘要 0</text>
+<rect x="206" y="147" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="251" y="147" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="296" y="147" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="341" y="147" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="386" y="147" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="431" y="147" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="476" y="147" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="521" y="147" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="566" y="147" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="611" y="147" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="656" y="147" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="701" y="147" width="42" height="35" rx="4" fill="#edf1ee"/>
+<text x="24" y="228" text-anchor="start" class="">CSA 摘要 1</text>
+<rect x="206" y="202" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="251" y="202" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="296" y="202" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="341" y="202" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="386" y="202" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="431" y="202" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="476" y="202" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="521" y="202" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="566" y="202" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="611" y="202" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="656" y="202" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="701" y="202" width="42" height="35" rx="4" fill="#edf1ee"/>
+<text x="24" y="283" text-anchor="start" class="">HCA 摘要 0</text>
+<rect x="206" y="257" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="251" y="257" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="296" y="257" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="341" y="257" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="386" y="257" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="431" y="257" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="476" y="257" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="521" y="257" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="566" y="257" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="611" y="257" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="656" y="257" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="701" y="257" width="42" height="35" rx="4" fill="#edf1ee"/>
+<text x="24" y="338" text-anchor="start" class="">SWA 原始位置</text>
+<rect x="206" y="312" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="251" y="312" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="296" y="312" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="341" y="312" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="386" y="312" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="431" y="312" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="476" y="312" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="521" y="312" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="566" y="312" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="611" y="312" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="656" y="312" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="701" y="312" width="42" height="35" rx="4" fill="#edf1ee"/>
+<rect x="206" y="147" width="177" height="35" rx="5" fill="#cde2cc"/>
+<text x="294.5" y="170.5" text-anchor="middle" class="">本组 0–3</text>
+<rect x="206" y="202" width="177" height="35" rx="5" fill="#d3dfee"/>
+<text x="294.5" y="225.5" text-anchor="middle" class="">前组投影 0–3</text>
+<rect x="386" y="202" width="177" height="35" rx="5" fill="#b9d9bd"/>
+<text x="474.5" y="225.5" text-anchor="middle" class="">本组 4–7</text>
+<rect x="206" y="257" width="357" height="35" rx="5" fill="#bfdcd7"/>
+<text x="384.5" y="280.5" text-anchor="middle" class="">完整组 0–7 → 一条摘要</text>
+<rect x="431" y="312" width="42" height="35" rx="5" fill="#f3d2ad"/>
+<text x="452.0" y="335.5" text-anchor="middle" class="">5</text>
+<rect x="476" y="312" width="42" height="35" rx="5" fill="#f3d2ad"/>
+<text x="497.0" y="335.5" text-anchor="middle" class="">6</text>
+<rect x="521" y="312" width="42" height="35" rx="5" fill="#f3d2ad"/>
+<text x="542.0" y="335.5" text-anchor="middle" class="">7</text>
+<rect x="566" y="312" width="42" height="35" rx="5" fill="#f3d2ad"/>
+<text x="587.0" y="335.5" text-anchor="middle" class="">8</text>
+<text x="24" y="380" text-anchor="start" class="small">CSA 的两条摘要可供索引筛选；HCA 读取所有合法摘要。</text>
+<text x="24" y="406" text-anchor="start" class="small">局部窗口逐位置读取 5–8。在混合层中，查询同时访问局部项与该层的全局分支。</text>
+</svg>

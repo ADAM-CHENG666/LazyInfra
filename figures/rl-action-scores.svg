@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="530" viewBox="0 0 360 530" role="img" aria-labelledby="title desc">
+<title id="title">同一条工具轨迹上的采样、冻结与重评分</title>
+<desc id="desc">同一个题面 U 和读表动作 A1 后出现环境观察 O。保留 O 为后续前缀，只收集 A1、提交动作 A2、EOS 三个位置的策略分数。行为和旧策略给 A2 的概率均为 0.25，更新后当前策略给 0.30，固定参考给 0.10。</desc>
+<style>
+text{font:14px system-ui,"PingFang SC",sans-serif;fill:#17372e}
+.head{font-size:17px;font-weight:700}.step{font-size:15px;font-weight:650}.num{font:bold 16px ui-monospace,monospace}.hint{fill:#425e54;font-size:13px}
+</style>
+<rect width="360" height="530" rx="10" fill="#f5f8f4"/>
+<text x="15" y="29" class="head">读表，再提交合计</text>
+<text x="15" y="53">U 题面 → A₁ 读表 → O 返回 2、3</text>
+<text x="15" y="75">→ A₂ 提交 5 → EOS 结束 → PAD</text>
+<text x="15" y="100" class="hint">观察 O 是 A₂ 的前缀。下列各行均只取动作列。</text>
+<g text-anchor="middle" class="step">
+<text x="199" y="130">A₁</text><text x="251" y="130">A₂</text><text x="309" y="130">EOS</text>
+</g>
+<rect x="12" y="138" width="336" height="46" rx="5" fill="#fff"/>
+<text x="20" y="157" class="step">采样 · 推理服务</text><text x="20" y="175" class="hint">行为版本 k</text>
+<rect x="12" y="190" width="336" height="46" rx="5" fill="#e7efe8"/>
+<text x="20" y="209" class="step">冻结 · 旧 actor</text><text x="20" y="227" class="hint">更新前固定分母</text>
+<rect x="12" y="242" width="336" height="46" rx="5" fill="#daeee5"/>
+<text x="20" y="261" class="step">重算 · 当前 actor</text><text x="20" y="279" class="hint">一次更新后的参数</text>
+<rect x="12" y="294" width="336" height="46" rx="5" fill="#fff"/>
+<text x="20" y="313" class="step">对照 · 参考模型</text><text x="20" y="331" class="hint">独立冻结的版本</text>
+<g class="num" text-anchor="middle">
+<text x="199" y="166">0.50</text><text x="251" y="166">0.25</text><text x="309" y="166">0.80</text>
+<text x="199" y="218">0.50</text><text x="251" y="218">0.25</text><text x="309" y="218">0.80</text>
+<text x="199" y="270">0.50</text><text x="251" y="270">0.30</text><text x="309" y="270">0.80</text>
+<text x="199" y="322">0.50</text><text x="251" y="322">0.10</text><text x="309" y="322">0.80</text>
+</g>
+<text x="15" y="365" class="hint">图中给概率 p；程序取同一格的自然对数 ln p。</text>
+<path d="M15 380H345" stroke="#9db4a8"/>
+<text x="15" y="405" class="step">PPO / GRPO · 先按列相除</text>
+<text x="15" y="427">A₂ 的当前 / 旧 = 0.30 / 0.25 = 1.20。</text>
+<text x="15" y="460" class="step">标准 DPO · 先沿行加 logp</text>
+<text x="15" y="482">对偏好与非偏好两条分支各算一次，</text>
+<text x="15" y="504">再比较当前与参考的序列分差。</text>
+</svg>

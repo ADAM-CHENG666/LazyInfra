@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="680" viewBox="0 0 1500 680" role="img" aria-labelledby="title desc">
+  <title id="title">跨 CUDA stream 的完整事件计时边界</title>
+  <desc id="desc">S0 计时流记录 start，S1 等 start 后做 work 并记录 done1，S2 等 start 与 done1 后做 read 并记录 done2，S0 等 done2 后记录 end。start 到 end 包含必要跨流依赖；漏等 done2 会过早结束。</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#23766d"/></marker></defs>
+  <rect width="1500" height="680" fill="#fbfdfb"/>
+  <g font-family="PingFang SC,Arial,sans-serif" fill="#174540">
+    <text x="50" y="65" font-size="36" font-weight="600">跨流计时：终点必须等真正的最后一个消费者</text>
+    <text x="50" y="107" font-size="24">事件在设备流上记录；箭头表示显式的等待依赖，横向位置只表示先后顺序。</text>
+    <g stroke="#6b8c84" stroke-width="3" fill="none" marker-end="url(#arrow)">
+      <path d="M190 190H1395"/><path d="M190 335H1395"/><path d="M190 480H1395"/>
+    </g>
+    <g font-size="29" font-weight="600"><text x="50" y="200">S0</text><text x="50" y="345">S1</text><text x="50" y="490">S2</text></g>
+    <g font-size="23"><text x="50" y="230">计时流</text><text x="50" y="375">计算流</text><text x="50" y="520">读取流</text></g>
+    <g fill="#f9df9a" stroke="#96762d" stroke-width="2">
+      <circle cx="240" cy="190" r="14"/><circle cx="790" cy="335" r="14"/><circle cx="1210" cy="480" r="14"/><circle cx="1350" cy="190" r="14"/>
+    </g>
+    <rect x="385" y="305" width="322" height="60" rx="10" fill="#66baa7" stroke="#23766d" stroke-width="2"/>
+    <rect x="935" y="450" width="204" height="60" rx="10" fill="#f4d47c" stroke="#96762d" stroke-width="2"/>
+    <g font-size="25" font-weight="600"><text x="512" y="345">work</text><text x="1013" y="489">read</text></g>
+    <g font-size="24"><text x="207" y="155">start</text><text x="753" y="299">done1</text><text x="1166" y="443">done2</text><text x="1321" y="155">end</text></g>
+    <g stroke="#23766d" stroke-width="3" fill="none" marker-end="url(#arrow)">
+      <path d="M249 204C285 250 320 272 365 323"/>
+      <path d="M255 202C300 396 500 440 908 479"/>
+      <path d="M803 336C847 361 873 423 918 464"/>
+      <path d="M1223 469C1280 408 1321 286 1344 207"/>
+    </g>
+    <g font-size="21"><text x="280" y="273">wait start</text><text x="368" y="432">wait start</text><text x="832" y="395">wait done1</text><text x="1245" y="345">wait done2</text></g>
+    <rect x="46" y="575" width="1408" height="70" rx="10" fill="#edf5f2"/>
+    <text x="65" y="618" font-size="25">S0 的 start→end 是设备事件窗口；主机 wall time 另按提交至本步完成的边界测量。</text>
+  </g>
+</svg>

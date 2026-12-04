@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="790" viewBox="0 0 1200 790" role="img" aria-labelledby="title desc">
+<title id="title">先检查四次尝试是否完整，再展开各自的训练行</title>
+<desc id="desc">先检查四次尝试是否完整，再展开各自的训练行。本书根据正文数据绘制的确定性示意图。</desc>
+<rect width="1200" height="790" fill="#f7faf7"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#346e60"/></marker></defs>
+<g font-family="PingFang SC, Noto Sans CJK SC, sans-serif" fill="#183e36">
+<text x="46" y="60" font-size="30" text-anchor="start" fill="#183e36" font-weight="600">先检查四次尝试是否完整，再展开各自的训练行</text>
+<text x="46" y="111" font-size="24" text-anchor="start" fill="#4b6861" font-weight="400">同一题目、四个候选槽位；每次尝试都从隔离的初态独立执行。</text>
+<rect x="45" y="310" width="155" height="100" rx="12" fill="#deebf8" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="122.5" y="351.145" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">同一题目</text>
+<text x="122.5" y="384.495" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">四个槽位</text>
+<path d="M 212 360 L 239 360 L 239 195 L 270 195" fill="none" stroke="#346e60" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="283" y="155" width="230" height="80" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="398.0" y="202.48" font-size="22" text-anchor="middle" fill="#183e36" font-weight="400">槽位 1 / 尝试 1</text>
+<line x1="524" y1="195" x2="561" y2="195" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="575" y="155" width="315" height="80" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="732.5" y="202.48" font-size="22" text-anchor="middle" fill="#183e36" font-weight="400">动作、概率、评分完整</text>
+<rect x="920" y="155" width="225" height="80" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="1032.5" y="202.48" font-size="22" text-anchor="middle" fill="#183e36" font-weight="400">候选可接纳：1</text>
+<path d="M 212 360 L 239 360 L 239 306 L 270 306" fill="none" stroke="#346e60" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="283" y="266" width="230" height="80" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="398.0" y="313.48" font-size="22" text-anchor="middle" fill="#183e36" font-weight="400">槽位 2 / 尝试 2</text>
+<line x1="524" y1="306" x2="561" y2="306" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="575" y="266" width="315" height="80" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="732.5" y="313.48" font-size="22" text-anchor="middle" fill="#183e36" font-weight="400">动作、概率、评分完整</text>
+<rect x="920" y="266" width="225" height="80" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="1032.5" y="313.48" font-size="22" text-anchor="middle" fill="#183e36" font-weight="400">候选可接纳：1</text>
+<path d="M 212 360 L 239 360 L 239 417 L 270 417" fill="none" stroke="#346e60" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="283" y="377" width="230" height="80" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="398.0" y="424.48" font-size="22" text-anchor="middle" fill="#183e36" font-weight="400">槽位 3 / 尝试 3</text>
+<line x1="524" y1="417" x2="561" y2="417" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="575" y="377" width="315" height="80" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="732.5" y="424.48" font-size="22" text-anchor="middle" fill="#183e36" font-weight="400">动作、概率、评分完整</text>
+<rect x="920" y="377" width="225" height="80" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="1032.5" y="424.48" font-size="22" text-anchor="middle" fill="#183e36" font-weight="400">候选可接纳：1</text>
+<path d="M 212 360 L 239 360 L 239 528 L 270 528" fill="none" stroke="#346e60" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="283" y="488" width="230" height="80" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="398.0" y="535.48" font-size="22" text-anchor="middle" fill="#183e36" font-weight="400">槽位 4 / 尝试 4</text>
+<line x1="524" y1="528" x2="561" y2="528" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="575" y="488" width="315" height="80" rx="12" fill="#f8e6ce" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="732.5" y="535.48" font-size="22" text-anchor="middle" fill="#183e36" font-weight="400">缺少行为概率</text>
+<rect x="920" y="488" width="225" height="80" rx="12" fill="#f8e6ce" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="1032.5" y="535.48" font-size="22" text-anchor="middle" fill="#183e36" font-weight="400">不可接纳：0</text>
+<rect x="45" y="634" width="1100" height="102" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="595.0" y="675.76" font-size="24" text-anchor="middle" fill="#183e36" font-weight="400">目前仅三份完整候选，四回答组尚未齐备。</text>
+<text x="595.0" y="710.56" font-size="24" text-anchor="middle" fill="#183e36" font-weight="400">补采第 4 槽或按契约丢组；补齐四份后，才计算组优势并展开训练行。</text>
+</g></svg>

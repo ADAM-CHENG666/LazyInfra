@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="840" viewBox="0 0 1500 840" role="img" aria-labelledby="title desc">
+<title id="title">AllGather 的起点是分片：两条损失的梯度按输入坐标归还</title><desc id="desc">R0只持x0=2，R1只持x1=5；AllGather后各有[2,5]。两条独立损失的上游分别为[3,-1]与[1,2]，ReduceScatter SUM将4交R0、1交R1。</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#176b6b"/></marker></defs>
+<style>text{font-family:Arial,'PingFang SC','Microsoft YaHei',sans-serif;fill:#173d43;font-size:25px}.title{font-size:34px;font-weight:700}.small{font-size:22px;fill:#53696d}.label{font-weight:700}.math{font-size:29px}.box{fill:#e2f0ed;stroke:#91b5ae;stroke-width:1.5}.warm{fill:#fff1cb;stroke:#d7bb79;stroke-width:1.5}.line{stroke:#176b6b;stroke-width:2.5;fill:none;marker-end:url(#arrow)}</style>
+<rect width="1500" height="840" fill="#f9fbfc"/>
+<text x="48" y="58" class="title" text-anchor="start">AllGather 的起点是分片：梯度回到各自的输入坐标</text>
+<text x="48" y="100" class="small" text-anchor="start">总目标 L = L₀ + L₁ = 13；两卡分别消费同一完整向量，彼此的损失贡献都要保留。</text>
+<text x="425" y="146" class="label" text-anchor="middle">R0</text>
+<text x="1075" y="146" class="label" text-anchor="middle">R1</text>
+<text x="48" y="194" class="label" text-anchor="start">通信前：本地输入</text>
+<rect x="250" y="164" width="350" height="60" rx="10" class="box"/>
+<text x="425.0" y="203.0" class="math" text-anchor="middle">x₀ = 2</text>
+<rect x="900" y="164" width="350" height="60" rx="10" class="box"/>
+<text x="1075.0" y="203.0" class="math" text-anchor="middle">x₁ = 5</text>
+<path d="M425,224 L425,285" class="line"/>
+<path d="M1075,224 L1075,285" class="line"/>
+<path d="M580,224 L920,285" class="line"/>
+<path d="M920,224 L580,285" class="line"/>
+<text x="750" y="244" class="label" text-anchor="middle">AllGather</text>
+<text x="48" y="323" class="label" text-anchor="start">通信后：完整输出</text>
+<rect x="250" y="289" width="350" height="60" rx="10" class="box"/>
+<text x="425.0" y="328.0" class="math" text-anchor="middle">y₀ = [2, 5]</text>
+<rect x="900" y="289" width="350" height="60" rx="10" class="box"/>
+<text x="1075.0" y="328.0" class="math" text-anchor="middle">y₁ = [2, 5]</text>
+<path d="M425,349 L425,380" class="line"/>
+<path d="M1075,349 L1075,380" class="line"/>
+<text x="48" y="418" class="label" text-anchor="start">各自求损失</text>
+<rect x="210" y="384" width="430" height="60" rx="10" class="box"/>
+<text x="425.0" y="423.0" class="math" text-anchor="middle">L₀ = 3x₀ − x₁ = 1</text>
+<rect x="860" y="384" width="430" height="60" rx="10" class="box"/>
+<text x="1075.0" y="423.0" class="math" text-anchor="middle">L₁ = x₀ + 2x₁ = 12</text>
+<path d="M425,444 L425,475" class="line"/>
+<path d="M1075,444 L1075,475" class="line"/>
+<text x="48" y="512" class="label" text-anchor="start">各输出的上游梯度</text>
+<rect x="250" y="479" width="350" height="60" rx="10" class="box"/>
+<text x="425.0" y="518.0" class="math" text-anchor="middle">dL₀/dy₀ = [3, −1]</text>
+<rect x="900" y="479" width="350" height="60" rx="10" class="box"/>
+<text x="1075.0" y="518.0" class="math" text-anchor="middle">dL₁/dy₁ = [1, 2]</text>
+<path d="M425,539 L425,570" class="line"/>
+<path d="M1075,539 L1075,570" class="line"/>
+<rect x="250" y="574" width="1000" height="60" rx="10" class="warm"/>
+<text x="750.0" y="613.0" class="math" text-anchor="middle">ReduceScatter SUM：按坐标相加，再送回输入拥有者</text>
+<path d="M425,634 L425,665" class="line"/>
+<path d="M1075,634 L1075,665" class="line"/>
+<text x="48" y="701" class="label" text-anchor="start">本地输入的梯度</text>
+<rect x="250" y="669" width="350" height="60" rx="10" class="warm"/>
+<text x="425.0" y="708.0" class="math" text-anchor="middle">dL/dx₀ = 3 + 1 = 4</text>
+<rect x="900" y="669" width="350" height="60" rx="10" class="warm"/>
+<text x="1075.0" y="708.0" class="math" text-anchor="middle">dL/dx₁ = −1 + 2 = 1</text>
+<text x="48" y="780" class="small" text-anchor="start">中间横条表示组内操作，并不要求某个 rank 先持有完整的总梯度。</text>
+<text x="48" y="815" class="small" text-anchor="start">若目标改成 (L₀ + L₁)/2，两份上游先乘 1/2，最终梯度为 2 与 0.5。</text>
+</svg>

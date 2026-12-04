@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="670" viewBox="0 0 1500 670" role="img" aria-labelledby="title desc">
+  <title id="title">一个请求的 prefill 与两次 decode</title>
+  <desc id="desc">三个 prompt 位置经 prefill 生成三行 KV 和首个输出。第一次 decode 把首个输出作为输入，KV 变成四行并生成第二个输出。第二次 decode 把第二个输出作为输入，KV 变成五行并生成第三个输出。第三个输出的 KV 尚未生成。</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#23766d"/></marker></defs>
+  <rect width="1500" height="670" fill="#fbfdfb"/>
+  <g font-family="PingFang SC,Arial,sans-serif" fill="#174540">
+    <text x="50" y="65" font-size="36" font-weight="600">三个输出 token，需要一次 prefill 与两次 decode</text>
+    <text x="50" y="105" font-size="24">这里按单个请求计数；同一 GPU 仍可把多个请求的 decode 合批。</text>
+    <g stroke-width="2">
+      <rect x="49" y="145" width="440" height="420" rx="14" fill="#edf5f2" stroke="#aac9c0"/>
+      <rect x="530" y="145" width="440" height="420" rx="14" fill="#fff8e6" stroke="#d6bc82"/>
+      <rect x="1011" y="145" width="440" height="420" rx="14" fill="#edf5f2" stroke="#aac9c0"/>
+    </g>
+    <g font-size="28" font-weight="600">
+      <text x="75" y="190">Prefill</text><text x="556" y="190">Decode 1</text><text x="1037" y="190">Decode 2</text>
+    </g>
+    <g font-size="24">
+      <text x="75" y="239">输入：小猫 / 蹲在 / 窗边</text>
+      <text x="75" y="288">各层计算 3 个位置的 K、V</text>
+      <text x="75" y="337">每层 KV：prompt 3 行</text>
+      <text x="75" y="416">末位置 logits → 输出 token 1</text>
+      <text x="556" y="239">输入：输出 token 1</text>
+      <text x="556" y="288">追加 token 1 的 K、V</text>
+      <text x="556" y="337">每层 KV：prompt 3 + token 1</text>
+      <text x="556" y="416">新 logits → 输出 token 2</text>
+      <text x="1037" y="239">输入：输出 token 2</text>
+      <text x="1037" y="288">追加 token 2 的 K、V</text>
+      <text x="1037" y="337">每层 KV：prompt 3 + token 1、2</text>
+      <text x="1037" y="416">新 logits → 输出 token 3</text>
+    </g>
+    <g font-size="27" font-weight="600">
+      <text x="75" y="510">每层缓存 3 行</text><text x="556" y="510">每层缓存 4 行</text><text x="1037" y="510">每层缓存 5 行</text>
+    </g>
+    <path d="M491 369H525" stroke="#23766d" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M972 369H1006" stroke="#23766d" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="50" y="617" font-size="25">首个输出 token 是 prefill 的结果，它的 K/V 到下一次 decode 才写入缓存。</text>
+  </g>
+</svg>

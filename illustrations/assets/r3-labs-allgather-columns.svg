@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="710" viewBox="0 0 1200 710">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#177c75"/></marker></defs>
+<rect width="1200" height="710" fill="#f7faf8"/>
+<text x="40" y="54" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="32" font-weight="700" text-anchor="start" fill="#183d3b">AllGather 的反向：沿同一源坐标相加，再还给源卡</text>
+<text x="40" y="99" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" text-anchor="start" fill="#183d3b">源值 x=[2,3]；两处独立消费者都读取 [2,3]；总目标对这两处消费者求和。</text>
+<rect x="55" y="145" width="365" height="60" rx="0" fill="#d7e8e2" stroke="#c6d9d2"/>
+<rect x="420" y="145" width="345" height="60" rx="0" fill="#d7e8e2" stroke="#c6d9d2"/>
+<rect x="765" y="145" width="380" height="60" rx="0" fill="#d7e8e2" stroke="#c6d9d2"/>
+<text x="237.5" y="184" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="600" text-anchor="middle" fill="#183d3b">上游梯度来自哪里</text>
+<text x="592.5" y="184" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="600" text-anchor="middle" fill="#183d3b">源坐标 0 → R0（x₀=2）</text>
+<text x="955.0" y="184" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="600" text-anchor="middle" fill="#183d3b">源坐标 1 → R1（x₁=3）</text>
+<rect x="55" y="205" width="365" height="75" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="237.5" y="252" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="400" text-anchor="middle" fill="#183d3b">消费者 0</text>
+<rect x="420" y="205" width="345" height="75" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="592.5" y="252" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="29" font-weight="400" text-anchor="middle" fill="#177c75">1</text>
+<rect x="765" y="205" width="380" height="75" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="955.0" y="252" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="29" font-weight="400" text-anchor="middle" fill="#b5791d">2</text>
+<rect x="55" y="280" width="365" height="75" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="237.5" y="327" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="400" text-anchor="middle" fill="#183d3b">消费者 1</text>
+<rect x="420" y="280" width="345" height="75" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="592.5" y="327" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="29" font-weight="400" text-anchor="middle" fill="#177c75">3</text>
+<rect x="765" y="280" width="380" height="75" rx="0" fill="#ffffff" stroke="#c6d9d2"/>
+<text x="955.0" y="327" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="29" font-weight="400" text-anchor="middle" fill="#b5791d">4</text>
+<rect x="55" y="355" width="365" height="75" rx="0" fill="#e8f3ed" stroke="#c6d9d2"/>
+<text x="237.5" y="402" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="600" text-anchor="middle" fill="#183d3b">SUM 后还给源卡</text>
+<rect x="420" y="355" width="345" height="75" rx="0" fill="#e8f3ed" stroke="#c6d9d2"/>
+<text x="592.5" y="402" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="29" font-weight="600" text-anchor="middle" fill="#177c75">1 + 3 = 4</text>
+<rect x="765" y="355" width="380" height="75" rx="0" fill="#e8f3ed" stroke="#c6d9d2"/>
+<text x="955.0" y="402" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="29" font-weight="600" text-anchor="middle" fill="#b5791d">2 + 4 = 6</text>
+<text x="55" y="477" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="400" text-anchor="start" fill="#183d3b">输出端内积： (2×1 + 3×2) + (2×3 + 3×4) = 8 + 18 = 26</text>
+<text x="55" y="521" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="600" text-anchor="start" fill="#177c75">源端内积：   2×4 + 3×6 = 26</text>
+<rect x="55" y="556" width="1090" height="112" rx="8" fill="#fff3d4" stroke="#c6d9d2"/>
+<text x="78" y="594" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="400" text-anchor="start" fill="#183d3b">漏加另一消费者：梯度 [1,4]，内积 14；误取平均：梯度 [2,3]，内积 13。</text>
+<text x="78" y="633" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="400" text-anchor="start" fill="#183d3b">先固定前向拼接顺序；平均系数由外层目标决定，不能偷偷放进这个 SUM。</text>
+</svg>

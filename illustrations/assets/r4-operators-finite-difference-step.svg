@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="660" viewBox="0 0 1500 660" role="img" aria-labelledby="title desc">
+  <title id="title">中心差分的步长与误差示意</title>
+  <desc id="desc">横轴 h 是中心差分扰动步长，向右增大；纵轴 e 是差分估计与解析方向导数之差的绝对值。很小的 h 易受浮点舍入影响，过大的 h 易受截断误差影响，中间一段适合核验。曲线只示趋势，不是实测数据。</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#23766d"/></marker></defs>
+  <rect width="1500" height="660" fill="#fbfdfb"/>
+  <g font-family="PingFang SC,Arial,sans-serif" fill="#174540">
+    <text x="50" y="64" font-size="36" font-weight="600">有限差分：步长太小、太大都可能掩盖正确梯度</text>
+    <text x="50" y="105" font-size="24">中心差分估计 [L(x+hd) − L(x−hd)] / (2h)，对照解析值 〈∇L,d〉；只扰动一个方向。</text>
+    <rect x="85" y="142" width="1330" height="420" rx="13" fill="#edf5f2" stroke="#aac9c0" stroke-width="2"/>
+    <path d="M190 495V185M190 495H1300" fill="none" stroke="#174540" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="116" y="200" font-size="27" font-weight="600">误差 e</text>
+    <text x="1180" y="540" font-size="27" font-weight="600">步长 h 增大</text>
+    <path d="M238 235C360 405 492 455 670 463C850 468 1020 425 1224 230" fill="none" stroke="#e4a52d" stroke-width="6"/>
+    <circle cx="670" cy="463" r="10" fill="#23766d"/>
+    <path d="M670 454V276" stroke="#23766d" stroke-width="3" stroke-dasharray="8 8"/>
+    <g font-size="25"><text x="242" y="295">h 过小</text><text x="242" y="331">舍入误差放大</text><text x="578" y="258">扫多个 h，寻找稳定区间</text><text x="1015" y="292">h 过大</text><text x="1015" y="328">截断误差增大</text></g>
+    <text x="50" y="619" font-size="24">纵轴表示概念性绝对误差；具体最低点随函数、方向和计算精度改变，不应照图选固定 h。</text>
+  </g>
+</svg>

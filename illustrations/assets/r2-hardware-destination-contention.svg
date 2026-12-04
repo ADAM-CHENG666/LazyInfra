@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="660" viewBox="0 0 1400 660" role="img" aria-labelledby="title desc">
+<title id="title">同一 NVSwitch 域：目的 GPU 是否共享入口？</title><desc id="desc">左侧两个源发往同一目的GPU，右侧发往不同目的GPU。若每个目的GPU入口容量为B，其余资源充足，则合计入口上限分别是B与2B。</desc>
+<defs><marker id="green" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#087c72"/></marker><marker id="amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#b27816"/></marker></defs>
+<rect width="1400" height="660" fill="#f8fbf8"/>
+<g font-family="PingFang SC,Noto Sans CJK SC,Arial,sans-serif" fill="#173e37">
+<text x="36" y="50" font-size="31" fill="#173e37" text-anchor="start" font-weight="bold">同一 NVSwitch 域：目的 GPU 是否共享入口？</text>
+<text x="36" y="91" font-size="21" fill="#173e37" text-anchor="start" font-weight="normal">只隔离目的端限制：每个目的 GPU 的单向入口容量为 B；其余路径、源端与存储均有足够容量。</text>
+<rect x="35" y="125" width="650" height="430" rx="10" fill="#f2f7f3" stroke="#9db9af"/>
+<text x="60" y="164" font-size="25" fill="#173e37" text-anchor="start" font-weight="bold">两路 → 同一目的 GPU</text>
+<rect x="60" y="210" width="130" height="70" rx="10" fill="#e2f2ed" stroke="#9db9af"/>
+<text x="125" y="253" font-size="23" fill="#173e37" text-anchor="middle" font-weight="bold">GPU 0</text>
+<rect x="60" y="350" width="130" height="70" rx="10" fill="#e2f2ed" stroke="#9db9af"/>
+<text x="125" y="393" font-size="23" fill="#173e37" text-anchor="middle" font-weight="bold">GPU 1</text>
+<rect x="270" y="210" width="150" height="210" rx="10" fill="#edf0ec" stroke="#9db9af"/>
+<text x="345" y="301" font-size="22" fill="#173e37" text-anchor="middle" font-weight="bold">NVSwitch</text>
+<text x="345" y="335" font-size="21" fill="#173e37" text-anchor="middle" font-weight="normal">交换路径</text>
+<path d="M190 245L270 245" fill="none" stroke="#087c72" stroke-width="3" marker-end="url(#green)"/>
+<path d="M190 385L270 385" fill="none" stroke="#b27816" stroke-width="3" marker-end="url(#amber)"/>
+<rect x="520" y="270" width="135" height="110" rx="10" fill="#fff1d3" stroke="#9db9af"/>
+<text x="588" y="309" font-size="23" fill="#173e37" text-anchor="middle" font-weight="bold">GPU 2</text>
+<text x="588" y="344" font-size="22" fill="#173e37" text-anchor="middle" font-weight="normal">入口 B</text>
+<path d="M420 245L470 245L470 295L520 295" fill="none" stroke="#087c72" stroke-width="3" marker-end="url(#green)"/>
+<path d="M420 385L470 385L470 355L520 355" fill="none" stroke="#b27816" stroke-width="3" marker-end="url(#amber)"/>
+<text x="360" y="488" font-size="25" fill="#173e37" text-anchor="middle" font-weight="bold">两路接收速率之和 ≤ B</text>
+<text x="360" y="524" font-size="21" fill="#516c66" text-anchor="middle" font-weight="normal">竞争同一目的端容量</text>
+<rect x="715" y="125" width="650" height="430" rx="10" fill="#f2f7f3" stroke="#9db9af"/>
+<text x="740" y="164" font-size="25" fill="#173e37" text-anchor="start" font-weight="bold">两路 → 两个目的 GPU</text>
+<rect x="740" y="210" width="130" height="70" rx="10" fill="#e2f2ed" stroke="#9db9af"/>
+<text x="805" y="253" font-size="23" fill="#173e37" text-anchor="middle" font-weight="bold">GPU 0</text>
+<rect x="740" y="350" width="130" height="70" rx="10" fill="#e2f2ed" stroke="#9db9af"/>
+<text x="805" y="393" font-size="23" fill="#173e37" text-anchor="middle" font-weight="bold">GPU 1</text>
+<rect x="950" y="210" width="150" height="210" rx="10" fill="#edf0ec" stroke="#9db9af"/>
+<text x="1025" y="301" font-size="22" fill="#173e37" text-anchor="middle" font-weight="bold">NVSwitch</text>
+<text x="1025" y="335" font-size="21" fill="#173e37" text-anchor="middle" font-weight="normal">交换路径</text>
+<path d="M870 245L950 245" fill="none" stroke="#087c72" stroke-width="3" marker-end="url(#green)"/>
+<path d="M870 385L950 385" fill="none" stroke="#b27816" stroke-width="3" marker-end="url(#amber)"/>
+<rect x="1200" y="210" width="135" height="70" rx="10" fill="#fff1d3" stroke="#9db9af"/>
+<text x="1268" y="239" font-size="22" fill="#173e37" text-anchor="middle" font-weight="bold">GPU 2</text>
+<text x="1268" y="265" font-size="19" fill="#173e37" text-anchor="middle" font-weight="normal">入口 B</text>
+<path d="M1100 245L1200 245" fill="none" stroke="#087c72" stroke-width="3" marker-end="url(#green)"/>
+<rect x="1200" y="350" width="135" height="70" rx="10" fill="#fff1d3" stroke="#9db9af"/>
+<text x="1268" y="379" font-size="22" fill="#173e37" text-anchor="middle" font-weight="bold">GPU 3</text>
+<text x="1268" y="405" font-size="19" fill="#173e37" text-anchor="middle" font-weight="normal">入口 B</text>
+<path d="M1100 385L1200 385" fill="none" stroke="#b27816" stroke-width="3" marker-end="url(#amber)"/>
+<text x="1040" y="488" font-size="25" fill="#173e37" text-anchor="middle" font-weight="bold">两路接收速率之和 ≤ 2B</text>
+<text x="1040" y="524" font-size="21" fill="#516c66" text-anchor="middle" font-weight="normal">仍须核对中间路径是否共享</text>
+<text x="36" y="605" font-size="22" fill="#173e37" text-anchor="start" font-weight="normal">B 是用于解释共享关系的符号，不是单条 NVLink 或单对 GPU 的实测带宽。</text>
+</g></svg>

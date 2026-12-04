@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" role="img" aria-label="token a 从 R0 分别到本地专家 E0 和远端专家 E2，结果返回 R0 加权合并">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1 9 5 1 9" fill="none" stroke="#415a77" stroke-width="1.8"/></marker>
+  </defs>
+  <rect width="960" height="390" rx="20" fill="#f6f8fb"/>
+  <text x="44" y="48" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#15283d">同一条 token 的两条专家路径</text>
+  <text x="44" y="81" font-family="Arial, sans-serif" font-size="17" fill="#43556b">R0 持有源 token a；本例路由到 E0 和 E2，输出再回源卡合并</text>
+  <rect x="44" y="108" width="410" height="173" rx="16" fill="#e9f2fc" stroke="#8eb2d7" stroke-width="2"/>
+  <rect x="506" y="108" width="410" height="173" rx="16" fill="#fff1e8" stroke="#ddb08b" stroke-width="2"/>
+  <text x="70" y="144" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#184b77">R0：源卡</text>
+  <text x="532" y="144" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#9d5b2c">R1：远端执行卡</text>
+  <rect x="70" y="175" width="116" height="61" rx="12" fill="#fff" stroke="#91a9c0"/>
+  <text x="90" y="212" font-family="Arial, sans-serif" font-size="21" fill="#15283d">token a</text>
+  <rect x="280" y="175" width="137" height="61" rx="12" fill="#fff" stroke="#91a9c0"/>
+  <text x="305" y="212" font-family="Arial, sans-serif" font-size="20" fill="#15283d">专家 E0</text>
+  <rect x="650" y="175" width="137" height="61" rx="12" fill="#fff" stroke="#cda380"/>
+  <text x="675" y="212" font-family="Arial, sans-serif" font-size="20" fill="#15283d">专家 E2</text>
+  <path d="M186 194 H275" stroke="#415a77" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M186 218 C365 272 500 246 642 207" stroke="#415a77" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="467" y="245" font-family="Arial, sans-serif" font-size="16" fill="#43556b">跨卡派发</text>
+  <path d="M348 236 V306 H455" stroke="#415a77" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M718 236 V300 H592" stroke="#415a77" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <rect x="458" y="292" width="134" height="56" rx="12" fill="#e5f4eb" stroke="#8dbfa2"/>
+  <text x="478" y="326" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#226245">回源合并</text>
+  <text x="635" y="333" font-family="Arial, sans-serif" font-size="18" fill="#43556b">0.7·E0(a) + 0.3·E2(a)</text>
+</svg>

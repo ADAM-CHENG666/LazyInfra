@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 590" role="img"><title>两个连续投影的张量并行</title><desc>绿色为卡零，金色为卡一。第一权重沿列分片；第二权重沿行分片，两个完整宽度的部分和需要相加。</desc><style>text{font:20px system-ui,sans-serif;fill:#183c35}.cap{font-weight:700}.n{text-anchor:middle;font:22px system-ui,sans-serif}.small{font-size:17px}</style><defs><marker id="arrow" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path d="M0 0L6 3L0 6" fill="#507467"/></marker></defs><rect width="100%" height="100%" fill="#f7faf7"/>
+<text x="24" y="35" class="cap">两个连续投影 · 每行一个 token</text>
+<text x="24" y="72" class="">第一步　两卡各持有 W 的一列、完整的 X。</text>
+<text x="38" y="110" class="cap">X</text>
+<text x="194" y="110" class="cap">W</text>
+<text x="398" y="110" class="cap">H = XW</text>
+<rect x="38" y="124" width="45" height="39" fill="#e5e9eb" stroke="#697e74"/>
+<text x="60" y="151" class="n">1</text>
+<rect x="83" y="124" width="45" height="39" fill="#e5e9eb" stroke="#697e74"/>
+<text x="105" y="151" class="n">2</text>
+<rect x="38" y="163" width="45" height="39" fill="#e5e9eb" stroke="#697e74"/>
+<text x="60" y="190" class="n">3</text>
+<rect x="83" y="163" width="45" height="39" fill="#e5e9eb" stroke="#697e74"/>
+<text x="105" y="190" class="n">4</text>
+<rect x="194" y="124" width="45" height="39" fill="#bce6d0" stroke="#697e74"/>
+<text x="216" y="151" class="n">1</text>
+<rect x="239" y="124" width="45" height="39" fill="#f2dbab" stroke="#697e74"/>
+<text x="261" y="151" class="n">0</text>
+<rect x="194" y="163" width="45" height="39" fill="#bce6d0" stroke="#697e74"/>
+<text x="216" y="190" class="n">0</text>
+<rect x="239" y="163" width="45" height="39" fill="#f2dbab" stroke="#697e74"/>
+<text x="261" y="190" class="n">1</text>
+<rect x="398" y="124" width="45" height="39" fill="#bce6d0" stroke="#697e74"/>
+<text x="420" y="151" class="n">1</text>
+<rect x="443" y="124" width="45" height="39" fill="#f2dbab" stroke="#697e74"/>
+<text x="465" y="151" class="n">2</text>
+<rect x="398" y="163" width="45" height="39" fill="#bce6d0" stroke="#697e74"/>
+<text x="420" y="190" class="n">3</text>
+<rect x="443" y="163" width="45" height="39" fill="#f2dbab" stroke="#697e74"/>
+<text x="465" y="190" class="n">4</text>
+<text x="154" y="169" class="">×</text>
+<path d="M304 163 H373" stroke="#507467" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<text x="24" y="244" class="cap">第二步　各卡的 H 分量乘对应的 V 行。</text>
+<rect x="41" y="279" width="45" height="39" fill="#bce6d0" stroke="#697e74"/>
+<text x="63" y="306" class="n">1</text>
+<rect x="41" y="318" width="45" height="39" fill="#bce6d0" stroke="#697e74"/>
+<text x="63" y="345" class="n">3</text>
+<rect x="131" y="295" width="45" height="39" fill="#bce6d0" stroke="#697e74"/>
+<text x="153" y="322" class="n">1</text>
+<rect x="176" y="295" width="45" height="39" fill="#bce6d0" stroke="#697e74"/>
+<text x="198" y="322" class="n">2</text>
+<rect x="398" y="279" width="45" height="39" fill="#bce6d0" stroke="#697e74"/>
+<text x="420" y="306" class="n">1</text>
+<rect x="443" y="279" width="45" height="39" fill="#bce6d0" stroke="#697e74"/>
+<text x="465" y="306" class="n">2</text>
+<rect x="398" y="318" width="45" height="39" fill="#bce6d0" stroke="#697e74"/>
+<text x="420" y="345" class="n">3</text>
+<rect x="443" y="318" width="45" height="39" fill="#bce6d0" stroke="#697e74"/>
+<text x="465" y="345" class="n">6</text>
+<text x="95" y="324" class="">×</text>
+<text x="24" y="268" class="small">卡 0</text>
+<text x="398" y="268" class="small">partial 0</text>
+<path d="M250 318 H373" stroke="#507467" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="41" y="400" width="45" height="39" fill="#f2dbab" stroke="#697e74"/>
+<text x="63" y="427" class="n">2</text>
+<rect x="41" y="439" width="45" height="39" fill="#f2dbab" stroke="#697e74"/>
+<text x="63" y="466" class="n">4</text>
+<rect x="131" y="416" width="45" height="39" fill="#f2dbab" stroke="#697e74"/>
+<text x="153" y="443" class="n">3</text>
+<rect x="176" y="416" width="45" height="39" fill="#f2dbab" stroke="#697e74"/>
+<text x="198" y="443" class="n">4</text>
+<rect x="398" y="400" width="45" height="39" fill="#f2dbab" stroke="#697e74"/>
+<text x="420" y="427" class="n">6</text>
+<rect x="443" y="400" width="45" height="39" fill="#f2dbab" stroke="#697e74"/>
+<text x="465" y="427" class="n">8</text>
+<rect x="398" y="439" width="45" height="39" fill="#f2dbab" stroke="#697e74"/>
+<text x="420" y="466" class="n">12</text>
+<rect x="443" y="439" width="45" height="39" fill="#f2dbab" stroke="#697e74"/>
+<text x="465" y="466" class="n">16</text>
+<text x="95" y="445" class="">×</text>
+<text x="24" y="389" class="small">卡 1</text>
+<text x="398" y="389" class="small">partial 1</text>
+<path d="M250 439 H373" stroke="#507467" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+<text x="24" y="520" class="cap">第三步　逐坐标求和</text>
+<text x="24" y="553" class="small">两卡 AllReduce 后各持有同一结果。</text>
+<rect x="398" y="502" width="45" height="39" fill="#e5e9eb" stroke="#697e74"/>
+<text x="420" y="529" class="n">7</text>
+<rect x="443" y="502" width="45" height="39" fill="#e5e9eb" stroke="#697e74"/>
+<text x="465" y="529" class="n">10</text>
+<rect x="398" y="541" width="45" height="39" fill="#e5e9eb" stroke="#697e74"/>
+<text x="420" y="568" class="n">15</text>
+<rect x="443" y="541" width="45" height="39" fill="#e5e9eb" stroke="#697e74"/>
+<text x="465" y="568" class="n">22</text>
+<text x="398" y="496" class="small">reduced</text>
+</svg>

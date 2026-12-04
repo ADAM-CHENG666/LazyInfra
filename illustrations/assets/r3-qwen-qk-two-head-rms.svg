@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#237f72"/></marker></defs>
+<rect width="1200" height="650" rx="20" fill="#f5f9fa"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#173b3a">
+<text x="40" y="52" font-size="29" font-weight="700" fill="#173b3a" text-anchor="start">Qwen3 的 QK-Norm：每个头各算自己的 RMS</text>
+<text x="40" y="94" font-size="21" font-weight="400" fill="#173b3a" text-anchor="start">固定同一 token 的两个教学 Q 头；每头两个通道，缩放参数为 1，忽略 epsilon。</text>
+<rect x="40" y="127" width="550" height="365" rx="10" fill="#d7eee7" stroke="#b9cdcc"/>
+<rect x="610" y="127" width="550" height="365" rx="10" fill="#fde7d5" stroke="#b9cdcc"/>
+<text x="64" y="166" font-size="25" font-weight="700" fill="#173b3a" text-anchor="start">正确：沿每个头的通道归约</text>
+<text x="634" y="166" font-size="25" font-weight="700" fill="#173b3a" text-anchor="start">错误：把两头摊成四个通道</text>
+<text x="65" y="220" font-size="24" font-weight="700" fill="#173b3a" text-anchor="start">头 0：(3, 4)</text>
+<text x="65" y="261" font-size="23" font-weight="400" fill="#173b3a" text-anchor="start">RMS = √((9 + 16) / 2) = √12.5</text>
+<text x="65" y="302" font-size="24" font-weight="400" fill="#173b3a" text-anchor="start">归一后 ≈ (0.849, 1.131)</text>
+<text x="65" y="360" font-size="24" font-weight="700" fill="#173b3a" text-anchor="start">头 1：(0, 10)</text>
+<text x="65" y="401" font-size="23" font-weight="400" fill="#173b3a" text-anchor="start">RMS = √((0 + 100) / 2) = √50</text>
+<text x="65" y="442" font-size="24" font-weight="400" fill="#173b3a" text-anchor="start">归一后 ≈ (0, 1.414)</text>
+<text x="635" y="220" font-size="24" font-weight="700" fill="#173b3a" text-anchor="start">拼接后：(3, 4, 0, 10)</text>
+<text x="635" y="263" font-size="21" font-weight="400" fill="#173b3a" text-anchor="start">共用 RMS = √((9 + 16 + 0 + 100) / 4)</text>
+<text x="635" y="306" font-size="24" font-weight="400" fill="#173b3a" text-anchor="start">                  = √31.25</text>
+<text x="635" y="367" font-size="24" font-weight="400" fill="#173b3a" text-anchor="start">再拆回头 0 ≈ (0.537, 0.716)</text>
+<text x="635" y="411" font-size="24" font-weight="400" fill="#173b3a" text-anchor="start">再拆回头 1 ≈ (0, 1.789)</text>
+<text x="635" y="461" font-size="22" font-weight="400" fill="#173b3a" text-anchor="start">形状相同，各头的数值已改变。</text>
+<rect x="40" y="515" width="1120" height="98" rx="10" fill="white" stroke="#b9cdcc"/>
+<text x="62" y="553" font-size="24" font-weight="700" fill="#173b3a" text-anchor="start">Q、K 分别逐头做 RMSNorm，再施加 RoPE；V 保留原投影。</text>
+<text x="62" y="590" font-size="22" font-weight="400" fill="#173b3a" text-anchor="start">要查归约轴，先比归一前后张量；本例的两个 RMS 不同，能识别错误摊平。</text>
+</g>
+</svg>

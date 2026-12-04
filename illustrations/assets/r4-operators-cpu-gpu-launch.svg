@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="640" viewBox="0 0 1500 640" role="img" aria-labelledby="title desc">
+  <title id="title">CPU 提交与 GPU 执行是时间线上的不同区间</title>
+  <desc id="desc">主机线程先提交工作一，再提交工作二。设备流排队后依次执行 kernel 一和二。这里的两个工作不是性能实验的 A/B 两臂；CPU 提交区间、设备执行区间和包含两者的墙钟区间不能互相当作同一时长。</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#23766d"/></marker></defs>
+  <rect width="1500" height="640" fill="#fbfdfb"/>
+  <g font-family="PingFang SC,Arial,sans-serif" fill="#174540">
+    <text x="50" y="64" font-size="36" font-weight="600">CPU 发起调用之后，GPU 才在设备流上执行</text>
+    <text x="50" y="105" font-size="24">图是教学时间线，横向长度不代表真实测得的微秒数。</text>
+    <g stroke="#6b8c84" stroke-width="3" fill="none" marker-end="url(#arrow)"><path d="M200 235H1430"/><path d="M200 430H1430"/></g>
+    <text x="54" y="245" font-size="29" font-weight="600">CPU 线程</text>
+    <text x="54" y="440" font-size="29" font-weight="600">GPU 流</text>
+    <rect x="280" y="195" width="210" height="78" rx="9" fill="#d6ece3" stroke="#23766d" stroke-width="2"/>
+    <rect x="645" y="195" width="210" height="78" rx="9" fill="#d6ece3" stroke="#23766d" stroke-width="2"/>
+    <text x="307" y="244" font-size="27" font-weight="600">提交工作 1</text><text x="672" y="244" font-size="27" font-weight="600">提交工作 2</text>
+    <rect x="535" y="390" width="265" height="78" rx="9" fill="#66baa7" stroke="#23766d" stroke-width="2"/>
+    <rect x="910" y="390" width="285" height="78" rx="9" fill="#f4d47c" stroke="#96762d" stroke-width="2"/>
+    <text x="557" y="439" font-size="27" font-weight="600">执行 kernel 1</text><text x="932" y="439" font-size="27" font-weight="600">执行 kernel 2</text>
+    <g stroke="#23766d" stroke-width="3" fill="none" stroke-dasharray="8 7" marker-end="url(#arrow)"><path d="M480 276C500 321 522 345 554 385"/><path d="M846 276C879 324 895 351 933 385"/></g>
+    <text x="330" y="340" font-size="23">提交后可能排队或等待依赖</text>
+    <g stroke="#96762d" stroke-width="3" fill="none"><path d="M280 548H1195"/><path d="M280 536V560"/><path d="M1195 536V560"/></g>
+    <text x="534" y="597" font-size="25">主机 wall time 需等必要设备工作完成</text>
+  </g>
+</svg>

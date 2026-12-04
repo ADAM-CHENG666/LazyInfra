@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="810" viewBox="0 0 1200 810" role="img" aria-labelledby="title desc">
+<title id="title">工具闭环：工具观察是下一次生成的条件</title>
+<desc id="desc">工具闭环：工具观察是下一次生成的条件。本书根据正文数据绘制的确定性示意图。</desc>
+<rect width="1200" height="810" fill="#f7faf7"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#346e60"/></marker></defs>
+<g font-family="PingFang SC, Noto Sans CJK SC, sans-serif" fill="#183e36">
+<text x="46" y="60" font-size="30" text-anchor="start" fill="#183e36" font-weight="600">工具闭环：工具观察是下一次生成的条件</text>
+<rect x="45" y="135" width="245" height="105" rx="12" fill="#deebf8" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="167.5" y="195.32" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">模型生成调用 A₁</text>
+<line x1="297" y1="188" x2="326" y2="188" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="335" y="135" width="245" height="105" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="457.5" y="195.32" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">宿主解析并派发</text>
+<line x1="587" y1="188" x2="616" y2="188" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="625" y="135" width="245" height="105" rx="12" fill="#f8e6ce" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="747.5" y="195.32" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">工具返回观察 O</text>
+<line x1="877" y1="188" x2="906" y2="188" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="915" y="135" width="245" height="105" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="1037.5" y="195.32" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">模型据 O 生成 A₂</text>
+<text x="46" y="299" font-size="23" text-anchor="start" fill="#4b6861" font-weight="400">逐位置例子：题、调用、观察、答各简化为一个 token。</text>
+<text x="46" y="384" font-size="23" text-anchor="start" fill="#183e36" font-weight="400">输入 token</text>
+<rect x="292" y="341" width="153" height="70" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="368.5" y="384.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">题</text>
+<rect x="465" y="341" width="153" height="70" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="541.5" y="384.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">A₁</text>
+<rect x="638" y="341" width="153" height="70" rx="12" fill="#f8e6ce" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="714.5" y="384.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">O</text>
+<rect x="811" y="341" width="153" height="70" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="887.5" y="384.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">A₂</text>
+<rect x="984" y="341" width="153" height="70" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="1060.5" y="384.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">PAD</text>
+<text x="46" y="486" font-size="23" text-anchor="start" fill="#183e36" font-weight="400">下一位目标</text>
+<rect x="292" y="443" width="153" height="70" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="368.5" y="486.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">A₁</text>
+<rect x="465" y="443" width="153" height="70" rx="12" fill="#f8e6ce" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="541.5" y="486.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">O</text>
+<rect x="638" y="443" width="153" height="70" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="714.5" y="486.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">A₂</text>
+<rect x="811" y="443" width="153" height="70" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="887.5" y="486.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">PAD</text>
+<rect x="984" y="443" width="153" height="70" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="1060.5" y="486.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">—</text>
+<text x="46" y="588" font-size="23" text-anchor="start" fill="#183e36" font-weight="400">目标侧动作掩码</text>
+<rect x="292" y="545" width="153" height="70" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="368.5" y="588.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">1</text>
+<rect x="465" y="545" width="153" height="70" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="541.5" y="588.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">0</text>
+<rect x="638" y="545" width="153" height="70" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="714.5" y="588.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">1</text>
+<rect x="811" y="545" width="153" height="70" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="887.5" y="588.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">0</text>
+<rect x="984" y="545" width="153" height="70" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="1060.5" y="588.5" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">—</text>
+<text x="46" y="699" font-size="25" text-anchor="start" fill="#183e36" font-weight="400">用“题”行预测调用 A₁，用观察 O 所在行预测回答 A₂。</text>
+<text x="46" y="752" font-size="23" text-anchor="start" fill="#4b6861" font-weight="400">O 可以影响 A₂ 的评分，但 O 由工具写入，不是策略采样的动作目标。</text>
+</g></svg>

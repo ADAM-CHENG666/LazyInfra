@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title desc">
+<title id="title">两轮同步训练：三次发布与两次采样的版本关系</title>
+<desc id="desc">两轮同步训练：三次发布与两次采样的版本关系。本书根据正文数据绘制的确定性示意图。</desc>
+<rect width="1200" height="720" fill="#f7faf7"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#346e60"/></marker></defs>
+<g font-family="PingFang SC, Noto Sans CJK SC, sans-serif" fill="#183e36">
+<text x="46" y="60" font-size="30" text-anchor="start" fill="#183e36" font-weight="600">两轮同步训练：三次发布与两次采样的版本关系</text>
+<text x="46" y="111" font-size="24" text-anchor="start" fill="#4b6861" font-weight="400">先确认服务副本就绪，再接收对应版本的新请求。</text>
+<rect x="65" y="165" width="300" height="100" rx="12" fill="#deebf8" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="215.0" y="206.14499999999998" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">训练端 v0</text>
+<text x="215.0" y="239.49499999999998" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">初始参数</text>
+<line x1="215" y1="278" x2="215" y2="395" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="233" y="336" font-size="21" text-anchor="start" fill="#183e36" font-weight="400">初始发布</text>
+<rect x="65" y="410" width="300" height="100" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="215.0" y="451.91499999999996" font-size="21" text-anchor="middle" fill="#183e36" font-weight="400">Rollout worker v0</text>
+<text x="215.0" y="482.36499999999995" font-size="21" text-anchor="middle" fill="#183e36" font-weight="400">分片校验、缓存隔离、就绪</text>
+<line x1="215" y1="523" x2="215" y2="576" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="65" y="590" width="300" height="69" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="215.0" y="631.64" font-size="21" text-anchor="middle" fill="#183e36" font-weight="400">第一轮采样使用 v0</text>
+<line x1="371" y1="215" x2="443" y2="215" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="410" y="149" font-size="21" text-anchor="middle" fill="#183e36" font-weight="400">更新 1</text>
+<rect x="455" y="165" width="300" height="100" rx="12" fill="#deebf8" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="605.0" y="206.14499999999998" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">训练端 v1</text>
+<text x="605.0" y="239.49499999999998" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">第 1 次更新后的参数</text>
+<line x1="605" y1="278" x2="605" y2="395" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="623" y="336" font-size="21" text-anchor="start" fill="#183e36" font-weight="400">更新后发布</text>
+<rect x="455" y="410" width="300" height="100" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="605.0" y="451.91499999999996" font-size="21" text-anchor="middle" fill="#183e36" font-weight="400">Rollout worker v1</text>
+<text x="605.0" y="482.36499999999995" font-size="21" text-anchor="middle" fill="#183e36" font-weight="400">分片校验、缓存隔离、就绪</text>
+<line x1="605" y1="523" x2="605" y2="576" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="455" y="590" width="300" height="69" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="605.0" y="631.64" font-size="21" text-anchor="middle" fill="#183e36" font-weight="400">第二轮采样使用 v1</text>
+<line x1="761" y1="215" x2="833" y2="215" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="800" y="149" font-size="21" text-anchor="middle" fill="#183e36" font-weight="400">更新 2</text>
+<rect x="845" y="165" width="300" height="100" rx="12" fill="#deebf8" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="995.0" y="206.14499999999998" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">训练端 v2</text>
+<text x="995.0" y="239.49499999999998" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">第 2 次更新后的参数</text>
+<line x1="995" y1="278" x2="995" y2="395" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="1013" y="336" font-size="21" text-anchor="start" fill="#183e36" font-weight="400">更新后发布</text>
+<rect x="845" y="410" width="300" height="100" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="995.0" y="451.91499999999996" font-size="21" text-anchor="middle" fill="#183e36" font-weight="400">Rollout worker v2</text>
+<text x="995.0" y="482.36499999999995" font-size="21" text-anchor="middle" fill="#183e36" font-weight="400">分片校验、缓存隔离、就绪</text>
+<line x1="995" y1="523" x2="995" y2="576" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="845" y="590" width="300" height="69" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
+<text x="995.0" y="631.64" font-size="21" text-anchor="middle" fill="#183e36" font-weight="400">v2 固定请求探针验收</text>
+</g></svg>
