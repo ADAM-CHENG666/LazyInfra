@@ -17,6 +17,10 @@ python -m http.server 8000 --directory dist
 
 随后打开 `http://127.0.0.1:8000/`。`dist/index.html` 是封面，`dist/contents.html` 是全书目录，`dist/quick.html` 是知识速查。
 
+## Pages 新版预览
+
+正式版在 `/LazyInfra/`，首页的「新版预览」通往 `/LazyInfra/dev/`。`main` 的发布工作流把正式版和 `DEV_PREVIEW_SHA` 指定的新版提交合成同一个 Pages 发布包。日常推送 `dev` 会生成可下载预览包。更新在线预览时，先确认对应提交的预览构建通过，再在 `main` 更新这个 SHA。
+
 ## 代码结构
 
 | 路径 | 用途 |
