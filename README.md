@@ -18,7 +18,7 @@ python build.py
 
 构建完成后，在文件资源管理器里双击 **`dist/index.html`**。封面、全书目录、章节、公式、搜索和速查都可通过 `file://` 阅读。复制网站时请带上整个 `dist/` 文件夹，页面需要同目录下的资源。
 
-GitHub Actions 使用同一条构建命令，并把生成的 `dist/` 上传到 Pages 的 `/LazyInfra/` 子路径。
+GitHub Actions 对 `main` 和 `dev` 使用同一条构建命令。`main` 发布正式 Pages 站点 `/LazyInfra/`，`dev` 把生成的 `dist/` 保存为 Actions 产物 `lazyinfra-dev-preview`。在 `dev` 的运行详情下载并解压预览包，即可双击其中的 `index.html` 阅读。
 
 ## 代码结构
 
@@ -35,5 +35,6 @@ GitHub Actions 使用同一条构建命令，并把生成的 `dist/` 上传到 P
 | `web/templates/`、`web/assets/` | 封面、正文、速查使用的 HTML、CSS 和浏览器 JavaScript |
 | `web/legacy-links.json` | 改版前的章节及插图书签映射 |
 | `.github/workflows/pages.yml` | 推送 `main` 后构建并发布 GitHub Pages |
+| `.github/workflows/pages-preview.yml` | 推送 `dev` 后构建可下载的预览包 |
 
 图片的逐项出处和许可随站点中的 `illustration-notices.txt` 一起发布。
