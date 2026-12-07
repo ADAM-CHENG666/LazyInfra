@@ -1,7 +1,6 @@
 node_modules/
 __pycache__/
 dist/
-.lazyinfra-build-*/
 .openai/
 .venv/
 .DS_Store

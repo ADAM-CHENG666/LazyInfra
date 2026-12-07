@@ -4,11 +4,12 @@ from html import escape
 import json
 import re
 from pathlib import Path
-from shutil import copyfile
 from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree
 
 from PIL import Image
+
+from .output import copy_asset, encode_text, output_path, write_if_changed
 
 
 def markdown_blocks(text):
@@ -79,8 +80,8 @@ class PlateLibrary:
                 row["dimensions"] = image_size(self.directory / name)
                 self.groups[row["section"], row["heading"]].append(row)
 
-    def install(self, dest):
-        target = dest / "plates"
+    def install(self, dest, extra_files=()):
+        target = output_path(dest, "plates")
         target.mkdir(exist_ok=True)
         notices = self.directory.parent / "notices"
         credits = ["Infra宝典 · 插图来源与许可", "", "引用图按原作者的许可使用，各图对应的作品页与许可列于下方。部分原图转码为 WebP 或采用局部裁切，图意与标注见正文。"]
@@ -94,11 +95,16 @@ class PlateLibrary:
                 content = path.read_text(encoding="utf-8").strip()
                 license_texts.setdefault(content, path.name)
         credits.extend(f"{name}\n\n{content}" for content, name in license_texts.items())
-        (dest / "illustration-notices.txt").write_text("\n\n".join(credits) + "\n", encoding="utf-8")
-        for group in self.groups.values():
-            for row in group:
-                path = self.directory / row["file"]
-                copyfile(path, target / path.name)
+        notice = output_path(dest, "illustration-notices.txt")
+        write_if_changed(notice, encode_text("\n\n".join(credits) + "\n"))
+        files = {self.directory / row["file"] for group in self.groups.values() for row in group}
+        files.update(extra_files)
+        for file in sorted(files):
+            copy_asset(file, output_path(dest, Path("plates") / file.name))
+        expected = {file.name for file in files}
+        for old in target.iterdir():
+            if old.is_file() and old.name not in expected:
+                old.unlink()
 
     def render(self, section, heading, markdown, render_prose):
         rows = self.groups.get((section, heading), ())

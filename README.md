@@ -14,9 +14,11 @@ npm ci
 python build.py
 ```
 
-构建完成后，在文件资源管理器里双击 **`dist/index.html`**。封面、全书目录、章节、公式、搜索和速查都可通过 `file://` 阅读。若把网站复制到其他目录或设备，请一起复制整个 `dist/` 文件夹，页面会从同一目录加载资源。
+`python build.py` 将 Markdown 渲染成 HTML，并把插图、样式、脚本和实验文件直接放进 `dist/`。这个目录是完整的静态站点，由 Git 忽略。
 
-同一份 `dist/` 由 GitHub Actions 上传到 Pages，适用于仓库子路径 `/LazyInfra/`。构建产物由工作流生成，源码分支存放 Markdown、资源与模板。
+构建完成后，在文件资源管理器里双击 **`dist/index.html`**。封面、全书目录、章节、公式、搜索和速查都可通过 `file://` 阅读。复制网站时请带上整个 `dist/` 文件夹，页面需要同目录下的资源。
+
+GitHub Actions 使用同一条构建命令，并把生成的 `dist/` 上传到 Pages 的 `/LazyInfra/` 子路径。
 
 ## 代码结构
 
@@ -34,4 +36,4 @@ python build.py
 | `web/legacy-links.json` | 改版前的章节及插图书签映射 |
 | `.github/workflows/pages.yml` | 推送 `main` 后构建并发布 GitHub Pages |
 
-构建先生成完整站点，再更新 `dist/`。图片的逐项出处和许可随站点中的 `illustration-notices.txt` 一起发布。
+图片的逐项出处和许可随站点中的 `illustration-notices.txt` 一起发布。
