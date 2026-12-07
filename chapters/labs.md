@@ -1,4 +1,4 @@
-# 复现实验与案例索引
+# 附录 A · 实验与案例
 
 > 一次实验要能回答三个问题：比较的输入是否相同，哪项观测支持解释，换一条样本还能否复现。下面的记录模板、历史案例和自测题沿用这三个问题。
 
@@ -38,7 +38,7 @@ rank 的时间线和关键路径：
 
 **对照与排查。** 逐 rank 记标签、掩码、初值、损失和与有效数。损失和先偏则查位移和掩码，梯度先偏则查缩放。局部正确而全局偏时查归约和通信组。梯度对而权重偏时查学习率、动量与累积边界。
 
-若只有部分 rank 没有有效标签，且反向传播报错或同步卡住，检查这些 rank 是否用了脱离计算图的常量零，或者跳过了同步反向。让这些 rank 使用与模型输出相连的零损失，走同一条同步路径。若整个 DP 组在本次更新中都没有有效标签，所有 rank 应采用同一空步策略，避免除零，并记录优化器、调度器、梯度清零和训练步号如何处理。这个小模型检验归约和参数更新是否符合预期。接入真实模型时，还要单独检查随机层和梯度累积。[数据并行与归约](parallel.html#topic-1-1)
+若只有部分 rank 没有有效标签，且反向传播报错或同步卡住，检查这些 rank 是否用了脱离计算图的常量零，或者跳过了同步反向。让这些 rank 使用与模型输出相连的零损失，走同一条同步路径。若整个 DP 组在本次更新中都没有有效标签，所有 rank 应采用同一空步策略，避免除零，并记录优化器、调度器、梯度清零和训练步号如何处理。这个小模型检验归约和参数更新是否符合预期。接入真实模型时，还要单独检查随机层和梯度累积。[数据并行与归约](data-parallel.md#71-朴素数据并行的显存瓶颈与梯度同步)
 
 **逐项增加难度。** 每次都从同一初值重跑，先保留单卡拼接参考，再改变一项：
 
@@ -49,7 +49,7 @@ rank 的时间线和关键路径：
 | 跨微批 | 原四标签分到两个大小不同的microbatch | 整次更新分母仍为4，梯度−0.5；检出微批均值再平均 |
 | TP复制计数 | 每个DP副本再复制到TP2，标签并未增加 | 有效标签仍为4；若计数加倍而梯度只汇入一次，更新会错误减半 |
 
-最后一项要求分别写出DP归约组与TP复制组；不要把两种rank都当作新增样本。[归约自测](labs.html#topic-a-3-五-同样一批动作如何产生不同归约权重)进一步检查token、轨迹与会话三种不同目标。
+最后一项要求分别写出DP归约组与TP复制组；不要把两种rank都当作新增样本。[归约自测](labs.md#五同样一批动作如何产生不同归约权重)进一步检查token、轨迹与会话三种不同目标。
 
 ### 实验二：一次更快的内核是否缩短了训练步
 
@@ -79,9 +79,9 @@ HTA 的时长对照图按事件名称汇总持续时间，可能同时出现 CPU
 
 **吞吐对照**　明确实验固定的是总有效训练量还是每卡的本地工作量。固定总样本数时，增加数据并行副本会减少每个副本的微批数量，流水线首尾填充成本可能上升。固定本地微批数量时，增加副本也会增加总工作量，同样的步时可对应更高的全局吞吐。两种实验应注明各自的固定条件。把样本身份、有效位置数、分片坐标和热身后的测量窗口列在表头，核对后再算变化率。最后恢复原配置重跑同一批输入，检查现象是否由输入顺序或设备状态漂移造成。
 
-**交付记录。** 保存各卡样本编号、有无探针的窗口、事件依赖、首个误差张量和阶段峰值。结论限于本次布局、输入分布与机器。[关键路径与稳态测量](performance.html#topic-6-1)
+**交付记录。** 保存各卡样本编号、有无探针的窗口、事件依赖、首个误差张量和阶段峰值。结论限于本次布局、输入分布与机器。[关键路径与稳态测量](performance.md#211-训练-baselinetrace-与关键路径)
 
-## A.2 XLM 和 RL 的历史案例
+## A.2 XLM/MoT 与 Agent RL 历史案例
 
 MoT 的前向显存降了，整步峰值仍在反向。Agent RL 的训练行可多于任务尝试，优势按尝试、损失按指定分母统计。
 
@@ -133,7 +133,7 @@ C 在与 A 相同的探针条件下跑完十步。对每组分别在八个 rank�
 
 **从任务尝试到训练行。** 一次 session 可包含多次生成。压缩和分支若改变早期前缀，就另存实际请求的轨迹行，并保留共同 session 标识。
 
-下面的七行算例沿用[策略动作的定义](rl.html#topic-7-1)：每个被监督的生成 token 是一个动作，一次工具调用通常包含多个这样的 token。本例按“采样事件 ID、事件内 token 位置”识别目标，每个目标只计一次。后续请求前缀中再次出现的旧调用或旧回答只作条件输入，动作掩码为零。因此，十一动作指十一处被掩码选中的生成 token，不是十一次工具调用；不能把共享前缀的重复文本也加进这个分母。若实验有意让同一采样 token 参与多个分支目标，就要另行定义这些分支的权重，不能直接沿用本例。[共享前缀与分支目标](rl-onboarding.html#topic-9-3)
+下面的七行算例沿用[策略动作的定义](rl.md#192-在线-rl-状态机actorcriticreference-与-rewardverifier)：每个被监督的生成 token 是一个动作，一次工具调用通常包含多个这样的 token。本例按“采样事件 ID、事件内 token 位置”识别目标，每个目标只计一次。后续请求前缀中再次出现的旧调用或旧回答只作条件输入，动作掩码为零。因此，十一动作指十一处被掩码选中的生成 token，不是十一次工具调用；不能把共享前缀的重复文本也加进这个分母。若实验有意让同一采样 token 参与多个分支目标，就要另行定义这些分支的权重，不能直接沿用本例。[共享前缀与分支目标](rl-onboarding.md#254-harness-压缩编辑和分支后的轨迹重建)
 
 四个根节点各是一份尝试，七个叶节点是训练行。worker 将 Verifier 奖励与实际 token、行为概率按标识关联。一份尝试只占一票，优势广播给它的各行。统计训练动作只数目标掩码选中的调用与回答。
 
@@ -141,26 +141,26 @@ C 在与 A 相同的探针条件下跑完十步。对每组分别在八个 rank�
 同一题的四次 session｜每次一份奖励，在四次尝试上计算组内优势 > 七条轨迹｜按 session 广播优势，保留每行实际前缀 > 十一个动作｜只数 action mask 标为有效的模型生成目标 token（如工具调用和回答） > 损失归约｜按有效动作平均、按轨迹平均，或先在 session 内按动作平均再让 session 等权
 :::
 
-**用同一组输入计算优势和损失。** 下载[四次尝试的 CPU 算例](cpu_examples.py)，在下载目录运行 `python3 cpu_examples.py`。脚本使用同一题四次独立采样的结果，四个 session 的奖励依次为零、零、一、一。先从每个奖励减去组均值 0.5，再除以样本标准差与稳定项之和，即 $\sqrt{1/3}+10^{-6}$。得到的四个优势约为 $[-0.8660,-0.8660,0.8660,0.8660]$，分别分配给各自的轨迹。
+**用同一组输入计算优势和损失。** 下载[四次尝试的 CPU 算例](../labs/cpu_examples.py)，在下载目录运行 `python3 cpu_examples.py`。脚本使用同一题四次独立采样的结果，四个 session 的奖励依次为零、零、一、一。先从每个奖励减去组均值 0.5，再除以样本标准差与稳定项之和，即 $\sqrt{1/3}+10^{-6}$。得到的四个优势约为 $[-0.8660,-0.8660,0.8660,0.8660]$，分别分配给各自的轨迹。
 
-七条轨迹依次属于 session 零、零、一、一、二、二、三，各含二、一、一、一、三、一、二个有效动作 token。设 $A$ 为该 session 的优势，$r$ 为当前策略与采样时策略对该 token 给出的概率之比。逐 token 的损失为 $-\min(rA,\operatorname{clip}(r,0.8,1.2)A)$。为便于手算，同一行的目标 token 共用一个比率，七行依次取 [0.5, 1, 1.5, 1, 1.5, 0.5, 1]。例如，三 token 行的 $A\approx 0.8660$，$r=1.5$，裁剪后每个目标 token 的损失约为 $-1.0392$。正负优势对应的裁剪分支见 [§7.3 的 GRPO 算例](rl-objectives.html#topic-7-3-grpo-四个-session-的七条轨迹如何归约)。
+七条轨迹依次属于 session 零、零、一、一、二、二、三，各含二、一、一、一、三、一、二个有效动作 token。设 $A$ 为该 session 的优势，$r$ 为当前策略与采样时策略对该 token 给出的概率之比。逐 token 的损失为 $-\min(rA,\operatorname{clip}(r,0.8,1.2)A)$。为便于手算，同一行的目标 token 共用一个比率，七行依次取 [0.5, 1, 1.5, 1, 1.5, 0.5, 1]。例如，三 token 行的 $A\approx 0.8660$，$r=1.5$，裁剪后每个目标 token 的损失约为 $-1.0392$。正负优势对应的裁剪分支见 [§19.3 的 GRPO 算例](rl.md#grpo四个-session-的七条轨迹如何归约)。
 
 三动作行在三种归约下的权重分别是 3/11、1/7、(1/4)×(3/4)。相应 policy loss 为 −0.07873、0.19795、0.01985，均未计 KL。
 
 **用两种改动检查分母。** 保留原脚本的基线断言，先在纸上把每行的有效动作数改为一。此时按动作和按轨迹平均都应得到约 0.19795。再恢复原输入，只删去 session 2 的三动作行。动作分母从 11 降到 8，轨迹分母从 7 降到 6。session 2 仍有一行，因此它的内层动作分母从 4 降到 1，外层 session 分母仍为 4。
 
-复查真实日志时按行键关联动作计数和旧策略版本，见[外部 Agent 与轨迹采集](agent-rollout.html#topic-7-2)。
+复查真实日志时按行键关联动作计数和旧策略版本，见[外部 Agent 与轨迹采集](agent-rollout.md#201-rollout-调度工具日志训练行与动作掩码)。
 
-下表汇总本节案例和相关页面。phase-plan 的独立调度实验见本节[证据入口与范围](labs.html#topic-a-2-证据入口与范围)。
+下表汇总本节案例和相关页面。phase-plan 的独立调度实验见本节[证据入口与范围](labs.md#证据入口与范围)。
 
 | 案例 | 能复用的证据 | 页面 |
 |---|---|---|
-| MoT/GTP phase-plan | 区分 ticket 与 layer storage。该快照有 119 项主机侧测试，GPU 多步运行和稳态表现尚无结论 | [GTP](parallel-layout.html#topic-1-6) |
-| MoT 生命周期 A/B | 分别核对原始前向峰值、整步峰值和分配器统计 | [少重算](performance.html#topic-6-4) |
-| LazyAttention | GEN/UND 分段、range/index 寻址、真实输入与整网接入审计 | [算子](attention.html#topic-2-2) |
-| Qwen 混合层技术讨论 | QSA、GDN、full attention 的 CP 路径是不同实现 | [Qwen](qwen.html#topic-4-4) |
-| 模型 Loader 与权重映射 | 逐层 graph 与 checkpoint 分支的一致性 | [新模型适配](adaptation.html#topic-4-6) |
-| Verl/Mimo | 推理端生成 token，verifier 判分，worker 写入训练队列。教学脚本包含 4 个 session、7 条轨迹和 11 个有效动作。`experiments/tj-smoke/results/results.json` 分别记录 Mimo 本地工具 smoke 和 Verl 单轮 RL 两步 smoke | [Agent Rollout](agent-rollout.html#topic-7-2) |
+| MoT/GTP phase-plan | 区分 ticket 与 layer storage。该快照有 119 项主机侧测试，GPU 多步运行和稳态表现尚无结论 | [GTP](parallel-layout.md#101-xlm-gtp权重分片按需拼回和异步释放) |
+| MoT 生命周期 A/B | 分别核对原始前向峰值、整步峰值和分配器统计 | [少重算](optimization.md#222-激活保存重算与-cpu-offload) |
+| LazyAttention | GEN/UND 分段、range/index 寻址、真实输入与整网接入审计 | [算子](attention.md#131-从单行到分块在线-softmax-与反向复算) |
+| Qwen 混合层技术讨论 | QSA、GDN、full attention 的 CP 路径是不同实现 | [Qwen](qwen.md#522-从-qwen-到-qwen38) |
+| 模型 Loader 与权重映射 | 逐层 graph 与 checkpoint 分支的一致性 | [新模型适配](adaptation.md#231-计算图差异分析与并行选型) |
+| Verl/Mimo | 推理端生成 token，verifier 判分，worker 写入训练队列。教学脚本包含 4 个 session、7 条轨迹和 11 个有效动作。`experiments/tj-smoke/results/results.json` 分别记录 Mimo 本地工具 smoke 和 Verl 单轮 RL 两步 smoke | [Agent Rollout](agent-rollout.md#201-rollout-调度工具日志训练行与动作掩码) |
 
 ### 证据入口与范围
 
@@ -184,7 +184,7 @@ C 在与 A 相同的探针条件下跑完十步。对每组分别在八个 rank�
 |---|---|---|
 | phase-plan | XLM `reports/gtp-reuse-phase-plan-20261019.md` | 按保存的 SHA 核验 AG ticket/flat buffer 和 119 项 host 测试的适用边界 |
 | Attention 案例 | XLM `artifacts/mot_fa4_common_20261020/OPERATOR_AB.md` | 真实输入同 mask、普通调用/Graph、输出与梯度 L2；独立查看步骤内写文件问题 |
-| Qwen CP | Bridge `64814a361e775430ba85362f9283467f5373d6d6`：`src/mcore_bridge/model/gpts/qwen4_exp.py`、`src/mcore_bridge/model/modules/qwen38_context.py` | 按 [Qwen 的分层说明](qwen.html#topic-4-4) 区分 QSA、GDN 和 27B，再逐 rank 验证各自通信 |
+| Qwen CP | Bridge `64814a361e775430ba85362f9283467f5373d6d6`：`src/mcore_bridge/model/gpts/qwen4_exp.py`、`src/mcore_bridge/model/modules/qwen38_context.py` | 按 [Qwen 的分层说明](qwen.md#522-从-qwen-到-qwen38) 区分 QSA、GDN 和 27B，再逐 rank 验证各自通信 |
 | GLM 接入 | XLM `reports/glm53_mcore_bridge_loader_bridge_analysis.md` | 对照 config、layer spec 与 bridge 转换分支；核对具体模型版本 |
 | Verl/Mimo | RL `learning/Mimo与Verl代码架构和调用链教程.md` 与 `experiments/tj-smoke/results/results.json` | 分别运行了 Mimo 本地工具 smoke 和 Verl 单轮 RL 两步更新 smoke。两个独立记录尚不能证明二者已串成在线训练闭环 |
 
@@ -202,16 +202,16 @@ C 在与 A 相同的探针条件下跑完十步。对每组分别在八个 rank�
 
 | 历史对话 | 问题落在哪里 | 用什么证据复查 |
 |---|---|---|
-| 梳理 FlashAttention 1 到 4；完善 Attention Kernel 教程 | [分块归一、输出 owner、Magi/FA4](attention.html#topic-2-2) | 论文机制、LazyAttention 的固定输入与 GPU replay 报告分开 |
-| 比较 CUDA 与 Triton 算子优化；理解 CUDA 中 CTA关系 | [CTA、program 与 shared bank](cuda-precision.html#topic-2-3) | 地址手算、launch grid、实际编译配置 |
-| 编写 Transformer Engine FP8 教程 | [配置到实际 FP8 kernel](cuda-precision.html#topic-2-4) | 三仓源码和历史日志证明选路；FP8 数值、速度需新运行 |
-| 梳理 Mimo 与 Verl 代码流程；梳理 verl 与 minoagent 的配合 | [采样、Gateway、判分、TQ](agent-rollout.html#topic-7-2)、[GRPO 与 GAE](rl-objectives.html#topic-7-3) | 版本固定的源码、轨迹样例、CPU loss oracle |
-| 查询verl的Megatron和FSDP支持；解析 OPD 主线与 Flash RL | [路线和扩容](rl-runtime.html#topic-7-4)、[训练引擎及模型适配](rl-runtime.html#topic-7-5) | 固定 upstream SHA；架构/内部计划与实验结论分开 |
-| 对比 MFU44 与 magi timeline；分析 FA4 整网性能退化 | [同输入归因](performance.html#topic-6-1)、[拷贝与融合](performance.html#topic-6-2) | 同步每 rank 的样本、时间和执行分支 |
-| 分析 u1.5 关闭 DP Overlap 原因；优化 ms-swift 指标统计热路径；实验checkpointing优化recompute | [梯度就绪](performance.html#topic-6-3)、[显存寿命](performance.html#topic-6-4) | 梯度 owner、物理 shard、分阶段峰值、实际 timeline |
-| MFU 的 32K/28K 稀疏比较 | [规模预算与 FLOPs 口径](scale-out.html#topic-6-5) | 记录逻辑可见对、物理 tile 和有效 token |
+| 梳理 FlashAttention 1 到 4；完善 Attention Kernel 教程 | [分块归一、输出 owner、Magi/FA4](attention.md#131-从单行到分块在线-softmax-与反向复算) | 论文机制、LazyAttention 的固定输入与 GPU replay 报告分开 |
+| 比较 CUDA 与 Triton 算子优化；理解 CUDA 中 CTA关系 | [CTA、program 与 shared bank](operators.md#123-cudatriton-基础warp-归约tile-与运行调度) | 地址手算、launch grid、实际编译配置 |
+| 编写 Transformer Engine FP8 教程 | [配置到实际 FP8 kernel](precision.md#141-bf16fp8fp4-的数据表示量化尺度与累加精度) | 三仓源码和历史日志证明选路；FP8 数值、速度需新运行 |
+| 梳理 Mimo 与 Verl 代码流程；梳理 verl 与 minoagent 的配合 | [采样、Gateway、判分、TQ](agent-rollout.md#201-rollout-调度工具日志训练行与动作掩码)、[GRPO 与 GAE](rl.md#193-ppo-的-gae-与-clipgrpo-的组内优势与损失归约) | 版本固定的源码、轨迹样例、CPU loss oracle |
+| 查询verl的Megatron和FSDP支持；解析 OPD 主线与 Flash RL | [路线和扩容](agent-rollout.md#202-异步采样的策略版本行为-logprob-与有效吞吐)、[训练引擎及模型适配](rl-onboarding.md#251-训练端与生成端对齐权重转换与-logprob) | 固定 upstream SHA；架构/内部计划与实验结论分开 |
+| 对比 MFU44 与 magi timeline；分析 FA4 整网性能退化 | [同输入归因](performance.md#211-训练-baselinetrace-与关键路径)、[拷贝与融合](optimization.md#221-算子融合与通信计算重叠) | 同步每 rank 的样本、时间和执行分支 |
+| 分析 u1.5 关闭 DP Overlap 原因；优化 ms-swift 指标统计热路径；实验checkpointing优化recompute | [梯度就绪](optimization.md#221-算子融合与通信计算重叠)、[显存寿命](optimization.md#222-激活保存重算与-cpu-offload) | 梯度 owner、物理 shard、分阶段峰值、实际 timeline |
+| MFU 的 32K/28K 稀疏比较 | [规模预算与 FLOPs 口径](optimization.md#223-从-16-卡外推到-384512-卡) | 记录逻辑可见对、物理 tile 和有效 token |
 
-## A.3 自测题
+## A.3 自测题与 CPU 数值复现
 
 六题检查分片形状、通信反向、显存、跨机字节、动作归约和恢复。先标明切分轴、分片顺序和拥有者，再写本地预期。
 
@@ -292,11 +292,11 @@ R0 的值 2｜在两张卡输出的第零列出现 > 两个消费者求导｜第
 
 **按流水线级放置**　每个副本有四条 PP 边界连接，两个副本共有八条。每条连接在一步中前向发送四次，每次 8 MiB，因此节点甲向节点乙共发 256 MiB，反向从乙到甲发送同样多的字节。分别核算两个方向的拥塞。在实际通信窗口重叠、链路支持相应双工的情况下，两个方向可以同时使用。
 
-**按数据并行副本放置**　PP 边界留在节点内。固定流水线级和分片，改变副本号，得到两个跨节点同步梯度的 rank。比较两种放置时，还要按方向统计每个 DP 梯度桶的实际跨网字节、每步同步频次，以及同步能与后续反向计算重叠多久。若八个组共用一个网口，按方向汇总所有组的流量。单组测得的带宽在并发时要与其他组共享上行链路。[用拓扑解释 group 代价](communication.html#topic-3-4)
+**按数据并行副本放置**　PP 边界留在节点内。固定流水线级和分片，改变副本号，得到两个跨节点同步梯度的 rank。比较两种放置时，还要按方向统计每个 DP 梯度桶的实际跨网字节、每步同步频次，以及同步能与后续反向计算重叠多久。若八个组共用一个网口，按方向汇总所有组的流量。单组测得的带宽在并发时要与其他组共享上行链路。[用拓扑解释 group 代价](communication.md#62-pcienvlinkinfiniband-与-roce-的带宽账本)
 
 **核对实际暴露时间**　先按激活的本地形状核对消息长度。若实现复制了整个激活，就用实测消息长度替换题设中按 TP 分片给出的 8 MiB。再在时间轴上标出消息最早可发和最迟必须到达的时刻。耗时较长的梯度归约可能被计算覆盖，较短的边界激活却可能阻塞下一级启动。以固定在机内的 TP 组为起点，比较单组和并发组的有效带宽，再把扣除可重叠时间后的暴露与实测步时对照。
 
-**独立算例：两机链路账本**　[两机链路账本 CSV](rank_budget.csv) 以 B 记字节、以 GB/s 记带宽。逐行计算 `bytes_per_flow × shared_flows / (bandwidth_GBps × 1e6)` 得到毫秒数，减去可重叠窗口，差值小于零时取零。三行依次是单流、四流共用一条 rail、四流均分到两条独立 rail。每流发送 64 MiB，最后一行只列其中一条 rail。
+**独立算例：两机链路账本**　[两机链路账本 CSV](../labs/rank_budget.csv) 以 B 记字节、以 GB/s 记带宽。逐行计算 `bytes_per_flow × shared_flows / (bandwidth_GBps × 1e6)` 得到毫秒数，减去可重叠窗口，差值小于零时取零。三行依次是单流、四流共用一条 rail、四流均分到两条独立 rail。每流发送 64 MiB，最后一行只列其中一条 rail。
 
 单向有效带宽为 20 GB/s 时，三行的传输下界依次为 3.355、13.422、6.711 ms。假设独立计算与传输同时开始、计算窗口为 8 ms，并忽略启动延迟，理想暴露时间分别为 0、5.422、0 ms。两条独立 rail 并行时，取耗时较长的一条。
 
@@ -334,11 +334,11 @@ R0 的值 2｜在两张卡输出的第零列出现 > 两个消费者求导｜第
 
 **另做两卡到四卡的重分片验收**　换布局后，按全局参数名、逻辑维和切片区间对齐分片，再比较权重与优化器状态。共享词嵌入还须检查恢复后的共享关系及梯度如何合并。以长度为 8 的向量为例，每卡从 4 项改为 2 项时，按新布局切开旧分片，在 dtype 和元素顺序一致的前提下逐区间核对局部哈希。
 
-先验收加载后的权重、优化器状态和 expert 编号，这一步需要额外读取、切片和核对。训练轨迹另做验收，按训练器支持的重放契约核对样本游标、随机状态或掩码，再实际运行并比较后续两次更新。[沿优化器状态追到第二步](training-onboarding.html#topic-8-4-沿优化器状态追到第二步)
+先验收加载后的权重、优化器状态和 expert 编号，这一步需要额外读取、切片和核对。训练轨迹另做验收，按训练器支持的重放契约核对样本游标、随机状态或掩码，再实际运行并比较后续两次更新。[沿优化器状态追到第二步](training-onboarding.md#沿优化器状态追到第二步)
 
 ### CPU 数值复现
 
-下载 [cpu_examples.py](cpu_examples.py)，运行 `python3 cpu_examples.py`。脚本只依赖标准库。其数据并行（DDP）算例使用两个 rank，每个 rank 各有两个微批。用 `(有效 token 数, 梯度和)` 表示一个微批：rank 0 为 `(2,6)`、`(1,−1)`，rank 1 为 `(0,0)`、`(5,10)`；先累加后，两 rank 的有效 token 数为 3、5，梯度和为 5、10。因此全局平均梯度为 $(5+10)/(3+5)=15/8=1.875$。脚本模拟 DDP 的两 rank 平均时，先将各 rank 的梯度和乘以 $2/8$，再求平均，得到同一个结果。脚本还检查 AG 的伴随点积等式、RMSNorm 和 CE 的梯度，以及 4 个会话、7 条轨迹的三种 GRPO 归约。实际的分布式执行顺序、GPU 数值误差和性能需要用专项测试验证。
+下载 [cpu_examples.py](../labs/cpu_examples.py)，运行 `python3 cpu_examples.py`。脚本只依赖标准库。其数据并行（DDP）算例使用两个 rank，每个 rank 各有两个微批。用 `(有效 token 数, 梯度和)` 表示一个微批：rank 0 为 `(2,6)`、`(1,−1)`，rank 1 为 `(0,0)`、`(5,10)`；先累加后，两 rank 的有效 token 数为 3、5，梯度和为 5、10。因此全局平均梯度为 $(5+10)/(3+5)=15/8=1.875$。脚本模拟 DDP 的两 rank 平均时，先将各 rank 的梯度和乘以 $2/8$，再求平均，得到同一个结果。脚本还检查 AG 的伴随点积等式、RMSNorm 和 CE 的梯度，以及 4 个会话、7 条轨迹的三种 GRPO 归约。实际的分布式执行顺序、GPU 数值误差和性能需要用专项测试验证。
 
 :::flow 定位第一次偏离参考值的运算
 输入快照｜抄录值和形状 > 人工计算｜列出归约分子、分母 > 单处干预｜只改变一个标签或一个梯度 > 比较中间量｜从第一个差异追到轴和组
@@ -366,11 +366,11 @@ R0 的值 2｜在两张卡输出的第零列出现 > 两个消费者求导｜第
 
 若各元素大致相差同一比例，核对各级归约的分母。若几行的值成对互换，查行号、专家号或头号的映射，并用各行不同的整数标出置换。若只有最后一个位置出错，查有效长度、`logits[t]` 与 `labels[t+1]` 的配对，以及尾部填充是否被排除。全用同一个常数初始化各行会掩盖顺序错误。
 
-## A.4 LazyMind 的工具与工作流验收案例
+## A.4 LazyMind 工具与工作流验收
 
 沿调用 ID 检查请求、执行回执、可读产物和业务验收。工具请求只能证明模型提出了动作。
 
-[RL 联调实战](rl-onboarding.html#topic-9-1)通过 trainer/rollout 两轮联调确定模型闭环。本节先用频数表检查工具结果是否进入模型请求，再用 MinerU 和演示文稿的实际故障定位执行、验收与重试问题。
+[RL 联调实战](rl-onboarding.md#252-两轮训练与权重发布闭环)通过 trainer/rollout 两轮联调确定模型闭环。本节先用频数表检查工具结果是否进入模型请求，再用 MinerU 和演示文稿的实际故障定位执行、验收与重试问题。
 
 固定实际使用的契约，再追参数生成、调用与产物验收的责任人。这里的 LazyMind Core 指工作流控制服务，负责校验类型、哈希和租约；前文训练计算使用的是 Megatron Core。外部 Agent 按步骤契约核验业务结果。执行授权与回执见 `docs/dev/external-workflow.md` 的论文工作流协议及外部执行部分。
 
@@ -389,7 +389,7 @@ R0 的值 2｜在两张卡输出的第零列出现 > 两个消费者求导｜第
 
 若第二次仍答“12，3”，先用 `call-B` 查执行端是否读取了 `B-v1`，再查宿主是否把这次调用的观测送入第二轮。若两次都答对却找不到调用记录，单凭答案无法区分模型读取了工具结果、复用了缓存，还是碰巧猜对。在相同生成设置下，可固定第二轮请求的其他内容，仅替换观测中的表，检查答案是否随预期变化。若要确认是否复用了缓存，还需核对对应请求的缓存键和命中记录。
 
-**动作掩码。** 对保存了原始采样 token 的接线，两轮中由待训练策略实际采样的目标位置都标为 `action_mask=1`，包括采样序列中的工具名和参数。宿主回填的观测是第二轮的条件输入，其位置标为 `action_mask=0`。如果每次请求单独构建训练行，第二轮前缀中复现的第一轮调用只作条件输入。若 API 只返回结构化 `tool_calls`，需从采样端取得原始 token 和对应位置，才能验证逐 token 掩码。逐位置对齐见[外部 Agent 与轨迹采集](agent-rollout.html#topic-7-2)。
+**动作掩码。** 对保存了原始采样 token 的接线，两轮中由待训练策略实际采样的目标位置都标为 `action_mask=1`，包括采样序列中的工具名和参数。宿主回填的观测是第二轮的条件输入，其位置标为 `action_mask=0`。如果每次请求单独构建训练行，第二轮前缀中复现的第一轮调用只作条件输入。若 API 只返回结构化 `tool_calls`，需从采样端取得原始 token 和对应位置，才能验证逐 token 掩码。逐位置对齐见[外部 Agent 与轨迹采集](agent-rollout.md#201-rollout-调度工具日志训练行与动作掩码)。
 
 若把环境补入的数字也标为生成动作，按掩码计算的策略损失就会把工具结果归到模型动作上。即使最终答案正确，这种归因也可能使梯度出错，具体方向取决于损失及其权重。
 
@@ -421,7 +421,7 @@ PDF IR 是解析后供研读和评分使用的结构化文档中间表示。解�
 
 《制作 Attention 优化演示文稿》的实际运行对话记录显示，首轮发布了 13 页完整预览，而任务要求 12 页，因此业务验收未通过。修正触发了自动重试，其中一次生成了占位内容，另一次没有发布新产物。旧产物记录仍保留，处于未选中（非 selected）且标为 stale的状态，面板只显示当前产物。普通状态中只显示 failed，失败阶段和原因要到任务详情查看。本次未重跑该案例。
 
-重试时保留稳定的逻辑操作键，先查询已有结果再决定是否重放；过期执行的回执不能覆盖已接纳结果。项目的租约和发布序号规则见[LazyMind 实现注记](labs.html#topic-a-4-lazymind-实现注记)。
+重试时保留稳定的逻辑操作键，先查询已有结果再决定是否重放；过期执行的回执不能覆盖已接纳结果。项目的租约和发布序号规则见[LazyMind 实现注记](labs.md#lazymind-实现注记)。
 
 **恢复时核对的记录。** 沿逻辑键找首个缺失事件。缺外部回执时先按操作标识查询，再按工具协议决定是否可重试。RL 按 attempt 分别保存生成、执行、评分和接纳，验收后再更新当前指针。
 
@@ -445,7 +445,7 @@ PDF IR 是解析后供研读和评分使用的结构化文档中间表示。解�
 
 **训练侧恢复。** 核对读游标、已消费标识、模型状态和优化器状态是否对应同一提交边界。若已保存的模型更新领先于消费记录，恢复后可能用同一样本再更新一次。若消费记录领先于已保存的模型更新，恢复后可能跳过这个样本。
 
-[RL 沙箱与网络](rl-onboarding.html#topic-9-2) · [RL 轨迹归属](rl-onboarding.html#topic-9-3)
+[RL 沙箱与网络](rl-onboarding.md#253-沙箱网络代理评分故障与重试去重) · [RL 轨迹归属](rl-onboarding.md#254-harness-压缩编辑和分支后的轨迹重建)
 
 **同一个工具事件因超时重试，第二次返回成功，产物其实只生成了一份。应记录几次请求、几份有效产物？** 若两次请求属于同一逻辑工具事件，保留两次 RPC 的状态和时间，只计一份最终提交的产物。训练轨迹仍关联发起该事件的模型动作。若模型主动生成了两次调用，即使参数完全相同，也应记录为两个独立动作。用事件 ID 标识逻辑事件，用调用尝试号区分同一事件下的请求。
 

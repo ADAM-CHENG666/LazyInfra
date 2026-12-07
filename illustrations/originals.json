@@ -1,6 +1,6 @@
 [
   {
-    "section": "0.1",
+    "section": "1.1",
     "heading": "",
     "file": "d2l-ml-loop.svg",
     "caption": "从左侧的设计模型出发，进入取数、更新模型、检查效果的循环。如果效果尚未达到要求，就回到中央继续取数。对采用反向传播的训练，更新模型可包含前向预测、损失计算、反向传播和参数更新。",
@@ -13,7 +13,7 @@
     "anchor_id": "fig-0-1-2"
   },
   {
-    "section": "0.1",
+    "section": "17.1",
     "heading": "两条样本怎样组成一个 packed 输入",
     "file": "d2l-lang-model-data.svg",
     "caption": "每一对训练序列中，目标都是输入向右取下一个位置。打包时把这幅图分别应用于每篇文档，段末不能意外得到下一篇的首词标签。",
@@ -26,7 +26,7 @@
     "anchor_id": "fig-0-1-6"
   },
   {
-    "section": "0.1",
+    "section": "1.1",
     "heading": "接回完整模型和一句话中的多个位置",
     "file": "d2l-softmaxreg.svg",
     "caption": "下方四个输入节点是一处预测位置的四个特征，上方三个输出节点是三个候选类别的分数。连线表示各特征参与各类别的打分；这张图展示输出层的映射，节点数不代表三个时间步。",
@@ -39,7 +39,7 @@
     "anchor_id": "fig-0-1-4"
   },
   {
-    "section": "1.1",
+    "section": "7.2",
     "heading": "ZeRO-1 把优化器状态分给谁",
     "file": "d2l-ps-multips.svg",
     "caption": "先用参数服务器作对照：集中持有一套参数会把流量压到一个出口，分片后可分别服务。ZeRO-1 把优化器状态分给训练 rank，更新后还要同步相应参数。",
@@ -52,7 +52,7 @@
     "anchor_id": "fig-1-1-8"
   },
   {
-    "section": "3.1",
+    "section": "6.1",
     "heading": "数据并行为什么对参数梯度做AllReduce",
     "file": "d2l-ps.svg",
     "caption": "参数服务器式的集中汇总与更新示意，用于对照正文的各副本AllReduce后本地更新；这不是AllReduce拓扑图。",
@@ -65,7 +65,7 @@
     "anchor_id": "fig-3-1-10"
   },
   {
-    "section": "3.2",
+    "section": "6.3",
     "heading": "四张卡用六轮做 AllReduce",
     "file": "d2l-ringsync.svg",
     "caption": "原图从右向左传块，最左 GPU 绕回最右。若 GPU 从左到右编号 R0–R3、块从上到下编号 b0–b3，右下终态的完整红色行依次是 b3、b0、b1、b2。正文的发送方向相反，因而持有块变为 b1、b2、b3、b0；两种方向的 ReduceScatter 都经过三轮，随后还需 AllGather 才能各卡得到完整结果。",
@@ -78,7 +78,7 @@
     "anchor_id": "fig-3-2-4"
   },
   {
-    "section": "3.4",
+    "section": "6.2",
     "heading": "实操：从端口计数和调用顺序定位问题",
     "file": "communication-r2-shared-pcie-uplink.svg",
     "caption": "沿箭头把四条 GPU 出站路径汇到同一 PCIe 上行与网络口。PCIe 3.0 ×16 以 8 GT/s、128/130 编码计算单向上限 15.75 GB/s；四条合计约 63.02 GB/s，仍受共享上行限制。100 GbE 换算为 12.5 GB/s。数字均是注明假设下的理论容量，未扣包头等额外开销；实际机器需重新采集拓扑与有效吞吐。",
@@ -92,7 +92,7 @@
     "adaptation": "独立绘制的四 GPU 共享上行教学图"
   },
   {
-    "section": "5.2",
+    "section": "6.2",
     "heading": "NVLink 域中的带宽属于谁",
     "file": "d2l-nvlink-twoloop.svg",
     "caption": "这是《动手学深度学习》中的八张 V100 直连 NVLink 历史示例，用来练习将逻辑环映回物理链路。上图按 1→2→3→4→5→6→7→8→1 成环，每段使用两条并行链路；下图按 1→4→6→3→5→8→2→7→1 成环，每段使用单条链路。两环的容量不同，不能仅数环数来合计带宽；该图不是 H100 NVSwitch 接线图。",
@@ -105,7 +105,7 @@
     "anchor_id": "fig-5-2-5"
   },
   {
-    "section": "3.3",
+    "section": "6.3",
     "heading": "数据经过谁的内存和链路",
     "file": "d2l-threading.svg",
     "caption": "前端提交和后端执行有各自的时间顺序。主机调用返回只说明可以继续提交；要量消费者的等待，需要找到后端完成与结果被读取的时刻。",
@@ -118,7 +118,7 @@
     "anchor_id": "fig-3-3-6"
   },
   {
-    "section": "6.2",
+    "section": "22.1",
     "heading": "按数据依赖选择算子融合或并发",
     "file": "d2l-computegraph.svg",
     "caption": "把命令式代码中的中间结果放回数据流图，先找必须先产出、再消费的值。这些边限定可重排的范围，是否能融合还取决于内核布局与资源。",
@@ -131,7 +131,7 @@
     "anchor_id": "fig-6-2-7"
   },
   {
-    "section": "6.4",
+    "section": "22.2",
     "heading": "反向究竟在等待哪一块显存",
     "file": "r3-performance-gated-saved-values.svg",
     "caption": "沿本节的门控层求导：乘积反向分别读取 s 与 u，SiLU 反向读取 g。分别保留三份 BF16 [4096,14336] 张量共 336 MiB；也可在读取前重建。图中 dY/dU/dS/dG 对应正文带横线的梯度记号，X、权重和其他消费者另计。",
@@ -145,7 +145,7 @@
     "alt": "沿本节的门控层求导：乘积反向分别读取 s 与 u，SiLU 反向读取 g。分别保留三份 BF16 [4096,14336] 张量共 336 MiB；也可在读取前重建。图中 dY/dU/dS/dG 对应正文带横线的梯度记号，X、权重和其他消费者另计。"
   },
   {
-    "section": "4.1",
+    "section": "2.1",
     "heading": "一条序列如何生成一次损失",
     "file": "d2l-gpt-decoder-only.svg",
     "caption": "左边的监督位置与输入错开一个 token，右边的可见性只沿合法前缀展开。把左图的一个标签同右图的一行配对，可以分别检验预测目标和因果掩码。",
@@ -158,7 +158,7 @@
     "anchor_id": "fig-4-1-4"
   },
   {
-    "section": "2.2",
+    "section": "13.1",
     "heading": "",
     "file": "d2l-qkv.svg",
     "caption": "对固定 query，先从每个 key 得到兼容分数，再按相应权重读取 value。把 key 和 value 的行号一起追踪，可以区分“选谁”和“取出什么”。",
@@ -171,7 +171,7 @@
     "anchor_id": "fig-2-2-2"
   },
   {
-    "section": "4.3",
+    "section": "5.2.1",
     "heading": "mHC 的残差流",
     "file": "r2-deepseek-residual-identity.svg",
     "caption": "本章的普通残差基准是 x′=x+F(x)，F 包含子层归一化与变换。求和后没有额外激活；关闭 F 后，负数输入也沿恒等路径原样传递。mHC 接下来把这条旧流路径扩为多流混合。",
@@ -186,7 +186,7 @@
     "reference": "https://arxiv.org/abs/2512.24880"
   },
   {
-    "section": "4.5",
+    "section": "5.2.6",
     "heading": "问：U1-8B-MoT 的 42 层之前会切图吗，三轴 RoPE 是否操作像素？",
     "file": "d2l-vit.svg",
     "caption": "D2L 的完整 ViT 分类模型。下方九块图像经 Patch Embedding 进入序列，上方再执行 ViT 的 Transformer 与分类头。本节借下方路径说明像素到 token；U1 的实际入口是正文说明的轻量卷积 patch 编码，网格与位置按其 processor 核对。",
@@ -200,7 +200,7 @@
     "alt": "D2L 的完整 ViT 分类模型。下方九块图像经 Patch Embedding 进入序列，上方再执行 ViT 的 Transformer 与分类头。本节借下方路径说明像素到 token；U1 的实际入口是正文说明的轻量卷积 patch 编码，网格与位置按其 processor 核对。"
   },
   {
-    "section": "7.1",
+    "section": "19.2",
     "heading": "数据、环境与一次训练迭代",
     "file": "d2l-rl-environment.svg",
     "caption": "先沿动作从 agent 到环境，再沿观测和奖励返回。环境返回的内容可以改变下次动作的条件，训练时要另行标明哪些 token 是模型采样的动作。",

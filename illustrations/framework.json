@@ -1,6 +1,6 @@
 [
   {
-    "section": "3.1",
+    "section": "6.1",
     "heading": "AllReduce 如何让每个副本获得同一份和",
     "file": "pytorch-distributed-all_reduce.webp",
     "caption": "上排四个 rank 各持一个输入。沿箭头做逐元素归约，下排每个 rank 都得到同一个结果。框下的四色标记表示四个输入都参与了运算。若操作为 SUM、四个标量分别为 1、2、3、4，则每个 rank 得到 10。",
@@ -16,7 +16,7 @@
     ]
   },
   {
-    "section": "3.1",
+    "section": "6.1",
     "heading": "AllGather：让每个进程拿到完整拼接结果",
     "file": "pytorch-distributed-all_gather.webp",
     "caption": "先按进程给各输入分片编号，再沿箭头检查每个输出都包含哪些原分片。图示 AllGather 收集数据，数值在此处没有相加。",
@@ -29,7 +29,7 @@
     "anchor_id": "fig-3-1-5"
   },
   {
-    "section": "3.1",
+    "section": "6.1",
     "heading": "Broadcast 和 Reduce 由谁读写根节点的值",
     "file": "pytorch-distributed-broadcast.webp",
     "caption": "根进程的一份输入复制给多个接收者。按箭头检查各副本来源；这张图只说明Broadcast的前向数据去向。",
@@ -45,7 +45,7 @@
     ]
   },
   {
-    "section": "3.1",
+    "section": "6.1",
     "heading": "Gather 和 Scatter 怎样保留每个来源的位置",
     "file": "pytorch-distributed-gather.webp",
     "caption": "Gather保留各来源的槽位并在根收集，不对这些元素求和。",
@@ -61,7 +61,7 @@
     ]
   },
   {
-    "section": "3.1",
+    "section": "6.1",
     "heading": "Gather 和 Scatter 怎样保留每个来源的位置",
     "file": "pytorch-distributed-scatter.webp",
     "caption": "从根进程的槽位反向追踪 Scatter：每个接收进程只取得指定的部分。这与把整个根张量广播给每个进程有不同的结果形状。",
@@ -74,7 +74,7 @@
     "anchor_id": "fig-3-1-13"
   },
   {
-    "section": "3.1",
+    "section": "6.1",
     "heading": "Send 和 Recv 怎样跨过流水线的切口",
     "file": "pytorch-distributed-send_recv.webp",
     "caption": "配对查看发送端与接收端。流水线跨 stage 传激活时，还需约定消息的源、目的、形状与微批，否则单端出现发送调用仍不能证明收发成功。",
@@ -100,7 +100,7 @@
     "anchor_id": "fig-R-2-2"
   },
   {
-    "section": "1.1",
+    "section": "7.2",
     "heading": "ZeRO-3 与 FSDP 怎样按需恢复一层",
     "file": "pytorch-distributed-fsdp_workflow.webp",
     "caption": "PyTorch 原图的单个 FSDP 实例局部。左框从加载本地分片开始，全体收集完整权重用于前向，随后释放。右框表示该实例轮到反向时再收集权重，算完用 reduce-scatter 归约并划分梯度。两个框之间可以穿插其他实例的工作。",
@@ -113,7 +113,7 @@
     "anchor_id": "fig-1-1-12"
   },
   {
-    "section": "1.1",
+    "section": "7.3",
     "heading": "参数恢复的次数取决于使用与释放",
     "file": "pytorch-distributed-FSDP_autowrap.gif",
     "caption": "这是原教程在自动包裹子模块后采到的显存轨迹。沿横轴查看多次出现的峰值，关联参数物化与释放；仅凭显存曲线无法数出 AllGather 的次数，还要与通信事件配对。",
@@ -126,7 +126,7 @@
     "anchor_id": "fig-1-1-17"
   },
   {
-    "section": "1.7",
+    "section": "10.3",
     "heading": "把逻辑组放到物理设备上",
     "file": "pytorch-distributed-device_mesh.webp",
     "caption": "沿二维设备网格的一行或一列，可以分别找出两个逻辑通信组。把格内的 rank 对照机器清单，才能判断这组通信是留在节点内，还是要经过机间网卡。",
@@ -139,7 +139,7 @@
     "anchor_id": "fig-1-7-2"
   },
   {
-    "section": "8.2",
+    "section": "24.1",
     "heading": "权重转换的反例",
     "file": "pytorch-distributed-fsdp_tp.webp",
     "caption": "图里不同并行维度作用于不同方向。加载权重时应先确认目标 rank 在两个轴上的坐标，再决定应取逻辑权重的哪一段。",
@@ -152,8 +152,8 @@
     "anchor_id": "fig-8-2-3"
   },
   {
-    "section": "2.1",
-    "heading": "词表交叉熵从全局 logits 到分片",
+    "section": "8.1",
+    "heading": "分片词表交叉熵的归约",
     "file": "pytorch-distributed-loss_parallel.webp",
     "caption": "输出词表维已经被分开。对照图中的损失计算位置，检查计算归一化量、读取目标类别时哪些值仍需跨 rank 汇总。",
     "source": "https://github.com/pytorch/tutorials/blob/5277794075fd393cf24f139ac978f96bc06b5aa3/_static/img/distributed/loss_parallel.png",
@@ -161,11 +161,11 @@
     "license": "BSD 3-Clause",
     "license_url": "https://github.com/pytorch/tutorials/blob/5277794075fd393cf24f139ac978f96bc06b5aa3/LICENSE",
     "method": "source",
-    "anchor_text": "目标落在第二张卡首行时，先判定本卡是否持有该类，再用全局 ID 减去本卡起始索引。若前向对齐但整行梯度和明显偏离零，检查是否有非目标卡也扣了一次一。把局部梯度沿词表轴拼回，逐类别对比，并覆盖跨分片目标、标签平滑和 ignore index。若参考语义排除词表补齐类，最大值、指数和与平滑类别计数都要采用同一词表范围。按有效监督 token 做全局平均时，分母按 DP 更新窗口统计。整个窗口无有效标签时，按训练契约处理。[两 rank、两 microbatch 的全局 token mean](foundations.html#topic-0-1-两-rank-两-microbatch-的全局-token-mean)",
+    "anchor_text": "目标落在第二张卡首行时，先判定本卡是否持有该类，再用全局 ID 减去本卡起始索引。若前向对齐但整行梯度和明显偏离零，检查是否有非目标卡也扣了一次一。把局部梯度沿词表轴拼回，逐类别对比，并覆盖跨分片目标、标签平滑和 ignore index。若参考语义排除词表补齐类，最大值、指数和与平滑类别计数都要采用同一词表范围。按有效监督 token 做全局平均时，分母按 DP 更新窗口统计。整个窗口无有效标签时，按训练契约处理。",
     "anchor_id": "fig-2-1-15"
   },
   {
-    "section": "6.6",
+    "section": "22.4",
     "heading": "验收口径与失败回退",
     "file": "pytorch-distributed-distributed_checkpoint_generated_files.webp",
     "caption": "这是一次分布式保存产生的文件示例。文件齐全是可检查的第一步；恢复前还要核对元数据、全局张量的分片覆盖以及优化器步数。",
@@ -178,7 +178,7 @@
     "anchor_id": "fig-6-6-2"
   },
   {
-    "section": "6.1",
+    "section": "21.1",
     "heading": "从 trace 还原一条关键路径",
     "file": "pytorch-hta-temporal_breakdown_plot.webp",
     "caption": "每根柱按 rank 汇总时间。图例把时间分为计算、非计算和空闲三类。要区分具体的通信、同步与等待，再回到相同窗口的事件时间线。",
@@ -191,7 +191,7 @@
     "anchor_id": "fig-6-1-4"
   },
   {
-    "section": "6.3",
+    "section": "22.1",
     "heading": "从第一位消费者量出通信暴露",
     "file": "pytorch-hta-overlap_plot.webp",
     "caption": "HTA 示例图的纵轴是百分比：计算与通信重叠的时间除以通信时间，再乘 100%。例如通信 4 ms、其中 3 ms 与计算同时运行，重叠率为 75%；它不是整步时间占比，也不是步时下降比例。",
@@ -221,7 +221,7 @@
     "reference": "https://github.com/facebookresearch/HolisticTraceAnalysis/blob/c3c2d6bd65a235e2ade4f158fd2ae13393183f85/hta/analyzers/breakdown_analysis.py#L194-L210"
   },
   {
-    "section": "2.5",
+    "section": "12.4",
     "heading": "最小设备计时",
     "file": "r4-operators-cpu-gpu-launch.svg",
     "caption": "教学时间线：主机先提交工作 1、2，设备流等待依赖后执行 kernel 1、2。图中两项工作不是性能实验的 A/B 两臂；CPU 提交区间、设备 kernel 区间和必要输出可用的 wall time 是不同计时口径，长度并非 RMSNorm 实测值。",
@@ -235,7 +235,7 @@
     "alt": "教学时间线：主机先提交工作 1、2，设备流等待依赖后执行 kernel 1、2。两项工作不是性能实验的 A/B 两臂；CPU 提交、设备执行与等到必要输出的 wall time 是不同计时口径。"
   },
   {
-    "section": "2.5",
+    "section": "12.4",
     "heading": "问：设备事件测了 kernel，为什么还要量 wall time？",
     "file": "pytorch-hta-launch_delay_outliers.webp",
     "caption": "发射延迟也可能有离群点。设备执行时间测得再准确，也需要配合同窗墙钟时间区分排队、主机发射和设备实际运行各占多少。",
@@ -248,7 +248,7 @@
     "anchor_id": "fig-2-5-7"
   },
   {
-    "section": "6.2",
+    "section": "22.1",
     "heading": "按数据依赖选择算子融合或并发",
     "file": "pytorch-hta-short_gpu_kernels.webp",
     "caption": "这张 HTA 图筛选 GPU 执行比对应 CPU runtime 调用更短的事件。横轴是 CPU 侧 CUDA runtime 调用持续时间（微秒），纵轴是事件数量。图能提示启动成本是否值得调查；设备执行时长、排队延迟与可融合的数据依赖仍须回到配对事件查看。",
@@ -275,7 +275,7 @@
     "reference": "https://docs.pytorch.org/tutorials/beginner/hta_trace_diff_tutorial.html"
   },
   {
-    "section": "6.4",
+    "section": "22.2",
     "heading": "同一份门控层输入怎样保存或重放",
     "file": "pytorch-mosaic-mosaic-categorical-memory-profiling-gpt2-without-ac.webp",
     "caption": "PyTorch GPT-2 示例关闭激活检查点时的显存轨迹。横轴为采样事件序号，纵轴为 GiB；横向距离不能直接解释为墙钟时间。各轮保存与释放造成约 4 GiB 的峰，与相邻启用检查点图比较；这是原教程配置，不是正文 112 MiB 门控层的测量。",
@@ -288,7 +288,7 @@
     "anchor_id": "fig-6-4-6"
   },
   {
-    "section": "6.4",
+    "section": "22.2",
     "heading": "怎样验证重放的通信、随机性和状态",
     "file": "pytorch-mosaic-mosaic-categorical-memory-profiling-gpt2-with-ac.webp",
     "caption": "开启激活检查点的 GPT-2 示例。横轴为采样事件序号，纵轴为显存（GiB）。观察稳态各轮约 2.2 GiB 的峰值，再与关闭检查点的曲线比较；要识别单个张量的存活期，需在快照中按分配栈定位。",
@@ -301,7 +301,7 @@
     "anchor_id": "fig-6-4-7"
   },
   {
-    "section": "6.4",
+    "section": "22.2",
     "heading": "卸载同一份激活时怎样赶上反向",
     "file": "pytorch-pinmem-trace_streamed1_pinned1.webp",
     "caption": "这是在独立流上搬运页锁定主机内存的 PyTorch 例子。把拷贝区和计算区沿时间对齐，可检查二者是否重叠；迁移后还要保证源缓冲在复制结束前可读。",
@@ -314,7 +314,7 @@
     "anchor_id": "fig-6-4-9"
   },
   {
-    "section": "6.2",
+    "section": "22.1",
     "heading": "从一次转置走到真实拷贝",
     "file": "pytorch-classic_memory_format.webp",
     "caption": "这是 PyTorch 另一个四维张量例，逻辑轴为 (N,C,H,W)、形状 (2,3,2,2)，不是上文的 (B,S,H,D)。颜色区分三个 C 通道，按图中存储次序读取时 W 先变化，再到 H、C、N；一个通道的 2×2 元素相邻。",
@@ -327,7 +327,7 @@
     "anchor_id": "fig-6-2-3"
   },
   {
-    "section": "6.2",
+    "section": "22.1",
     "heading": "从一次转置走到真实拷贝",
     "file": "pytorch-channels_last_memory_format.webp",
     "caption": "同一 (N,C,H,W)=(2,3,2,2) 张量的 channels-last 存储。图中相邻的红、黄、蓝元素对应同一 N/H/W 下三个 C 通道；逻辑坐标仍用 NCHW 写出，存储相邻关系已经改变。它与上文 attention 转置例分别说明不同布局，不能直接混用轴名。",
@@ -340,7 +340,7 @@
     "anchor_id": "fig-6-2-4"
   },
   {
-    "section": "2.1",
+    "section": "12.2",
     "heading": "反向保存值与存储寿命",
     "file": "pytorch-dag_autograd.webp",
     "caption": "这是一个小型自动微分图。沿每条依赖边查找反向函数所需的输入，把它们与只在前向出现、可以提前释放的值区分开。",
@@ -353,7 +353,7 @@
     "anchor_id": "fig-2-1-18"
   },
   {
-    "section": "1.4",
+    "section": "8.3",
     "heading": "从时间线读出气泡和激活峰值",
     "file": "pytorch-model-parallel-images-mp_vs_rn_vs_pp.webp",
     "caption": "这是 PyTorch 原教程的 ResNet50 实验。三柱依次是两 GPU 普通模型并行、单 GPU 和两 GPU 前向流水；纵轴为一次 train(model) 的秒数，含 3 个 batch、每批 120 张随机图像。柱高与误差条来自 10 次运行的均值与标准差。流水版每次前向切 20 个样本，拼回整个 batch 的输出后才反向；它用于观察拆分收益，不能把柱高直接当作本文 Transformer 排程的一步时间。",
@@ -366,7 +366,7 @@
     "anchor_id": "fig-1-4-5"
   },
   {
-    "section": "1.4",
+    "section": "8.3",
     "heading": "在 trace 上选择下一次实验",
     "file": "pytorch-model-parallel-images-split_size_tradeoff.webp",
     "caption": "沿用 PyTorch 原教程的两 GPU ResNet50：横轴 split_size 是每个前向流水分片的样本条数，原 batch 为 120，所以 split_size=20 会切成 6 片。纵轴为含 3 个 batch 的 train(model) 耗时，点和误差条为 10 次运行的均值与标准差。原实验低谷在 12；分片过小增加启动开销，过大增加空档，本节实际任务需重新扫描。",

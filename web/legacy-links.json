@@ -1,0 +1,472 @@
+{
+  "parts": {
+    "basics": "1",
+    "models": "2",
+    "communication": "3",
+    "parallelism": "3",
+    "hardware": "4",
+    "systems": "4",
+    "agent-rl": "6",
+    "performance": "7",
+    "training-onboarding": "7",
+    "rl-onboarding": "7",
+    "appendix": "a",
+    "reference": "r"
+  },
+  "pages": {
+    "parallel": "data-parallel.html#topic-7-1",
+    "tensor-parallel": "model-parallel.html#topic-8-1",
+    "context-parallel": "model-parallel.html#topic-8-2",
+    "pipeline-parallel": "model-parallel.html#topic-8-3",
+    "cuda-precision": "operators.html#topic-12-3",
+    "collectives": "communication.html#topic-6-1",
+    "scale-out": "optimization.html#topic-22-3",
+    "rl-objectives": "rl.html#topic-19-3",
+    "rl-runtime": "agent-rollout.html#topic-20-2"
+  },
+  "sections": {
+    "topic-0-1": [
+      "foundations.html",
+      "topic-1-1"
+    ],
+    "topic-0-2": [
+      "foundations.html",
+      "topic-1-3"
+    ],
+    "topic-1-1": [
+      "parallel.html",
+      "topic-7-1"
+    ],
+    "topic-1-2": [
+      "tensor-parallel.html",
+      "topic-8-1"
+    ],
+    "topic-1-3": [
+      "context-parallel.html",
+      "topic-8-2"
+    ],
+    "topic-1-4": [
+      "pipeline-parallel.html",
+      "topic-8-3"
+    ],
+    "topic-1-5": [
+      "expert-parallel.html",
+      "topic-9-1"
+    ],
+    "topic-1-6": [
+      "parallel-layout.html",
+      "topic-10-1"
+    ],
+    "topic-1-7": [
+      "parallel-layout.html",
+      "topic-10-3"
+    ],
+    "topic-2-1": [
+      "operators.html",
+      "topic-2-1"
+    ],
+    "topic-2-2": [
+      "attention.html",
+      "topic-13-1"
+    ],
+    "topic-2-3": [
+      "cuda-precision.html",
+      "topic-12-3"
+    ],
+    "topic-2-4": [
+      "cuda-precision.html",
+      "topic-14-1"
+    ],
+    "topic-2-5": [
+      "cuda-precision.html",
+      "topic-12-4"
+    ],
+    "topic-2-6": [
+      "inference-systems.html",
+      "topic-15-1"
+    ],
+    "topic-3-1": [
+      "collectives.html",
+      "topic-6-1"
+    ],
+    "topic-3-2": [
+      "communication.html",
+      "topic-6-3"
+    ],
+    "topic-3-3": [
+      "communication.html",
+      "topic-6-3"
+    ],
+    "topic-3-4": [
+      "communication.html",
+      "topic-6-2"
+    ],
+    "topic-4-1": [
+      "architectures.html",
+      "topic-2-1"
+    ],
+    "topic-4-2": [
+      "architectures.html",
+      "topic-3-1"
+    ],
+    "topic-4-3": [
+      "deepseek.html",
+      "topic-5-2-1"
+    ],
+    "topic-4-4": [
+      "qwen.html",
+      "topic-5-2-2"
+    ],
+    "topic-4-5": [
+      "model-variants.html",
+      "topic-5-2"
+    ],
+    "topic-4-6": [
+      "adaptation.html",
+      "topic-23-1"
+    ],
+    "topic-5-1": [
+      "hardware.html",
+      "topic-11-1"
+    ],
+    "topic-5-2": [
+      "hardware.html",
+      "topic-6-2"
+    ],
+    "topic-5-3": [
+      "hardware.html",
+      "topic-10-3"
+    ],
+    "topic-5-4": [
+      "hardware.html",
+      "topic-11-4"
+    ],
+    "topic-6-1": [
+      "performance.html",
+      "topic-21-1"
+    ],
+    "topic-6-2": [
+      "performance.html",
+      "topic-22-1"
+    ],
+    "topic-6-3": [
+      "performance.html",
+      "topic-22-1"
+    ],
+    "topic-6-4": [
+      "performance.html",
+      "topic-22-2"
+    ],
+    "topic-6-5": [
+      "scale-out.html",
+      "topic-22-3"
+    ],
+    "topic-6-6": [
+      "scale-out.html",
+      "topic-22-4"
+    ],
+    "topic-7-1": [
+      "rl.html",
+      "topic-19-2"
+    ],
+    "topic-7-2": [
+      "agent-rollout.html",
+      "topic-20-1"
+    ],
+    "topic-7-3": [
+      "rl-objectives.html",
+      "topic-19-3"
+    ],
+    "topic-7-4": [
+      "rl-runtime.html",
+      "topic-20-2"
+    ],
+    "topic-7-5": [
+      "rl-runtime.html",
+      "topic-25-1"
+    ],
+    "topic-8-1": [
+      "training-onboarding.html",
+      "topic-24-1"
+    ],
+    "topic-8-2": [
+      "training-onboarding.html",
+      "topic-24-1"
+    ],
+    "topic-8-3": [
+      "training-onboarding.html",
+      "topic-24-2"
+    ],
+    "topic-8-4": [
+      "training-onboarding.html",
+      "topic-24-2"
+    ],
+    "topic-8-5": [
+      "training-onboarding.html",
+      "topic-24-3"
+    ],
+    "topic-8-6": [
+      "training-onboarding.html",
+      "topic-24-3"
+    ],
+    "topic-9-1": [
+      "rl-onboarding.html",
+      "topic-25-2"
+    ],
+    "topic-9-2": [
+      "rl-onboarding.html",
+      "topic-25-3"
+    ],
+    "topic-9-3": [
+      "rl-onboarding.html",
+      "topic-25-4"
+    ],
+    "topic-9-4": [
+      "rl-onboarding.html",
+      "topic-25-5"
+    ],
+    "topic-a-1": [
+      "labs.html",
+      "topic-a-1"
+    ],
+    "topic-a-2": [
+      "labs.html",
+      "topic-a-2"
+    ],
+    "topic-a-3": [
+      "labs.html",
+      "topic-a-3"
+    ],
+    "topic-a-4": [
+      "labs.html",
+      "topic-a-4"
+    ],
+    "topic-r-1": [
+      "reference.html",
+      "topic-r-1"
+    ],
+    "topic-r-2": [
+      "reference.html",
+      "topic-r-2"
+    ],
+    "topic-r-3": [
+      "reference.html",
+      "topic-r-3"
+    ],
+    "topic-r-4": [
+      "reference.html",
+      "topic-r-4"
+    ],
+    "topic-r-5": [
+      "reference.html",
+      "topic-r-5"
+    ],
+    "topic-r-6": [
+      "reference.html",
+      "topic-r-6"
+    ]
+  },
+  "anchors": {
+    "topic-2-2-同一行查询如何访问-kv": "topic-2-2-同一行查询如何访问-kv",
+    "topic-4-1-问-四个-q-heads-共用一份-kv-计算和梯度怎样处理": "topic-4-1-问-四个-q-heads-共用一份-kv-计算和梯度怎样处理",
+    "chapter-0": "foundations.html",
+    "chapter-1": "data-parallel.html",
+    "chapter-10": "labs.html",
+    "chapter-2": "architectures.html",
+    "chapter-3": "communication.html",
+    "chapter-4": "architectures.html",
+    "chapter-5": "hardware.html",
+    "chapter-6": "performance.html",
+    "chapter-7": "rl.html",
+    "chapter-8": "labs.html",
+    "chapter-9": "labs.html",
+    "fig-0-1-5": "packing-visibility-matrix",
+    "fig-0-2-7": "topic-1-2-术语速查",
+    "fig-1-2-11": "parallel-column-consumer",
+    "fig-1-4-6": "parallel-deferred-weight-gradient",
+    "fig-1-4-8": "topic-8-3-在-trace-上选择下一次实验",
+    "fig-1-5-8": "parallel-router-auxiliary-gradient",
+    "fig-1-6-5": "parallel-mot-third-step-version",
+    "fig-2-1-2": "fig-2-1-1",
+    "fig-2-1-5": "fig-2-1-8",
+    "fig-2-3-7": "fig-2-3-6",
+    "fig-3-1-1": "fig-3-1-2",
+    "fig-3-1-11": "fig-3-1-12",
+    "fig-3-1-17": "fig-3-1-16",
+    "fig-3-1-6": "fig-3-1-7",
+    "fig-3-1-8": "fig-3-1-9",
+    "fig-4-3-3": "fig-4-3-4",
+    "fig-4-3-34": "fig-4-3-15",
+    "fig-4-3-38": "fig-4-3-18",
+    "fig-4-3-9": "fig-4-3-99",
+    "fig-4-6-10": "topic-23-2-所有组合都按同一顺序验收",
+    "fig-4-6-11": "topic-8-3",
+    "fig-4-6-12": "topic-23-3-三种组合怎样分工",
+    "fig-4-6-3": "topic-23-2-权重分片实例-先确定坐标-再确定存储顺序",
+    "fig-4-6-4": "topic-23-3-组合-a-qwen3-next-接入-swift-bridge-与-megatron-core",
+    "fig-4-6-6": "topic-23-3-组合-a-qwen3-next-接入-swift-bridge-与-megatron-core",
+    "fig-4-6-7": "topic-23-3-组合-a-qwen3-next-接入-swift-bridge-与-megatron-core",
+    "fig-4-6-8": "topic-23-3-组合-c-transformers-trl-peft-与-deepspeed-接入-qwen3-0-6b",
+    "fig-4-6-9": "topic-23-3-组合-c-transformers-trl-peft-与-deepspeed-接入-qwen3-0-6b",
+    "fig-5-3-1": "fig-5-3-3",
+    "fig-6-2-1": "fig-6-2-8",
+    "fig-6-6-5": "topic-22-4-验收口径与失败回退",
+    "fig-7-3-6": "fig-7-3-5",
+    "fig-8-1-3": "topic-24-1-实际调用入口",
+    "fig-8-3-1": "topic-24-2",
+    "fig-8-4-1": "topic-24-2",
+    "fig-8-4-4": "topic-24-2-沿优化器状态追到第二步",
+    "fig-8-5-1": "topic-24-3",
+    "fig-9-1-2": "fig-9-1-4",
+    "fig-9-1-6": "rl-onboarding-scheduling-reference",
+    "fig-9-1-7": "fig-9-1-1",
+    "fig-9-2-6": "fig-9-2-5",
+    "fig-A-1-3": "fig-A-1-2",
+    "fig-A-2-3": "fig-A-2-2",
+    "fig-A-3-1": "topic-a-3-一-并行-mlp-的两个切分轴",
+    "fig-A-3-12": "topic-a-3-自测的错误路径",
+    "fig-A-4-2": "topic-a-4-工具在线失败的逐跳定位",
+    "fig-R-1-1": "topic-r-1",
+    "fig-R-1-2": "topic-r-1-一台八卡机器上-状态分片能否消除-oom",
+    "fig-R-2-1": "topic-r-2-两个消费者分别求损失-哪些梯度应当相加",
+    "fig-R-2-5": "fig-R-2-6",
+    "fig-R-3-5": "fig-R-3-4",
+    "fig-R-4-2": "topic-r-4-选卡时-显存容量与显存带宽分别决定什么",
+    "fig-R-5-2": "topic-r-5-从第二次前向的偏差回溯第一个错误张量",
+    "topic-0-1-两-rank-两-microbatch-的全局-token-mean": "topic-1-2-两-rank-两-microbatch-的全局-token-mean",
+    "topic-0-1-两条样本怎样组成一个-packed-输入": "topic-17-1-两条样本怎样组成一个-packed-输入",
+    "topic-0-1-从一个词表分数算到一次参数更新": "topic-1-1-从预测下一个-token-到一次参数更新",
+    "topic-0-1-从一个词表分数算到一次参数更新-先分清输入和标签": "topic-1-1-从预测下一个-token-到一次参数更新-先分清输入和标签",
+    "topic-0-1-从一个词表分数算到一次参数更新-接回完整模型和一句话中的多个位置": "topic-1-1-从预测下一个-token-到一次参数更新-接回完整模型和一句话中的多个位置",
+    "topic-0-1-从一个词表分数算到一次参数更新-更新参数-再对同一输入算一次": "topic-1-1-从预测下一个-token-到一次参数更新-更新参数-再对同一输入算一次",
+    "topic-0-1-从一个词表分数算到一次参数更新-用-softmax-把分数变成概率": "topic-1-1-从预测下一个-token-到一次参数更新-用-softmax-把分数变成概率",
+    "topic-0-1-从一个词表分数算到一次参数更新-用损失评价这次预测": "topic-1-1-从预测下一个-token-到一次参数更新-用损失评价这次预测",
+    "topic-0-1-从一个词表分数算到一次参数更新-用梯度确定参数该往哪边改": "topic-1-1-从预测下一个-token-到一次参数更新-用梯度确定参数该往哪边改",
+    "topic-0-1-从一个词表分数算到一次参数更新-给两个候选打分-并找出可修改的参数": "topic-1-1-从预测下一个-token-到一次参数更新-给两个候选打分-并找出可修改的参数",
+    "topic-0-1-用批量单位核对一次更新": "topic-1-2-用批量单位核对一次更新",
+    "topic-0-1-问-mbs-number_mbs-和-gbs-各数什么-2-16k-等于-1-32k-吗": "topic-1-2-问-mbs-number_mbs-和-gbs-各数什么-2-16k-等于-1-32k-吗",
+    "topic-0-2-先数一份参数有多少副本": "topic-1-3-计算每张卡的常驻显存",
+    "topic-0-2-复算一次多卡吞吐": "topic-1-2-用有效-token-和墙钟时间算吞吐",
+    "topic-0-2-峰值由谁同时占用显存决定": "topic-1-3-从张量的存活时间算显存峰值",
+    "topic-0-2-术语速查": "topic-1-2-术语速查",
+    "topic-0-2-比较重算与稀疏训练的吞吐和利用率": "topic-1-2-比较重算与稀疏训练的吞吐和利用率",
+    "topic-0-2-用逐层账本核对-6pt": "topic-1-2-从模型计算量推到-mfu-和-hfu",
+    "topic-0-2-问-mfu-越高越好-重算和-32k-28k-稀疏训练怎么比较": "topic-1-2-问-mfu-越高越好-重算和-32k-28k-稀疏训练怎么比较",
+    "topic-1-1-megatron-的梯度桶如何识别最后一份贡献": "topic-7-3-megatron-的梯度桶如何识别最后一份贡献",
+    "topic-1-1-zero-1-把优化器状态分给谁": "topic-7-2-zero-1-把优化器状态分给谁",
+    "topic-1-1-zero-2-怎样留下已经归约的梯度分片": "topic-7-2-zero-2-怎样留下已经归约的梯度分片",
+    "topic-1-1-zero-3-与-fsdp-怎样按需恢复一层": "topic-7-2-zero-3-与-fsdp-怎样按需恢复一层",
+    "topic-1-1-先测哪一个桶-怎样确认省下的是整步显存": "topic-7-3-先测哪一个桶-怎样确认省下的是整步显存",
+    "topic-1-1-先算分片后的常驻模型状态": "topic-7-2-先算分片后的常驻模型状态",
+    "topic-1-1-参数恢复的次数取决于使用与释放": "topic-7-3-参数恢复的次数取决于使用与释放",
+    "topic-1-1-问-fsdp-的-timeline-看上去比-megatron-短-能直接比较-step-time-吗": "topic-7-3-问-fsdp-的-timeline-看上去比-megatron-短-能直接比较-step-time-吗",
+    "topic-1-1-问-zero-的-allgather-只做一次吗-前向保存的张量反向还需要通信吗": "topic-7-3-问-zero-的-allgather-只做一次吗-前向保存的张量反向还需要通信吗",
+    "topic-1-1-问-单机-8-卡-mbs1-32k-时-fsdp-切什么-为什么同样八卡-gtp-可能-oom": "topic-7-3-问-单机-8-卡-mbs1-32k-时-fsdp-切什么-为什么仍可能-oom",
+    "topic-1-2-sp-与-cp-同时启用时拼哪些行": "topic-8-2-sp-与-cp-同时启用时拼哪些行",
+    "topic-1-2-问-sp-是否另外占卡-为什么不能只扩大-cp": "topic-8-2-问-sp-是否另外占卡-为什么不能只扩大-cp",
+    "topic-1-5-专家副本放置与负载预测": "topic-9-3-专家副本放置与负载预测",
+    "topic-1-5-按目的设备计算派发载荷": "topic-9-2-按目的设备计算派发载荷",
+    "topic-1-5-用负载分布解释慢步": "topic-9-2-用负载分布解释慢步",
+    "topic-1-5-辅助损失怎样改变后续路由": "topic-3-2-辅助损失怎样改变后续路由",
+    "topic-1-5-问-256-experts-top-6-用-allgather-会不会一定更慢": "topic-9-2-问-256-experts-top-6-用-allgather-会不会一定更慢",
+    "topic-1-5-问-为何普通-ep-把副本分散-fsep-却有人提议把副本放近-历史负载可靠么": "topic-9-3-问-为何普通-ep-把副本分散-fsep-却有人提议把副本放近-历史负载可靠么",
+    "topic-1-5-问-四卡每卡-2-个专家和-5-个-token-前反向具体怎么走": "topic-9-2-问-四卡每卡-2-个专家和-5-个-token-前反向具体怎么走",
+    "topic-1-5-问-训练数据属于相近领域-expert-会集中吗-aux-loss-会训练更多专家吗": "topic-3-2-问-训练数据属于相近领域-expert-会集中吗-aux-loss-会训练更多专家吗",
+    "topic-1-6-mot-双分支的空输入与多步验收": "topic-10-2-mot-双分支的空输入与多步验收",
+    "topic-1-6-进阶-gtp-票据和-mot-历史实验": "topic-10-2-进阶-gtp-票据和-mot-历史实验",
+    "topic-2-1-从形状推出线性层与专家-gemm": "topic-12-1-从形状推出线性层",
+    "topic-2-1-从梯度累积到参数更新": "topic-1-1-从梯度累积到参数更新",
+    "topic-2-1-从梯度累积到参数更新-adamw-的状态更新": "topic-1-1-从梯度累积到参数更新-adamw-的状态更新",
+    "topic-2-1-从梯度累积到参数更新-全局梯度裁剪": "topic-1-1-从梯度累积到参数更新-全局梯度裁剪",
+    "topic-2-1-其他模型或训练配置中的子算子": "topic-12-1-其他模型或训练配置中的子算子",
+    "topic-2-1-其他模型或训练配置中的子算子-dropout": "topic-12-1-其他模型或训练配置中的子算子-dropout",
+    "topic-2-1-其他模型或训练配置中的子算子-gelu": "topic-12-1-其他模型或训练配置中的子算子-gelu",
+    "topic-2-1-其他模型或训练配置中的子算子-qk-norm": "topic-12-1-其他模型或训练配置中的子算子-qk-norm",
+    "topic-2-1-反向保存值与存储寿命": "topic-12-2-反向保存值与存储寿命",
+    "topic-2-1-可选前馈替换-moe-派发-专家与合并": "topic-3-1-可选前馈替换-moe-派发-专家与合并",
+    "topic-2-1-可选前馈替换-moe-派发-专家与合并-moe-combine": "topic-3-1-可选前馈替换-moe-派发-专家与合并-moe-combine",
+    "topic-2-1-归一化的两种反向": "topic-12-1-归一化的两种反向",
+    "topic-2-1-投影合并与片上-softmax-的边界": "topic-13-1-进阶-投影合并与片上-softmax-的边界",
+    "topic-2-1-注意力支路-q-k-v-rope-与逐行-softmax": "topic-2-2-注意力支路-q-k-v-rope-与逐行-softmax",
+    "topic-2-1-注意力支路-q-k-v-rope-与逐行-softmax-rope": "topic-2-2-注意力支路-q-k-v-rope-与逐行-softmax-rope",
+    "topic-2-1-注意力支路-q-k-v-rope-与逐行-softmax-softmax": "topic-2-2-注意力支路-q-k-v-rope-与逐行-softmax-softmax",
+    "topic-2-1-词表交叉熵从全局-logits-到分片": "topic-2-3-词表交叉熵从全局-logits-到分片",
+    "topic-2-1-问-合并-wq-wk-wv-与融合-softmax-分别省在哪里": "topic-13-1-问-合并-wq-wk-wv-与融合-softmax-分别省在哪里",
+    "topic-2-1-问-自定义-autograd-function-能只改保存内容-省内存而不重算前向吗": "topic-12-2-问-自定义-autograd-function-能只改保存内容-省内存而不重算前向吗",
+    "topic-2-2-flashattention-四代如何迁移瓶颈": "topic-13-2-flashattention-四代如何迁移瓶颈",
+    "topic-2-2-lazyattention-的逻辑-token-与物理地址": "topic-13-3-lazyattention-的逻辑-token-与物理地址",
+    "topic-2-2-lazyattention-的逻辑-token-与物理地址-常驻线程块与梯度写入归属": "topic-13-3-lazyattention-的逻辑-token-与物理地址-常驻线程块与梯度写入归属",
+    "topic-2-2-online-softmax-与反向复算-从窗口-索引和递推状态看历史信息": "topic-4-2-从窗口-索引和递推状态看历史信息",
+    "topic-2-2-按完整头切分-attention-投影": "topic-8-1-按完整头切分-attention-投影",
+    "topic-2-2-案例-mot-历史回放与整步对照": "topic-13-3-案例-mot-历史回放与整步对照",
+    "topic-2-2-问-lazyattention-从-magi-和-fa4-分别借鉴了什么": "topic-13-3-问-lazyattention-从-magi-和-fa4-分别借鉴了什么",
+    "topic-2-3-从-ampere-到-blackwell-谁负责搬运-计算与保存结果": "topic-11-3-从-ampere-到-blackwell-谁负责搬运-计算与保存结果",
+    "topic-2-3-地址布局-管线与实际症状": "topic-12-3-地址布局-全局-sector-与共享-bank",
+    "topic-2-3-地址布局-管线与实际症状-全局访存与-sector": "topic-12-3-地址布局-全局-sector-与共享-bank-全局访存与-sector",
+    "topic-2-3-地址布局-管线与实际症状-共享布局与-bank-冲突": "topic-12-3-地址布局-全局-sector-与共享-bank-共享布局与-bank-冲突",
+    "topic-2-3-地址布局-管线与实际症状-同一个转置-tile-的-padding-与-xor-swizzle": "topic-12-3-地址布局-全局-sector-与共享-bank-同一个转置-tile-的-padding-与-xor-swizzle",
+    "topic-2-3-地址布局-管线与实际症状-异步流水与缓冲复用": "topic-12-3-异步流水与缓冲复用",
+    "topic-2-4-w4a4-稀疏必须同时满足数值-布局和指令约束": "topic-14-1-进阶组合例-int4-w4a4-与软件块稀疏",
+    "topic-2-4-三条-gemm-的-fp8-配方与分片尺度": "topic-14-2-三条-gemm-的-fp8-配方与分片尺度",
+    "topic-2-4-从一个点积理解-fp8-的缩放与误差": "topic-14-2-从一个点积理解-fp8-的缩放与误差",
+    "topic-2-4-量化尺度和矩阵乘路径": "topic-14-1-量化尺度怎样决定码值",
+    "topic-2-4-问-transformer-engine-如何支持-fp8-xlm-三仓这次实际用上了吗": "topic-14-2-问-transformer-engine-如何支持-fp8-xlm-三仓这次实际用上了吗",
+    "topic-2-5-手写-softmax-一行留在寄存器里": "topic-12-4-练习-检查-35-列-softmax-的尾部",
+    "topic-2-6-cache-aware-路由怎样避免热点实例越忙越热": "topic-16-2-cache-aware-路由怎样避免热点实例越忙越热",
+    "topic-2-6-cache-aware-路由怎样避免热点实例越忙越热-进阶-真实系统的成本与版本": "topic-16-2-cache-aware-路由怎样避免热点实例越忙越热-进阶-真实系统的成本与版本",
+    "topic-2-6-deepep-用带宽还是用启动延迟换时间": "topic-16-1-deepep-用带宽还是用启动延迟换时间",
+    "topic-2-6-deepep-用带宽还是用启动延迟换时间-进阶-deepep-v1-的两条路径": "topic-16-1-deepep-用带宽还是用启动延迟换时间-进阶-deepep-v1-的两条路径",
+    "topic-2-6-从缓存仿真推到并行与-p-d-配比": "topic-16-3-从请求负载估算-p-d-配比",
+    "topic-2-6-从缓存仿真推到并行与-p-d-配比-用负载仿真选择-p-d-配置": "topic-16-3-从请求负载估算-p-d-配比-用服务率筛选-p-d-配置",
+    "topic-2-6-从缓存仿真推到并行与-p-d-配比-问-面经里的-tile-cache-指什么": "topic-16-2-问-面经里的-tile-cache-指什么",
+    "topic-4-1-rope-在一个-head-内怎样编码位置": "topic-2-2-rope-在一个-head-内怎样编码位置",
+    "topic-4-2-专家容量-溢出与最慢设备": "topic-3-3-专家容量-溢出与最慢设备",
+    "topic-4-2-固定路由后的反向与实现检查": "topic-3-2-固定路由后的反向与实现检查",
+    "topic-4-2-问-专家有-256-个-top-k-6-时-allgather-一定比-alltoall-浪费吗": "topic-9-2-问-专家有-256-个-top-k-6-时-allgather-一定比-alltoall-浪费吗",
+    "topic-4-5-glm-5-3-与-glm-5-3-flash": "topic-5-2-3-glm-5-3-与-glm-5-3-flash",
+    "topic-4-5-kimi-k2-与-kimi-linear": "topic-5-2-5-kimi-k2-与-kimi-linear",
+    "topic-4-5-minimax-lightning-attention-与-msa": "topic-5-2-4-minimax-lightning-attention-与-msa",
+    "topic-4-5-u1-从图片网格到-und-gen-查询": "topic-5-2-6-u1-从图片网格到-und-gen-查询",
+    "topic-4-5-初代-glm-的自回归填空怎样改变训练掩码": "topic-5-2-3-初代-glm-的自回归填空怎样改变训练掩码",
+    "topic-4-5-问-42-层之前会切图吗-二维或三轴-rope-是否操作像素": "topic-5-2-6-问-u1-8b-mot-的-42-层之前会切图吗-三轴-rope-是否操作像素",
+    "topic-4-5-问-duplicate-在-gen-后面-就能判断-duplicated_for_und-是否生效吗": "topic-5-2-6-问-duplicate-在-gen-后面-就能判断-duplicated_for_und-是否生效吗",
+    "topic-4-5-问-gen-是逐-token-生成吗-怎样控制输出长宽-历史能看到哪些图像状态": "topic-5-2-6-问-gen-是逐-token-生成吗-怎样控制输出长宽-历史能看到哪些图像状态",
+    "topic-4-5-问-u1-8b-mot-的-42-层之前会切图吗-三轴-rope-是否操作像素": "topic-5-2-6-问-u1-8b-mot-的-42-层之前会切图吗-三轴-rope-是否操作像素",
+    "topic-4-6-glm-5-3-flash-的-xlm-纵切": "topic-23-3-组合-a-qwen3-next-接入-swift-bridge-与-megatron-core",
+    "topic-4-6-三种组合怎样分工": "topic-23-3-三种组合怎样分工",
+    "topic-4-6-具体验收顺序与失败处理": "topic-23-2-所有组合都按同一顺序验收",
+    "topic-4-6-所有组合都按同一顺序验收": "topic-23-2-所有组合都按同一顺序验收",
+    "topic-4-6-把适配变成可定位的契约": "topic-23-1-先判断-新-在哪里",
+    "topic-4-6-权重分片实例": "topic-23-2-权重分片实例-先确定坐标-再确定存储顺序",
+    "topic-4-6-组合-a-qwen3-next-接入-swift-bridge-与-megatron-core": "topic-23-3-组合-a-qwen3-next-接入-swift-bridge-与-megatron-core",
+    "topic-4-6-组合-b-swift-数据与-torchtitan-fsdp2-接入-qwen3-5-9b": "topic-23-3-组合-b-swift-数据与-torchtitan-fsdp2-接入-qwen3-5-9b",
+    "topic-4-6-组合-c-transformers-trl-peft-与-deepspeed-接入-qwen3-0-6b": "topic-23-3-组合-c-transformers-trl-peft-与-deepspeed-接入-qwen3-0-6b",
+    "topic-4-6-问-build_model-从哪一步进入-各种并行又在哪一步生效": "topic-23-3-组合-a-qwen3-next-接入-swift-bridge-与-megatron-core",
+    "topic-4-6-问-dsv4_single-为什么用-3113-3122-和-3221-会怎样": "topic-8-3",
+    "topic-4-6-问-glm-loader-和-bridge-各复用了什么-自定义层或自定义权重应该改哪里": "topic-23-3-组合-a-qwen3-next-接入-swift-bridge-与-megatron-core",
+    "topic-4-6-问-对比-ms-swift-与-lazyllm-如何看自己的实现和对后端的依赖": "topic-23-3-三种组合怎样分工",
+    "topic-4-6-问-模型-spec-模型特化和-lora-是同一类改动吗": "topic-23-3-组合-c-transformers-trl-peft-与-deepspeed-接入-qwen3-0-6b",
+    "topic-4-6-问-适配是谁做的-是搬官方代码吗-为什么不直接升到最新版本": "topic-23-1-先判断-新-在哪里",
+    "topic-5-1-从-ampere-到-blackwell-谁负责搬运-计算与保存结果": "topic-11-3-从-ampere-到-blackwell-谁负责搬运-计算与保存结果",
+    "topic-5-1-容量与带宽变化怎样折算到整步": "topic-11-2-容量与带宽变化怎样折算到整步",
+    "topic-5-1-按逻辑设备和输出坐标判断归约": "topic-11-3-按逻辑设备和输出坐标判断归约",
+    "topic-5-1-问-一块板上多计算芯粒-同一个显存地址空间-能省-tp-sp-通信吗": "topic-11-3-问-一块板上多计算芯粒-同一个显存地址空间-能省-tp-sp-通信吗",
+    "topic-5-1-问-从-nvidia-h-系列开始-各型号和代际侧重有何不同": "topic-11-3-问-从-nvidia-h-系列开始-各型号和代际侧重有何不同",
+    "topic-5-3-问-歧义中的-每卡-200-gb-s-能乘以卡数当作机外带宽吗": "topic-10-3-问-机内环边的-200-gb-s-能乘以卡数当作机外带宽吗",
+    "topic-6-1-进阶-稀疏工作量口径与慢步复盘": "topic-21-2-进阶-稀疏工作量口径与慢步复盘",
+    "topic-6-1-问-两套训练同为-32k-能直接比每步时间和-mfu-吗": "topic-21-2-问-两套训练同为-32k-能直接比每步时间和-mfu-吗",
+    "topic-7-1-问-预训练-sft-和-rollout-的-loss-分别算哪些-token-推理也要-padding-吗": "topic-19-2-问-预训练-sft-和在线-rl-更新分别对哪些-token-算损失-rollout-推理也要-padding-吗",
+    "topic-7-3-dpo-从偏好概率得到训练目标": "topic-19-1-dpo-从偏好概率得到训练目标",
+    "topic-7-3-扩展-学生前缀上的教师监督": "topic-20-3-扩展-学生前缀上的教师监督",
+    "topic-7-4-从一次提交恢复训练": "topic-20-4-从一次提交恢复训练",
+    "topic-7-4-问-opd-主线-先跑通-rl-与-rl-scaling-在技术上是什么分工": "topic-20-3-问-opd-主线-先跑通-rl-与-rl-scaling-在技术上是什么分工",
+    "topic-7-5-第二轮采样如何证明权重生效": "topic-25-2-第二轮采样如何证明权重生效",
+    "topic-9-2-重试后如何保证一个任务只贡献一份有效样本": "topic-25-3-重试后如何保证每个逻辑槽位只贡献一份有效样本",
+    "topic-9-4-问-四个答案都正确-grpo-的组内优势还可能非零吗": "topic-25-5-四个答案都正确-怎么算组内优势",
+    "topic-a-2-四次任务为何能写出七条轨迹": "topic-a-2-同一题的四次尝试为何能写出七条轨迹",
+    "topic-a-3-历史提问与可复查边界": "topic-a-2-历史提问与可复查边界",
+    "topic-a-3-复盘例题-历史-mot-生命周期变化": "topic-a-2-复盘例题-历史-mot-生命周期变化",
+    "topic-a-3-证据入口与范围": "topic-a-2-证据入口与范围",
+    "topic-r-5-从第二次更新的偏差回溯第一个错误张量": "topic-r-5-从第二次前向的偏差回溯第一个错误张量"
+  }
+}

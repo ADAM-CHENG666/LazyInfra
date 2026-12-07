@@ -27,8 +27,9 @@ const points = quickData.points.map(point => {
 });
 const pointById = new Map(points.map(point => [point.id, point]));
 const pointByUrl = new Map(points.map(point => [decodeURIComponent(point.url), point]));
+const readingStorageKey = "atlas-last-reading:" + new URL(".", location.href).pathname;
 try {
-  const previous = new URLSearchParams(location.search).get('from') || sessionStorage.getItem('atlas-last-reading');
+  const previous = new URLSearchParams(location.search).get('from') || sessionStorage.getItem(readingStorageKey);
   const chapters = new Set(['contents.html', 'faq.html', ...points.map(point => point.url.split('#')[0])]);
   if (previous && chapters.has(previous.split('#')[0])) $('#nav-study').href = previous;
 } catch {}
@@ -363,7 +364,8 @@ $('#next-page').addEventListener('click', () => { searchPage++; renderQuick(); }
 
 
 function route(scroll = true) {
-  const [, key, id] = location.hash.split('/');
+  const [, key, requestedId] = location.hash.split('/');
+  const id = quickData.redirects[requestedId] ?? requestedId;
   const previousDetail = !$('#quick-detail').hidden ? detailId : '';
   const previousView = activeView;
   const previousCard = previousDetail && results.querySelector('.result-item[aria-current]')?.hash;

@@ -1,0 +1,49 @@
+name: Build Infra宝典 dev preview
+
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lazyinfra-dev-preview
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install build dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          npm ci
+      - name: Build tutorial
+        run: |
+          python build.py
+          test -s dist/index.html
+          test -s dist/contents.html
+          test -s dist/quick.html
+          test -f dist/.nojekyll
+      - name: Upload downloadable preview
+        uses: actions/upload-artifact@v7
+        with:
+          name: lazyinfra-dev-preview
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error

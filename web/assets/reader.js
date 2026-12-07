@@ -1,8 +1,9 @@
 const dialog = document.querySelector("#index-dialog");
+const readingStorageKey = "atlas-last-reading:" + new URL(".", location.href).pathname;
 // Return from the quick reader to the last chapter and its current bookmark.
 function rememberReadingLocation() {
   const current = (location.pathname.split("/").pop() || "index.html") + location.hash;
-  try { sessionStorage.setItem("atlas-last-reading", current); } catch {}
+  try { sessionStorage.setItem(readingStorageKey, current); } catch {}
   for (const link of document.querySelectorAll('a[href^="quick.html"]')) {
     link.href = "quick.html?from=" + encodeURIComponent(current) + "#quick";
   }
@@ -45,30 +46,43 @@ const searchAliases = new Map(aliasGroups.flatMap(group =>
 
 // Keep a full term attached to the numbered section where the mechanism is taught.
 const sectionTerms = {
-  "1-1": ["dp", "ddp", "zero", "fsdp", "数据并行", "分布式数据并行", "data parallel", "data parallelism", "distributed data parallel", "fully sharded data parallel"],
-  "1-2": ["tp", "sp", "张量并行", "序列并行", "tensor parallel", "tensor parallelism", "sequence parallel", "sequence parallelism"],
-  "1-3": ["cp", "上下文并行", "context parallel", "context parallelism"],
-  "1-4": ["pp", "流水线并行", "pipeline parallel", "pipeline parallelism"],
-  "1-5": ["ep", "etp", "专家并行", "专家张量并行", "expert parallel", "expert parallelism", "expert tensor parallel", "expert tensor parallelism"],
-  "1-6": ["gtp", "generalized tensor parallelism"],
-  "5-2": ["网线", "铜缆", "光纤", "网络线缆"],
-  "6-4": ["重算", "激活重算", "activation checkpointing", "activation recomputation", "gradient checkpointing"],
-  "7-3": ["ppo", "dpo", "grpo", "proximal policy optimization", "direct preference optimization", "group relative policy optimization"],
+  "6-2": ["网线", "铜缆", "光纤", "网络线缆"],
+  "7-1": ["dp", "ddp", "数据并行", "分布式数据并行", "data parallel", "data parallelism", "distributed data parallel"],
+  "7-2": ["zero", "fsdp", "fully sharded data parallel"],
+  "8-1": ["tp", "sp", "张量并行", "序列并行", "tensor parallel", "tensor parallelism", "sequence parallel", "sequence parallelism"],
+  "8-2": ["cp", "上下文并行", "context parallel", "context parallelism"],
+  "8-3": ["pp", "流水线并行", "pipeline parallel", "pipeline parallelism"],
+  "9-1": ["ep", "etp", "专家并行", "专家张量并行", "expert parallel", "expert tensor parallel"],
+  "10-1": ["gtp", "generalized tensor parallelism"],
+  "12-2": ["重算", "激活重算", "activation checkpointing", "activation recomputation", "gradient checkpointing"],
+  "17-2": ["checkpoint", "checkpointing", "断点续训", "异步保存"],
+  "17-3": ["cpt", "持续预训练", "continual pretraining"],
+  "18-2": ["lora", "qlora", "peft", "低秩适配"],
+  "19-1": ["dpo", "direct preference optimization"],
+  "19-3": ["ppo", "grpo", "proximal policy optimization", "group relative policy optimization"],
 };
 
 const sectionNames = new Map(atlasIndex.map(([url, title]) => [url, title]));
-const topics = atlasIndex.map(([url, title, chapter, body, keywords]) => ({
-  url, title, chapter,
-  normalizedTitle: searchText(title),
-  terms: sectionTerms[url.match(/#topic-(\d+-\d+)$/)?.[1]] ?? [],
-  section: searchText(sectionNames.get(url.match(/^[^#]+#topic-[a-z0-9]+-[0-9]+/i)?.[0]) ?? ""),
-  body: searchText(body),
-  keywords: searchText(keywords + " " + chapter),
-}));
+const topics = atlasIndex.map(([url, title, chapter, body, number]) => {
+  const code = number.toLowerCase().replaceAll(".", "-");
+  const sectionUrl = url.split("#")[0] + "#topic-" + code;
+  return {
+    url, title, chapter, number, sectionUrl,
+    normalizedTitle: searchText(title),
+    terms: url === sectionUrl ? sectionTerms[code] ?? [] : [],
+    section: searchText(sectionNames.get(sectionUrl) ?? ""),
+    body: searchText(body),
+    keywords: searchText(chapter),
+  };
+});
 
 function revealSection() {
+  const legacy = document.querySelector('[data-reading-destination]');
   const fragment = location.hash.slice(1);
-  if (!fragment) return;
+  if (!fragment) {
+    if (legacy) location.replace(legacy.getAttribute('href'));
+    return;
+  }
   let id;
   try {
     id = decodeURIComponent(fragment);
@@ -76,16 +90,12 @@ function revealSection() {
     return;
   }
   const encoded = encodeURIComponent(id);
-  const slug = location.pathname.split("/").filter(Boolean).at(-1) || "index";
-  const page = slug.endsWith(".html") ? slug : slug + ".html";
-  const moved = page === "index.html" || page === "contents.html"
-    ? atlasRedirects[encoded] : atlasMoved[page + "#" + encoded];
-  if (moved) {
-    location.replace(moved);
+  const target = document.getElementById(id);
+  if (!target) {
+    const destination = atlasRedirects[encoded] ?? legacy?.getAttribute('href');
+    if (destination && new URL(destination, location.href).href !== location.href) location.replace(destination);
     return;
   }
-  const target = document.getElementById(id);
-  if (!target) return;
   let opened = false;
   for (let group = target.closest("details"); group; group = group.parentElement.closest("details")) {
     if (!group.open) {
@@ -106,8 +116,8 @@ function matchesSearchTerm(text, term) {
 function renderResults() {
   const phrase = searchText(query.value);
   const words = phrase.split(" ").filter(Boolean);
-  const section = query.value.trim().match(/^§?\s*([a-z]|\d+)\.(\d+)$/i);
-  const sectionAnchor = section && ("topic-" + section[1].toLowerCase() + "-" + section[2]);
+  const section = query.value.trim().match(/^§?\s*([a-z]|\d+)(\.\d+){1,2}$/i);
+  const sectionAnchor = section && ("topic-" + section[0].replace(/^§?\s*/, "").toLowerCase().replaceAll(".", "-"));
   const matches = topics.flatMap(topic => {
     if (sectionAnchor) {
       const anchor = topic.url.split("#")[1];
@@ -137,11 +147,8 @@ function renderResults() {
     const chapter = document.createElement("small");
     link.href = topic.url;
     link.textContent = topic.title;
-    const section = topic.url.match(/^([^#]+#topic-([a-z0-9]+)-([0-9]+))/i);
-    const parentTitle = sectionNames.get(section?.[1]);
-    chapter.textContent = section
-      ? `§${section[2].toUpperCase()}.${section[3]} · ${parentTitle && parentTitle !== topic.title ? parentTitle : topic.chapter}`
-      : topic.chapter;
+    const parentTitle = sectionNames.get(topic.sectionUrl);
+    chapter.textContent = `§${topic.number} · ${parentTitle && parentTitle !== topic.title ? parentTitle : topic.chapter}`;
     link.append(chapter);
     item.append(link);
     link.addEventListener("click", () => dialog.close());
