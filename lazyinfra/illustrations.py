@@ -82,12 +82,8 @@ class PlateLibrary:
     def install(self, dest):
         target = dest / "plates"
         target.mkdir(exist_ok=True)
-        expected = {r["file"] for group in self.groups.values() for r in group}
-        for existing in target.iterdir():
-            if existing.is_file() and existing.name not in expected:
-                existing.unlink()
         notices = self.directory.parent / "notices"
-        credits = ["AI Infra 知识全解 · 插图来源与许可", "", "引用图按原作者的许可使用，各图对应的作品页与许可列于下方。部分原图转码为 WebP 或采用局部裁切，图意与标注见正文。"]
+        credits = ["Infra宝典 · 插图来源与许可", "", "引用图按原作者的许可使用，各图对应的作品页与许可列于下方。部分原图转码为 WebP 或采用局部裁切，图意与标注见正文。"]
         for group in self.groups.values():
             for row in group:
                 if row.get("source"):
@@ -168,13 +164,6 @@ class PlateLibrary:
             f'<a class="plate-zoom" href="plates/{name}" target="_blank" '
             f'aria-label="查看{label}大图，在新标签页打开">查看大图</a></small></figcaption></figure>'
         )
-
-    @staticmethod
-    def number(section, html):
-        # Keep published figure URLs stable while numbering captions in the new reading order.
-        anchors = re.findall(r'<figure class="book-plate" id="([^"]+)">', html)
-        labels = {anchor: f"图 {section}–{i}" for i, anchor in enumerate(anchors, 1)}
-        return re.sub(r"@@PLATE:([^@]+)@@", lambda m: labels[m[1]], html)
 
     def verify(self):
         unknown = self.groups.keys() - self.used

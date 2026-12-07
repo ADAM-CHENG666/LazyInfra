@@ -1,4 +1,18 @@
 {
+  "parts": {
+    "basics": "1",
+    "models": "2",
+    "communication": "3",
+    "parallelism": "3",
+    "hardware": "4",
+    "systems": "4",
+    "agent-rl": "6",
+    "performance": "7",
+    "training-onboarding": "7",
+    "rl-onboarding": "7",
+    "appendix": "a",
+    "reference": "r"
+  },
   "pages": {
     "parallel": "data-parallel.html#topic-7-1",
     "tensor-parallel": "model-parallel.html#topic-8-1",

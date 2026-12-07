@@ -22,13 +22,16 @@ python build.py
 
 | 路径 | 用途 |
 | --- | --- |
-| `contents.md` | 七篇、25 章、案例页和两个附录的顺序 |
+| `contents.md` | 封面和全书目录共用的课程简介、篇章顺序与案例入口 |
 | `chapters/` | 每章一份 Markdown，模型家族案例和两份附录独立成页 |
 | `content/` | 术语索引与算子计算量表的 Markdown 源文件 |
-| `illustrations/`、`figures/` | 插图、来源与许可信息 |
+| `illustrations/` | 随正文插入的图片、放置位置、来源与许可 |
+| `figures/` | Markdown 直接引用的流程图及封面插图 |
 | `labs/` | 教程中的小实验与示例数据 |
-| `build.py`、`book_contents.py`、`book_plates.py`、`math_render.py`、`quick_lookup.py` | 构建目录与页面，处理链接、公式和插图 |
-| `templates/`、CSS、浏览器 JavaScript | 封面、正文和速查的呈现与交互 |
+| `build.py` | 本地构建和 GitHub Actions 共用的命令入口 |
+| `lazyinfra/` | Python 构建代码，包含目录解析、Markdown 与公式渲染、插图、速查和产物写入 |
+| `web/templates/`、`web/assets/` | 封面、正文、速查使用的 HTML、CSS 和浏览器 JavaScript |
+| `web/legacy-links.json` | 改版前的章节及插图书签映射 |
 | `.github/workflows/pages.yml` | 推送 `main` 后构建并发布 GitHub Pages |
 
-图片的逐项出处和许可随站点中的 `illustration-notices.txt` 一起发布。
+构建先生成完整站点，再更新 `dist/`。图片的逐项出处和许可随站点中的 `illustration-notices.txt` 一起发布。

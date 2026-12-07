@@ -1,10 +1,10 @@
 """Build lookup data from the book's already rendered, illustrated sections."""
 from hashlib import sha256
 from html import escape
-from html.parser import HTMLParser
-import json
 import re
 from urllib.parse import unquote
+
+from .markdown import DIAGRAMS, INTERACTIVE_DIAGRAMS, plain
 
 
 DOMAIN_TOPICS = {
@@ -55,36 +55,6 @@ MODEL_GROUPS = [
     ("Kimi", "月之暗面 Moonshot", ["Kimi-K2", "Kimi Linear"], "5.2.5", ["Kimi："]),
     ("SenseNova", "商汤 日日新 SenseTime", ["SenseNova-U1-8B-MoT"], "5.2.6", ["U1：", "问：U1-8B", "问：GEN", "问：duplicate"]),
 ]
-
-class PlainText(HTMLParser):
-    """Search visible text, excluding the duplicate TeX in MathML annotations."""
-    def __init__(self):
-        super().__init__()
-        self.parts = []
-        self.skip = 0
-
-    def handle_starttag(self, tag, attrs):
-        if tag in {"annotation", "script", "style"}:
-            self.skip += 1
-        if tag in {"p", "li", "th", "td", "figcaption", "h3", "h4", "br"}:
-            self.parts.append(" ")
-
-    def handle_endtag(self, tag):
-        if tag in {"annotation", "script", "style"}:
-            self.skip -= 1
-        if tag in {"p", "li", "th", "td", "figcaption"}:
-            self.parts.append(" ")
-
-    def handle_data(self, data):
-        if not self.skip:
-            self.parts.append(data)
-
-
-def plain(html):
-    parser = PlainText()
-    parser.feed(html)
-    return re.sub(r"\s+", " ", "".join(parser.parts)).strip()
-
 
 def purpose(title, section):
     for pattern, label in [
@@ -156,16 +126,16 @@ def operator_reference(root, render):
             f'{"".join(panels)}</section>')
 
 
-def build_quick(root, dist, index, bodies, diagrams, diagram, render, source_links, old_urls):
+def reference_data(root, catalog, bodies, markdown):
     points = []
-    for url, title, chapter, raw, section in index:
+    for url, title, chapter, raw, section in catalog.index:
         fragment = unquote(url.split("#", 1)[1])
         topic_anchor = "topic-" + section.lower().replace(".", "-")
         body = bodies[section, "" if fragment == topic_anchor else title]
         # These widgets are initialized by the full reader; expose their working source.
-        for widget in diagrams.finditer(raw):
-            if widget[1] in {"pipeline", "ring", "scale", "curve"}:
-                body = body.replace(diagram(*widget.groups()),
+        for widget in DIAGRAMS.finditer(raw):
+            if widget[1] in INTERACTIVE_DIAGRAMS:
+                body = body.replace(markdown.diagram(*widget.groups()),
                     f'<p><a data-reader-link href="{escape(url)}">打开交互图：{escape(widget[2])}</a></p>')
         text = plain(body)
         first_p = re.search(r"<p>(.*?)</p>", body, re.S)
@@ -201,9 +171,9 @@ def build_quick(root, dist, index, bodies, diagrams, diagram, render, source_lin
                 point["summary"] = "包含：" + "、".join(p["name"] for p in descendants)
         if not point["summary"] or not point["html"].strip():
             raise ValueError(f'Empty quick detail: {point["url"]}')
-    terms = list(glossary(root, source_links, points))
+    terms = list(glossary(root, catalog.source_links, points))
     point_urls = {p["url"] for p in points}
-    redirects = {item_id(old): item_id(new) for old, new in old_urls.items()
+    redirects = {item_id(old): item_id(new) for old, new in catalog.old_urls.items()
                  if old != new and new in point_urls}
     models = []
     for series, aliases, names, section, prefixes in MODEL_GROUPS:
@@ -215,13 +185,4 @@ def build_quick(root, dist, index, bodies, diagrams, diagram, render, source_lin
             raise ValueError(f"Empty model group: {names}")
         models.append({"series": series, "aliases": aliases, "models": names,
                        "ids": [p["id"] for p in included]})
-    payload = {"points": points, "terms": terms, "models": models, "domains": DOMAIN_TOPICS, "redirects": redirects}
-    (dist / "quick-data.js").write_text("const quickData = " + json.dumps(payload, ensure_ascii=False) + ";\n", encoding="utf-8")
-    for asset in ["quick.css", "quick.js"]:
-        (dist / asset).write_bytes((root / asset).read_bytes())
-    page = (root / "templates" / "quick.html").read_text(encoding="utf-8")
-    page = page.replace("@@OPERATOR_REFERENCE@@", operator_reference(root, render))
-    for asset in ["quick.css", "quick.js", "quick-data.js"]:
-        version = sha256((dist / asset).read_bytes()).hexdigest()[:12]
-        page = page.replace(f'"{asset}"', f'"{asset}?v={version}"')
-    (dist / "quick.html").write_text(page, encoding="utf-8")
+    return {"points": points, "terms": terms, "models": models, "domains": DOMAIN_TOPICS, "redirects": redirects}

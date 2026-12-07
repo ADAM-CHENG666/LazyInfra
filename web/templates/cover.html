@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="@@DESCRIPTION@@">
+<meta name="theme-color" content="#f5f2ea">
+<title>Infra宝典 · 大模型基础设施教程</title>
+<link rel="stylesheet" href="cover.css">
+<script src="cover.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="cover-top">
+  <a class="wordmark" href="index.html" aria-label="Infra宝典封面">Infra宝典</a>
+  <nav aria-label="主要导航">
+    <a href="contents.html">全书目录</a>
+    <a href="quick.html#quick">知识速查</a>
+    <a href="https://github.com/LazyAGI/LazyInfra">GitHub</a>
+  </nav>
+</header>
+<main id="main">
+  <div class="cover-frame">
+    <section class="cover-main" aria-labelledby="cover-title">
+      <div>
+        <p class="cover-subject">大模型基础设施教程</p>
+        <h1 id="cover-title">Infra<span>宝典</span></h1>
+        <div class="cover-deck">@@INTRO@@</div>
+        <p class="cover-counts">@@COURSE_COUNT@@ 篇课程 · @@CHAPTER_COUNT@@ 章 · @@CASE_COUNT@@ 个模型家族案例</p>
+        <div class="cover-actions">
+          <a class="primary" href="@@FIRST_CHAPTER@@">从第 1 章读起</a>
+          <a class="secondary" href="contents.html">查看全书目录</a>
+        </div>
+      </div>
+      <figure class="cover-art">
+        <img src="frontispiece.webp" width="1536" height="1024" alt="从 token 和解码器，延伸到两台通过机间链路连接的 GPU 节点。">
+      </figure>
+    </section>
+    <section class="course-map" id="course-map" aria-labelledby="course-title">
+      <h2 id="course-title">课程路线</h2>
+      <ol class="course-grid">
+@@COURSE_LINKS@@
+      </ol>
+    </section>
+    <section class="cover-appendices" aria-labelledby="appendix-title">
+      <h2 id="appendix-title">查阅与练习</h2>
+      <ul>
+@@APPENDIX_LINKS@@
+      </ul>
+    </section>
+  </div>
+</main>
+<footer class="cover-footer"><span>Infra宝典</span><a href="illustration-notices.txt">插图来源与许可</a></footer>
+</body>
+</html>
