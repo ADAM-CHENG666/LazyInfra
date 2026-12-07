@@ -65,7 +65,7 @@ class PlateLibrary:
         files = set()
         anchors = set()
         for path in sorted(self.directory.parent.glob("*.json")):
-            for row in json.loads(path.read_text()):
+            for row in json.loads(path.read_text(encoding="utf-8")):
                 name = row["file"]
                 if Path(name).name != name or not (self.directory / name).is_file():
                     raise ValueError(f"Missing or invalid illustration {name!r} in {path}")
@@ -95,10 +95,10 @@ class PlateLibrary:
         license_texts = {}
         for folder in (notices, self.directory.parent / "licenses"):
             for path in sorted(folder.glob("*.txt")):
-                content = path.read_text().strip()
+                content = path.read_text(encoding="utf-8").strip()
                 license_texts.setdefault(content, path.name)
         credits.extend(f"{name}\n\n{content}" for content, name in license_texts.items())
-        (dest / "illustration-notices.txt").write_text("\n\n".join(credits) + "\n")
+        (dest / "illustration-notices.txt").write_text("\n\n".join(credits) + "\n", encoding="utf-8")
         for group in self.groups.values():
             for row in group:
                 path = self.directory / row["file"]

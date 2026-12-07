@@ -82,7 +82,7 @@ main{min-width:0}
 .frontispiece{margin:0}.frontispiece img{display:block;width:100%;height:auto}.frontispiece figcaption{font:.8rem/1.65 var(--serif);border:0}
 .contents-page>h2,.backmatter h2{font:700 1.8rem var(--serif);margin:2rem 0 1.3rem}
 .book-home-part{margin:1.6rem 0 2.4rem}
-.book-home-part>h3{font:700 1.24rem var(--serif);margin-bottom:.3rem}
+.book-home-part>h2{font:700 1.24rem var(--serif);margin-bottom:.3rem}
 .book-home-part>p{font:.98rem/1.8 var(--serif);color:var(--muted)}
 .chapter-grid{display:block;margin:0}
 .chapter-grid a{display:grid;grid-template-columns:minmax(10rem,.9fr) 1.4fr;gap:1.5rem;padding:.6rem 0;background:none;border:none;border-bottom:1px solid var(--line);border-radius:0;font:1rem/1.75 var(--serif)}
@@ -123,6 +123,11 @@ dialog{background:var(--paper);border:1px solid var(--line);color:var(--ink)}
 .reader .reading-aside summary{padding:.75rem 0;color:var(--teal);cursor:pointer}
 .reader .reading-aside summary h3{display:inline;font:600 1.02rem/1.6 var(--serif)}
 .side .book-parts summary{cursor:pointer;padding:.4rem .35rem;font-weight:650}
+.chapter-list,.family-list{list-style:none;margin:.3rem 0 .65rem;padding:0}
+.chapter-link{display:block;font-weight:650;padding:.3rem .35rem}
+.book-home-part .chapter-link{font-size:1.05rem;margin-top:.8rem;text-decoration:none}
+.book-home-part .section-list .family-list{margin-left:1.3rem}
+.side [aria-current="page"]{color:var(--teal)}
 .side .section-list{margin:.2rem 0 .65rem .55rem;padding-left:.4rem;border-left:1px solid var(--line)}
 .side .section-list a{display:block;font-size:.86rem;line-height:1.5;padding:.22rem .35rem}
 .side .section-list .current-page{color:var(--teal)}

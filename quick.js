@@ -363,7 +363,8 @@ $('#next-page').addEventListener('click', () => { searchPage++; renderQuick(); }
 
 
 function route(scroll = true) {
-  const [, key, id] = location.hash.split('/');
+  const [, key, requestedId] = location.hash.split('/');
+  const id = quickData.redirects[requestedId] ?? requestedId;
   const previousDetail = !$('#quick-detail').hidden ? detailId : '';
   const previousView = activeView;
   const previousCard = previousDetail && results.querySelector('.result-item[aria-current]')?.hash;

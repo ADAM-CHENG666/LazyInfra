@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="cover.css">
 <script>
 // Keep bookmarks to the former directory page working after adding this cover.
-if (location.hash) location.replace("contents.html" + location.hash);
+if (location.hash && location.hash !== "#main") location.replace("contents.html" + location.hash);
 </script>
 </head>
 <body>
@@ -32,7 +32,7 @@ if (location.hash) location.replace("contents.html" + location.hash);
         <p class="cover-deck">用可手算的例子和真实工程路径，理解大模型怎样完成一次参数更新，又怎样回答一次请求。</p>
         <div class="cover-actions">
           <a class="primary" href="contents.html">进入全书目录</a>
-          <a class="secondary" href="foundations.html">从导论读起</a>
+          <a class="secondary" href="foundations.html">从第 1 章读起</a>
         </div>
       </div>
       <figure class="cover-art">
@@ -41,9 +41,9 @@ if (location.hash) location.replace("contents.html" + location.hash);
       </figure>
     </section>
     <section class="cover-paths" aria-label="阅读入口">
-      <a href="parallel.html"><span>训练系统</span><strong>并行与切分</strong><small>梯度、参数和通信怎样分给多张卡</small></a>
+      <a href="contents.html#part-3"><span>训练系统</span><strong>分布式与宏观扩展</strong><small>梯度、参数和通信怎样分给多张卡</small></a>
       <a href="operators.html"><span>计算内核</span><strong>算子与 CUDA</strong><small>从前反向公式走到 GPU 执行</small></a>
-      <a href="rl.html"><span>扩展阅读</span><strong>RL 与 Agent</strong><small>采样、奖励与训练怎样接成闭环</small></a>
+      <a href="rl.html"><span>训练范式</span><strong>RL 与 Agent</strong><small>采样、奖励与训练怎样接成闭环</small></a>
     </section>
   </div>
 </main>

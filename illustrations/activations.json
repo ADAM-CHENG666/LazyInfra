@@ -1,6 +1,6 @@
 [
   {
-    "section": "2.1",
+    "section": "12.1",
     "heading": "GELU",
     "file": "operator-pytorch-gelu.png",
     "caption": "GELU 的横轴是输入，纵轴是激活值。看零点左侧，负输入仍能产生小幅负输出；靠近零点时是平滑过渡。手算精确版本的反向时还要考虑高斯累积分布函数的导数。",

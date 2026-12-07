@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知识速查 · Infra宝典</title>
+<meta name="description" content="按领域、模型、专题、用途和名称查阅 AI Infra 教程，搜索术语、正文及算子前反向计算量。">
+<link rel="stylesheet" href="quick.css">
+<script src="quick-data.js" defer></script>
+<script src="quick.js" defer></script>
+</head>
+<body>
+<header><div class="top"><h1>Infra宝典</h1><nav aria-label="浏览方式"><a href="contents.html" id="nav-study">顺序学习</a><a href="#quick" id="nav-quick" aria-current="page">知识速查</a></nav></div></header>
+<main class="quick-layout">
+<section id="quick" aria-label="知识速查">
+<div class="quick-tools">
+  <div class="view-rows" id="quick-views" role="group" aria-label="速查视图">
+    <div class="view-row" role="group" aria-label="知识领域">
+      <span class="row-label" aria-hidden="true">领域</span>
+      <div class="view-options">
+        <button type="button" data-view="model">模型与优化</button>
+        <button type="button" data-view="distributed">分布式训练</button>
+        <button type="button" data-view="gpu">GPU 与性能</button>
+        <button type="button" data-view="engineering">平台与工程</button>
+      </div>
+    </div>
+    <div class="view-row" role="group" aria-label="查找方式">
+      <span class="row-label" aria-hidden="true">查找</span>
+      <div class="view-options">
+        <button type="button" data-view="common">常用术语</button>
+        <button type="button" data-view="flops">算子计算量</button>
+        <button type="button" data-view="series">按模型</button>
+        <button type="button" data-view="topic">按专题</button>
+        <button type="button" data-view="task">按用途</button>
+        <button type="button" data-view="name">按名称</button>
+      </div>
+    </div>
+  </div>
+  <div class="quick-utilities">
+    <input id="search" type="search" aria-label="搜索全书词条和正文" placeholder="搜索模型、词条或正文">
+    <div class="quick-meta"><span id="quick-count" role="status"></span><button id="order" type="button" aria-label="按名称切换排序">名称排序</button></div>
+  </div>
+</div>
+@@OPERATOR_REFERENCE@@
+<section id="quick-detail" aria-labelledby="detail-name" hidden></section>
+<div id="results"></div>
+<div id="search-pages" hidden><button id="back-page">上一页</button><span id="page-count"></span><button id="next-page">下一页</button></div>
+<div id="card-preview" role="tooltip" hidden></div>
+
+</section>
+</main>
+<noscript><p>启用 JavaScript 可使用知识速查；也可直接阅读<a href="reference.html">速查手册</a>或<a href="contents.html">全书目录</a>。</p></noscript>
+</body>
+</html>

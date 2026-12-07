@@ -1,8 +1,8 @@
-# DeepSeek 架构谱系
+# DeepSeek 案例 · 从 V1 到 V4.1
 
 > 沿版本比较 DeepSeek 如何保存和读取历史、分配专家计算、传递残差，以及更新参数。每项机制都从它改变的那一处计算开始。
 
-## 4.3 DeepSeek V1 到 V4.1
+## 5.2.1 DeepSeek V1 到 V4.1
 
 DeepSeek 各代改变了 decoder 的不同部分。注意力负责读取历史，专家层处理当前位置，残差把表示交给下一层，优化器在反向之后更新权重。下面按各代采用或调整这些机制的顺序展开；独立发表的方法另说明其来源与集成版本。同一版本里的几项技术可以作用于不同部分。
 
@@ -40,7 +40,7 @@ decode 时，旧位置的 K、V 已经算好。若 K、V 各有 $H_{KV}$ 个头�
 
 给同组两个头不同的 query，缓存地址应一致，权重可以不同。将两个头各自对同一 V 元素的梯度记为 2、3，反向应向同一地址汇加 5。DeepSeek LLM 报告的 67B 使用 GQA，7B 和 67B 应分别按发布配置核算。
 
-若按页分配，最后一页的闲置槽会推高物理占用。先统一层数、序列数和 dtype，再计分页及并行副本。 [DeepSeek LLM](https://arxiv.org/abs/2401.02954) · [第 4.1 节 Dense 基准](architectures.html#topic-4-1)
+若按页分配，最后一页的闲置槽会推高物理占用。先统一层数、序列数和 dtype，再计分页及并行副本。 [DeepSeek LLM](https://arxiv.org/abs/2401.02954) · [§2.1 Llama Dense 基准](architectures.md#21-llama-dense-逐层解剖embeddinglinear-与-norm)
 
 :::flow Dense 一层的可见性和缓存
 位置 3｜按逻辑位置及文档筛历史 > 主 Attention｜四项均匀加权得 3 > FFN｜在当前位置应用固定参数 > 后续 decode｜同组 query 头共享已写 KV，各自打分
@@ -60,7 +60,7 @@ DeepSeekMoE 把 FFN 分成共享路径和路由路径。路由器根据当前 to
 
 只给甲行输出施加梯度时，E2 应收到甲行贡献，乙行对 E2 的输入梯度为零。
 
-若想区分路由热点和设备热点，另外试一次保持专家选择不变、调整专家放置。每位专家的任务数保持，最忙设备的任务数和跨设备流量却可能变化。KV 容量仍按 Attention 层计，专家并行另记任务数和跨设备字节。 [DeepSeekMoE](https://arxiv.org/abs/2401.06066) · [第 4.2 节 MoE 容量与计算](architectures.html#topic-4-2)
+若想区分路由热点和设备热点，另外试一次保持专家选择不变、调整专家放置。每位专家的任务数保持，最忙设备的任务数和跨设备流量却可能变化。KV 容量仍按 Attention 层计，专家并行另记任务数和跨设备字节。 [DeepSeekMoE](https://arxiv.org/abs/2401.06066) · [§3.1 MoE 的计算路径](moe.md#31-从-dense-到-moe共享专家top-k-与活跃参数)
 
 :::flow DeepSeekMoE 的两行往返
 甲乙两行｜各取两个专家并记回程地址 > Dispatch｜设备甲收 1 项，乙收 3 项 > 专家｜E2 可以先完成乙行 > Combine｜按原行及专家槽还原，得到 4 与 14，再加共享路径
@@ -199,7 +199,7 @@ V3 对部分矩阵乘输入采用 FP8。量化时先按局部尺度缩放，再�
 
 读[官方完整排程图](https://github.com/deepseek-ai/DualPipe/blob/main/images/dualpipe.png)时，从一个方向的首个前向块开始，跨 rank 追到最后阶段，再沿其反向块返回；其余微批从另一端同样进入。图中的黑框表示一对已经满足依赖的前向、反向块可重叠，不代表两块没有数据依赖。完整时长必须包括 warmup、稳态和 drain。官方另给的 [DualPipeV 图](https://github.com/deepseek-ai/DualPipe/blob/main/images/dualpipev.png)使用 V 形折叠：八个逻辑阶段可放在四卡上，单个微批前向依次走 R0→R1→R2→R3→R3→R2→R1→R0。这与原始 DualPipe 的两条反向放置链要分开。
 
-可以用官方的空泡模型核对收益量级。令阶段数为 P，单 chunk 前向、完整反向、仅权重反向时间为 F、B、W，一个前向块与一个反向块相互重叠后的联合执行时长为 C（官方记作 F&B）。普通 1F1B 的空泡为 (P−1)(F+B)，DualPipe 为 (P/2−1)(C+B−3W)。取 P=4、F=2、B=4、W=2、C=4 个时间单位，分别得到 18 与 2。这里只计算该模型下的空泡，不是完整步时或实测加速比；还需加上实际有效计算、通信和不能重叠的部分。官方对照中每卡参数为基线的两倍，峰值激活从 P 份变为 P+1 份，且要求微批数和实现排程匹配。[DualPipe 调度与成本定义](https://github.com/deepseek-ai/DualPipe) · [PP 与 VPP 的基础完整排程](pipeline-parallel.html#topic-1-4)
+可以用官方的空泡模型核对收益量级。令阶段数为 P，单 chunk 前向、完整反向、仅权重反向时间为 F、B、W，一个前向块与一个反向块相互重叠后的联合执行时长为 C（官方记作 F&B）。普通 1F1B 的空泡为 (P−1)(F+B)，DualPipe 为 (P/2−1)(C+B−3W)。取 P=4、F=2、B=4、W=2、C=4 个时间单位，分别得到 18 与 2。这里只计算该模型下的空泡，不是完整步时或实测加速比；还需加上实际有效计算、通信和不能重叠的部分。官方对照中每卡参数为基线的两倍，峰值激活从 P 份变为 P+1 份，且要求微批数和实现排程匹配。[DualPipe 调度与成本定义](https://github.com/deepseek-ai/DualPipe) · [PP 与 VPP 的基础完整排程](model-parallel.md#83-ppvppmicrobatch1f1b交错流水与-zero-bubble)
 
 反向可分别调度输入梯度 $dX$ 与权重梯度 $dW$。上游反向要等 $dX$，$dW$ 在本次参数更新前完成，期间须保留所需输入和传入梯度。
 
@@ -263,7 +263,7 @@ $$
 多个 query 选中同一 value 时，反向必须累加到原条目。离散 top-k 的并列或临界分数单独记录，以免将选路变化混入连续计算误差。
 
 
-在 XLM Swift revision `fd008278e324ada94c3e16d4df842db0fe389030` 的 `swift/megatron/model/utils.py::_check_padding_free` 中，只有先启用了 `padding_free`，才会进入这项检查。此时若 `experimental_attention_variant == 'dsa'`，未开 Dynamic CP 就将 `padding_free` 和 `packing` 都设为 `False`；同时启用 Dynamic CP 则报错。若入口的 `padding_free` 已为 `False`，这个函数直接返回，并不在这里改写 `packing`。这只是该函数的分支行为，完整配置仍须通过其余校验。记录版本、入口参数、构图后的有效配置及 batch 元数据，才能复现命中的路径。 [V3.2-Exp 官方卡](https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp) · [V3.2 报告 §2](https://arxiv.org/html/2512.02556v1#S2) · [第 8.2 节并行与分片约束](training-onboarding.html#topic-8-2)
+在 XLM Swift revision `fd008278e324ada94c3e16d4df842db0fe389030` 的 `swift/megatron/model/utils.py::_check_padding_free` 中，只有先启用了 `padding_free`，才会进入这项检查。此时若 `experimental_attention_variant == 'dsa'`，未开 Dynamic CP 就将 `padding_free` 和 `packing` 都设为 `False`；同时启用 Dynamic CP 则报错。若入口的 `padding_free` 已为 `False`，这个函数直接返回，并不在这里改写 `packing`。这只是该函数的分支行为，完整配置仍须通过其余校验。记录版本、入口参数、构图后的有效配置及 batch 元数据，才能复现命中的路径。 [V3.2-Exp 官方卡](https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp) · [V3.2 报告 §2](https://arxiv.org/html/2512.02556v1#S2) · [§24.1 并行与分片契约](training-onboarding.md#241-三仓接入清单权重归属与分片契约)
 
 ### V4：CSA/HCA、SWA 与 mHC
 
@@ -287,7 +287,7 @@ $$
 
 给尚未完成的尾块填醒目的数，逐行打印局部位置、摘要依赖终点、入选 ID 和分母，便可区分块开放过早、局部索引错位和归一误差。
 
-V4.1 的压缩方式见下文 CSA2。第 4.4 节的 QSA 则将压缩用于索引侧，可沿状态生产和主核读取两步区分。 [V4 技术报告](https://arxiv.org/html/2606.19348v1) · [第 4.4 节 QSA](qwen.html#topic-4-4)
+V4.1 的压缩方式见下文 CSA2。§5.2.2 的 QSA 则将压缩用于索引侧，可沿状态生产和主核读取两步区分。 [V4 技术报告](https://arxiv.org/html/2606.19348v1) · [§5.2.2 QSA](qwen.md#522-从-qwen-到-qwen38)
 
 :::flow V4 Attention 的两路历史
 历史分组｜写明摘要最晚依赖和开放条件 > 全局支路｜CSA 选摘要，HCA 读合法摘要池 > 本地支路｜位置 12 保留 9 至 12 > 主 Attention｜汇合并计入一次 sink
@@ -297,7 +297,7 @@ V4.1 的压缩方式见下文 CSA2。第 4.4 节的 QSA 则将压缩用于索引
 
 #### CSA 如何生成、选择和读取压缩条目
 
-[![位置八的查询在 CSA、HCA 与 SWA 中的历史覆盖范围。](compressed-window.svg)](compressed-window.svg)
+[![位置八的查询在 CSA、HCA 与 SWA 中的历史覆盖范围。](../figures/compressed-window.svg)](../figures/compressed-window.svg)
 
 以已有十二个位置、查询位于位置八的文档为例。CSA 每前进四个位置生成一条摘要。从第二条开始，摘要可同时利用当前组和上一组的信息。
 
@@ -688,11 +688,11 @@ DFlash 进一步缩短了猜测本身所占的时间。它训练一个轻量的�
 
 推测解码另有一条服务时间线。DSpark 在 2026 年 7 月的方法论文中已经运行于 V4 在线服务，随后 V4.1-Flash 报告公开了与模型配套训练的三层草稿模块。DFlash 来自另一篇 2 月的方法论文，实践中要为目标 checkpoint 匹配草稿模型。后续 Flash-1017 的发布卡把它列为 V4.1-Flash 的小版本更新。[V3.2-Exp 模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp) · [mHC 原论文](https://arxiv.org/abs/2512.24880) · [V4 报告](https://arxiv.org/abs/2606.19348) · [V4.1 报告](https://arxiv.org/html/2609.19969v1) · [DSpark 原论文](https://arxiv.org/abs/2607.05147) · [DFlash 原论文](https://arxiv.org/abs/2602.06036) · [Flash-1017 模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017)
 
-V4 的训练框架另描述两阶段上下文并行和细粒度激活重算。跨 CP 时重点对齐摘要分组、文档边界和近邻输入。第 8.4 节的 V4.1 CP2 案例先定位路由输入来源，再发现 Indexer 选择分歧，整图未达到既定前向门槛，梯度与更新验收仍待完成。 [V4 报告 §3](https://arxiv.org/abs/2606.19348) · [第 8.4 节工程验收](training-onboarding.html#topic-8-4)
+V4 的训练框架另描述两阶段上下文并行和细粒度激活重算。跨 CP 时重点对齐摘要分组、文档边界和近邻输入。§24.2的 V4.1 CP2 案例先定位路由输入来源，再发现 Indexer 选择分歧，整图未达到既定前向门槛，梯度与更新验收仍待完成。 [V4 报告 §3](https://arxiv.org/abs/2606.19348) · [§24.2 工程验收](training-onboarding.md#242-从-cpu单卡到多机对齐失败案例与恢复)
 
 XLM Megatron Core 在 revision `b073652e504495ce5012874bfdcb3c568077f12a` 的 `megatron/core/transformer/experimental_attention_variant/csa_utils/csa2_backend.py` 文件头将来源标为 NVIDIA Megatron-LM PR #7224 的提交 `996c68561cb2f663b904bb8242b3cf9ca306f794`。在该上游快照中，可从 [稀疏注意力实现](https://github.com/NVIDIA/Megatron-LM/blob/996c68561cb2f663b904bb8242b3cf9ca306f794/megatron/core/transformer/experimental_attention_variant/csa_utils/fused_sparse_attention.py#L1444) 对照同名入口 `csa_sparse_attn`。两侧的模块路径不同。
 
-Bridge 负责构图和权重。阅读《梳理 DeepSeek V4 和 Qwen3.8 适配》与 DSV4 重算报告时，将后端 revision 和对应子图、拓扑、前后向覆盖范围一起记录。第 4.4 节用同一方法追 Qwen 的递推状态与压缩索引。 [NVIDIA V4.1 追踪与参考 PR](https://github.com/NVIDIA/Megatron-LM/pull/7224) · [第 8.4 节工程验收](training-onboarding.html#topic-8-4) · [第 4.4 节 Qwen 谱系](qwen.html#topic-4-4)
+Bridge 负责构图和权重。阅读《梳理 DeepSeek V4 和 Qwen3.8 适配》与 DSV4 重算报告时，将后端 revision 和对应子图、拓扑、前后向覆盖范围一起记录。§5.2.2用同一方法追 Qwen 的递推状态与压缩索引。 [NVIDIA V4.1 追踪与参考 PR](https://github.com/NVIDIA/Megatron-LM/pull/7224) · [§24.2 工程验收](training-onboarding.md#242-从-cpu单卡到多机对齐失败案例与恢复) · [§5.2.2 Qwen 谱系](qwen.md#522-从-qwen-到-qwen38)
 
 ### 问：DeepSeek-R1 用推理 RL 生成数据后，是从哪份权重做 SFT？
 
@@ -746,7 +746,7 @@ $$
 
 ### 问：推理时 SWA 一直轮转吗，GPU 上一定是循环列表吗？
 
-逻辑窗口随 token 逐项推进。[四槽回绕图](#fig-4-3-15)给出了位置 3 到 4 的完整映射；继续推进，$W=4$ 时窗口会从 $[6,7,8,9]$ 变为 $[7,8,9,10]$。
+逻辑窗口随 token 逐项推进。[四槽回绕图](deepseek.md#fig-4-3-15)给出了位置 3 到 4 的完整映射；继续推进，$W=4$ 时窗口会从 $[6,7,8,9]$ 变为 $[7,8,9,10]$。
 
 若用 $j\bmod4$ 寻址，位置 10 覆盖 6 的槽，物理顺序为 $[8,9,10,7]$。环形缓冲、固定槽和页映射都能承载逻辑窗口。读取或恢复环形窗口时，要从逻辑起点按有效长度找到槽内条目，并核对请求身份。
 
@@ -850,7 +850,7 @@ DSpark 在 Qwen3-4B 目标模型上的位置曲线统计的是前面各项均通
 
 Muon 的公式规定如何用逻辑二维矩阵的梯度和动量计算更新。在 XLM Core revision `b073652e504495ce5012874bfdcb3c568077f12a` 的 `megatron/core/optimizer/__init__.py` 中，`dist_muon` 是已弃用的兼容名称，会转换为 `optimizer='muon'` 与 `use_layer_wise_distributed_optimizer=True`。后者选择按层管理的分布式优化器，涉及哪个 rank 保管状态、计算更新和归还分片；它不是另一套 Muon 数学公式。
 
-若权重由两卡沿列分片，沿原切分轴拼接两片，就能恢复用于比较更新方向的逻辑矩阵。[非对角矩阵图](#fig-4-3-18)再用沿行分片说明为何不能各片独立变换。每个设备持有一半矩阵和对应的梯度。若直接在各自半块上做依赖矩阵几何结构的方向变换，再把结果拼回去，得到的方向通常与对完整逻辑矩阵做变换不同。行与行之间存在相关性时，局部运算遗漏了跨分片的关系。
+若权重由两卡沿列分片，沿原切分轴拼接两片，就能恢复用于比较更新方向的逻辑矩阵。[非对角矩阵图](deepseek.md#fig-4-3-18)再用沿行分片说明为何不能各片独立变换。每个设备持有一半矩阵和对应的梯度。若直接在各自半块上做依赖矩阵几何结构的方向变换，再把结果拼回去，得到的方向通常与对完整逻辑矩阵做变换不同。行与行之间存在相关性时，局部运算遗漏了跨分片的关系。
 
 分布式实现应明确哪个进程取得完整更新所需的信息、怎样计算方向、怎样把更新归还给权重所有者。可以先在单进程构造一个非对角矩阵，跑完整参考步骤，再模拟两行分片并收集结果。
 
@@ -864,6 +864,6 @@ Muon 的公式规定如何用逻辑二维矩阵的梯度和动量计算更新。
 
 固定初始参数、梯度、动量、权重衰减及形状缩放，沿用「Muon 与训练系统」的对角和非对角矩阵比较一步。连续的 fused QKV 或多头权重可以对应多个逻辑更新矩阵。对照 Qwen Flash-Next 与 DeepSeek V4.1 时，先查各自参数组和当前 revision 的优化器入口，再比较实际更新。
 
-参数与动量等价后，再量状态峰值和权重交换。 [V4 报告 §2.4](https://arxiv.org/html/2606.19348v1#S2.SS4) · [V4.1 报告 §2.5](https://arxiv.org/html/2609.19969v1#S2.SS5) · [第 4.4 节 Qwen 谱系](qwen.html#topic-4-4)
+参数与动量等价后，再量状态峰值和权重交换。 [V4 报告 §2.4](https://arxiv.org/html/2606.19348v1#S2.SS4) · [V4.1 报告 §2.5](https://arxiv.org/html/2609.19969v1#S2.SS5) · [§5.2.2 Qwen 谱系](qwen.md#522-从-qwen-到-qwen38)
 
 性能对照再分别量取状态常驻量、归约和传回权重的字节、更新核耗时与整步时间。

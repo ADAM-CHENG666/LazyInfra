@@ -1,6 +1,6 @@
 [
   {
-    "section": "0.1",
+    "section": "1.1",
     "heading": "更新参数，再对同一输入算一次",
     "file": "foundations-first-update.svg",
     "caption": "固定前缀“天气”和标签“很”。第一次前向得到概率 0.5、损失约 0.6931；反向给出梯度 −0.5；学习率 0.2 的 SGD 把 w 从 0 改为 0.1。重新前向后，目标概率约为 0.5250，损失约为 0.6444。",
@@ -15,7 +15,7 @@
     "adaptation": "确定性 SVG，所有数值由本节二候选模型计算。原图保留在原资源 URL。"
   },
   {
-    "section": "0.1",
+    "section": "1.2",
     "heading": "两 rank、两 microbatch 的全局 token mean",
     "file": "r2-foundations-global-token-mean.svg",
     "caption": "每个框同时保留监督计数 N 与梯度和 G。沿行累加得到 R0=(3,5)、R1=(5,10)，再合并为 (8,15)，全局平均梯度是 15/8。空小批贡献 (0,0)，不会产生局部 0/0；两个 rank 的局部均值不能等权平均。",
@@ -29,7 +29,7 @@
     "adaptation": "确定性 SVG：依据正文四个小批的 N/G 逐项绘制"
   },
   {
-    "section": "1.7",
+    "section": "10.3",
     "heading": "从进程号还原模型坐标",
     "file": "r2-parallel-data-replicas.svg",
     "caption": "TP2×CP2×DP2 的八个 rank 共同处理甲、乙两份样本。图中核验的是行切输出投影归约后的层末隐藏表示：未启用 SP，此时 TP 各卡已有相同的完整 H；各副本内按位置拼回 CP 两段，TP 重复行只取一份。每份样本为八个位置，甲乙隐藏表示分别保留；参数更新时再归约同一参数的梯度。",
@@ -43,7 +43,7 @@
     "adaptation": ""
   },
   {
-    "section": "0.2",
+    "section": "1.2",
     "heading": "从模型计算量推到 MFU 和 HFU",
     "file": "systems-r1-three-gemms.svg",
     "caption": "同一线性层的前向、输入梯度和权重梯度各做一次矩阵乘。M=3、K=4、N=2 时，每次按乘加两次运算记 48 FLOP，合计 144。形状中的转置决定归约轴，参数项的 6 来自这三次乘法。",
@@ -57,7 +57,7 @@
     "adaptation": "确定性 SVG：按正文数据重绘"
   },
   {
-    "section": "0.2",
+    "section": "1.2",
     "heading": "比较重算与稀疏训练的吞吐和利用率",
     "file": "core-cyber-checkpoint.webp",
     "caption": "上排从左向右是前向计算，双圈节点保留激活。下排从右往左做反向，缺少的中间值需要从检查点重新执行前向算出。额外执行的工作计入实际 FLOP，计算 MFU 的模型工作量仍按同一口径估计。",
@@ -70,7 +70,7 @@
     "anchor_id": "fig-0-2-8"
   },
   {
-    "section": "1.1",
+    "section": "7.1",
     "heading": "两 rank × 两 microbatch 求全局 token mean",
     "file": "parallel-dp-token-mean.svg",
     "caption": "两卡分别累积有效监督数 N 与一个参数的梯度和 G：R0 为 (3,5)，R1 为 (5,10)。合并分子、分母后才求平均，得到 15/8=1.875。",
@@ -83,7 +83,7 @@
     "anchor_id": "fig-1-1-5"
   },
   {
-    "section": "1.1",
+    "section": "7.3",
     "heading": "问：FSDP 的 timeline 看上去比 Megatron 短，能直接比较 step time 吗？",
     "file": "core-gen-1-1-10.webp",
     "caption": "设备轨道上较短的一串 kernel 可能只是截取的局部时段，完整步的边界还包含发射、等待及更新。",
@@ -96,7 +96,7 @@
     "anchor_id": "fig-1-1-19"
   },
   {
-    "section": "1.3",
+    "section": "8.2",
     "heading": "四条路径如何得到同一个输出",
     "file": "r2-parallel-softmax-rescale.svg",
     "caption": "同一 query 的两个单 key 块。块 A、B 的分数分别是 0、ln 3，value 分别为 2、6。将 Z 和 U 同时换到共同最大值 ln 3 后，输出为 (2/3+6)/(1/3+1)=5；直接平均两个块的归一化输出会错得 4。",
@@ -110,7 +110,7 @@
     "adaptation": ""
   },
   {
-    "section": "1.3",
+    "section": "8.2",
     "heading": "同一 CP 组内由层选择搬运路径",
     "file": "systems-r1-cp-paths.svg",
     "caption": "固定两个 rank、四个位置和两个头，对照同一初始分片的三种后端。AG 收齐 KV；KV Ring 固定 Q、轮转 KV；A2A 将 Q/K/V 换成头分片，算完后逆交换输出。实际因果掩码可能省去部分通信或计算。",
@@ -124,7 +124,7 @@
     "adaptation": "确定性 SVG：按正文数据重绘"
   },
   {
-    "section": "1.5",
+    "section": "9.1",
     "heading": "用 ETP 切分一个专家",
     "file": "core-gen-1-5-2.webp",
     "caption": "同一个专家矩阵由两张卡分持。投影轴决定局部输出是不同特征，还是同一特征的一份部分和。",
@@ -137,7 +137,7 @@
     "anchor_id": "fig-1-5-3"
   },
   {
-    "section": "1.5",
+    "section": "9.2",
     "heading": "用负载分布解释慢步",
     "file": "core-gen-1-5-3.webp",
     "caption": "这是比正文八个 slot 更极端的一组对照：图中 16 次分配全部落到第一位专家，另三位为空。此时算平均数（每专家 4 项）会掩盖慢卡。正文另取 E3 收到 3 项、E1 收到 1 项，说明有空位也不能把余量直接转给另一个专家。",
@@ -151,7 +151,7 @@
     "anchor_id": "fig-1-5-4"
   },
   {
-    "section": "1.5",
+    "section": "9.2",
     "heading": "按目的设备计算派发载荷",
     "file": "core-gen-1-5-4.webp",
     "caption": "专家选择先映射到目的 rank，同一 token 命中同卡多个专家时，实际跨卡传输还取决于是否在发送前去重。",
@@ -164,7 +164,7 @@
     "anchor_id": "fig-1-5-5"
   },
   {
-    "section": "1.5",
+    "section": "9.2",
     "heading": "问：四卡每卡 2 个专家和 5 个 token，前反向具体怎么走？",
     "file": "systems-r1-token-slots.svg",
     "caption": "四卡例中的源 token (0,0) 有两个不同路由 slot，分别对应 E0 与 E2。每条返回路径保留其门控权重，得到 7.6；固定门控时输入梯度为 3.8。图中的输入是一个 token，slot 是它的一条专家路线。",
@@ -178,7 +178,7 @@
     "adaptation": "确定性 SVG：按正文数据重绘"
   },
   {
-    "section": "1.5",
+    "section": "9.3",
     "heading": "专家副本放置与负载预测",
     "file": "systems-r1-expert-placement.svg",
     "caption": "明确参数精度和四份 token 载荷后，对照专家在 A 执行或在 B 组装的跨机字节。256 MiB 与 768 MiB 是两个方向载荷的合计，不能直接除以单向带宽当作步时。它说明流量取舍，不代表 FSEP 与 EP 的普遍性能排名。",
@@ -192,7 +192,7 @@
     "adaptation": "确定性 SVG：按正文数据重绘"
   },
   {
-    "section": "1.6",
+    "section": "10.1",
     "heading": "",
     "file": "parallel-gtp-two-axes.svg",
     "caption": "教学布局 TP2×GTP2：TP 将完整矩阵分成两片供不同列计算；每片再由两个 GTP owner 常驻保存，使用前在本列的恢复组内 AllGather。反向 ReduceScatter 将同片梯度按原索引交回 owner。图中的 rank 编号仅为本例约定。",
@@ -205,7 +205,7 @@
     "anchor_id": "fig-1-6-1"
   },
   {
-    "section": "1.6",
+    "section": "10.1",
     "heading": "两张卡如何共同持有一张矩阵",
     "file": "core-gen-1-6-1.webp",
     "caption": "两个 rank 分别持有连续行段，计算前还原同一 TP-local 权重，梯度归约后各自接收所属行段。",
@@ -218,7 +218,7 @@
     "anchor_id": "fig-1-6-2"
   },
   {
-    "section": "1.6",
+    "section": "10.1",
     "heading": "权重布局、填充与执行期峰值",
     "file": "core-gen-1-6-2.webp",
     "caption": "图示仅对应每卡按一行对齐、五行补六行：R0 持 0–2，R1 持 3、4 和一行 pad。正文另讨论按四行对齐时补到八行，此时 R0 持 0–3，R1 持 4 与三行 pad。",
@@ -231,7 +231,7 @@
     "anchor_id": "fig-1-6-3"
   },
   {
-    "section": "1.6",
+    "section": "10.1",
     "heading": "输出头 RS 等待放在哪里",
     "file": "core-gen-1-6-4.webp",
     "caption": "ReduceScatter 入队与结果可读是两个时刻。将等待后移到首次消费者，才有机会利用中间的独立计算。",
@@ -244,7 +244,7 @@
     "anchor_id": "fig-1-6-6"
   },
   {
-    "section": "1.6",
+    "section": "10.1",
     "heading": "用最后一次设备读写决定释放",
     "file": "core-gen-1-6-5.webp",
     "caption": "同一物理缓冲可以有多个视图；只有最后一项真实读取完成，才可将这段存储交给下一微批覆写。",
@@ -257,7 +257,7 @@
     "anchor_id": "fig-1-6-7"
   },
   {
-    "section": "1.7",
+    "section": "10.3",
     "heading": "从进程号还原模型坐标",
     "file": "r3-parallel-rank13-groups.svg",
     "caption": "按 r=8p+4d+t 展开 TP4×DP2×PP2，rank 13 位于 (1,1,1)。每次只改一个轴，得到 TP [12,13,14,15]、DP [9,13]、PP [5,13]。图中的 54、22 以各 rank 的编号为输入，是核对建组的 SUM 探针值；真实激活与梯度并不等于进程编号。",
@@ -299,7 +299,7 @@
     "anchor_id": "fig-2-1-20"
   },
   {
-    "section": "2.1",
+    "section": "12.1",
     "heading": "从形状推出线性层",
     "file": "r3-operators-linear-dependencies.svg",
     "caption": "两 token、两输入通道、一个输出通道。dX 读取 G 与 W，dW 读取 G 与 X；两行的权重贡献 [2,4]ᵀ 和 [9,12]ᵀ 相加为 [11,16]ᵀ，偏置梯度为 5。",
@@ -315,7 +315,7 @@
     ]
   },
   {
-    "section": "2.1",
+    "section": "12.1",
     "heading": "归一化的两种反向",
     "file": "core-gen-2-1-2.webp",
     "caption": "同一输入行的各通道共用一个逆均方根，改变一个通道也会改变同一行其他输出的归一化比例。",
@@ -341,7 +341,7 @@
     "anchor_id": "fig-2-1-7"
   },
   {
-    "section": "2.1",
+    "section": "2.2",
     "heading": "RoPE",
     "file": "r1-mo-rope-heads.svg",
     "caption": "Q 与 K 的每个头各自把两通道组成平面，再按各自位置旋转。示例 Q 从 (2,1) 转成 (−1,2)，K 保持 (1,0)，旋转后点积为 −1；V 保持原值供后续加权。",
@@ -372,7 +372,7 @@
     "alt": "三个位置的 ID 为 [2,2,1]，某一维上游梯度为 [3,−1,4]。前两处共读 E[2]，反向 dE[2]=3−1=2、dE[1]=4；未读取的行没有此次查表贡献。"
   },
   {
-    "section": "2.1",
+    "section": "2.2",
     "heading": "Softmax",
     "file": "r1-mo-softmax-gradient.svg",
     "caption": "三个零分数产生均匀概率。仅第一项概率收到上游 1，其他分数仍经共同分母获得 −1/9 梯度；每项都减去同一个行内归约值 1/3。",
@@ -386,8 +386,8 @@
     "alt": "三个零分数产生均匀概率。仅第一项概率收到上游 1，其他分数仍经共同分母获得 −1/9 梯度；每项都减去同一个行内归约值 1/3。"
   },
   {
-    "section": "2.1",
-    "heading": "词表交叉熵从全局 logits 到分片",
+    "section": "8.1",
+    "heading": "分片词表交叉熵的归约",
     "file": "r1-mo-vocab-ce.svg",
     "caption": "两卡分别持有两个类别和一个类别。先统一最大值，再归约平移指数和与目标分数，最后各自形成本地梯度；三类概率为 1/6、1/3、1/2。",
     "source": "",
@@ -400,7 +400,7 @@
     "alt": "两卡分别持有两个类别和一个类别。先统一最大值，再归约平移指数和与目标分数，最后各自形成本地梯度；三类概率为 1/6、1/3、1/2。"
   },
   {
-    "section": "2.1",
+    "section": "13.1",
     "heading": "进阶：投影合并与片上 Softmax 的边界",
     "file": "core-gen-2-1-9.webp",
     "caption": "合并三次投影能共用输入并扩大 GEMM，融合归一化则着重减少中间张量往返显存，二者节省的路径不同。",
@@ -413,7 +413,7 @@
     "anchor_id": "fig-2-1-16"
   },
   {
-    "section": "2.1",
+    "section": "12.2",
     "heading": "反向保存值与存储寿命",
     "file": "r4-operators-view-storage-lifetime.svg",
     "caption": "左侧：保存 4 KiB view 仍让原 8 MiB 底层分配存活，直到最后引用释放。右侧：复制 4 KiB 为独立存储后，原分配在没有其他引用时可以释放；复制瞬间两块存储共存，整步峰值仍须实测。",
@@ -426,8 +426,8 @@
     "anchor_id": "fig-2-1-17"
   },
   {
-    "section": "2.2",
-    "heading": "其他可见集合：打包文档与后缀解码",
+    "section": "13.1",
+    "heading": "",
     "file": "core-gen-2-2-0.webp",
     "caption": "一行 Q 与每个可见 K 做匹配，用归一化权重读取对应 V；屏蔽项不进入这一行的分母。",
     "source": "",
@@ -452,7 +452,7 @@
     "anchor_id": "fig-2-2-3"
   },
   {
-    "section": "2.2",
+    "section": "13.1",
     "heading": "Online softmax 与反向复算",
     "file": "r1-mo-online-softmax.svg",
     "caption": "第二块提高行最大值时，旧指数和 ℓ 与旧加权和 u 都乘 1/3，再加入新块。最终以 u/ℓ 得 5，保留了整行统一归一化的语义。",
@@ -466,7 +466,7 @@
     "alt": "第二块提高行最大值时，旧指数和 ℓ 与旧加权和 u 都乘 1/3，再加入新块。最终以 u/ℓ 得 5，保留了整行统一归一化的语义。"
   },
   {
-    "section": "2.2",
+    "section": "4.2",
     "heading": "从窗口、索引和递推状态看历史信息",
     "file": "r2-operators-history-paths.svg",
     "caption": "三个面板独立比较位置 11 的历史来源：滑窗读取 8–11，索引稀疏的本例读取 1、4、10，递推方案读取逐位置更新的状态。三者的保留对象和归一化范围由各自模型定义。",
@@ -479,7 +479,7 @@
     "anchor_id": "fig-2-2-6"
   },
   {
-    "section": "2.2",
+    "section": "13.2",
     "heading": "FlashAttention 四代如何迁移瓶颈",
     "file": "r1-mo-flash-path.svg",
     "caption": "分数块由 QKᵀ 得到，mask 和 online softmax 之后仍须执行与 V 的乘法，贡献累积到同一查询行。FA 各代优化这条路径的执行，而非省略 V 或第二次矩阵乘。",
@@ -493,7 +493,7 @@
     "alt": "分数块由 QKᵀ 得到，mask 和 online softmax 之后仍须执行与 V 的乘法，贡献累积到同一查询行。FA 各代优化这条路径的执行，而非省略 V 或第二次矩阵乘。"
   },
   {
-    "section": "2.2",
+    "section": "13.3",
     "heading": "LazyAttention 的逻辑 token 与物理地址",
     "file": "r4-operators-lazy-logical-physical.svg",
     "caption": "样本 A 的逻辑 A₀、A₁、A₂ 映射到物理槽 0、1、3，B₀ 占槽 2。索引先定位，掩码再确认可见性；Q·K 均为零且 A 的 V 为 1、2、4 时，A₂ 输出 7/3，不能混入 B₀。",
@@ -507,7 +507,7 @@
     "alt": "样本 A 的逻辑 A₀、A₁、A₂ 映射到物理槽 0、1、3，B₀ 占槽 2。索引先定位，掩码再确认可见性；Q·K 均为零且 A 的 V 为 1、2、4 时，A₂ 输出 7/3，不能混入 B₀。"
   },
   {
-    "section": "2.2",
+    "section": "13.1",
     "heading": "一个线程块为什么持有完整查询行",
     "file": "core-gen-2-2-6.webp",
     "caption": "同一行跨历史列需要共享归一化状态；按输出行分工能减少跨计算块合并局部分母与加权和。",
@@ -520,7 +520,7 @@
     "anchor_id": "fig-2-2-10"
   },
   {
-    "section": "2.2",
+    "section": "13.3",
     "heading": "常驻线程块与梯度写入归属",
     "file": "r1-mo-dq-accumulation.svg",
     "caption": "同一查询行可以接收多个 KV 分块的 dQ 贡献。示例 [1,2] 与 [3,−1] 累加为 [4,1]；图中明确区分原始 K 和经 dS 计算出的梯度。",
@@ -534,7 +534,7 @@
     "alt": "同一查询行可以接收多个 KV 分块的 dQ 贡献。示例 [1,2] 与 [3,−1] 累加为 [4,1]；图中明确区分原始 K 和经 dS 计算出的梯度。"
   },
   {
-    "section": "2.3",
+    "section": "12.3",
     "heading": "用实际 tile 估算资源和访存",
     "file": "core-gen-2-3-1.webp",
     "caption": "这个 2×2 输出 tile 由 A 的两行与 B 的两列相乘得到。每个输出元素沿共同的 6 个位置做乘加，B 底部两行虽用虚线绘制，也计入这 6 行。同一行块和列块可在 tile 内复用。增大输出 tile 可提高复用，也会增加寄存器与共享内存用量。",
@@ -547,7 +547,7 @@
     "anchor_id": "fig-2-3-2"
   },
   {
-    "section": "2.3",
+    "section": "12.3",
     "heading": "线程块与 Triton program 怎样覆盖数据",
     "file": "r4-operators-triton-tail-mask.svg",
     "caption": "N=2050、BLOCK=1024 时有三个 program。最后一个只有位置 2048、2049 有效，其余 1022 个逻辑位置必须在加载和写回两侧以 offset<N 屏蔽；归约中的无效值另用相应中性值。",
@@ -561,7 +561,7 @@
     "alt": "N=2050、BLOCK=1024 时有三个 program。最后一个只有位置 2048、2049 有效，其余 1022 个逻辑位置必须在加载和写回两侧以 offset<N 屏蔽；归约中的无效值另用相应中性值。"
   },
   {
-    "section": "2.3",
+    "section": "12.3",
     "heading": "同一个转置 tile 的 Padding 与 XOR Swizzle",
     "file": "r2-operators-bank-addresses.svg",
     "caption": "固定列 3 时，行跨度 32 的字地址 3、35、67 都命中 bank 3；填充到 33 后，字地址 3、36、69 分别命中 bank 3、4、5。左侧把不同地址的访问汇入同一个 bank，右侧分别落入不同 bank。",
@@ -577,7 +577,7 @@
     ]
   },
   {
-    "section": "2.4",
+    "section": "14.2",
     "heading": "从一个点积理解 FP8 的缩放与误差",
     "file": "r4-operators-fp8-dot-product.svg",
     "caption": "E4M3 教学点积：x=[112,0.03125]、w=[0,32]，反量化尺度 0.25 和 1/14；码值点积为 56，乘尺度积后得到 1。x 的大值决定尺度，却因对应权重为零而不贡献结果。",
@@ -591,7 +591,7 @@
     "alt": "E4M3 教学点积：x=[112,0.03125]、w=[0,32]，反量化尺度 0.25 和 1/14；码值点积为 56，乘尺度积后得到 1。x 的大值决定尺度，却因对应权重为零而不贡献结果。"
   },
   {
-    "section": "2.4",
+    "section": "14.1",
     "heading": "NVFP4 怎样打包，又怎样影响反向传播",
     "file": "r3-operators-nvfp4-transpose-groups.svg",
     "caption": "上半图把一维教学块宽设为 2，转置后新行混合旧尺度组，必须重新统计与量化；NVFP4 实际一维块宽为 16。下半图每格代表一个 16×16 权重块，转置保持成员集合，同时转置块坐标和块内坐标。",
@@ -604,7 +604,7 @@
     "anchor_id": "fig-2-4-6"
   },
   {
-    "section": "2.5",
+    "section": "12.4",
     "heading": "参考、真实回放与失败诊断",
     "file": "r1-mo-parity.svg",
     "caption": "通用算子替换验收图：参考与候选固定同一输入、参数和上游梯度，比较输出、输入梯度和参数梯度；mask、位置、随机状态仅在相应算子需要时固定。本节 RMSNorm 固定 X、γ、ε、D。",
@@ -618,7 +618,7 @@
     "alt": "通用算子替换验收图：参考与候选固定同一输入、参数和上游梯度，比较输出、输入梯度和参数梯度；mask、位置、随机状态仅在相应算子需要时固定。本节 RMSNorm 固定 X、γ、ε、D。"
   },
   {
-    "section": "2.5",
+    "section": "12.4",
     "heading": "最小 CPU 参考与候选对照",
     "file": "r4-operators-finite-difference-step.svg",
     "caption": "中心差分方向导数误差随步长 h 的概念性趋势：h 太小时浮点舍入影响变大，太大时截断误差变大。曲线不是本节 RMSNorm 的实测数据，需在目标精度下扫描多个 h。",
@@ -632,7 +632,7 @@
     "alt": "中心差分方向导数误差随步长 h 的概念性趋势：h 太小时浮点舍入影响变大，太大时截断误差变大。曲线不是本节 RMSNorm 的实测数据，需在目标精度下扫描多个 h。"
   },
   {
-    "section": "2.5",
+    "section": "12.4",
     "heading": "最小设备计时",
     "file": "r4-operators-cross-stream-events.svg",
     "caption": "S0 记录 start；S1 等 start 后执行 work 并记录 done1；S2 等 start 和 done1 后执行 read 并记录 done2；S0 等 done2 才记 end。少等一个完成事件就会把尚未结束的设备工作漏出计时窗口。",
@@ -646,7 +646,7 @@
     "alt": "S0 记录 start；S1 等 start 后执行 work 并记录 done1；S2 等 start 和 done1 后执行 read 并记录 done2；S0 等 done2 才记 end。少等一个完成事件就会把尚未结束的设备工作漏出计时窗口。"
   },
   {
-    "section": "3.1",
+    "section": "6.1",
     "heading": "先给张量标坐标，再选择通信",
     "file": "core-gen-3-1-1.webp",
     "caption": "把逻辑张量的每块标上全局坐标，再看通信前后各 rank 拥有哪些坐标及其对应值。",
@@ -662,7 +662,7 @@
     ]
   },
   {
-    "section": "3.1",
+    "section": "6.1",
     "heading": "用点积算一次 Backward",
     "file": "core-gen-3-1-2.webp",
     "caption": "两个消费者各自为输入产生一份梯度 g、h。沿图中箭头回到同一输入时相加，输入梯度便是 g+h；点积检验中的两项在这里合并。",
@@ -675,7 +675,7 @@
     "anchor_id": "fig-3-1-3"
   },
   {
-    "section": "3.1",
+    "section": "6.1",
     "heading": "Send 和 Recv 怎样跨过流水线的切口",
     "file": "core-gen-3-1-7.webp",
     "caption": "上方箭头从上游 P 指向下游 Q，发送本微批在边界处的激活；下方箭头从 Q 返回 P，发送对同一激活的梯度。代入正文数值，去程传 [2,3]，回程传 [4,5]。",
@@ -688,7 +688,7 @@
     "anchor_id": "fig-3-1-14"
   },
   {
-    "section": "3.1",
+    "section": "6.1",
     "heading": "变长 AllToAll 按哪条边发回梯度",
     "file": "communication-r2-alltoall-adjoint.svg",
     "caption": "每行是一条前向边及其逆向梯度。左侧长度矩阵 S 的行是发送切分，右侧为 S 的转置；R1→R1 的空边保留零长度槽。把输出槽配上前向值十倍的梯度，最终原输入六个槽依次取回 10、20、30、40、50、60。图中固定路由，无 token 复制或求和。",
@@ -705,7 +705,7 @@
     ]
   },
   {
-    "section": "3.1",
+    "section": "6.1",
     "heading": "先确定损失如何读取通信副本",
     "file": "communication-r3-loss-branches.svg",
     "caption": "两面板使用相同输入和 AllGather 输出。左侧只计入 R0 的损失，输出梯度为 [1,2]、[0,0]；右侧两份损失都计入，输出梯度各为 [1,2]。每条虚线只携带对应分支的一次贡献，按槽位 SUM ReduceScatter 后分别得到 (1,2) 和 (2,4)。底部再给出每份损失乘 1/2 的情形。本图采用独立物理输出的求导规则，逻辑副本包装另见正文。",
@@ -719,7 +719,7 @@
     "adaptation": "独立绘制的 AllGather 物理损失分支与输入梯度对照图"
   },
   {
-    "section": "3.2",
+    "section": "6.3",
     "heading": "",
     "file": "core-gen-3-2-0.webp",
     "caption": "R 表示环（Ring），T 表示树（Tree），S 表示完成归约后的 SUM。左侧四节点环、右侧七节点树仅展示两种结构，不是同一组规模的性能对照；比较公式时固定同一个 P，并计入各输入的全部贡献。",
@@ -728,11 +728,11 @@
     "license": "本书原创插图",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "Ring 沿环逐块传递，Tree 沿树逐层汇总，两者实现同一个逐元素 SUM。选型要比较依赖轮次和每轮传输量，再把逻辑边上的字节记到它经过的物理链路。 [张量所有权与集体通信](collectives.html#topic-3-1) · [硬件链路](hardware.html#topic-5-2)",
+    "anchor_text": "Ring 沿环逐块传递，Tree 沿树逐层汇总，两者实现同一个逐元素 SUM。选型要比较依赖轮次和每轮传输量，再把逻辑边上的字节记到它经过的物理链路。",
     "anchor_id": "fig-3-2-1"
   },
   {
-    "section": "3.2",
+    "section": "6.3",
     "heading": "何时 Ring 更好",
     "file": "core-gen-3-2-2.webp",
     "caption": "左图沿环跟踪分片 C。右图用黄色表示消息启动开销，用绿色表示传输字节所需的时间。小消息（S）中启动开销可以占主导，大消息（B）中传输时间可以占主导。条长仅示意各自的开销占比。",
@@ -745,7 +745,7 @@
     "anchor_id": "fig-3-2-5"
   },
   {
-    "section": "3.2",
+    "section": "6.3",
     "heading": "树的依赖深度和分段",
     "file": "core-gen-3-2-3.webp",
     "caption": "r 是根，v 是内部转发节点，x 是叶节点；绿色 agg 箭头汇总，黄色 dist 箭头分发。左侧链和右侧分支树用于比较依赖深度，点数不对应上方八卡算例。内部节点承担的子树流量仍需核算。",
@@ -758,7 +758,7 @@
     "anchor_id": "fig-3-2-6"
   },
   {
-    "section": "3.2",
+    "section": "6.3",
     "heading": "分层归约与共享网卡",
     "file": "communication-r2-hierarchical-reduction.svg",
     "caption": "按三阶段读图：机内 RS 将四个 16 MiB 局部和分给四卡；同一 b 区间在两节点间成对 AllReduce；机内 AG 恢复完整的八卡和。数值只代表各块一个对应元素，字节量独立按完整块计算。双头箭头表示成对交换，不表示四对消息各有独占网卡。",
@@ -772,7 +772,7 @@
     "adaptation": "确定性 SVG；按本节算例重绘"
   },
   {
-    "section": "3.3",
+    "section": "6.3",
     "heading": "",
     "file": "core-gen-3-3-0.webp",
     "caption": "两条 stream 只是两条发起队列。通信与计算能否重叠，还要看两边争用的 SM、存储带宽和链路是否有余量。",
@@ -785,7 +785,7 @@
     "anchor_id": "fig-3-3-1"
   },
   {
-    "section": "3.3",
+    "section": "6.3",
     "heading": "通信线程如何与计算块共驻",
     "file": "core-gen-3-3-1.webp",
     "caption": "C 表示计算 CTA，T 表示通信 CTA。右侧 S、R、M 分别表示线程/warp 槽、寄存器、共享内存；两色占用要分别受各项容量限制，任何一项不足都不能共驻。条长为结构示意，不是硬件占用测量。",
@@ -798,7 +798,7 @@
     "anchor_id": "fig-3-3-2"
   },
   {
-    "section": "3.3",
+    "section": "6.3",
     "heading": "数据经过谁的内存和链路",
     "file": "core-gen-3-3-2.webp",
     "caption": "S 是发送卡，R 是接收卡，M 是发送卡显存；L 表示本地互联，N 表示出网的 NIC。按箭头跟踪数据读取与传输，虚线框突出路径中可能共享的链路和网口，具体容量由实际拓扑决定。",
@@ -811,7 +811,7 @@
     "anchor_id": "fig-3-3-3"
   },
   {
-    "section": "3.3",
+    "section": "6.3",
     "heading": "在时间线上量通信暴露",
     "file": "core-gen-3-3-3.webp",
     "caption": "通信覆盖在独立计算下的一段不能重复计入步时，真正暴露的等待出现在结果仍未就绪的消费者前面。",
@@ -824,7 +824,7 @@
     "anchor_id": "fig-3-3-5"
   },
   {
-    "section": "3.3",
+    "section": "6.3",
     "heading": "用分块完成信号驱动计算",
     "file": "core-gen-3-3-4.webp",
     "caption": "同一通信 stream 中的两次操作通常顺序执行，能与它们重叠的是另一条允许独立推进的计算路径。",
@@ -837,7 +837,7 @@
     "anchor_id": "fig-3-3-7"
   },
   {
-    "section": "3.4",
+    "section": "6.2",
     "heading": "",
     "file": "core-gen-3-4-0.webp",
     "caption": "左半图是一对节点间的一路消息。右半图中，源节点 A、B 各经自己的 NIC 发出，箭头汇到同一个目的端 NIC，展示的是共享接收入口；不能据此判定两个源端共享出口。两端的同向字节与容量应分别核算。图省略了中间交换机和目的端 GPU，只是逻辑路径示意，未给实测拓扑或吞吐。",
@@ -846,11 +846,11 @@
     "license": "本书原创插图",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "进程组（group）规定集体通信的参与者。进程组中的逻辑边落到实际拓扑后，有的独占链路，有的共用源端出口或目的端入口。沿 GPU、网卡和交换机追踪各组的流量，按方向清点每段的字节，再用硬件规格估计共享容量。单卡接口的标称带宽只适用于那个接口。 [硬件链路规格](hardware.html#topic-5-2)",
+    "anchor_text": "进程组（group）规定集体通信的参与者。进程组中的逻辑边落到实际拓扑后，有的独占链路，有的共用源端出口或目的端入口。沿 GPU、网卡和交换机追踪各组的流量，按方向清点每段的字节，再用硬件规格估计共享容量。单卡接口的标称带宽只适用于那个接口。",
     "anchor_id": "fig-3-4-1"
   },
   {
-    "section": "3.4",
+    "section": "6.2",
     "heading": "从进程编号追到网口",
     "file": "core-gen-3-4-1.webp",
     "caption": "从全局 rank 查到本地 GPU，再经 PCIe 或机内互联追到网卡和交换机，才能写出真实发送路径。",
@@ -863,7 +863,7 @@
     "anchor_id": "fig-3-4-2"
   },
   {
-    "section": "3.4",
+    "section": "6.2",
     "heading": "共享切面的单向字节账本",
     "file": "core-gen-3-4-2.webp",
     "caption": "S 表示多个发送者，C 是把源与目的分开的物理切面，B 是跨越该切面的同向总字节。除号表示用 B 除以该切面的单向有效带宽，得到清空时间估算 D；若代入容量上界，所得只是时间下界。接收方向另算。",
@@ -876,7 +876,7 @@
     "anchor_id": "fig-3-4-4"
   },
   {
-    "section": "3.4",
+    "section": "6.2",
     "heading": "384 卡的组与出口怎样重放",
     "file": "communication-r2-consumer-and-link-timeline.svg",
     "caption": "教学时间线：消费者的其他输入在 2 ms 已就绪，远端结果到 6 ms 才对消费流可读，因此等待 4 ms。NIC、交换机条带表示链路活动；末包结束还不等于 GPU 可读。图中数值不是实测，三条轨道重合只能提供诊断线索，须结合完成事件、端口计数和受控重放。",
@@ -890,7 +890,7 @@
     "adaptation": "确定性 SVG；按本节算例重绘"
   },
   {
-    "section": "5.1",
+    "section": "11.1",
     "heading": "",
     "file": "core-gen-5-1-0.webp",
     "caption": "M 表示存储，B 表示存储与计算之间的搬运带宽，C 是计算区域，圈内 P 表示一次计算。双向箭头分别示意读入与写回。读一张训练卡时分别核对容量、字节率和对应精度的计算峰值。",
@@ -899,11 +899,11 @@
     "license": "本书原创插图",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "先用[单卡显存账本](foundations.html#topic-0-2)确认模型状态和激活能否同时放进设备。能运行之后，再用算子的显存流量和对应精度的计算峰值估计耗时。若任务跨机，还要确认各训练进程（rank）从哪个网络接口卡（NIC）出机，以及哪些进程共用上行。",
+    "anchor_text": "确认模型状态和激活能否同时放进设备。能运行之后，再用算子的显存流量和对应精度的计算峰值估计耗时。若任务跨机，还要确认各训练进程（rank）从哪个网络接口卡（NIC）出机，以及哪些进程共用上行。",
     "anchor_id": "fig-5-1-1"
   },
   {
-    "section": "5.1",
+    "section": "11.1",
     "heading": "一块加速器上，容量、带宽和计算峰值各管什么",
     "file": "core-gen-5-1-1.webp",
     "caption": "横轴 AI 是算术强度（FLOP/B），纵轴 P 是性能（FLOP/s）。BW 区的上界由带宽乘算术强度给出，C 区的上界由计算峰值给出；图是无刻度的关系示意，具体换卡对比见图 5.1-4。",
@@ -912,11 +912,11 @@
     "license": "本书原创插图",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "算术强度是每从显存读写一字节所做的浮点运算量。BF16 是一种 16 位浮点格式。两个各含十亿个 BF16 元素的向量相加，每个元素占 2 字节。忽略缓存复用，连续读两份输入、写一份输出，共搬运 60 亿字节，只做十亿次加法。在可用带宽 3 TB/s 时，搬运至少需 2 ms。矩阵乘可把一块权重留在更快的存储中，供更多输入行复用。每字节对应的运算量增加后，瓶颈可能由显存带宽转向算力。比较实测时固定形状、数据类型、布局和内核。[算子计时与精度验收](cuda-precision.html#topic-2-5)",
+    "anchor_text": "算术强度是每从显存读写一字节所做的浮点运算量。BF16 是一种 16 位浮点格式。两个各含十亿个 BF16 元素的向量相加，每个元素占 2 字节。忽略缓存复用，连续读两份输入、写一份输出，共搬运 60 亿字节，只做十亿次加法。在可用带宽 3 TB/s 时，搬运至少需 2 ms。矩阵乘可把一块权重留在更快的存储中，供更多输入行复用。每字节对应的运算量增加后，瓶颈可能由显存带宽转向算力。比较实测时固定形状、数据类型、布局和内核。",
     "anchor_id": "fig-5-1-2"
   },
   {
-    "section": "5.1",
+    "section": "11.1",
     "heading": "从设备接口追到实际运行的算子",
     "file": "core-gen-5-1-2.webp",
     "caption": "API 是框架调用入口，Device、Op、Opt 分别代表设备可见、目标算子可调用、是否命中优化实现三个检查点；Kernel 是最终运行的设备内核。这是核查层次的示意，不代表某个后端已经通过验证。",
@@ -929,7 +929,7 @@
     "anchor_id": "fig-5-1-3"
   },
   {
-    "section": "5.1",
+    "section": "11.2",
     "heading": "容量与带宽变化怎样折算到整步",
     "file": "r2-hardware-bandwidth-roofline.svg",
     "caption": "用 H100 SXM 的 3.35 TB/s 和 H200 SXM 的 4.8 TB/s 隔离带宽影响，两条曲线都固定在 989.4 TFLOP/s 的计算上界。横纵轴均为线性刻度；算术强度 100 FLOP/B 时，上界为 335 与 480 TFLOP/s，进入共同平台后差异消失。这是理想模型，未表示设备实测或整步加速比。",
@@ -943,7 +943,7 @@
     "adaptation": "第二轮按正文数据和显式前提确定性重绘；非设备实测"
   },
   {
-    "section": "5.1",
+    "section": "11.3",
     "heading": "按逻辑设备和输出坐标判断归约",
     "file": "r3-hardware-logical-device-reduction.svg",
     "caption": "上：两个芯粒属于一个逻辑 GPU 时，设备内部处理其协作，不按芯粒数增加 rank。中：沿 K 分片得到同坐标部分和 [7,4] 与 [11,12]，求和后为 [18,16]，按下游需求用 AR 或 RS。下：沿 N 分片得到不同列 [18] 与 [16]，需要完整输出时按列 AG。箭头表示数学数据依赖，不规定 collective 的物理算法。",
@@ -957,7 +957,7 @@
     "adaptation": "第三轮原创确定性 SVG；按正文矩阵与一手机制说明绘制，不是硬件实测。"
   },
   {
-    "section": "5.2",
+    "section": "6.2",
     "heading": "",
     "file": "core-gen-5-2-0.webp",
     "caption": "两个大框分别是一台节点，G 表示 GPU，N 表示 NIC。框内 G↔G 是机内互联，G↔N 是到网卡的本地路径，框间 N↔N 是跨机路径；箭头表示可传输的方向，各段带宽仍须分方向核算。",
@@ -970,7 +970,7 @@
     "anchor_id": "fig-5-2-1"
   },
   {
-    "section": "5.2",
+    "section": "6.2",
     "heading": "每一段带宽用同一个方向计算",
     "file": "r2-hardware-packet-pipeline.svg",
     "caption": "三段独立、逐块存储转发的教学模型：八块各为 8 MiB，只有前一段已完成的块才能进入下一段。同一块的编号在三行保持不变。最慢段给出的 4.26 ms 是带宽下界，计入填充和排空后最后一块在约 4.96 ms 完成；真实系统还需另计提交、传播与排队。",
@@ -984,7 +984,7 @@
     "adaptation": "第二轮按正文数据和显式前提确定性重绘；非设备实测"
   },
   {
-    "section": "5.2",
+    "section": "6.2",
     "heading": "NVLink 域中的带宽属于谁",
     "file": "r2-hardware-destination-contention.svg",
     "caption": "两路发往同一目的 GPU 时，共享其单向入口容量 B；发往两个目的 GPU 时，目的端合计容量可达 2B。该比较假设源端、中间交换路径及存储不再构成限制，B 只是容量符号；它不把单 GPU 聚合 NVLink 规格直接当作某一设备对的实测速率。",
@@ -998,7 +998,7 @@
     "adaptation": "第二轮按正文数据和显式前提确定性重绘；非设备实测"
   },
   {
-    "section": "5.2",
+    "section": "6.2",
     "heading": "InfiniBand 和 RoCE 如何把 GPU 数据送过交换机",
     "file": "r3-hardware-congestion-feedback.svg",
     "caption": "上：IB 的信用通告沿直接链路反向传给上一跳，可用信用不足时该虚拟通道等待。下：RoCEv2 的 ECN 标记随数据到接收端，再由接收端向源端返回 CNP；PFC 启用时只请求直接上一跳暂停指定优先级。图省略其他 IB 拥塞管理与中间路由，不能把三种机制当作同一种反馈。",
@@ -1012,7 +1012,7 @@
     "adaptation": "第三轮原创确定性 SVG；按正文矩阵与一手机制说明绘制，不是硬件实测。"
   },
   {
-    "section": "5.2",
+    "section": "6.2",
     "heading": "线缆、光模块和多条 rail",
     "file": "core-gen-5-2-4.webp",
     "caption": "S 与 D 分别是源端和目的端。左侧两个出口在 R 所示的共享路径汇合；右侧两条路径保持独立。R 是图中的汇合点标记，不是 rank。只有流量实际分开且沿途没有新的共享瓶颈时，才能合计两路有效带宽。",
@@ -1025,7 +1025,7 @@
     "anchor_id": "fig-5-2-7"
   },
   {
-    "section": "5.3",
+    "section": "10.3",
     "heading": "把进程映射到一条物理路径",
     "file": "core-gen-5-3-1.webp",
     "caption": "P、G、N 分别表示进程、GPU 和 NIC。两侧都保持进程到 GPU 的绑定，改变的是 GPU 的候选网口：左侧选同列出口，右侧选跨列出口。是否真的经过更远的 PCIe 路径、是否借另一张 GPU 转发，仍需由拓扑、通信日志和端口计数确认。",
@@ -1038,7 +1038,7 @@
     "anchor_id": "fig-5-3-2"
   },
   {
-    "section": "5.3",
+    "section": "10.3",
     "heading": "两种放置的链路账本",
     "file": "r2-hardware-rank-placement.svg",
     "caption": "同一套 R0–R15 设备编号下，TP8×PP2 的一个 PP 边界跨机，TP4×PP4 仅阶段 1→2 跨机；在给定 BF16 序列分片假设下，两者每微批的跨机前向激活均为 64 MiB。TP4×PP2×DP2 的 PP 留机内，跨机通信变为对应权重分片的 DP 梯度桶。实线为 PP 前向，虚线仅表示 DP 配对。",
@@ -1055,7 +1055,7 @@
     ]
   },
   {
-    "section": "5.3",
+    "section": "10.3",
     "heading": "用四路并发检验实际出口",
     "file": "r2-hardware-ring-cut.svg",
     "caption": "沿 R0→R1→R2→R3→R8→R9→R10→R11→R0 的八 rank 单环，只有 R3→R8 和 R11→R0 两条边跨机，每方向各累计 112 MiB。两台节点未参与该环的另外八卡省略。若双向可同时各获得 20 GB/s，带宽项下界为 5.87 ms；这不等于完整 AllReduce 的实测时间。",
@@ -1064,12 +1064,12 @@
     "license": "本书原创插图",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "机外带宽由实际跨机的网口与上行决定。八卡环中每个 rank 发 112 MiB，只有跨过出口的环边才计入机外流量。离开 NVLink 机架进入 Ethernet 或 InfiniBand 时，沿跨机架的物理路径重算。 [DP 拓扑问题](communication.html#topic-3-4)",
+    "anchor_text": "机外带宽由实际跨机的网口与上行决定。八卡环中每个 rank 发 112 MiB，只有跨过出口的环边才计入机外流量。离开 NVLink 机架进入 Ethernet 或 InfiniBand 时，沿跨机架的物理路径重算。",
     "anchor_id": "fig-5-3-4",
     "adaptation": "第二轮按正文数据和显式前提确定性重绘；非设备实测"
   },
   {
-    "section": "6.1",
+    "section": "21.1",
     "heading": "怎样建立能复现的训练基准",
     "file": "core-gen-6-1-1.webp",
     "caption": "固定输入、并行设置和计时窗口，穿插基线与候选多次测量，才能把配置变化和稳态波动区分开。",
@@ -1082,7 +1082,7 @@
     "anchor_id": "fig-6-1-2"
   },
   {
-    "section": "6.1",
+    "section": "21.1",
     "heading": "从 trace 还原一条关键路径",
     "file": "r3-performance-critical-predecessors.svg",
     "caption": "R0/R1 梯度在 5/7 ms 就绪，归约从 7 到 10 ms；R0 其他依赖在 9 ms 齐备，因此消费者在 10 ms 启动并多等 1 ms。箭头表示依赖，盒宽不表示耗时；这是同段教学假设。",
@@ -1096,7 +1096,7 @@
     "alt": "R0/R1 梯度在 5/7 ms 就绪，归约从 7 到 10 ms；R0 其他依赖在 9 ms 齐备，因此消费者在 10 ms 启动并多等 1 ms。箭头表示依赖，盒宽不表示耗时；这是同段教学假设。"
   },
   {
-    "section": "6.1",
+    "section": "21.1",
     "heading": "怎样建立能复现的训练基准",
     "file": "r2-performance-workload-masks.svg",
     "caption": "两边都是 8 个位置，行 q、列 k 表示查询与键。左边一个长度 8 的文档有 36 个因果可见配对；右边两个长度 4 的文档各有 10 对，共 20 对。橙色跨文档位置不可见。注意力可见性与 loss mask 的监督目标计数分别核对。",
@@ -1109,7 +1109,7 @@
     "anchor_id": "fig-6-1-5"
   },
   {
-    "section": "6.2",
+    "section": "22.1",
     "heading": "从一次转置走到真实拷贝",
     "file": "core-commons-matrix-transpose.gif",
     "caption": "动图沿主对角线交换坐标，原矩阵第 i 行第 j 列的元素到达第 j 行第 i 列，再转置一次回到原位。逻辑坐标改变后，框架可用不同 stride 解释原存储；图中的元素运动表示索引映射。",
@@ -1122,7 +1122,7 @@
     "anchor_id": "fig-6-2-2"
   },
   {
-    "section": "6.2",
+    "section": "22.1",
     "heading": "从注意力主核回到整步",
     "file": "r3-performance-call-frequency.svg",
     "caption": "用出现次数加权：旧核九小一大共 2.90 ms，新核共 3.02 ms。小调用增加 0.72 ms，超过大调用节省的 0.60 ms。这是主核串行工作预算，整步收益还须检查消费者和通信重叠。",
@@ -1139,7 +1139,7 @@
     ]
   },
   {
-    "section": "6.3",
+    "section": "22.1",
     "heading": "从第一位消费者量出通信暴露",
     "file": "r3-performance-consumer-wait.svg",
     "caption": "同一设备时钟上，通信 [4,12) ms 执行 8 ms，消费者其他依赖在 9 ms 齐备，故直接等待为 [9,12) 的 3 ms。CPU 提交不能替代设备开始事件。",
@@ -1154,7 +1154,7 @@
     "alt": "同一设备时钟上，通信 [4,12) ms 执行 8 ms，消费者其他依赖在 9 ms 齐备，故直接等待为 [9,12) 的 3 ms。CPU 提交不能替代设备开始事件。"
   },
   {
-    "section": "6.3",
+    "section": "22.1",
     "heading": "各并行维度的 producer、consumer 和尾部",
     "file": "core-gen-6-3-2.webp",
     "caption": "逐个区分本 rank 的梯度就绪、全组可完成归约的条件和下游实际读取；最晚者可能来自另一个 rank。",
@@ -1167,7 +1167,7 @@
     "anchor_id": "fig-6-3-4"
   },
   {
-    "section": "6.3",
+    "section": "22.1",
     "heading": "某个 rank 没有本地梯度时，桶如何完成",
     "file": "core-gen-6-3-3.webp",
     "caption": "一个 rank 本批没有图像输入时，其他 rank 的图像参数仍可能有梯度；各方必须遵守相同的通信协议。",
@@ -1180,7 +1180,7 @@
     "anchor_id": "fig-6-3-5"
   },
   {
-    "section": "6.4",
+    "section": "22.2",
     "heading": "卸载同一份激活时怎样赶上反向",
     "file": "r2-performance-offload-lifetimes.svg",
     "caption": "每次 1 GiB 拷贝按 25 GB/s 约需 42.95 ms。图将 D2H 设在 0–42.95 ms、H2D 设在 55–97.95 ms，100 ms 首次读取。源、目标在传输期间均占空间，锁页副本保留到 H2D 读取结束；GPU 回取目标还要保留到 110 ms 的最后一次反向读取。本图是明确假设下的时序推算。",
@@ -1193,7 +1193,7 @@
     "anchor_id": "fig-6-4-8"
   },
   {
-    "section": "6.5",
+    "section": "22.3",
     "heading": "给 48、64 节点分别列出候选预算",
     "file": "r3-performance-four-ring-cut.svg",
     "caption": "当前节点每个 TP 坐标有 CP0、CP1 两个环成员。先走机内边再出节点，四个环各一条外边共用出口。24/32 rank 环每条外边发送 46/46.5 MiB，本节点共 184/186 MiB；假设 40 GB/s 单向有效载荷上限，带宽项为 4.82/4.88 ms。",
@@ -1207,7 +1207,7 @@
     "alt": "当前节点每个 TP 坐标有 CP0、CP1 两个环成员。先走机内边再出节点，四个环各一条外边共用出口。24/32 rank 环每条外边发送 46/46.5 MiB，本节点共 184/186 MiB；假设 40 GB/s 单向有效载荷上限，带宽项为 4.82/4.88 ms。"
   },
   {
-    "section": "6.5",
+    "section": "22.3",
     "heading": "问：同样用稀疏 Attention，32K 和 28K 谁的 MFU 更高？",
     "file": "r2-performance-sparse-workrates.svg",
     "caption": "沿用 §6.1 的固定平均可见键数 k：逻辑稀疏配对工作比为 32/28≈1.143，因果稠密等效工作比约为 (32/28)²≈1.306。步时比若为 1.2，两种配对工作率比分别约 0.952、1.088。硬件合计峰值 FLOP/s 保持相同，完整 MFU 还要合计其他模型计算。",
@@ -1221,7 +1221,7 @@
     "adaptation": "确定性 SVG：按正文数据重绘"
   },
   {
-    "section": "6.6",
+    "section": "22.4",
     "heading": "",
     "file": "r3-performance-ablation-interaction.svg",
     "caption": "统一使用正文 A/L/P/LP：假设步时为 100/92/95/90 ms。两项单开分别省 8/5 ms，若独立相加应为 87 ms，组合假设为 90 ms，时间交互项为 3 ms。所有数字都是教学假设。",
@@ -1235,7 +1235,7 @@
     "alt": "统一使用正文 A/L/P/LP：假设步时为 100/92/95/90 ms。两项单开分别省 8/5 ms，若独立相加应为 87 ms，组合假设为 90 ms，时间交互项为 3 ms。所有数字都是教学假设。"
   },
   {
-    "section": "1.5",
+    "section": "9.1",
     "heading": "每条路由都要有回程地址",
     "file": "core-gen-1-5-1.webp",
     "caption": "一次多专家派发的去程。一个 token 沿两条路由到达不同专家；每个 slot 对应一条路由，保存源 rank、源 token 位置和目标专家，w 是该路的门控权重。回程先按路由归位，再对同一 token 的多个结果加权相加。",
@@ -1249,7 +1249,7 @@
     "anchor_id": "fig-1-5-2"
   },
   {
-    "section": "0.1",
+    "section": "1.2",
     "heading": "用批量单位核对一次更新",
     "file": "core-detail-02.webp",
     "caption": "即使每步总 token 数相同，一条长序列内拥有的因果注意力配对，也可以多于两条互相隔离的短序列。",
@@ -1262,7 +1262,7 @@
     "anchor_id": "fig-0-1-8"
   },
   {
-    "section": "0.2",
+    "section": "1.3",
     "heading": "从张量的存活时间算显存峰值",
     "file": "core-detail-03.webp",
     "caption": "将常驻权重、前向保存的激活和临时通信缓冲沿同一时间轴叠起来；不重叠的两个局部峰不能直接相加。",
@@ -1275,7 +1275,7 @@
     "anchor_id": "fig-0-2-3"
   },
   {
-    "section": "1.1",
+    "section": "7.2",
     "heading": "ZeRO-2 怎样留下已经归约的梯度分片",
     "file": "core-detail-04.webp",
     "caption": "把同样的梯度划为细桶或粗桶，各自的最后就绪时刻和每次通信的固定启动成本都会改变。",
@@ -1288,7 +1288,7 @@
     "anchor_id": "fig-1-1-13"
   },
   {
-    "section": "1.2",
+    "section": "8.1",
     "heading": "逐 token 操作要读完整值",
     "file": "core-detail-05.webp",
     "caption": "先归约再应用同一 dropout 掩码，与各分片各用独立掩码再归约，得到不同的随机变量。",
@@ -1301,7 +1301,7 @@
     "anchor_id": "fig-1-2-10"
   },
   {
-    "section": "1.3",
+    "section": "8.2",
     "heading": "沿到达的 KV 块核对每轮负载",
     "file": "r3-parallel-cp-round-load.svg",
     "caption": "八 token 按首尾配对分给四卡，Q 留在原 rank，KV 沿 R0→R1→R2→R3→R0 转发。每格给出到达的 KV 位置及合法 QK 对数，四卡都是先算 3 对、再各算 2、2、2 对，总计各 9 对。本例同轮各卡计数相等，跨轮计数不同；tile 耗时与到达等待另行测量。",
@@ -1315,7 +1315,7 @@
     "adaptation": ""
   },
   {
-    "section": "1.4",
+    "section": "8.3",
     "heading": "把反向拆成两份工作",
     "file": "core-detail-07.webp",
     "caption": "若激活在 dX 结束时被覆写，稍后计算的 dW 会读取错误的输入；延迟任务要带着缓冲所有权一同排程。",
@@ -1328,7 +1328,7 @@
     "anchor_id": "fig-1-4-7"
   },
   {
-    "section": "1.5",
+    "section": "9.2",
     "heading": "问：四卡每卡 2 个专家和 5 个 token，前反向具体怎么走？",
     "file": "core-detail-08.webp",
     "caption": "同一 token 被两个专家处理后，交换回程槽会让原来的路由权重乘到错误的专家结果，即使输出形状完全相同。",
@@ -1341,7 +1341,7 @@
     "anchor_id": "fig-1-5-7"
   },
   {
-    "section": "1.6",
+    "section": "10.1",
     "heading": "权重布局、填充与执行期峰值",
     "file": "core-detail-09.webp",
     "caption": "即将计算的一层与正在预取的下一层同时物化，会抬高执行期峰值；峰值取决于两段权重存活窗口是否相交。",
@@ -1354,7 +1354,7 @@
     "anchor_id": "fig-1-6-4"
   },
   {
-    "section": "2.1",
+    "section": "12.1",
     "heading": "归一化的两种反向",
     "file": "r1-mo-norm-shift.svg",
     "caption": "在相同仿射参数且 ε=0 的教学条件下，[3,4] 与 [103,104] 的 LayerNorm 输出相同，RMSNorm 输出不同。图中明确列出两种分母及结果。",
@@ -1368,7 +1368,7 @@
     "alt": "在相同仿射参数且 ε=0 的教学条件下，[3,4] 与 [103,104] 的 LayerNorm 输出相同，RMSNorm 输出不同。图中明确列出两种分母及结果。"
   },
   {
-    "section": "2.1",
+    "section": "2.2",
     "heading": "RoPE",
     "file": "r4-operators-rope-pair-layouts.svg",
     "caption": "八维单头的两种 RoPE 通道配对：interleaved 为 (0,1)、(2,3)、(4,5)、(6,7)，split-half 为 (0,4)、(1,5)、(2,6)、(3,7)。相同字母标同一旋转平面，切换布局要匹配 checkpoint 权重。",
@@ -1382,8 +1382,8 @@
     "alt": "八维单头的两种 RoPE 通道配对：interleaved 为 (0,1)、(2,3)、(4,5)、(6,7)，split-half 为 (0,4)、(1,5)、(2,6)、(3,7)。相同字母标同一旋转平面，切换布局要匹配 checkpoint 权重。"
   },
   {
-    "section": "2.1",
-    "heading": "词表交叉熵从全局 logits 到分片",
+    "section": "8.1",
+    "heading": "分片词表交叉熵的归约",
     "file": "core-detail-12.webp",
     "caption": "金色项表示词表类别轴上补出的 logits。若参考目标排除这些补齐类别，候选也须把它们从最大值、指数和及标签平滑的类别范围中排除；若模型定义本就包含这些类别，则应保留相同定义。增加参与分母的类别会改变原有类别的概率。",
     "source": "",
@@ -1391,11 +1391,11 @@
     "license": "本书原创插图",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "目标落在第二张卡首行时，先判定本卡是否持有该类，再用全局 ID 减去本卡起始索引。若前向对齐但整行梯度和明显偏离零，检查是否有非目标卡也扣了一次一。把局部梯度沿词表轴拼回，逐类别对比，并覆盖跨分片目标、标签平滑和 ignore index。若参考语义排除词表补齐类，最大值、指数和与平滑类别计数都要采用同一词表范围。按有效监督 token 做全局平均时，分母按 DP 更新窗口统计。整个窗口无有效标签时，按训练契约处理。[两 rank、两 microbatch 的全局 token mean](foundations.html#topic-0-1-两-rank-两-microbatch-的全局-token-mean)",
+    "anchor_text": "目标落在第二张卡首行时，先判定本卡是否持有该类，再用全局 ID 减去本卡起始索引。若前向对齐但整行梯度和明显偏离零，检查是否有非目标卡也扣了一次一。把局部梯度沿词表轴拼回，逐类别对比，并覆盖跨分片目标、标签平滑和 ignore index。若参考语义排除词表补齐类，最大值、指数和与平滑类别计数都要采用同一词表范围。按有效监督 token 做全局平均时，分母按 DP 更新窗口统计。整个窗口无有效标签时，按训练契约处理。",
     "anchor_id": "fig-2-1-14"
   },
   {
-    "section": "2.2",
+    "section": "13.1",
     "heading": "Online softmax 与反向复算",
     "file": "core-detail-13.webp",
     "caption": "因果注意力遇到整块不可见的键时，应跳过该块的无效更新，避免对空集合做归一化。",
@@ -1408,7 +1408,7 @@
     "anchor_id": "fig-2-2-5"
   },
   {
-    "section": "2.2",
+    "section": "13.3",
     "heading": "LazyAttention 的逻辑 token 与物理地址",
     "file": "core-detail-14.webp",
     "caption": "图中 D、E 是两个逻辑文档，B 是每个物理块的宽度（本例 B=2），与正文的样本 B 无关。蓝色和金色方块各属一篇文档；即使物理块相邻，矩阵中打叉的跨文档注意力边也必须遮蔽。",
@@ -1422,7 +1422,7 @@
     "alt": "图中 D、E 是两个逻辑文档，B 是每个物理块的宽度（本例 B=2），与正文的样本 B 无关。蓝色和金色方块各属一篇文档；即使物理块相邻，矩阵中打叉的跨文档注意力边也必须遮蔽。"
   },
   {
-    "section": "2.3",
+    "section": "12.3",
     "heading": "全局访存与 sector",
     "file": "r4-operators-global-sectors.svg",
     "caption": "32 lane 各读 4 B：对齐连续访问覆盖 4 个 32 B sector，偏移 4 B 后覆盖 5 个；相隔 32 B 时覆盖 32 个。图计触及的 sector，不承诺一次 sector 就是一笔硬件事务。",
@@ -1436,7 +1436,7 @@
     "alt": "32 lane 各读 4 B：对齐连续访问覆盖 4 个 32 B sector，偏移 4 B 后覆盖 5 个；相隔 32 B 时覆盖 32 个。图计触及的 sector，不承诺一次 sector 就是一笔硬件事务。"
   },
   {
-    "section": "2.4",
+    "section": "14.1",
     "heading": "NVFP4 怎样打包，又怎样影响反向传播",
     "file": "r3-operators-nvfp4-byte-index.svg",
     "caption": "本图定义偶数索引在低半字节、奇数索引在高半字节的教学布局。16 码字占 8 B，加 1 B E4M3 块尺度；全张量另有 4 B 全局尺度。索引 j=5 读取字节 2 的高半字节，实际库仍须核对打包次序。",
@@ -1449,7 +1449,7 @@
     "anchor_id": "fig-2-4-7"
   },
   {
-    "section": "3.2",
+    "section": "6.3",
     "heading": "树的依赖深度和分段",
     "file": "communication-r2-tree-chunk-pipeline.svg",
     "caption": "只取树广播阶段的一条两跳路径。每块一跳用 1 ms、两条边独立且中继可同时收发时，块 0 在第二跳推进的同时，块 1 可进入第一跳。两块的末块到达时刻为 3 ms，等整向量到中继才转发则为 4 ms；这是分段假设下的局部示例，不是完整 Tree AllReduce 的耗时。",
@@ -1463,7 +1463,7 @@
     "adaptation": "确定性 SVG；按本节算例重绘"
   },
   {
-    "section": "3.3",
+    "section": "6.3",
     "heading": "数据经过谁的内存和链路",
     "file": "core-detail-20.webp",
     "caption": "拷贝引擎可承担部分数据搬运，带归约计算的通信路径仍可能使用 SM；按实际后端观察指令和设备轨道。",
@@ -1476,7 +1476,7 @@
     "anchor_id": "fig-3-3-4"
   },
   {
-    "section": "5.2",
+    "section": "6.2",
     "heading": "每一段带宽用同一个方向计算",
     "file": "systems-r1-link-units.svg",
     "caption": "另一组同方向的换算：400 Gb/s 除以 8 得到 50 GB/s 名义上限，协议及共享开销降低有效载荷速率。十进制 1 GB 因而至少需要 20 ms；正文 200 Gb/s、50 GB 的 2 s 例遵循同一规则。",
@@ -1485,12 +1485,12 @@
     "license": "本书原创插图",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "同一方向的口径也适用于全双工端口。200 Gbit/s 换成单向 25 GB/s，向一个方向发送 50 GB 至少需 2 s。反向也可能在这 2 s 传完 50 GB。实际协议开销会增加用时。链路实际协商宽度和显存直达的检查见 [本节诊断实操](#topic-5-2-诊断实操-协商宽度-显存直达与拥塞)。",
+    "anchor_text": "同一方向的口径也适用于全双工端口。200 Gbit/s 换成单向 25 GB/s，向一个方向发送 50 GB 至少需 2 s。反向也可能在这 2 s 传完 50 GB。实际协议开销会增加用时。链路实际协商宽度和显存直达的检查见",
     "anchor_id": "fig-5-2-3",
     "adaptation": "确定性 SVG：按正文数据重绘"
   },
   {
-    "section": "6.4",
+    "section": "22.2",
     "heading": "把激活保存当成带时间约束的选择",
     "file": "r3-performance-live-order.svg",
     "caption": "A 从前向就已保留，推迟消费 A 后，C 仍会与 A 同时占 2.4 GiB。只有依赖允许先完成 A 的最后读取并释放，再分配 C，才可把这两项的峰值降为 1.4 GiB；图未包含其他分配，B1 约束另验。",
@@ -1504,7 +1504,7 @@
     "alt": "A 从前向就已保留，推迟消费 A 后，C 仍会与 A 同时占 2.4 GiB。只有依赖允许先完成 A 的最后读取并释放，再分配 C，才可把这两项的峰值降为 1.4 GiB；图未包含其他分配，B1 约束另验。"
   },
   {
-    "section": "6.6",
+    "section": "22.4",
     "heading": "逐项消融的记录格式",
     "file": "core-commons-amdahl.svg",
     "caption": "每条曲线固定一种可并行比例，横轴增加处理器，纵轴给出整体加速比。可并行部分占 95% 时，剩余 5% 即使不再优化也把极限限制在 20 倍。组合两种优化时，用同一份基线步骤重新计算各段占比。",
@@ -1517,7 +1517,7 @@
     "anchor_id": "fig-6-6-3"
   },
   {
-    "section": "1.1",
+    "section": "7.3",
     "heading": "Megatron 的梯度桶如何识别最后一份贡献",
     "file": "systems-r1-bucket-ready.svg",
     "caption": "与正文同一时间模型：R0 在 2 ms 就绪，R1 在 7 ms 就绪，归约于 7–10 ms 完成。R0 等到结果可读的 8 ms 包括 5 ms 伙伴等待与 3 ms 归约；入队时刻不等于数据全组就绪时刻。",
@@ -1531,7 +1531,7 @@
     "adaptation": "确定性 SVG：按正文数据重绘"
   },
   {
-    "section": "0.1",
+    "section": "1.1",
     "heading": "接回完整模型和一句话中的多个位置",
     "file": "core-hf-first_steps_simple_training.svg",
     "caption": "在完整模型中，前向依次产生中间结果，反向沿相反方向计算导数，再由优化器更新参数。反向还会读取部分前向结果，这也引出了后文的激活存储与重算问题。",
@@ -1544,7 +1544,7 @@
     "anchor_id": "fig-0-1-1"
   },
   {
-    "section": "0.1",
+    "section": "1.2",
     "heading": "用批量单位核对一次更新",
     "file": "core-hf-gradaccumulation_diag.webp",
     "caption": "多次小批反向把贡献累积到同一份梯度，优化器只在累积边界更新一次。",
@@ -1557,7 +1557,7 @@
     "anchor_id": "fig-0-1-9"
   },
   {
-    "section": "0.2",
+    "section": "1.3",
     "heading": "",
     "file": "r2-foundations-length-memory.svg",
     "caption": "固定常驻状态为 4 GiB，另保存 64 份 BF16[1,S,8192] 激活。S 为 1024 与 4096 时，激活分别占 1 与 4 GiB，账本合计 5 与 8 GiB。横轴采用 GiB，每段标出数值；这是显式假设下的教学账本，不代表某个完整模型的显存峰值。",
@@ -1571,7 +1571,7 @@
     "anchor_id": "fig-0-2-1"
   },
   {
-    "section": "0.2",
+    "section": "1.3",
     "heading": "计算每张卡的常驻显存",
     "file": "core-hf-zero_memory.svg",
     "caption": "Ψ 是参数个数；两个 2Ψ 分别是每参数 2 字节的权重与梯度，kΨ 是优化器相关状态的字节数。本节把 FP32 主权重和两个矩状态一起计入，故 k=12；图中 N_d 等于正文数据并行度 d。ZeRO-1/2/3 依次把优化器状态、梯度、参数均分给这些 rank。",
@@ -1584,7 +1584,7 @@
     "anchor_id": "fig-0-2-2"
   },
   {
-    "section": "0.2",
+    "section": "1.3",
     "heading": "从张量的存活时间算显存峰值",
     "file": "core-hf-memory_profile.webp",
     "caption": "显存曲线的上升和下降分别对应张量分配与释放，训练步峰值取决于同一时刻存活的对象。",
@@ -1597,7 +1597,7 @@
     "anchor_id": "fig-0-2-4"
   },
   {
-    "section": "0.2",
+    "section": "1.2",
     "heading": "用有效 token 和墙钟时间算吞吐",
     "file": "core-hf-dp_scaling.svg",
     "caption": "原书 DP 扩展示例：左图纵轴是每卡吞吐（tokens/sec/GPU），集群总吞吐需再乘实际卡数。只有每卡一份副本的纯 DP 配置，才能直接用横轴 DP 作为卡数。单卡吞吐下降时，总吞吐仍可能增加。右图表示该组实验的每卡显存基本不变；这些曲线不能直接外推另一种模型或拓扑。",
@@ -1610,7 +1610,7 @@
     "anchor_id": "fig-0-2-5"
   },
   {
-    "section": "1.1",
+    "section": "7.1",
     "heading": "",
     "file": "core-hf-dp_diagram.webp",
     "caption": "不同副本读取不同样本、分别反向，再归约梯度；沿着每个副本读到更新边界。",
@@ -1623,7 +1623,7 @@
     "anchor_id": "fig-1-1-1"
   },
   {
-    "section": "1.1",
+    "section": "7.1",
     "heading": "一个梯度为何要在两张卡上相加",
     "file": "core-hf-dp_overlap1.svg",
     "caption": "最朴素的数据并行先算完各层反向，再开始梯度归约。末尾独立的归约区间占据关键路径。",
@@ -1636,7 +1636,7 @@
     "anchor_id": "fig-1-1-2"
   },
   {
-    "section": "1.1",
+    "section": "7.3",
     "heading": "Megatron 的梯度桶如何识别最后一份贡献",
     "file": "core-hf-dp_overlap3.svg",
     "caption": "将若干梯度放进同一桶会改变归约的发起粒度；桶中最后一个必要贡献决定本地可发送时刻。",
@@ -1649,7 +1649,7 @@
     "anchor_id": "fig-1-1-4"
   },
   {
-    "section": "1.1",
+    "section": "7.2",
     "heading": "ZeRO-1 把优化器状态分给谁",
     "file": "core-hf-dp_zero1.gif",
     "caption": "动画展示每个数据并行进程只处理自己负责的优化器状态，再让各副本看到完整更新后的参数。",
@@ -1662,7 +1662,7 @@
     "anchor_id": "fig-1-1-6"
   },
   {
-    "section": "1.1",
+    "section": "7.2",
     "heading": "ZeRO-1 把优化器状态分给谁",
     "file": "core-hf-dp_zero1_overlap.svg",
     "caption": "时间轴把梯度归约和更新后参数的 AllGather 分开，二者传输对象与消费者不同。",
@@ -1675,7 +1675,7 @@
     "anchor_id": "fig-1-1-7"
   },
   {
-    "section": "1.1",
+    "section": "7.2",
     "heading": "ZeRO-2 怎样留下已经归约的梯度分片",
     "file": "core-hf-dp_zero2.gif",
     "caption": "对齐各 rank 的梯度分片，观察 ReduceScatter 如何让归约后的每一段只保留在对应拥有者。",
@@ -1688,7 +1688,7 @@
     "anchor_id": "fig-1-1-9"
   },
   {
-    "section": "1.1",
+    "section": "7.2",
     "heading": "ZeRO-2 怎样留下已经归约的梯度分片",
     "file": "core-nv-grad-shards.webp",
     "caption": "虚线把同一条平坦缓冲区等分给四个数据并行 rank。不同颜色属于不同参数，参数可以横跨分片边界。ReduceScatter 后，每个 rank 只持有自己负责的全局坐标区间。",
@@ -1702,7 +1702,7 @@
     "anchor_id": "fig-1-1-10"
   },
   {
-    "section": "1.1",
+    "section": "7.2",
     "heading": "ZeRO-3 与 FSDP 怎样按需恢复一层",
     "file": "core-hf-dp_zero3_fwd.svg",
     "caption": "横向排列的是不同 GPU。跨列箭头示意 ZeRO-3 在某层前向计算前跨 rank 收集参数分片，拼出该层所需的完整参数。",
@@ -1715,7 +1715,7 @@
     "anchor_id": "fig-1-1-11"
   },
   {
-    "section": "1.1",
+    "section": "7.3",
     "heading": "参数恢复的次数取决于使用与释放",
     "file": "core-hf-dp_zero3_bwd.svg",
     "caption": "反向按前向的相反层序逐层执行。对当前层，先看图下半部的青色参数路径，各 GPU 通过 AllGather 汇集权重分片。完成该层反向计算并得到梯度后，再看图上半部的粉色梯度路径，各 GPU 通过 ReduceScatter 归约梯度并各自保留对应分片。",
@@ -1728,7 +1728,7 @@
     "anchor_id": "fig-1-1-15"
   },
   {
-    "section": "1.1",
+    "section": "7.3",
     "heading": "参数恢复的次数取决于使用与释放",
     "file": "core-hf-dp_zero3_overlap.svg",
     "caption": "时间从左向右。上行显示前向、反向计算及参数释放，下行显示参数 AllGather 和梯度 ReduceScatter。上下色块横向重叠的区间表示通信可与计算并行，例如在第 0 层前向计算时预取第 1 层参数。",
@@ -1741,7 +1741,7 @@
     "anchor_id": "fig-1-1-16"
   },
   {
-    "section": "1.1",
+    "section": "7.3",
     "heading": "问：单机 8 卡、MBS1/32K 时，FSDP 切什么？为什么仍可能 OOM？",
     "file": "core-hf-zero3_memoryusage.svg",
     "caption": "原书 8B 模型、DP8 下四种状态分片策略的分项显存图，横轴为序列长度。按原书的模型与状态账本理解各色带；不要把柱高直接代入本节 7B、每参数 16 B 的示例。实际运行峰值还要计预取、通信缓冲与激活同时存活的时刻。",
@@ -1754,7 +1754,7 @@
     "anchor_id": "fig-1-1-18"
   },
   {
-    "section": "1.1",
+    "section": "7.3",
     "heading": "先测哪一个桶，怎样确认省下的是整步显存",
     "file": "core-hf-dp-1b-sequences.webp",
     "caption": "截取 1B 模型的完整面板。只改变序列长度时，橙色激活区逐步增高。红色虚线标出 80 GB，柱顶均在图内，可从左轴读出总显存。",
@@ -1768,7 +1768,7 @@
     "anchor_id": "fig-1-1-14"
   },
   {
-    "section": "1.2",
+    "section": "8.1",
     "heading": "",
     "file": "core-hf-tp_diagram.svg",
     "caption": "先看未切分的线性层，定位输入特征、权重和输出特征；随后才沿选定矩阵轴分给不同 rank。",
@@ -1777,11 +1777,11 @@
     "license": "Apache-2.0",
     "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
     "method": "source",
-    "anchor_text": "上一节的 DP 让两卡同时处理不同数据，却让每卡仍执行一整层。若单层权重放不下，或希望分摊这一层的矩阵乘，就让几张卡合作处理**同一份输入**：这叫**张量并行（TP）**。TP 沿特征维切一层的权重和计算，代价是某些输出必须跨卡合并。与之相对，DP 的伙伴读的是不同训练数据。",
+    "anchor_text": "的 DP 让两卡同时处理不同数据，却让每卡仍执行一整层。若单层权重放不下，或希望分摊这一层的矩阵乘，就让几张卡合作处理**同一份输入**：这叫**张量并行（TP）**。TP 沿特征维切一层的权重和计算，代价是某些输出必须跨卡合并。与之相对，DP 的伙伴读的是不同训练数据。",
     "anchor_id": "fig-1-2-1"
   },
   {
-    "section": "1.2",
+    "section": "8.1",
     "heading": "两张卡手算 column→row",
     "file": "core-hf-tp_diagram2.webp",
     "caption": "输出特征切分让各 rank 产生不同的列。只有下游确实需要完整输出时才拼回这些列。",
@@ -1794,7 +1794,7 @@
     "anchor_id": "fig-1-2-2"
   },
   {
-    "section": "1.2",
+    "section": "8.1",
     "heading": "两张卡手算 column→row",
     "file": "core-hf-tp_diagram3.webp",
     "caption": "输入特征切分后，各 rank 计算的是同一输出的部分和，恢复整层结果需要沿共享输出坐标求和。",
@@ -1807,7 +1807,7 @@
     "anchor_id": "fig-1-2-3"
   },
   {
-    "section": "1.2",
+    "section": "8.1",
     "heading": "Attention 怎样沿注意力头切分",
     "file": "core-hf-tp_full_diagram.webp",
     "caption": "原图展示自注意力的 TP 前向：Q、K、V 按头列切，头内计算留在本卡，B1/B2 是输出投影的权重行片，Z1/Z2 是部分和。AllReduce 合并后再做 dropout。这里的 B 表示投影权重，图中没有画前馈子层。",
@@ -1820,7 +1820,7 @@
     "anchor_id": "fig-1-2-4"
   },
   {
-    "section": "1.2",
+    "section": "8.1",
     "heading": "SP 的前后向和字节数",
     "file": "core-hf-tp_sp_diagram.webp",
     "caption": "原图示意同一 TP 组在特征片与 token 行片之间切换；原图的算子是 LayerNorm/GeLU 路径。本节正文改用 RMSNorm/SwiGLU，图只说明分片和通信布局，不对应正文逐算子数值。",
@@ -1833,7 +1833,7 @@
     "anchor_id": "fig-1-2-5"
   },
   {
-    "section": "1.2",
+    "section": "8.1",
     "heading": "SP 的前后向和字节数",
     "file": "core-hf-tp_sp_diagram_zoomed.webp",
     "caption": "原图以 LayerNorm/GeLU 和中间宽度 h 作简化两层 MLP，标出前向 AG 与 SUM RS；正文的 RMSNorm/SwiGLU 例将中间宽度另记为 F=11008，每卡 gate/up 各 5504 列。只对照通信位置，不将原图算子名代入正文。",
@@ -1846,7 +1846,7 @@
     "anchor_id": "fig-1-2-6"
   },
   {
-    "section": "1.2",
+    "section": "8.1",
     "heading": "两张卡手算 column→row",
     "file": "core-hf-tp_overlap.svg",
     "caption": "纯 TP 的 MLP 前向基线：FC1 列投影、GeLU 与 FC2 行投影依次计算，FC2 的部分和经 AllReduce（AR）成为完整输出，下一层才可消费。这里只画前向的这一处 AR，未画反向列投影的 dX 归约，也未画 SP 的 AG/RS 分块重叠。",
@@ -1859,7 +1859,7 @@
     "anchor_id": "fig-1-2-7"
   },
   {
-    "section": "1.2",
+    "section": "8.1",
     "heading": "把通信和 GEMM 分块重叠",
     "file": "core-hf-tp_sp_overlap.svg",
     "caption": "TP 与 SP 交界处的 MLP 前向示意。AllGather（AG）收集 FC1 所需的激活，FC1 只能计算已收集就绪的数据。FC2 的输出经 ReduceScatter（RS）归约并按序列分片，再进入右侧 SP 区域的 LayerNorm。AG 与 FC1 的条块重叠表示通信与计算可以重叠，图中省略了各数据块的就绪时刻。",
@@ -1872,7 +1872,7 @@
     "anchor_id": "fig-1-2-8"
   },
   {
-    "section": "1.2",
+    "section": "8.1",
     "heading": "SP 的前后向和字节数",
     "file": "core-hf-tp-sp-lengths.webp",
     "caption": "截取 TP=16 且开启 SP 的面板。保持相同并行配置，随三档序列长度递增，参数、梯度、优化器状态的底部色带基本固定，顶部橙色激活增加；红虚线表示 80 GB。",
@@ -1886,7 +1886,7 @@
     "anchor_id": "fig-1-2-9"
   },
   {
-    "section": "1.3",
+    "section": "8.2",
     "heading": "",
     "file": "parallel-cp-first-example.svg",
     "caption": "一条八 token 样本被分到 R0 的位置 0–3 和 R1 的位置 4–7。查询 6 位于 R1，但仍要读取两卡的 K/V 位置 0–6；位置 7 被因果掩码屏蔽。",
@@ -1899,7 +1899,7 @@
     "anchor_id": "fig-1-3-1"
   },
   {
-    "section": "1.3",
+    "section": "8.2",
     "heading": "从一个 query 找到跨卡依赖",
     "file": "core-hf-ring-attention.gif",
     "caption": "原书动画中，各 rank 持有自己的查询，流转的 KV 块分轮到达；一行输出须计入所有可见块。",
@@ -1912,7 +1912,7 @@
     "anchor_id": "fig-1-3-2"
   },
   {
-    "section": "1.3",
+    "section": "8.2",
     "heading": "同一算例，四条通信路径",
     "file": "core-hf-cp_overlap_allgather.svg",
     "caption": "图中先用本地 Qi、Ki、Vi 计算一块注意力，同时 AllGather 收集 KV；AG 完成后再算远端块并合并归一化状态。它展示了本地块计算与 AG 的重叠，远端块仍须等数据就绪。",
@@ -1925,7 +1925,7 @@
     "anchor_id": "fig-1-3-3"
   },
   {
-    "section": "1.3",
+    "section": "8.2",
     "heading": "同一算例，四条通信路径",
     "file": "core-hf-cp-p2p-timeline.svg",
     "caption": "绿色 P2P Activs 是点对点收发。每轮取得下一块 K/V 后再计算相应的注意力块；沿同一行观察收发与计算的重叠区间。",
@@ -1938,7 +1938,7 @@
     "anchor_id": "fig-1-3-4"
   },
   {
-    "section": "1.3",
+    "section": "8.2",
     "heading": "因果三角为什么让最后一个 rank 变慢",
     "file": "core-hf-cp_attnmask.svg",
     "caption": "因果掩码只保留对角线及其左下方。连续行块靠后的位置更多，可见 KV 对数也更多。",
@@ -1951,7 +1951,7 @@
     "anchor_id": "fig-1-3-6"
   },
   {
-    "section": "1.3",
+    "section": "8.2",
     "heading": "沿到达的 KV 块核对每轮负载",
     "file": "core-hf-cp_zigzagmask.svg",
     "caption": "镜像分配将较早与较晚的查询块配给同一 rank，平衡的是整个三角形内的有效配对数。",
@@ -1964,7 +1964,7 @@
     "anchor_id": "fig-1-3-10"
   },
   {
-    "section": "1.3",
+    "section": "8.2",
     "heading": "长短样本如何选择 CP 组",
     "file": "core-hf-cp_8bmemoryusage.svg",
     "caption": "8B 模型在无并行、TP=2 且 CP=1、TP=2 且 CP=4 三种配置下的显存用量。虚线表示 80 GB 预算。纵轴显示到约 150 GB，触及上沿的柱只能读作至少达到该上限，实际总量及其差异无法从图中读出。",
@@ -1977,7 +1977,7 @@
     "anchor_id": "fig-1-3-7"
   },
   {
-    "section": "1.3",
+    "section": "8.2",
     "heading": "长短样本如何选择 CP 组",
     "file": "core-hf-cp_70bmemoryusage.svg",
     "caption": "原书 70B 模型的三个面板依次是无并行、TP16 加选择性重算、TP16 加完整重算；横轴为序列长度，红线为 80 GB。该图没有改变 CP，说明选择 CP 前还须固定 TP 与重算策略。触顶的柱只能读作至少达到纵轴上限，不能据此读出准确总量。",
@@ -1990,7 +1990,7 @@
     "anchor_id": "fig-1-3-11"
   },
   {
-    "section": "1.4",
+    "section": "8.3",
     "heading": "在两个设备之间训练一个模型",
     "file": "core-hf-pp_afab.svg",
     "caption": "四行分别对应四块 GPU，横向表示时间。蓝色为前向计算，粉色为反向计算，灰色为设备空闲。沿时间轴可看到前向计算依次出现在 GPU 1 到 4，反向计算依次出现在 GPU 4 到 1。",
@@ -2003,7 +2003,7 @@
     "anchor_id": "fig-1-4-1"
   },
   {
-    "section": "1.4",
+    "section": "8.3",
     "heading": "从时间线读出气泡和激活峰值",
     "file": "core-hf-pp_afab2.svg",
     "caption": "这是一个四 GPU 流水线示例，每行对应一块 GPU 上的一个 stage。沿相同编号的蓝色块可追踪同一微批的前向计算。前一个微批进入下游后，上游可以启动下一个微批。前向阶段起止处的灰色区域显示了填充和排空时的设备空闲。",
@@ -2016,7 +2016,7 @@
     "anchor_id": "fig-1-4-2"
   },
   {
-    "section": "1.4",
+    "section": "8.3",
     "heading": "从时间线读出气泡和激活峰值",
     "file": "core-hf-pp_1f1b.svg",
     "caption": "在同一 stage 上，为每个微批标出前向 F 结束到反向 B 消费所存激活的区间。在某一时刻数有多少区间覆盖该点，沿时间轴取最大值，就是峰值在途微批数。每个微批实际保存哪些张量还取决于重算策略。",
@@ -2029,7 +2029,7 @@
     "anchor_id": "fig-1-4-3"
   },
   {
-    "section": "1.4",
+    "section": "8.3",
     "heading": "交错流水如何用虚拟 stage 缩短空档",
     "file": "core-hf-pp_1f1b_interleaved.svg",
     "caption": "原图四行对应四个物理设备，深浅颜色区分每卡两个虚拟层段，同一数字表示同一个微批。沿编号追踪各层段的前向与反向，可以看到设备在多个虚拟 stage 之间切换。图中只展示时间线片段，最右端仍有未排空的反向；它不同于正文的两卡教学表，不能从此图宽度读取完整 step 耗时。",
@@ -2042,7 +2042,7 @@
     "anchor_id": "fig-1-4-4"
   },
   {
-    "section": "1.4",
+    "section": "8.3",
     "heading": "同一次更新的权重版本与显存归属",
     "file": "core-hf-pp_memoryusage.svg",
     "caption": "原书 8B 模型从无 PP 到 PP8 的分项显存示意，横轴为序列长度，虚线为 80 GB。模型状态色带降低，激活还受在途微批与调度影响。左侧最长序列的柱触及纵轴上沿，只能判断至少达到该范围，不能从图中读出精确峰值。",
@@ -2055,7 +2055,7 @@
     "anchor_id": "fig-1-4-10"
   },
   {
-    "section": "1.5",
+    "section": "9.1",
     "heading": "每条路由都要有回程地址",
     "file": "parallel-ep-first-route.svg",
     "caption": "token a 在 R0 出发，本地 E0 与远端 E2 各计算一次；两路输出沿原路线回到 R0，分别乘 0.7 与 0.3 后合并。图只画 a，完整四 token 派发见下文。",
@@ -2068,7 +2068,7 @@
     "anchor_id": "fig-1-5-1"
   },
   {
-    "section": "1.7",
+    "section": "10.3",
     "heading": "进阶：沿 rank 编号复核放置账本",
     "file": "core-hf-5d_full.svg",
     "caption": "原书总览将并行机制放入同一层，菱形表示激活通信。原图按其 DP、EP 定义写 b/(DP×EP)；本节用稠密 DP 和专家 EP/ETP 两套坐标重解同一批 rank，不能再把 EP 乘到稠密 world size 上。实际设备数与组员以本节坐标表为准。",
@@ -2081,7 +2081,7 @@
     "anchor_id": "fig-1-7-1"
   },
   {
-    "section": "1.7",
+    "section": "10.3",
     "heading": "从进程号还原模型坐标",
     "file": "core-hf-tp-sp-layout-crop.webp",
     "caption": "原图截取真实 TP 到 SP 的转换：竖条表示隐藏维分片，横条表示序列分片；输出投影的部分和经 ReduceScatter 后成为每卡的一段完整行。旁边的 CPU 列表脚本核验拼列与分行，未实现图中的集合通信和归一化。",
@@ -2095,7 +2095,7 @@
     "anchor_id": "fig-1-7-4"
   },
   {
-    "section": "1.7",
+    "section": "10.3",
     "heading": "问：384 卡、16B 模型放得进 8 卡，为何 FSDP 比 TP8 快 20% 不能直接外推？",
     "file": "core-hf-what_we_learnt_heatmap.svg",
     "caption": "两面板横轴是模型参数量（十亿），纵轴是节点数，每节点 8 张 H100；原实验序列长 4096、全局批量 1M token。左侧格内依次列 MFU（%）与显存（GB），颜色也编码 MFU，越黄越高。右侧同一格列该实验候选中的最佳 DP/TP/PP、梯度累积次数（GAS）、微批大小（MBS）及 ZeRO 阶段。80B 的低节点数空白格没有展示结果，不能读成 MFU 为零；这批候选的最优配置也不能直接套到另一模型或集群。",
@@ -2108,7 +2108,7 @@
     "anchor_id": "fig-1-7-5"
   },
   {
-    "section": "2.3",
+    "section": "12.3",
     "heading": "用上限与时间线选择改动",
     "file": "core-hf-a1_ncu.webp",
     "caption": "外部 H100 的 LayerNorm Nsight Compute 截图显示 Compute Throughput 24.06%、Memory/DRAM Throughput 78.13%；这些是相对峰值的吞吐率，不是本节算例的测量，也不能读成驻留 warp 比例。Occupancy 需另查。",
@@ -2122,7 +2122,7 @@
     "alt": "外部 H100 的 LayerNorm Nsight Compute 截图显示 Compute Throughput 24.06%、Memory/DRAM Throughput 78.13%；这些是相对峰值的吞吐率，不是本节算例的测量，也不能读成驻留 warp 比例。Occupancy 需另查。"
   },
   {
-    "section": "2.3",
+    "section": "12.3",
     "heading": "回到整步验收",
     "file": "core-hf-torch-compile-triton-kernel.webp",
     "caption": "外部向量实验的有效带宽（GB/s）随输入规模 N 变化；它不是本地训练步的毫秒延迟。比较本地候选时，须用同一工作量和读写字节口径另测。",
@@ -2136,7 +2136,7 @@
     "alt": "外部向量实验的有效带宽（GB/s）随输入规模 N 变化；它不是本地训练步的毫秒延迟。比较本地候选时，须用同一工作量和读写字节口径另测。"
   },
   {
-    "section": "2.4",
+    "section": "14.1",
     "heading": "",
     "file": "core-commons-float.svg",
     "caption": "这组 binary32 位域从左到右分别是符号、8 位偏置指数和 23 位显式小数。图示编码代表0.15625，与 1 相邻数的间距还取决于所在的指数区间。",
@@ -2149,7 +2149,7 @@
     "anchor_id": "fig-2-4-1"
   },
   {
-    "section": "2.4",
+    "section": "14.1",
     "heading": "BF16 如何表示权重，为什么更新还需要更高精度",
     "file": "core-hf-mixedprecision.webp",
     "caption": "横轴为正数的对数刻度，各条覆盖最小正规格化数到最大有限值；未画出更小的次正规数、零、负数或无穷。范围相近也不表示格点间距相近，能否保留小更新仍要看所在区间的精度。",
@@ -2162,7 +2162,7 @@
     "anchor_id": "fig-2-4-2"
   },
   {
-    "section": "2.4",
+    "section": "14.1",
     "heading": "BF16 如何表示权重，为什么更新还需要更高精度",
     "file": "core-hf-mixedprecision_2.webp",
     "caption": "刻线表示各浮点格式在绘图区内可表示的值。横轴按 x − 1 的对数刻度排布，标出的偏移量从 10⁻⁴ 到 1，右端对应 x = 2，端点 x = 1 未显示。请在相同横坐标附近比较刻线密度，各行最左侧可见刻线只代表绘图区内的第一个可见值。",
@@ -2175,7 +2175,7 @@
     "anchor_id": "fig-2-4-3"
   },
   {
-    "section": "2.4",
+    "section": "14.2",
     "heading": "三条 GEMM 的 FP8 配方与分片尺度",
     "file": "core-hf-fp8_diagram.webp",
     "caption": "DeepSeek-V3 报告 Figure 6 的线性层混合精度方案：三条 GEMM 路径使用 FP8 操作数，累加、输出、主权重、梯度和优化器状态另有精度选择。该图不能作为任意 FP8 recipe 或本地 XLM 运行已启用 FP8 的证明。",
@@ -2188,7 +2188,7 @@
     "anchor_id": "fig-2-4-4"
   },
   {
-    "section": "2.4",
+    "section": "14.2",
     "heading": "问：Transformer Engine 如何支持 FP8，XLM 三仓这次实际用上了吗？",
     "file": "core-hf-fp8_training_loss_curves.svg",
     "caption": "原书 FP8 实验的损失曲线给出跨步观察视角；要判断本地后端启用与否，还需核对实际分派和归约精度。",
@@ -2201,7 +2201,7 @@
     "anchor_id": "fig-2-4-8"
   },
   {
-    "section": "2.5",
+    "section": "12.4",
     "heading": "最小设备计时",
     "file": "core-hf-a1_kernels.webp",
     "caption": "这张 profiler 表混列设备 kernel、框架算子和 ProfilerStep。先辨认行类型，再比较 Self CUDA、CUDA total 与调用次数；父子行的累计时间不能相加。",
@@ -2214,7 +2214,7 @@
     "anchor_id": "fig-2-5-1"
   },
   {
-    "section": "2.5",
+    "section": "12.4",
     "heading": "问：设备事件测了 kernel，为什么还要量 wall time？",
     "file": "core-hf-a1_profile_trace.webp",
     "caption": "外部 LayerNorm profiler 时间线，和正文 2→5→3 ms、并行 max(5,6) 两个教学数字无关。图用于配对 CPU 提交与 GPU 执行，定位排队或空闲；设备事件与整步墙钟须按各自边界量。",
@@ -2228,7 +2228,7 @@
     "alt": "外部 LayerNorm profiler 时间线，和正文 2→5→3 ms、并行 max(5,6) 两个教学数字无关。图用于配对 CPU 提交与 GPU 执行，定位排队或空闲；设备事件与整步墙钟须按各自边界量。"
   },
   {
-    "section": "3.1",
+    "section": "6.1",
     "heading": "ReduceScatter：求和后每个进程只留一块",
     "file": "core-hf-a0_scatter_reducescatter.webp",
     "caption": "右侧 ReduceScatter 面板。A、B、C 各自是一整份输入向量；先按全局坐标归约，再把三个不同输出段 x、y、z 各交回一行。",
@@ -2242,7 +2242,7 @@
     "anchor_id": "fig-3-1-4"
   },
   {
-    "section": "3.2",
+    "section": "6.3",
     "heading": "四张卡用六轮做 AllReduce",
     "file": "core-jax-reduce-scatter.gif",
     "caption": "JAX 教材的八设备示例用 0–7 标出参与者。颜色标识分片，加号表示收到分片后的本地归约，最后每台设备负责一块完整的和。正文采用四卡单向环，ReduceScatter 经过 3 轮；同样的单向规则推广到八卡需 7 轮。",
@@ -2255,7 +2255,7 @@
     "anchor_id": "fig-3-2-2"
   },
   {
-    "section": "3.2",
+    "section": "6.3",
     "heading": "四张卡用六轮做 AllReduce",
     "file": "core-jax-all-gather.gif",
     "caption": "八台设备各持一块，最终每台获得完整副本。动图标题中的 N/2 是双向传播示例，八卡为四轮；正文采用单向环，所以四卡需三轮、八卡需七轮。两种传播方向对应不同的轮次模型，不应把动图轮数直接代入正文单向公式。",
@@ -2268,7 +2268,7 @@
     "anchor_id": "fig-3-2-3"
   },
   {
-    "section": "6.1",
+    "section": "21.1",
     "heading": "",
     "file": "core-hf-profile_trace_annotated.webp",
     "caption": "上方是 CPU 发射，下方各 GPU stream 分开记录。图中「GPU idle while comms」指计算轨道空闲，该段通信轨道仍有 NCCL 工作；不能据此判断整张卡空闲。",
@@ -2281,7 +2281,7 @@
     "anchor_id": "fig-6-1-1"
   },
   {
-    "section": "6.2",
+    "section": "22.1",
     "heading": "按数据依赖选择算子融合或并发",
     "file": "core-hf-torch-compile-triton.webp",
     "caption": "橙线是 torch.compile，蓝线是 eager Torch。固定横轴的输入规模，再比较两条曲线的有效带宽；图中没有单独手写 Triton 内核的数据。",
@@ -2295,7 +2295,7 @@
     "anchor_id": "fig-6-2-5"
   },
   {
-    "section": "6.3",
+    "section": "22.1",
     "heading": "从第一位消费者量出通信暴露",
     "file": "core-hf-dp_overlap2.svg",
     "caption": "梯度产生后，可以在后续层反向仍在计算时开始归约。重叠的上限取决于消费者何时必须等待。",
@@ -2308,7 +2308,7 @@
     "anchor_id": "fig-6-3-2"
   },
   {
-    "section": "6.4",
+    "section": "22.2",
     "heading": "",
     "file": "core-hf-activation_recomputation.svg",
     "caption": "选择哪些前向结果保留、哪些在反向前重算，会沿计算图改变张量的存活区间与额外计算。",
@@ -2321,7 +2321,7 @@
     "anchor_id": "fig-6-4-1"
   },
   {
-    "section": "6.4",
+    "section": "22.2",
     "heading": "反向究竟在等待哪一块显存",
     "file": "core-hf-activationrecomputation_memory.svg",
     "caption": "原书 8B 示意配置的显存预算图，横轴为序列长度，纵轴为 GB，分别采用不重算、选择性重算和全层重算假设。柱高是参数、梯度、优化器状态与激活的估算总和；红线是 80 GB 容量参照，不是本轮 GPU 实测。",
@@ -2334,7 +2334,7 @@
     "anchor_id": "fig-6-4-2"
   },
   {
-    "section": "6.4",
+    "section": "22.2",
     "heading": "把激活保存当成带时间约束的选择",
     "file": "core-hf-memusage_activations.svg",
     "caption": "原书按公式估算的 Llama 系列显存组成，固定批量为 1，横轴为序列长度、纵轴为 GB。橙色激活项包含显式注意力矩阵的保存成本；FlashAttention 等实现改变保存方式后须重新记账。这不是实际分配器峰值曲线。",
@@ -2347,7 +2347,7 @@
     "anchor_id": "fig-6-4-5"
   },
   {
-    "section": "6.5",
+    "section": "22.3",
     "heading": "",
     "file": "core-hf-what_we_learnt_parallel_coordinates.webp",
     "caption": "每条折线代表一次扩展实验。沿同一条线可读出各配置轴上的取值，以及最左轴上的模型 FLOPs 利用率（MFU）。右侧色条也用 MFU 为折线着色，可据此比较不同配置的 MFU。",
@@ -2360,7 +2360,7 @@
     "anchor_id": "fig-6-5-1"
   },
   {
-    "section": "6.6",
+    "section": "22.4",
     "heading": "逐项消融的记录格式",
     "file": "core-hf-5dparallelism_8bmemoryusage.svg",
     "caption": "原书 8B 示意配置在不同并行与重算假设下的显存预算。各面板横轴为序列长度、纵轴为 GB；先看列标题说明哪一并行维度改变，再比较保存的状态。EP 栏以存在可分片专家参数为前提。柱高不能替代当前实现的整步显存峰值测量。",
@@ -2373,7 +2373,7 @@
     "anchor_id": "fig-6-6-4"
   },
   {
-    "section": "1.3",
+    "section": "8.2",
     "heading": "SP 与 CP 同时启用时拼哪些行",
     "file": "core-nv-context-overview.webp",
     "caption": "原图用 TP2×CP2 展示四张 GPU：TP 伙伴在同一 CP 段内分工，两个 CP 分区各持不同位置。它是组合方式的图，不是单独 CP 的最小例。",
@@ -2386,7 +2386,7 @@
     "anchor_id": "fig-1-3-12"
   },
   {
-    "section": "1.3",
+    "section": "8.2",
     "heading": "因果三角为什么让最后一个 rank 变慢",
     "file": "cp-causal-ownership.svg",
     "caption": "八个 token 的因果可见性。连续分段时两卡分别负责 10 和 26 个合法 QK 对；把首尾位置配对后各负责 18 对。图中本地与远端格子表示查询依赖，实际通信量还取决于传输块。",
@@ -2399,7 +2399,7 @@
     "anchor_id": "fig-1-3-13"
   },
   {
-    "section": "2.6",
+    "section": "15.1",
     "heading": "",
     "file": "r4-operators-inference-request-route.svg",
     "caption": "一条逻辑推理请求：路由器接收 prompt IDs [S]；P 实例按层生成 K [S,h_kv,d]、V [S,h_kv,d_v] 并交付首输出；若 P/D 分离则交接 KV；D 实例每次输入上一个输出 ID [1]，按层追加一行 K/V，再交付下一输出。虚线框是可选 MoE 层内的专家通信：n_token 是本批输入 token 数，n_route 是送往专家的记录数；每个 token 选两位专家时 n_route=2n_token。实际实例可以合批，P/D 也可在同一实例。图较宽，向右滑动可查看 decode 和时间轴。",
@@ -2413,7 +2413,7 @@
     "anchor_id": "fig-2-6-3"
   },
   {
-    "section": "2.6",
+    "section": "15.1",
     "heading": "一条请求如何生成并使用 KV",
     "file": "r4-operators-inference-kv-timeline.svg",
     "caption": "行数均按每层计：三个 prompt 位置经 prefill 产生每层三行 KV 与第一个输出；两次 decode 分别输入此前输出，使每层缓存增至四行、五行并给出第二、三个输出。第三个输出的 KV 尚未生成。",
@@ -2427,7 +2427,7 @@
     "anchor_id": "fig-2-6-1"
   },
   {
-    "section": "2.6",
+    "section": "16.2",
     "heading": "Cache-Aware 路由怎样避免热点实例越忙越热",
     "file": "r4-operators-cache-route-threshold.svg",
     "caption": "十个连续前缀块中，实例 A 命中八块、排队 20 ms，实例 B 命中两块、排队 2 ms；教学成本分别为 20+2λ 与 2+8λ ms。仅当 λ>3 ms/块，A 的更多缓存命中才足以抵消较长排队。",
