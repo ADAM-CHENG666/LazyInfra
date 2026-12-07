@@ -1,8 +1,9 @@
 const dialog = document.querySelector("#index-dialog");
+const readingStorageKey = "atlas-last-reading:" + new URL(".", location.href).pathname;
 // Return from the quick reader to the last chapter and its current bookmark.
 function rememberReadingLocation() {
   const current = (location.pathname.split("/").pop() || "index.html") + location.hash;
-  try { sessionStorage.setItem("atlas-last-reading", current); } catch {}
+  try { sessionStorage.setItem(readingStorageKey, current); } catch {}
   for (const link of document.querySelectorAll('a[href^="quick.html"]')) {
     link.href = "quick.html?from=" + encodeURIComponent(current) + "#quick";
   }
