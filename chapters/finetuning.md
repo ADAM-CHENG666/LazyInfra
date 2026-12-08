@@ -18,7 +18,7 @@
 
 监督微调（Supervised Fine-Tuning，SFT）沿用[第 17 章预训练](pretraining.md)的下一 token 预测任务，使用的依然是标准的自回归交叉熵损失。两者的核心区别在于**监督范围**：预训练通常将序列中几乎所有有效位置都纳入损失，而在本节采用的助手回答监督中，模型虽然完整读入系统提示、用户消息与示范回答，但训练损失只计入对**示范回答及其结束标记**的预测，系统提示和用户消息仅作为生成回答时的前置上下文。
 
-### SFT 的条件概率重塑机制
+### SFT的目的
 
 既然预训练与 SFT 优化的都是下一 token 的交叉熵，为什么经过 SFT 后模型会从「续写文本」转变为「按指令作答」？用同一个输入「猫喜欢吃什么？」对比两种阶段的行为即可看清机制：
 
@@ -140,27 +140,6 @@ num_targets = (targets != -100).sum()
 - **仅末轮监督**：当历史轮次来源较杂、或训练目标只是基于既定上下文修正最后一轮回复时，把 `A1` 与第一轮 `EOT` 的标签也置为 `-100`，仅保留 `A2` 及其 `EOT` 为有效目标。依据 18.1 节注意力掩码与损失掩码分离的性质，被屏蔽的 `A1` 依然留在 `input_ids` 中作为上下文，供模型理解「狗呢」所指代的前文语境。
 
 在带工具调用的 Agent 轨迹中，模型先输出结构化的工具调用请求，再由外部环境执行并把返回结果（tool observation）拼回上下文；这份返回结果本质上等同于新的用户输入 `U2`，应当保留在 `input_ids` 中提供上下文，同时在 `labels` 中置为 `-100`，只对模型自主生成的工具调用与最终回答计算损失（详见[第 19 章动作掩码](rl.md#问预训练sft-和在线-rl-更新分别对哪些-token-算损失rollout-推理也要-padding-吗)）。
-
-### 真实分词器与 TRL 掩码生成实例（以 Qwen 工具调用为例）
-
-前面用示意短语展示了规则，但在真实训练栈（例如[第 23 章的 Transformers + TRL + Qwen3 案例](adaptation.md#组合-ctransformerstrlpeft-与-deepspeed-接入-qwen3-06b)）中，框架是如何从一条 `messages` 自动产出 `input_ids`、`assistant_masks` 和 `labels` 的？先区分 TRL 中三个最容易混淆的机制（[TRL SFTTrainer 文档](https://huggingface.co/docs/trl/v1.19.0/zh/sft_trainer)）：
-
-- **`{% generation %}...{% endgeneration %}`（模板层）**：Jinja 对话模板内部用来圈定「模型生成区间」的语法标签。调用 `tokenizer.apply_chat_template(..., return_assistant_tokens_mask=True)` 时，分词器按该区间逐 token 生成 `assistant_masks`（区间内为 `1`，区间外为 `0`）。
-- **`assistant_only_loss=True`（TRL 对话格式开关）**：面向 `messages` 列表数据，直接读取上述 `assistant_masks`，将掩码为 `0` 的位置在 `labels` 中置为 `-100`。它要求所用模型的对话模板支持 `{% generation %}` 标注（TRL 会为 Qwen 等主流家族自动匹配或修补兼容模板）。
-- **`completion_only_loss=True`（TRL 二段格式开关）**：面向显式拆分为 `{"prompt": ..., "completion": ...}` 的数据集，不依赖 `{% generation %}` 模板标签，直接屏蔽 `prompt` 段并仅对 `completion` 段计算损失。
-
-以 Qwen2.5/Qwen3 的一条两轮工具调用样本为例（查询天气 → 工具返回 → 最终作答）。Qwen 词表中三个关键控制标记的真实特殊 ID 为 `<|endoftext|> = 151643`、`<|im_start|> = 151644`、`<|im_end|> = 151645`（普通正文与 JSON 字符的 BPE ID 依具体词表切分结果而定）。经过模板渲染与 `assistant_only_loss=True` 处理后，各区段的逐段核对如下：
-
-| 序列区段 | 模板渲染文本（ChatML + Hermes 风格） | 关键控制 ID | `assistant_masks` | 未移位 `labels` | 边界核对要点 |
-| --- | --- | --- | :---: | --- | --- |
-| 1. 用户提问 | `<\|im_start\|>user\n北京今天天气？<\|im_end\|>\n` | `151644` … `151645` | 全 `0` | 全 `-100` | 仅作上下文，不计损失 |
-| 2. 轮 1 助手头 | `<\|im_start\|>assistant\n` | `151644`, … | 全 `0` | 全 `-100` | 末尾 `\n` 的 logits 预测下一格的 `<tool_call>` |
-| 3. 工具调用与 EOT | `<tool_call>\n{"name": "get_weather", "arguments": {"city": "北京"}}\n</tool_call><\|im_end\|>\n` | … `151645` | 全 `1`（末 `\n` 取决于 `{% endgeneration %}` 闭合位置） | 保留原 token ID | **工具名、JSON 参数与 `<\|im_end\|>` 均受监督** |
-| 4. 工具返回 | `<\|im_start\|>user\n<tool_response>\n{"temp": "22C"}\n</tool_response><\|im_end\|>\n` | `151644` … `151645` | 全 `0` | 全 `-100` | Qwen 模板将工具返回包在 `user` 角色块内，必须屏蔽 |
-| 5. 轮 2 助手头 | `<\|im_start\|>assistant\n` | `151644`, … | 全 `0` | 全 `-100` | 末尾 `\n` 预测最终回答首 token |
-| 6. 最终回答与 EOT | `北京今天 22℃。<\|im_end\|>\n` | … `151645` | 全 `1` | 保留原 token ID | 监督最终回复与停机标记 `151645` |
-
-训练时若样本长度超过序列上限 `max_length`，常规右侧截断会直接切掉尾部 token；核对截断位置时尤其要注意两处脆弱接缝：若 `max_length` 恰好截断在区段 3 的 JSON 参数中间，模型会学到未闭合的残缺工具调用；若截断在区段 4 末尾（切掉了区段 6），第二轮回复的有效监督数将降为 `0`。正式训练前，应直接对真实批次打印 `zip(input_ids, assistant_masks, labels)`，确认每个 `<|im_end|>`（`151645`）在助手轮次内被保留、在用户与工具轮次内被屏蔽。
 
 实际工程中，从原始文本构造 `input_ids` 与 `labels` 容易在分词拼接、结束符区分与超长截断处引入静默错位，以下四类常见边界异常可按需展开核查：
 
@@ -318,7 +297,7 @@ BF16梯度dW(32MiB)|· · · ● ●
 | **总训练量** | `939,344` 条多领域混合指令数据（`tulu-3-sft-mixture`），训练 `2` 个 epoch | 约 `10B` tokens 规模的高质量多领域指令与工具调用混合集 |
 | **检查点与评测策略** | 综合 MMLU、GSM8K、IFEval 等多任务套件选优；对比过多种子 Model Soup，最终采用充分调优的单次最优 SFT 检查点 | 独立留存中训、SFT、APO（Anchored Preference Optimization）偏好对齐与长文本各阶段检查点用于逐段消融 |
 
-来源：[Tülu 3 技术报告](https://arxiv.org/html/2411.15124v3) · [SmolLM3 官方博客](https://huggingface.co/blog/zh/smollm3#%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83)。
+<small>来源：[Tülu 3 技术报告](https://arxiv.org/html/2411.15124v3) · [SmolLM3 官方博客](https://huggingface.co/blog/zh/smollm3#%E7%9B%91%E7%9D%A3%E5%BE%AE%E8%B0%83)。</small>
 
 选择最终 SFT 检查点时，**绝不能只看目标验证集 loss 最低点，必须同时监控目标任务指标与通用能力回归**：
 
@@ -443,6 +422,8 @@ $$
 受限于物理带宽——PCIe Gen4/Gen5 的有效带宽（约 32–64 GB/s）远低于 GPU HBM（2–3.35 TB/s）——分页优化器只适合兜底偶发尖峰。如果每一步都在持续换入换出（页颠簸），训练吞吐会急剧恶化，此时应改由缩小微批或开启激活重计算来压低常态峰值。
 
 ### 原论文的关键思考与实证发现
+
+<!-- fold -->
 
 工程实践中关于「秩 $r$ 该选多大」「该往哪些层挂 LoRA」「4-bit 量化会不会掉点」的判断，大多直接源自 LoRA 与 QLoRA 两篇原论文的系统消融与几何分析。
 

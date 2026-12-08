@@ -166,6 +166,7 @@ class MarkdownRenderer:
     def prose(self, markdown):
         html = INLINE_DIAGRAM.sub(inline_diagram, site_links(self.parser(markdown), self.source_links))
         html = CAPTIONED_FIGURE.sub(captioned_figure, html)
+        html = re.sub(r"<p>&lt;small&gt;(.*?)&lt;/small&gt;</p>", r"<p><small>\1</small></p>", html)
         # Allow only empty, named bookmark spans; other raw HTML remains escaped.
         html = re.sub(
             r'<p>&lt;span id=&quot;([a-z][\w-]*)&quot;&gt;&lt;/span&gt;</p>',
