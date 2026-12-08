@@ -181,7 +181,7 @@
   },
   {
     "section": "5.2.5",
-    "heading": "Kimi：K2 与 Kimi Linear",
+    "heading": "Kimi：家族谱系总览（K2 → Kimi Linear → K3 → K3.1 Pro）",
     "file": "kimi-evolution-timeline.svg",
     "caption": "Kimi 家族四代演进：从 K2 全层 MLA 起步，Kimi Linear 与 K3 将 3/4 层切换为固定状态的 KDA，K3.1 Pro 进一步把 24 层全局注意力稀疏化为 Gated DSA。",
     "alt": "Kimi 家族四代演进路线图",
@@ -206,7 +206,7 @@
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://arxiv.org/html/2510.26692v1",
-    "anchor_text": "整个原地更新过程见下图与步骤拆解",
+    "anchor_text": "整个原地更新过程见下图",
     "anchor_id": "fig-525-2-1"
   },
   {
@@ -226,10 +226,10 @@
   },
   {
     "section": "5.2.5",
-    "heading": "混合架构的缓存预算怎么算账",
+    "heading": "混合架构的显存与缓存评估",
     "file": "kimi-cache-budget.svg",
-    "caption": "显存账本对照：普通 GQA 每层缓存均随长度 T 线性增长；Kimi 93 层混合模型则拆成 69 层恒定 KDA 状态与 24 层全局可检索缓存两本账汇总。",
-    "alt": "混合架构显存与缓存预算记账对照图",
+    "caption": "显存与缓存构成对照：传统 GQA 每层缓存都随长度 T 线性增长；Kimi K3 / K3.1 Pro 则拆成 69 层固定大小的 KDA 状态与 24 层随长度增长的全局缓存两部分汇总。",
+    "alt": "混合架构的显存与缓存评估对照图",
     "source": "",
     "method": "svg",
     "author": "AI Infra 知识全解",
@@ -241,7 +241,7 @@
   },
   {
     "section": "5.2.5",
-    "heading": "工程接入与正确性验收清单",
+    "heading": "混合架构的代码落地与正确性验收",
     "file": "kimi-chunk-boundary.svg",
     "caption": "两类训练边界对照：同一文档分块训练必须让梯度穿过状态交接回传；多文档打包拼接时则必须在边界处同步重置 KDA 状态与全局 KV 并切断梯度。",
     "alt": "KDA 跨块梯度回传与多文档边界隔离验收图",
@@ -251,7 +251,7 @@
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://arxiv.org/html/2510.26692v1",
-    "anchor_text": "最容易踩坑的是**跨块梯度回传**与**多文档边界隔离**",
+    "anchor_text": "上一篇文章的记忆就会“串味”污染下一篇",
     "anchor_id": "fig-525-5-1"
   },
   {
