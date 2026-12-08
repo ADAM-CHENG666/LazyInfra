@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" role="img" aria-labelledby="t d">
+<title id="t">解耦式架构与双路日志汇合</title>
+<desc id="d">隔离沙盒中的 Agent 分上下两路：上路经模型网关产出生成日志，下路经独立评分器产出评分日志，右侧汇合为训练行。</desc>
+<style>text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}</style>
+<defs>
+  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+    <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#266859" stroke-width="1.8"/>
+  </marker>
+  <marker id="arrow-amber" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+    <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#9a641b" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect width="760" height="250" rx="8" fill="#f7faf6"/>
+
+<!-- Left: Agent + Sandbox -->
+<rect x="32" y="79" width="144" height="92" rx="8" fill="#fff" stroke="#266859" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="104" y="119" font-size="16" font-weight="700">外部 Agent</text>
+<text x="104" y="145" font-size="13" fill="#47665e">独立隔离沙盒</text>
+
+<!-- Top branch: Gateway -> Generation Log -->
+<line x1="176" y1="102" x2="232" y2="66" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
+
+<rect x="238" y="34" width="132" height="64" rx="8" fill="#e2f0d6" stroke="#266859" stroke-width="1.4"/>
+<text x="304" y="72" font-size="16" font-weight="650">模型网关</text>
+
+<line x1="370" y1="66" x2="414" y2="66" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
+
+<rect x="420" y="34" width="136" height="64" rx="8" fill="#fff" stroke="#266859" stroke-width="1.4"/>
+<text x="488" y="63" font-size="15" font-weight="700" fill="#266859">生成日志</text>
+<text x="488" y="84" font-size="12" fill="#47665e">Token IDs · logp</text>
+
+<!-- Bottom branch: Verifier -> Outcome Log -->
+<line x1="176" y1="148" x2="232" y2="184" stroke="#9a641b" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+<rect x="238" y="152" width="132" height="64" rx="8" fill="#f9ebd2" stroke="#c7954a" stroke-width="1.4"/>
+<text x="304" y="190" font-size="16" font-weight="650" fill="#7c4f13">独立评分器</text>
+
+<line x1="370" y1="184" x2="414" y2="184" stroke="#9a641b" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+<rect x="420" y="152" width="136" height="64" rx="8" fill="#fff" stroke="#c7954a" stroke-width="1.4"/>
+<text x="488" y="181" font-size="15" font-weight="700" fill="#7c4f13">评分日志</text>
+<text x="488" y="202" font-size="12" fill="#7c4f13">Reward · 状态</text>
+
+<!-- Merge to Training Row -->
+<line x1="556" y1="66" x2="606" y2="106" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="556" y1="184" x2="606" y2="144" stroke="#9a641b" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+<rect x="604" y="84" width="128" height="82" rx="8" fill="#dbeedc" stroke="#266859" stroke-width="1.6"/>
+<text x="668" y="121" font-size="15" font-weight="700">一条训练样本</text>
+<text x="668" y="145" font-size="12" fill="#266859">按尝试 ID 合并</text>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" role="img" aria-labelledby="t d">
+<title id="t">一条多轮序列上的可见掩码与动作掩码对比</title>
+<desc id="d">从左到右六个位置依次为题面 U、调工具 A1、工具返回 O、答案 A2、结束 EOS、补齐 PAD。可见掩码前五项为 1、PAD 为 0；动作掩码仅在模型生成的 A1、A2、EOS 三处为 1。</desc>
+<style>text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}text.row-label{text-anchor:end}</style>
+<rect width="760" height="250" rx="8" fill="#f7faf6"/>
+
+<!-- Left row labels -->
+<text class="row-label" x="156" y="64" font-size="14" font-weight="700">序列片段</text>
+<text class="row-label" x="156" y="130" font-size="14" font-weight="700">可见掩码</text>
+<text class="row-label" x="156" y="148" font-size="11" fill="#47665e">attention_mask</text>
+<text class="row-label" x="156" y="194" font-size="14" font-weight="700" fill="#266859">动作掩码</text>
+<text class="row-label" x="156" y="212" font-size="11" fill="#266859">action_mask</text>
+
+<!-- 6 Columns: x = 176, 270, 364, 458, 552, 646 (width 86, gap 8) -->
+<!-- Row 1: Sequence tokens -->
+<rect x="176" y="28" width="86" height="62" rx="7" fill="#fff" stroke="#9bb4a9" stroke-width="1.4"/>
+<text x="219" y="55" font-size="16" font-weight="700">U</text>
+<text x="219" y="77" font-size="12" fill="#47665e">题面</text>
+
+<rect x="270" y="28" width="86" height="62" rx="7" fill="#e2f0d6" stroke="#266859" stroke-width="1.5"/>
+<text x="313" y="55" font-size="16" font-weight="700">A₁</text>
+<text x="313" y="77" font-size="12" fill="#266859">模型调工具</text>
+
+<rect x="364" y="28" width="86" height="62" rx="7" fill="#fff" stroke="#9bb4a9" stroke-width="1.4"/>
+<text x="407" y="55" font-size="16" font-weight="700">O</text>
+<text x="407" y="77" font-size="12" fill="#47665e">工具返回</text>
+
+<rect x="458" y="28" width="86" height="62" rx="7" fill="#e2f0d6" stroke="#266859" stroke-width="1.5"/>
+<text x="501" y="55" font-size="16" font-weight="700">A₂</text>
+<text x="501" y="77" font-size="12" fill="#266859">模型给答案</text>
+
+<rect x="552" y="28" width="86" height="62" rx="7" fill="#e2f0d6" stroke="#266859" stroke-width="1.5"/>
+<text x="595" y="55" font-size="16" font-weight="700">EOS</text>
+<text x="595" y="77" font-size="12" fill="#266859">模型结束符</text>
+
+<rect x="646" y="28" width="86" height="62" rx="7" fill="#eeeae0" stroke="#c5bfb1" stroke-width="1.4"/>
+<text x="689" y="55" font-size="16" font-weight="650" fill="#6b7570">PAD</text>
+<text x="689" y="77" font-size="12" fill="#6b7570">末尾补齐</text>
+
+<!-- Row 2: attention_mask (1, 1, 1, 1, 1, 0) -->
+<rect x="176" y="110" width="86" height="46" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.3"/>
+<text x="219" y="139" font-size="18" font-weight="650">1</text>
+
+<rect x="270" y="110" width="86" height="46" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.3"/>
+<text x="313" y="139" font-size="18" font-weight="650">1</text>
+
+<rect x="364" y="110" width="86" height="46" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.3"/>
+<text x="407" y="139" font-size="18" font-weight="650">1</text>
+
+<rect x="458" y="110" width="86" height="46" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.3"/>
+<text x="501" y="139" font-size="18" font-weight="650">1</text>
+
+<rect x="552" y="110" width="86" height="46" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.3"/>
+<text x="595" y="139" font-size="18" font-weight="650">1</text>
+
+<rect x="646" y="110" width="86" height="46" rx="6" fill="#eeeae0" stroke="#c5bfb1" stroke-width="1.3"/>
+<text x="689" y="139" font-size="18" fill="#6b7570">0</text>
+
+<!-- Row 3: action_mask (0, 1, 0, 1, 1, 0) -->
+<rect x="176" y="174" width="86" height="46" rx="6" fill="#eeeae0" stroke="#c5bfb1" stroke-width="1.3"/>
+<text x="219" y="203" font-size="18" fill="#6b7570">0</text>
+
+<rect x="270" y="174" width="86" height="46" rx="6" fill="#e2f0d6" stroke="#266859" stroke-width="1.6"/>
+<text x="313" y="203" font-size="18" font-weight="750" fill="#266859">1</text>
+
+<rect x="364" y="174" width="86" height="46" rx="6" fill="#eeeae0" stroke="#c5bfb1" stroke-width="1.3"/>
+<text x="407" y="203" font-size="18" fill="#6b7570">0</text>
+
+<rect x="458" y="174" width="86" height="46" rx="6" fill="#e2f0d6" stroke="#266859" stroke-width="1.6"/>
+<text x="501" y="203" font-size="18" font-weight="750" fill="#266859">1</text>
+
+<rect x="552" y="174" width="86" height="46" rx="6" fill="#e2f0d6" stroke="#266859" stroke-width="1.6"/>
+<text x="595" y="203" font-size="18" font-weight="750" fill="#266859">1</text>
+
+<rect x="646" y="174" width="86" height="46" rx="6" fill="#eeeae0" stroke="#c5bfb1" stroke-width="1.3"/>
+<text x="689" y="203" font-size="18" fill="#6b7570">0</text>
+</svg>

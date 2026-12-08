@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 154" role="img" aria-labelledby="t d">
+<title id="t">第 20 章四节脉络</title>
+<desc id="d">从左到右依次为 20.1 轨迹采集、20.2 异步采训、20.3 在策略蒸馏、20.4 断点恢复。</desc>
+<style>text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}</style>
+<defs>
+  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+    <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#266859" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect width="760" height="154" rx="8" fill="#f7faf6"/>
+
+<!-- Step 1 -->
+<rect x="24" y="32" width="152" height="90" rx="8" fill="#e2f0d6" stroke="#266859" stroke-width="1.4"/>
+<text x="100" y="62" font-size="13" font-weight="700" fill="#266859">20.1 采集侧</text>
+<text x="100" y="88" font-size="16" font-weight="700">轨迹采集</text>
+<text x="100" y="109" font-size="12" fill="#47665e">单次交互 → 批量调度</text>
+
+<line x1="176" y1="77" x2="206" y2="77" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
+
+<!-- Step 2 -->
+<rect x="210" y="32" width="152" height="90" rx="8" fill="#dbeedc" stroke="#266859" stroke-width="1.4"/>
+<text x="286" y="62" font-size="13" font-weight="700" fill="#266859">20.2 采训衔接</text>
+<text x="286" y="88" font-size="16" font-weight="700">异步流水线</text>
+<text x="286" y="109" font-size="12" fill="#47665e">版本控制 · 概率校正</text>
+
+<line x1="362" y1="77" x2="392" y2="77" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
+
+<!-- Step 3 -->
+<rect x="396" y="32" width="152" height="90" rx="8" fill="#f9ebd2" stroke="#c7954a" stroke-width="1.4"/>
+<text x="472" y="62" font-size="13" font-weight="700" fill="#7c4f13">20.3 监督扩展</text>
+<text x="472" y="88" font-size="16" font-weight="700" fill="#5e3d12">在策略蒸馏</text>
+<text x="472" y="109" font-size="12" fill="#7c4f13">学生采样 · 教师批改</text>
+
+<line x1="548" y1="77" x2="578" y2="77" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
+
+<!-- Step 4 -->
+<rect x="582" y="32" width="154" height="90" rx="8" fill="#fff" stroke="#266859" stroke-width="1.4"/>
+<text x="659" y="62" font-size="13" font-weight="700" fill="#266859">20.4 系统容错</text>
+<text x="659" y="88" font-size="16" font-weight="700">断点恢复</text>
+<text x="659" y="109" font-size="12" fill="#47665e">训练 · 采样 · 队列对齐</text>
+</svg>
