@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-labelledby="t d">
+<title id="t">原子提交边界：如何防止漏训与重复训练</title>
+<desc id="d">一次训练更新依次经过领走本批样本、写完模型存档、写入绑定存档与本批样本的提交记录、通知队列删除本批。提交前断电则读上一存档并重领本批样本，避免漏训；提交后断电则读本次存档并跳过本批样本，避免重训。</desc>
+<style>
+  text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}
+</style>
+<defs>
+  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+    <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#266859" stroke-width="1.8"/>
+  </marker>
+</defs>
+<rect width="760" height="220" rx="8" fill="#f7faf6"/>
+
+<!-- Step 1 -->
+<rect x="24" y="34" width="144" height="64" rx="7" fill="#fff" stroke="#9bb4a9" stroke-width="1.4"/>
+<text x="96" y="61" font-size="14" font-weight="700">① 领走本批样本</text>
+<text x="96" y="82" font-size="11" fill="#47665e">队列暂不删除</text>
+
+<line x1="168" y1="66" x2="196" y2="66" stroke="#266859" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+<!-- Step 2 -->
+<rect x="200" y="34" width="156" height="64" rx="7" fill="#fff" stroke="#9bb4a9" stroke-width="1.4"/>
+<text x="278" y="61" font-size="14" font-weight="700">② 写完模型存档</text>
+<text x="278" y="82" font-size="11" fill="#47665e">权重与优化器落盘</text>
+
+<line x1="356" y1="66" x2="384" y2="66" stroke="#266859" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+<!-- Step 3: Commit Point -->
+<rect x="388" y="30" width="164" height="72" rx="8" fill="#e2f0d6" stroke="#266859" stroke-width="2"/>
+<text x="470" y="59" font-size="14" font-weight="750" fill="#266859">★ 写入提交记录</text>
+<text x="470" y="81" font-size="11" font-weight="600" fill="#266859">绑定存档 + 本批样本</text>
+
+<line x1="552" y1="66" x2="580" y2="66" stroke="#266859" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+<!-- Step 4 -->
+<rect x="584" y="34" width="152" height="64" rx="7" fill="#fff" stroke="#9bb4a9" stroke-width="1.4"/>
+<text x="660" y="61" font-size="14" font-weight="700">③ 队列删除本批</text>
+<text x="660" y="82" font-size="11" fill="#47665e">确认消费完成</text>
+
+<!-- Vertical boundary line down from commit point -->
+<line x1="470" y1="102" x2="470" y2="204" stroke="#266859" stroke-width="1.6" stroke-dasharray="5 4"/>
+
+<!-- Bottom Left: Crash before commit -->
+<rect x="24" y="130" width="424" height="64" rx="7" fill="#f9ebd2" stroke="#c7954a" stroke-width="1.4"/>
+<text x="236" y="157" font-size="14" font-weight="700" fill="#7c4f13">提交前断电 → 读上一存档，重领本批样本</text>
+<text x="236" y="178" font-size="12" fill="#5e3d12">当这次更新没发生，绝不漏训</text>
+
+<!-- Bottom Right: Crash after commit -->
+<rect x="492" y="130" width="244" height="64" rx="7" fill="#e2f0d6" stroke="#266859" stroke-width="1.4"/>
+<text x="614" y="157" font-size="14" font-weight="700" fill="#266859">提交后断电 → 读本次存档</text>
+<text x="614" y="178" font-size="12" fill="#173d35">跳过本批样本，绝不重训</text>
+</svg>

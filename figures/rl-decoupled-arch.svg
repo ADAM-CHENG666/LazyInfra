@@ -27,7 +27,7 @@
 
 <rect x="420" y="34" width="136" height="64" rx="8" fill="#fff" stroke="#266859" stroke-width="1.4"/>
 <text x="488" y="63" font-size="15" font-weight="700" fill="#266859">生成日志</text>
-<text x="488" y="84" font-size="12" fill="#47665e">Token IDs · logp</text>
+<text x="488" y="84" font-size="11.5" fill="#47665e">Token IDs · logp · 版本</text>
 
 <!-- Bottom branch: Verifier -> Outcome Log -->
 <line x1="176" y1="148" x2="232" y2="184" stroke="#9a641b" stroke-width="2" marker-end="url(#arrow-amber)"/>
