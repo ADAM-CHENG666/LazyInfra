@@ -42,6 +42,7 @@ main{min-width:0}
 .reader .table-wrap,.reader .flow,.topic-questions,dialog{font-family:var(--sans)}
 .reader .table-wrap{margin:1.3rem 0}
 .reader table{background:transparent;font-size:.93rem}
+.reader th code, .reader td code { white-space: nowrap; }
 .reader th{background:#eeece4;color:var(--ink)}
 .reader td,.reader th{border-color:var(--line)}
 .reader .flow{background:none;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:1rem 0;border-radius:0}
@@ -53,6 +54,7 @@ main{min-width:0}
 .book-plate .figure-alias{display:block}
 .book-plate .plate-image{display:block;text-align:center;cursor:zoom-in}
 .reader .book-plate img{margin:0 auto;width:auto;height:auto;max-width:100%;max-height:38rem;object-fit:contain;background:white}
+.reader img[src="https://arxiv.org/html/2106.09685v2/figure1.svg"] { width: auto; }
 .reader #fig-2-1-19 .plate-image,
 .reader #fig-2-1-20 .plate-image,
 .reader #fig-2-6-3 .plate-image{overflow-x:auto;text-align:left;-webkit-overflow-scrolling:touch}
