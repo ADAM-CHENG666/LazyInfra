@@ -237,7 +237,7 @@ $$
 
 给各深度标记目标位置，再看训练器怎样错位组装输入和标签。若文档 A 结束于位置 10、位置 11 是文档 B 的开头，位置 9 对 10 的目标可有效，对 11 的更远目标应被文档边界屏蔽。用唯一 ID 填 10、11 两格，打印各深度目标、有效位和分母。只看总 loss 可能漏掉某个深度的错位。
 
-本文所读 XLM Flash-Next 训练入口要求 MTP 层数为零或未设，同时要求关闭该入口的缓存。下面的草稿例采用官方报告描述的模型路径，试验时需要支持起草的服务后端。[Flash-Next 报告 §2.1.2](https://arxiv.org/html/2608.30320v1#S2.SS1.SSS2) · [XLM 分片契约](training-onboarding.md#241-三仓接入清单权重归属与分片契约)
+本文所读 XLM Flash-Next 训练入口要求 MTP 层数为零或未设，同时要求关闭该入口的缓存。下面的草稿例采用官方报告描述的模型路径，试验时需要支持起草的服务后端。[Flash-Next 报告 §2.1.2](https://arxiv.org/html/2608.30320v1#S2.SS1.SSS2) · [XLM 分片契约](training-onboarding.md#242-模型构建与权重分片)
 
 报告中的 MTP 注意力也用 QSA，多步草稿可复用 top-k 历史索引。沿用位置 9 的选块例，可复用块 4 至 7 的地址，草稿各步仍有自己的逻辑位置、可见尾部及 KV 版本。假设位置 9 后提出 $a,b,c$，目标验证接受位置 10、11 的 $a,b$，拒绝位置 12 的 $c$。到位置 11，8 至 11 恰好成为完整块。下一轮基于新的确认前缀维护块状态，并按验证规则处理修正 token。
 
@@ -296,7 +296,7 @@ Flash-Next 报告使用多头哈希从短 n-gram 查向量，再通过依赖上�
 
 训练还要核对表参数所有者。同一表行被两个位置读取，若相对于未归一损失和的梯度贡献分别为 2 和 3，所有者应先累加为 5，再按训练目标所用的全局分母缩放。若上游损失已完成归一化，传回的梯度就已包含这个系数，所有者只需求和，不能再除一次。
 
-把文档边界移到 8、9 之间，对照单文档与打包输入中的首 token 哈希和门控结果。XLM 把这里的 n-gram 查表、上下文门控和短卷积组合封装为 PLE 模块：输入是 token ID 与隐藏状态，输出是加回残差的特征，不是第三种注意力。PLE 的短卷积还读取相邻历史，验证时要带上按文档边界裁定的跨 rank 前缀。记录主干、主机表和草稿模块的各自容量，以及每 token 实际取出的表行数。[XLM 分片契约](training-onboarding.md#241-三仓接入清单权重归属与分片契约)
+把文档边界移到 8、9 之间，对照单文档与打包输入中的首 token 哈希和门控结果。XLM 把这里的 n-gram 查表、上下文门控和短卷积组合封装为 PLE 模块：输入是 token ID 与隐藏状态，输出是加回残差的特征，不是第三种注意力。PLE 的短卷积还读取相邻历史，验证时要带上按文档边界裁定的跨 rank 前缀。记录主干、主机表和草稿模块的各自容量，以及每 token 实际取出的表行数。[XLM 分片契约](training-onboarding.md#242-模型构建与权重分片)
 
 **Muon 在训练时改变指定矩阵的更新方向。** 汇总位置 9 与同一步其他样本对投影权重的梯度，再更新动量。有限步 Newton–Schulz 迭代从动量构造近似正交化方向，随后按矩阵形状和优化器配置缩放。
 
@@ -318,13 +318,13 @@ $16\times16$ 和 $4\times64$ 都有 256 个元素。沿短轴构造 Gram 矩阵�
 
 ### XLM 的三种 CP 实际路径
 
-将模型放到多卡上时，首先保持三条数学约束。QSA 查询必须看到相同的原始 KV 与候选块；GDN 后段必须继承同文档前段的状态；带局部 n-gram 的查表必须拿到跨分片的前缀。通信算法可变，以上依赖必须成立。实际部署的选择表见[8.2 并行约束](training-onboarding.md#qwen-flash-next-的并行约束)。
+将模型放到多卡上时，首先保持三条数学约束。QSA 查询必须看到相同的原始 KV 与候选块；GDN 后段必须继承同文档前段的状态；带局部 n-gram 的查表必须拿到跨分片的前缀。通信算法可变，以上依赖必须成立。实际部署的选择表见[8.2 并行约束](training-onboarding.md#qwen-flash-next-并行约束)。
 
 下面的固定版本实现用于核对这些约束怎样落到代码。掌握模型机制后，可按正在适配的层型查对应路径。
 
 上下文并行（CP）让多个进程共同处理长序列。取贯穿例的前八个 token，rank 0 持位置 0 至 3，rank 1 持位置 4 至 7。先在[两卡因果矩阵的连续布局](model-parallel.md#因果三角为什么让最后一个-rank-变慢)圈出两张卡各自负责的查询行及其可见列，再用同图的镜像布局核对同一行及其可见列的物理所有权。随后看各层选择哪些列、传递哪些状态。取四个本地头、头宽 8 作示意，实际 Q/K/V 头数各按配置读取。连续分段是逻辑例子，Transformer Engine（TE）的运行位置应从实际分片打印，尤其要核对平衡切分。
 
-下面三个路径分别来自固定检查点与实现。Flash-Next 的 Bridge 快照为 `64814a361`，27B 的启动脚本来自 Swift `fd008278e`。从 Bridge 仓库根查起，层入口为 `src/mcore_bridge/model/gpts/qwen4_exp.py`，通信包装和索引器分别为 `src/mcore_bridge/model/modules/qwen38_context.py`、`src/mcore_bridge/model/modules/qsa_indexer.py`。所读兼容入口在 CP 大于 1 时要求显式 CP group 与配置大小一致，且要求 TP=1。27B 的 Megatron 示例脚本为 `examples/megatron/moe/qwen3.8_27B_256k_full.sh`。[8.2 Qwen Flash-Next 的并行约束](training-onboarding.md#qwen-flash-next-的并行约束)
+下面三个路径分别来自固定检查点与实现。Flash-Next 的 Bridge 快照为 `64814a361`，27B 的启动脚本来自 Swift `fd008278e`。从 Bridge 仓库根查起，层入口为 `src/mcore_bridge/model/gpts/qwen4_exp.py`，通信包装和索引器分别为 `src/mcore_bridge/model/modules/qwen38_context.py`、`src/mcore_bridge/model/modules/qsa_indexer.py`。所读兼容入口在 CP 大于 1 时要求显式 CP group 与配置大小一致，且要求 TP=1。27B 的 Megatron 示例脚本为 `examples/megatron/moe/qwen3.8_27B_256k_full.sh`。[8.2 Qwen Flash-Next 的并行约束](training-onboarding.md#qwen-flash-next-并行约束)
 
 **QSA 的 AllGather 让本地查询访问远端原始 KV。** rank 1 的位置 7 可选 rank 0 的完整块 0 至 3。各 rank 从本地 hidden 投影主 Q/K/V，聚合出位置 0 至 7 的主 KV，再计算各自的查询行。
 
@@ -344,7 +344,7 @@ Indexer 另从聚合的 detached hidden 构造输入，分离点阻断辅助损�
 位置 1｜V 由 rank 0 持有 > AllGather｜两 rank 得到全局 KV > 本地查询｜各按逻辑位置选块 > 反向｜两 rank 分别贡献 2 和 3 > SUM 归位｜rank 0 收到 5
 :::
 
-固定查询权重，将文档边界移到 3 和 4 之间，rank 1 只能选自己文档的块，rank 0 对应的 V 应失去远端贡献。若正向集合已经正确但远端梯度仍然出现，就检查反向使用的索引与 mask 是否沿用了旧布局。[Flash-Next 分片约束](training-onboarding.md#241-三仓接入清单权重归属与分片契约)
+固定查询权重，将文档边界移到 3 和 4 之间，rank 1 只能选自己文档的块，rank 0 对应的 V 应失去远端贡献。若正向集合已经正确但远端梯度仍然出现，就检查反向使用的索引与 mask 是否沿用了旧布局。[Flash-Next 分片约束](training-onboarding.md#242-模型构建与权重分片)
 
 **GDN 的 All-to-All 让每个 rank 得到所负责头的完整序列。** rank 0 发位置 0 至 3 的头 2、3，收位置 4 至 7 的头 0、1。从 $[4,4,8]$ 变为 $[8,2,8]$，三个轴分别是序列、头、头宽。rank 1 对称地拿齐头 2、3。每个 rank 沿完整序列执行本地头的卷积与递推，然后逆交换，使各位置回到原 token 所有者。
 
@@ -360,7 +360,7 @@ Indexer 另从聚合的 detached hidden 构造输入，分离点阻断辅助损�
 
 验证逆交换时，让头 $h$、位置 $t$ 带标记 $100h+t$。头 1、位置 6 的 106 应从 rank 1 流向持头 1 的 rank 0，处理后的输出再交回位置 6 的所有者。先用恒等算子检查布局，再接卷积和递推。同样给输出梯度填标记，核对是否回到对应槽位。
 
-若结果正确却看到每 rank 处理完整头数，用输入形状和 collective 确认是否命中复制计算的回退。此时再查每 rank 的算子工作量，就能区分重排路径和重复计算的成本。[Flash-Next 分片约束](training-onboarding.md#241-三仓接入清单权重归属与分片契约)
+若结果正确却看到每 rank 处理完整头数，用输入形状和 collective 确认是否命中复制计算的回退。此时再查每 rank 的算子工作量，就能区分重排路径和重复计算的成本。[Flash-Next 分片约束](training-onboarding.md#242-模型构建与权重分片)
 
 **27B 的示例脚本为 full Attention 配置 TE P2P Ring。** 脚本并列指定 `--linear_cp_mode chunkwise` 和 `--cp_comm_type p2p`，两者分别作用于线性层与完整注意力。要确认一次真实训练是否按该配置运行，需核对启动参数、实际层型和通信时间线。
 
@@ -412,7 +412,7 @@ $$
 
 C500/NeMo 第二步案例使用另一份原生 VLM 配方。64 token 小模型对照中，CP 大于 1 的第一步通过固定容差，第二步超差。记录将首处差异追到近零梯度跨零后 AdamW 更新方向变化。完整 27B 的两步记录限于 CP=1、64 token，262144 token 对应数据预处理验收。
 
-复查同类偏差时，导出第一步梯度、更新后的参数与 Adam moments，再以同一份已保存状态重放第二步。若同一起点仍有差异，检查本步算子和布局。若偏差消失，追第一步写入的状态。[C500/NeMo 第二步案例](training-onboarding.md#242-从-cpu单卡到多机对齐失败案例与恢复)
+复查同类偏差时，导出第一步梯度、更新后的参数与 Adam moments，再以同一份已保存状态重放第二步。若同一起点仍有差异，检查本步算子和布局。若偏差消失，追第一步写入的状态。[第二步优化器追踪与受控回放](training-onboarding.md#沿优化器状态追到第二步)
 
 与[GLM、MiniMax、Kimi](model-variants.md#52-前沿模型谱系与六个家族案例)比较时，优先看状态更新和历史选择。MiniMax Lightning Attention 用衰减加法写状态，GDN 用预测误差写回；MSA 按 GQA 组选择块，QSA 的选择规则另按本节检查。权重接入见[新模型适配](adaptation.md#231-计算图差异分析与并行选型)。
 
@@ -482,4 +482,4 @@ Qwen3-VL 的 Interleaved MRoPE 调整三轴频率的通道分布，视频另用�
 
 若出错只集中在两卡切口，先查卷积与递推是否跨过了文档边界，再查位置还原顺序。若所有位置的同一对头都错，先打印发送缓冲区的头顺序和接收后的视图步长。
 
-若第一步已接近而第二步超差，使用 C500/NeMo 案例中的同一状态重放法定位从何时起产生偏离。[训练侧分片契约](training-onboarding.md#241-三仓接入清单权重归属与分片契约) · [第二步失败案例](training-onboarding.md#242-从-cpu单卡到多机对齐失败案例与恢复)
+若第一步已接近而第二步超差，使用 C500/NeMo 案例中的同一状态重放法定位从何时起产生偏离。[训练侧分片契约](training-onboarding.md#242-模型构建与权重分片) · [第二步优化器追踪与受控回放](training-onboarding.md#沿优化器状态追到第二步)

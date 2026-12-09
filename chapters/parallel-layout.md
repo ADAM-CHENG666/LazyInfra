@@ -79,7 +79,7 @@ RS 完成后才写分片 `main_grad`，收齐本轮贡献才发 `grad-ready`。�
 
 若 RS 在 0 ms 入队、4 ms 完成，独立反向需 6 ms，先等再算共 10 ms。并发且直到 6 ms 才需结果，汇合点在 6 ms。争用把计算拉到 9 ms 时只省 1 ms。即使 RS 从 4 ms 缩至 3 ms，也要看依赖。给每个微批标提交、完成、消费和桶就绪，延后发布可能挤掉 DP 原有重叠。沿链查到优化器，并验证第二次更新及步末排空，避免复用槽误读上一批事件。最终关测量钩子，报告完整更新窗数及端到端用时。
 
-把 RS 耗时、主流实际等待与历史提交的测量分开读。某条 trace 的约 3 ms 对应该次拓扑和配置。[RS 实验时序](training-onboarding.md#rs-生命周期与-cpu-reuse-的实验证据) · [通信暴露的排查](communication.md#63-ringtree分层归约与资源竞争)
+把 RS 耗时、主流实际等待与历史提交的测量分开读。某条 trace 的约 3 ms 对应该次拓扑和配置。[RS 实验时序](training-onboarding.md#异步-reducescatter-与-cpu-暂存生命周期) · [通信暴露的排查](communication.md#63-ringtree分层归约与资源竞争)
 
 ### 问：异步提交 output_layer 的 GTP RS，为什么还可能暴露？优化掉的是哪段？
 

@@ -380,7 +380,7 @@ RMSNorm 用本行均方根缩放；LayerNorm 还先减均值。两者共享行�
 
 > 新模型接入 | 冒烟测试 | 精度验收
 
-[阅读正文](../chapters/training-onboarding.md#242-从-cpu单卡到多机对齐失败案例与恢复)
+[阅读正文](../chapters/training-onboarding.md#243-数值对齐回归与断点恢复)
 
 从静态与 CPU 检查、单卡或最小拓扑参考，逐步到并行轴验证、整网多步精度和稳态性能验收。
 
