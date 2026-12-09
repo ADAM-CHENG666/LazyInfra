@@ -71,7 +71,7 @@
     "author": "AI Infra 知识全解",
     "license": "本书原创示意图",
     "license_url": "",
-    "anchor_text": "用稠密注意力分布监督索引器",
+    "anchor_text": "把主注意力的概率分布当作",
     "anchor_id": "fig-4-3-10"
   }
 ]

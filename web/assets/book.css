@@ -27,6 +27,8 @@ main{min-width:0}
 .article-head{background:none;border:0;border-radius:0;padding:1rem 0 1.35rem;border-bottom:2px solid var(--ink);margin:0 0 .75rem;color:var(--muted);font: .85rem/1.8 var(--sans)}
 .article-head h1{font:700 clamp(2rem,3.4vw,3.45rem)/1.26 var(--serif);color:var(--ink);letter-spacing:0;margin:1.2rem 0 .75rem}
 .article-head blockquote{padding:0;margin:.65rem 0 0;border:none;color:var(--muted);background:none;font:1.04rem/1.85 var(--serif)}
+.reader .topic blockquote{margin:1.1rem 0;padding:.2rem 0 .2rem 1rem;border-left:3px solid #a6b0ba;color:var(--muted)}
+.reader .topic blockquote p{margin:.35rem 0}
 .local-outline,.local-toc{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:.6rem 0 1rem;margin:0 0 1.6rem;font-family:var(--sans);font-size:.92rem}
 .local-outline summary{font-weight:500}
 .reader .topic{padding:1.5rem 0 2.4rem;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}

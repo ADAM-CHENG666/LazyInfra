@@ -257,31 +257,31 @@
   {
     "section": "5.2.1",
     "heading": "",
-    "file": "r1-mo-attention-comparison.svg",
-    "caption": "MLA 缩小每位置表示，DSA 缩小主核读取集合，CSA/HCA 将历史压成摘要，CSA2 再共享跨层状态与部分索引。各项改变的对象不同，不能仅按“压缩”统称。",
-    "alt": "MLA 缩小每位置表示，DSA 缩小主核读取集合，CSA/HCA 将历史压成摘要，CSA2 再共享跨层状态与部分索引。各项改变的对象不同，不能仅按“压缩”统称。",
+    "file": "deepseek-evolution-timeline.svg",
+    "caption": "DeepSeek V1 到 V4.1 架构演进总览：上方为长上下文历史缓存与注意力的四个关键拐点（MLA → DSA → CSA/HCA → CSA2），下方为 MoE 训练系统、残差与优化器、推测解码与部署三条并行主线。",
+    "alt": "DeepSeek V1 到 V4.1 沿四条工程主线的架构演进路线图",
     "source": "",
     "method": "svg",
     "author": "AI Infra 知识全解",
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://ai-infra-atlas.scse1082.chatgpt.site/deepseek#topic-4-3",
-    "anchor_text": "以读取 32,768 token 的故障日志为例，MLA 缩小每条历史的缓存，DSA 挑选原粒度位置，CSA ",
+    "anchor_text": "下图按这四条主线总览了从 V1 到 V4.1 的演进全景",
     "anchor_id": "fig-4-3-1"
   },
   {
     "section": "5.2.1",
     "heading": "Dense、因果边界与 GQA",
-    "file": "r3-deepseek-visible-positions.svg",
-    "caption": "查询位置 3 的两种合法集合。先屏蔽未来，再屏蔽另一文档；均匀注意力分别输出 3 和 4，未来 value 的扰动不能改变它们。",
-    "alt": "查询位置 3 的两种合法集合。先屏蔽未来，再屏蔽另一文档；均匀注意力分别输出 3 和 4，未来 value 的扰动不能改变它们。",
+    "file": "deepseek-v1-causal-boundary.svg",
+    "caption": "位置 3（当前 Q）在两种边界条件下的可见范围：绿底为可见并参与加权的位置，橙底虚线为被掩码屏蔽的位置；无论未来位置 4 的 V 设为 100 还是 1000，两种场景输出均保持 3 与 4 不变。",
+    "alt": "位置 3 在因果顺序与多文档边界下的可见与屏蔽状态对照图",
     "source": "",
     "method": "svg",
     "author": "AI Infra 知识全解",
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://arxiv.org/abs/2401.02954",
-    "anchor_text": "两个扰动分别查因果顺序和文档归属",
+    "anchor_text": "用一组具体数字演示这两条边界的检验方式",
     "anchor_id": "fig-4-3-2"
   },
   {
@@ -296,7 +296,7 @@
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://arxiv.org/abs/2401.06066",
-    "anchor_text": "做逆置换时，两行仍得到同样结果",
+    "anchor_text": "看一个两设备、两请求的算例",
     "anchor_id": "fig-4-3-4",
     "anchor_aliases": [
       "fig-4-3-3"
@@ -320,16 +320,16 @@
   {
     "section": "5.2.1",
     "heading": "路由偏置与两套分数",
-    "file": "model-024.webp",
-    "caption": "路由偏置影响选谁，原始 affinity 决定怎样加权。把选路分和输出权重画成两条分支可避免误用。",
-    "alt": "路由偏置影响选谁，原始 affinity 决定怎样加权。把选路分和输出权重画成两条分支可避免误用。",
+    "file": "deepseek-v3-router-bias.svg",
+    "caption": "V3 无辅助 Loss 均衡：选路阶段使用“原始分 + 负载偏置”挑出 E0 与 E2，合成阶段只用入选者的原始亲和分归一加权得到 5.0，避免误用修正分导致输出偏离。",
+    "alt": "V3 路由偏置选路与原始分加权双支路对照图",
     "source": "",
-    "method": "imagegen",
+    "method": "svg",
     "author": "AI Infra 知识全解",
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://arxiv.org/abs/2412.19437",
-    "anchor_text": "合成用入选专家的原始分归一",
+    "anchor_text": "彻底拆成两套分数",
     "anchor_id": "fig-4-3-6"
   },
   {
@@ -344,22 +344,22 @@
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://arxiv.org/abs/2412.19437",
-    "anchor_text": "同一位置的表征预测再下一个",
+    "anchor_text": "把同一位置的表征和",
     "anchor_id": "fig-4-3-7"
   },
   {
     "section": "5.2.1",
     "heading": "FP8 的量化、累加与检查",
-    "file": "model-026.webp",
-    "caption": "两条支路各表示一个已经算出的分块点积。恢复每个分块的真实尺度后，才把结果加到同一个输出上。",
-    "alt": "两条支路各表示一个已经算出的分块点积。恢复每个分块的真实尺度后，才把结果加到同一个输出上。",
+    "file": "deepseek-v3-fp8-scaling.svg",
+    "caption": "V3 细粒度 FP8 矩阵乘：每个局部点积必须先乘回本块的激活尺度与权重尺度，再送入 FP32 累加器；验收时需设两组不等的尺度积以抓出跨块漏缩放错误。",
+    "alt": "V3 FP8 细粒度分块量化与反缩放高精度累加示意图",
     "source": "",
-    "method": "imagegen",
+    "method": "svg",
     "author": "AI Infra 知识全解",
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://arxiv.org/abs/2412.19437",
-    "anchor_text": "先乘该块的激活尺度与权重尺度",
+    "anchor_text": "必须先乘回本块的激活尺度与权重尺度",
     "anchor_id": "fig-4-3-8"
   },
   {
@@ -389,7 +389,7 @@
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp",
-    "anchor_text": "只在入选位置重算注意力分数",
+    "anchor_text": "主核只在入选集合内重算与归一",
     "anchor_id": "fig-4-3-11"
   },
   {
@@ -434,7 +434,7 @@
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://arxiv.org/html/2606.19348v1#S2.SS3.SSS2",
-    "anchor_text": "压缩后的第一通道为四",
+    "anchor_text": "算一遍按通道门控压缩",
     "anchor_id": "fig-4-3-14"
   },
   {
@@ -566,11 +566,11 @@
   {
     "section": "5.2.1",
     "heading": "缓存、打分与计算对照",
-    "file": "model-044.webp",
-    "caption": "先从逻辑位置找到块表条目，再由页号和页内偏移取得物理 KV。逻辑上相邻的候选不一定落在物理上相邻的页。",
-    "alt": "先从逻辑位置找到块表条目，再由页号和页内偏移取得物理 KV。逻辑上相邻的候选不一定落在物理上相邻的页。",
+    "file": "deepseek-paged-kv-lookup.svg",
+    "caption": "从逻辑位置到物理显存页：主核先查请求块表，再按页号与页内偏移从非连续页池取数；逻辑相邻的入选历史可能分散在不同物理页。",
+    "alt": "逻辑位置经块表映射到非连续物理缓存页示意图",
     "source": "",
-    "method": "imagegen",
+    "method": "svg",
     "author": "AI Infra 知识全解",
     "license": "本书原创示意图",
     "license_url": "",
@@ -596,11 +596,11 @@
   {
     "section": "5.2.1",
     "heading": "问：20k token 的全局 KV 有多大，磁盘到显存的开销怎样估算？",
-    "file": "model-048.webp",
-    "caption": "先从 token 数、每条状态字节数和实际保留层数算出大小，再按有效链路带宽估传输时间。",
-    "alt": "先从 token 数、每条状态字节数和实际保留层数算出大小，再按有效链路带宽估传输时间。",
+    "file": "deepseek-20k-kv-transfer.svg",
+    "caption": "20k token 全局 KV 传输估算：按 890 B/token 计共 17.8 MB，经 3FS（4 GB/s，4.45 ms）与 H2D（25 GB/s，0.712 ms）两段链路，整份串行约 5.16 ms，4 块流水理论下界约 4.63 ms。",
+    "alt": "20k token 全局 KV 从存储到显存的带宽与分块流水估算图",
     "source": "",
-    "method": "imagegen",
+    "method": "svg",
     "author": "AI Infra 知识全解",
     "license": "本书原创示意图",
     "license_url": "",
@@ -1175,7 +1175,7 @@
     "license": "CC BY 4.0",
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "reference": "https://arxiv.org/abs/2601.07372v2",
-    "anchor_text": "**检查上下文门控。** 固定末尾 n-gram，只改变远处前缀。记录表地址、读出向量和注入量，便能区分查表变",
+    "anchor_text": "记录表地址、读出向量和注入量",
     "anchor_id": "fig-4-3-25"
   },
   {
