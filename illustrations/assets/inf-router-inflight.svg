@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="490" viewBox="0 0 960 490" role="img" aria-labelledby="title desc">
+  <title id="title">突发请求下的路由在途记账</title>
+  <desc id="desc">20 条共享前缀的请求在 5 毫秒内到达，副本每 50 至 100 毫秒上报一次。两种路由方式按同一到达顺序对比，R1、R2、R3 仅为示意。只看周期快照时，各请求反复选择快照中无排队的副本 A。本地乐观记账在每次派发时立即计入估计的 Prefill 和 Decode 负荷，后续请求的路由打分随即看到变化，可以选择副本 B。首 token 回执扣除 Prefill 记账，EOS 移除请求剩余记账，遥测心跳校准本地估计。</desc>
+  <style>
+    text { font-family: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #152a38; }
+    .title { font-size: 34px; font-weight: 700; }
+    .section { font-size: 22px; font-weight: 700; }
+    .body { font-size: 20px; }
+    .small { font-size: 18px; fill: #445b6c; }
+    .strong { font-weight: 700; }
+    .amber { fill: #8b4312; }
+    .green { fill: #246451; }
+    .panel { fill: #fff; stroke: #cbd6df; }
+    .rule { fill: none; stroke: #dce4eb; }
+    .snapshot { fill: #fff3df; stroke: #e8c6a4; }
+    .accounted { fill: #eaf0f4; stroke: #bacbd7; }
+    .alternative { fill: #dceee8; stroke: #9bcbbb; }
+  </style>
+
+  <rect width="960" height="490" fill="#f5f7f9"/>
+  <path d="M36 27h40" stroke="#277b68" stroke-width="4"/>
+  <text x="36" y="64" class="title">突发请求下的路由在途记账</text>
+  <text x="36" y="95" class="small">20 条同前缀请求在 5 ms 内到达，副本每 50–100 ms 上报一次队列。</text>
+
+  <rect x="36" y="118" width="888" height="255" rx="7" class="panel"/>
+  <path d="M60 211h840M60 281h840" class="rule"/>
+  <path d="M355 172v194M483 172v194M611 172v194" class="rule" stroke-dasharray="3 4"/>
+  <path d="M189 166h542m23 0h143l-8 -5m8 5l-8 5" fill="none" stroke="#50758e" stroke-width="1.5"/>
+  <path d="M735 172l6 -12m2 12l6 -12" fill="none" stroke="#50758e" stroke-width="1.5"/>
+  <text x="60" y="154" class="body strong">到达顺序</text>
+  <text x="60" y="193" class="small">时间示意</text>
+  <g text-anchor="middle">
+    <text x="240" y="154" class="small">上次上报</text>
+    <text x="355" y="154" class="body strong">R1</text>
+    <text x="483" y="154" class="body strong">R2</text>
+    <text x="611" y="154" class="body strong">R3</text>
+    <text x="692" y="154" class="body">…</text>
+    <text x="842" y="154" class="small">下次上报</text>
+    <text x="240" y="194" class="small">A 队列为 0</text>
+    <text x="692" y="194" class="small">其余突发请求</text>
+  </g>
+  <g fill="#50758e">
+    <circle cx="240" cy="166" r="4"/>
+    <circle cx="355" cy="166" r="4"/>
+    <circle cx="483" cy="166" r="4"/>
+    <circle cx="611" cy="166" r="4"/>
+    <circle cx="842" cy="166" r="4"/>
+  </g>
+
+  <text x="60" y="239" class="section">仅周期快照</text>
+  <text x="60" y="266" class="small">沿用同一份负载视图</text>
+  <rect x="304" y="226" width="102" height="39" rx="5" class="snapshot"/>
+  <rect x="432" y="226" width="102" height="39" rx="5" class="snapshot"/>
+  <rect x="560" y="226" width="102" height="39" rx="5" class="snapshot"/>
+  <g text-anchor="middle" class="body strong">
+    <text x="355" y="252" class="amber">派给 A</text>
+    <text x="483" y="252" class="amber">派给 A</text>
+    <text x="611" y="252" class="amber">派给 A</text>
+  </g>
+  <text x="692" y="251" text-anchor="middle" class="body">…</text>
+  <text x="842" y="252" text-anchor="middle" class="small">刷新队列快照</text>
+
+  <text x="60" y="310" class="section">本地乐观记账</text>
+  <text x="60" y="335" class="small">打分计入预计的</text>
+  <text x="60" y="361" class="small">Prefill / Decode 负荷</text>
+  <rect x="304" y="295" width="102" height="34" rx="5" class="accounted"/>
+  <rect x="432" y="295" width="102" height="34" rx="5" class="accounted"/>
+  <rect x="560" y="295" width="102" height="34" rx="5" class="alternative"/>
+  <g text-anchor="middle">
+    <text x="355" y="319" class="body strong">派给 A</text>
+    <text x="483" y="319" class="body strong">派给 A</text>
+    <text x="611" y="319" class="body strong green">可选 B</text>
+    <text x="355" y="354" class="small">立即给 A 加账</text>
+    <text x="483" y="354" class="small">立即给 A 加账</text>
+    <text x="611" y="354" class="small">若选 B 则加账</text>
+    <text x="692" y="319" class="body">…</text>
+    <text x="842" y="319" class="small">校准本地估计</text>
+  </g>
+
+  <rect x="36" y="389" width="888" height="75" rx="7" class="panel"/>
+  <text x="60" y="421" class="section">异步校准</text>
+  <path d="M192 404v46M431 404v46M670 404v46" class="rule"/>
+  <text x="212" y="418" class="body strong">首 token 回执</text>
+  <text x="212" y="445" class="small">扣除 Prefill 记账</text>
+  <text x="451" y="418" class="body strong">EOS</text>
+  <text x="451" y="445" class="small">移除请求剩余记账</text>
+  <text x="690" y="418" class="body strong">遥测心跳</text>
+  <text x="690" y="445" class="small">按副本上报校准</text>
+</svg>

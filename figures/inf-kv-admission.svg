@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="748" viewBox="0 0 960 748" role="img" aria-labelledby="title desc">
+  <title id="title">单步调度的执行预算与 KV 页块</title>
+  <desc id="desc">每步同时检查 token 预算、序列上限和可用 KV 页块。每块容纳 16 个 token，从 15 增至 16 时无需新块，从 16 增至 17 时需要一块。1,000 块已占用 995 块，10 条活跃 Decode 中 7 条需要新块，空闲 5 块，缺口 2 块。抢占释放页块后重新核算；新请求满足资源条件才准入。</desc>
+  <defs>
+    <pattern id="existing-token" width="14" height="22" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="12" height="20" rx="2" fill="#50758e"/>
+    </pattern>
+    <pattern id="empty-token" width="14" height="22" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="12" height="20" rx="2" fill="#eaf0f4"/>
+    </pattern>
+    <pattern id="block-demand" width="29" height="20" patternUnits="userSpaceOnUse">
+      <rect x="1" y="1" width="24" height="18" rx="3" fill="#50758e"/>
+    </pattern>
+    <pattern id="block-free" width="29" height="20" patternUnits="userSpaceOnUse">
+      <rect x="1.5" y="1.5" width="23" height="17" rx="3" fill="#dceee8" stroke="#277b68"/>
+    </pattern>
+    <pattern id="block-shortage" width="29" height="20" patternUnits="userSpaceOnUse">
+      <rect x="1.5" y="1.5" width="23" height="17" rx="3" fill="#fff3df" stroke="#a55d22" stroke-dasharray="3 2"/>
+    </pattern>
+  </defs>
+  <style>
+    text { font-family: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #152a38; }
+    .title { font-size: 34px; font-weight: 700; }
+    .section { font-size: 24px; font-weight: 700; }
+    .body { font-size: 20px; }
+    .small { font-size: 18px; fill: #445b6c; }
+    .value { font-size: 25px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 20px; }
+    .accent { fill: #8b4312; }
+    .panel { fill: #fff; stroke: #cbd6df; }
+    .rule { stroke: #dce4eb; }
+  </style>
+
+  <rect width="960" height="748" fill="#f5f7f9"/>
+  <path d="M36 27h40" stroke="#277b68" stroke-width="4"/>
+  <text x="36" y="64" class="title">单步调度的执行预算与 KV 页块</text>
+
+  <rect x="36" y="91" width="888" height="126" rx="7" class="panel"/>
+  <text x="60" y="126" class="section">每步执行额度</text>
+  <path d="M526 145v51" class="rule"/>
+  <text x="60" y="162" class="body">10 个 Decode token ＋ 本步 Prefill token</text>
+  <text x="60" y="193" class="code">≤ max_num_batched_tokens</text>
+  <text x="550" y="162" class="body">本步活跃序列数</text>
+  <text x="550" y="193" class="code">≤ max_num_seqs</text>
+
+  <rect x="36" y="235" width="888" height="182" rx="7" class="panel"/>
+  <text x="60" y="270" class="section">追加 1 个 token 时的页块需求</text>
+  <text x="60" y="296" class="small">每块 16 个 token · 占用块数 = ⌈累计长度 ÷ 16⌉</text>
+  <rect x="704" y="281" width="13" height="13" rx="2" fill="#50758e"/>
+  <text x="725" y="294" class="small">已有</text>
+  <rect x="801" y="281" width="13" height="13" rx="2" fill="#277b68"/>
+  <text x="822" y="294" class="small">追加</text>
+  <path d="M411 314v83" class="rule"/>
+
+  <g transform="translate(60 350)">
+    <text y="-11" class="body">15 → 16 token</text>
+    <rect width="210" height="22" fill="url(#existing-token)"/>
+    <rect x="211" y="1" width="12" height="20" rx="2" fill="#277b68"/>
+    <text y="48" class="small">1 块 → 1 块 · 新增 0 块</text>
+  </g>
+  <g transform="translate(434 350)">
+    <text y="-11" class="body">16 → 17 token</text>
+    <rect width="224" height="22" fill="url(#existing-token)"/>
+    <g transform="translate(240)">
+      <rect width="224" height="22" fill="url(#empty-token)"/>
+      <rect x="1" y="1" width="12" height="20" rx="2" fill="#277b68"/>
+    </g>
+    <text y="48" class="small">1 块 → 2 块 · 新增 1 块</text>
+  </g>
+
+  <rect x="36" y="435" width="888" height="280" rx="7" class="panel"/>
+  <text x="60" y="471" class="section">已有 10 条 Decode 的调度步</text>
+  <text x="60" y="501" class="small">即使执行额度充足，7 条请求同时跨越页块边界，仍可能缺块。</text>
+
+  <text x="60" y="542" class="body">新增需求</text>
+  <text x="60" y="575" class="body">当前空闲</text>
+  <g transform="translate(165 525)">
+    <rect width="203" height="20" fill="url(#block-demand)"/>
+    <g transform="translate(0 33)">
+      <rect width="145" height="20" fill="url(#block-free)"/>
+      <rect x="145" width="58" height="20" fill="url(#block-shortage)"/>
+    </g>
+  </g>
+  <text x="385" y="542" class="small">7 × 1 = 7 块</text>
+  <text x="385" y="575" class="small">1,000 − 995 = 5 块</text>
+  <rect x="641" y="523" width="255" height="55" rx="5" fill="#fff3df" stroke="#e8c6a4"/>
+  <text x="660" y="559" class="value accent">缺口 7 − 5 = 2 块</text>
+
+  <path d="M60 597h836M475 614v79" class="rule"/>
+  <text x="60" y="639" class="body" font-weight="700">在途 Decode 缺块</text>
+  <text x="60" y="665" class="small">本例抢占并释放 KV，重新核算余量</text>
+  <text x="60" y="690" class="small">被抢占请求退回等待队列，稍后重算</text>
+  <text x="500" y="639" class="body" font-weight="700">待处理请求准入</text>
+  <text x="500" y="665" class="small">同时核对剩余 token、序列额度和 KV 页块</text>
+  <text x="500" y="690" class="small">条件满足后入批，资源不足则继续等待</text>
+</svg>

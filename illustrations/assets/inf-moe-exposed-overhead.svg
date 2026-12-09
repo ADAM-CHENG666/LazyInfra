@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="416" viewBox="0 0 960 416" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">MoE 通信暴露开销与 Decode 步长</title>
+  <desc id="desc">60 个 MoE 层、EP=32 的 Decode 单步推演。两种路径均以 16 毫秒为不含 EP 通信的基线。Normal 路径每层暴露 0.35 毫秒，共 21 毫秒，单步总耗时 37 毫秒，超过 25 毫秒的 TPOT 目标。低延迟路径采用 IBGDA 与双微批重叠，按每层暴露 100 微秒估算，共 6 毫秒，单步总耗时 22 毫秒，低于目标。</desc>
+  <style>
+    text { font-family: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #152a38; font-variant-numeric: tabular-nums; }
+    .title { font-size: 34px; font-weight: 700; }
+    .body { font-size: 20px; font-weight: 700; }
+    .small { font-size: 18px; fill: #445b6c; }
+    .segment { font-size: 18px; font-weight: 700; fill: #fff; }
+    .accent { fill: #8b4312; font-weight: 700; }
+  </style>
+
+  <rect width="960" height="416" fill="#f5f7f9"/>
+  <path d="M36 27h40" stroke="#277b68" stroke-width="4"/>
+  <text x="36" y="64" class="title">MoE 通信暴露开销与 Decode 步长</text>
+  <text x="36" y="96" class="small">60 个 MoE 层 · EP=32 · 单步 Decode 耗时推演</text>
+
+  <rect x="36" y="117" width="888" height="251" rx="7" fill="#fff" stroke="#cbd6df"/>
+  <text x="60" y="150" class="small">60 层 × 每层暴露耗时</text>
+  <text x="640.5" y="150" class="small accent" text-anchor="middle">25 ms TPOT 目标</text>
+  <text x="900" y="150" class="small" text-anchor="end">单步总耗时</text>
+  <path d="M278 164v159m145-159v159m145-159v159m145-159v159m145-159v159" fill="none" stroke="#dce4eb"/>
+
+  <text x="60" y="189" class="body">Normal 路径</text>
+  <text x="60" y="215" class="small">60 × 0.35 ms = 21 ms</text>
+  <rect x="278" y="176" width="232" height="32" fill="#50758e"/>
+  <rect x="510" y="176" width="304.5" height="32" fill="#fff3df" stroke="#e8c6a4"/>
+  <text x="394" y="198" class="segment" text-anchor="middle">非 EP 基线 16 ms</text>
+  <text x="727.5" y="198" class="small accent" text-anchor="middle">21 ms</text>
+  <text x="900" y="199" class="body accent" text-anchor="end">37 ms</text>
+
+  <text x="60" y="255" class="body">低延迟路径</text>
+  <text x="60" y="280" class="small">IBGDA + 双微批重叠</text>
+  <text x="60" y="305" class="small">60 × 0.10 ms = 6 ms</text>
+  <rect x="278" y="264" width="232" height="32" fill="#50758e"/>
+  <rect x="510" y="264" width="87" height="32" fill="#277b68"/>
+  <text x="394" y="286" class="segment" text-anchor="middle">非 EP 基线 16 ms</text>
+  <text x="553.5" y="286" class="segment" text-anchor="middle">6 ms</text>
+  <text x="900" y="287" class="body" text-anchor="end">22 ms</text>
+
+  <path d="M640.5 160v163" stroke="#8b4312" stroke-width="1.75" stroke-dasharray="6 4"/>
+  <path d="M278 323h580m-580 0v7m145-7v7m145-7v7m145-7v7m145-7v7" fill="none" stroke="#a4b4c0"/>
+  <g class="small" text-anchor="middle">
+    <text x="278" y="352">0</text>
+    <text x="423" y="352">10</text>
+    <text x="568" y="352">20</text>
+    <text x="713" y="352">30</text>
+    <text x="858" y="352">40 ms</text>
+  </g>
+
+  <text x="36" y="395" class="small">低延迟路径的 22 ms 采用每层 100 µs（0.10 ms）的建模值。</text>
+</svg>

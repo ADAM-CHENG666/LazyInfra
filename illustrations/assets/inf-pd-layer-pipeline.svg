@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="881" viewBox="0 0 960 881" role="img" aria-labelledby="title desc">
+  <title id="title">P/D 交接的逐层流水与排队</title>
+  <desc id="desc">三层时序示意。整批交接在 Prefill 算完后才传送各层，传输全部暴露。逐层交接在每层算完后即可用网卡传送该层 KV。传输快于计算时，仅暴露最后一层的尾传输。传输慢于计算时，后续层的 KV 等待网卡，计算结束后仍要处理积压。D 端收齐 KV 后方可解码。80 层空载理想算例中，单层计算 3.125 毫秒，单层传输和暴露尾部均约 0.105 毫秒。</desc>
+  <style>
+    text { font-family: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #152a38; }
+    .title { font-size: 34px; font-weight: 700; }
+    .section { font-size: 24px; font-weight: 700; }
+    .body { font-size: 20px; }
+    .small { font-size: 18px; fill: #445b6c; }
+    .panel { fill: #fff; stroke: #cbd6df; }
+    .lane { fill: none; stroke: #dce4eb; stroke-width: 1.5; }
+    .compute { fill: #50758e; stroke: #fff; }
+    .transfer { fill: #277b68; stroke: #fff; }
+    .bar-text { font-size: 18px; font-weight: 600; fill: #fff; text-anchor: middle; }
+    .release { fill: none; stroke: #50758e; stroke-width: 1.5; }
+    .arrival { fill: none; stroke: #277b68; stroke-width: 1.5; }
+    .ready { fill: #277b68; stroke: #fff; stroke-width: 1.5; }
+    .bracket { fill: none; stroke: #50758e; stroke-width: 1.5; }
+    .queue { fill: none; stroke: #8b4312; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .bottleneck { fill: #8b4312; }
+  </style>
+
+  <rect width="960" height="881" fill="#f5f7f9"/>
+  <path d="M36 27h40" stroke="#277b68" stroke-width="4"/>
+  <text x="36" y="62" class="title">P/D 交接的逐层流水与排队</text>
+  <text x="36" y="96" class="small">同一请求的三层时序示意</text>
+  <text x="900" y="96" class="small" text-anchor="end">时间 →</text>
+
+  <g transform="translate(0 113)">
+    <rect x="36" width="888" height="206" rx="7" class="panel"/>
+    <text x="60" y="35" class="section">整批交接 · Prefill 完成后再传</text>
+    <rect x="526" y="47" width="237" height="114" fill="#eaf0f4"/>
+    <path d="M190 69h710M190 115h710M190 153h710" class="lane"/>
+    <text x="60" y="76" class="body">P 端计算</text>
+    <text x="60" y="122" class="body">NIC 传输</text>
+    <text x="60" y="160" class="body">D 端就绪</text>
+    <path d="M526 84v15" class="release"/>
+    <path d="M763 130v23" class="arrival"/>
+
+    <rect x="190" y="53" width="112" height="31" rx="3" class="compute"/>
+    <rect x="302" y="53" width="112" height="31" rx="3" class="compute"/>
+    <rect x="414" y="53" width="112" height="31" rx="3" class="compute"/>
+    <text x="246" y="76" class="bar-text">第 1 层</text>
+    <text x="358" y="76" class="bar-text">第 2 层</text>
+    <text x="470" y="76" class="bar-text">第 3 层</text>
+
+    <rect x="526" y="99" width="79" height="31" rx="3" class="transfer"/>
+    <rect x="605" y="99" width="79" height="31" rx="3" class="transfer"/>
+    <rect x="684" y="99" width="79" height="31" rx="3" class="transfer"/>
+    <text x="565.5" y="122" class="bar-text">KV 1</text>
+    <text x="644.5" y="122" class="bar-text">KV 2</text>
+    <text x="723.5" y="122" class="bar-text">KV 3</text>
+
+    <circle cx="763" cy="153" r="5.5" class="ready"/>
+    <text x="779" y="160" class="small">可进入 Decode</text>
+    <path d="M526 171v6h237v-6" class="bracket"/>
+    <text x="644.5" y="193" class="small" text-anchor="middle">暴露全部传输</text>
+  </g>
+
+  <g transform="translate(0 336)">
+    <rect x="36" width="888" height="206" rx="7" class="panel"/>
+    <text x="60" y="35" class="section">逐层交接 · 单层传输快于计算</text>
+    <rect x="526" y="47" width="79" height="114" fill="#eaf0f4"/>
+    <path d="M190 69h710M190 115h710M190 153h710" class="lane"/>
+    <text x="60" y="76" class="body">P 端计算</text>
+    <text x="60" y="122" class="body">NIC 传输</text>
+    <text x="60" y="160" class="body">D 端就绪</text>
+    <path d="M302 84v15M414 84v15M526 84v15" class="release"/>
+    <path d="M605 130v23" class="arrival"/>
+
+    <rect x="190" y="53" width="112" height="31" rx="3" class="compute"/>
+    <rect x="302" y="53" width="112" height="31" rx="3" class="compute"/>
+    <rect x="414" y="53" width="112" height="31" rx="3" class="compute"/>
+    <text x="246" y="76" class="bar-text">第 1 层</text>
+    <text x="358" y="76" class="bar-text">第 2 层</text>
+    <text x="470" y="76" class="bar-text">第 3 层</text>
+
+    <rect x="302" y="99" width="79" height="31" rx="3" class="transfer"/>
+    <rect x="414" y="99" width="79" height="31" rx="3" class="transfer"/>
+    <rect x="526" y="99" width="79" height="31" rx="3" class="transfer"/>
+    <text x="341.5" y="122" class="bar-text">KV 1</text>
+    <text x="453.5" y="122" class="bar-text">KV 2</text>
+    <text x="565.5" y="122" class="bar-text">KV 3</text>
+
+    <circle cx="605" cy="153" r="5.5" class="ready"/>
+    <text x="621" y="160" class="small">可进入 Decode</text>
+    <path d="M526 171v6h79v-6" class="bracket"/>
+    <text x="565.5" y="193" class="small" text-anchor="middle">仅暴露最后一层</text>
+  </g>
+
+  <g transform="translate(0 559)">
+    <rect x="36" width="888" height="206" rx="7" class="panel"/>
+    <text x="60" y="35" class="section">逐层交接 · 单层传输慢于计算</text>
+    <rect x="526" y="47" width="211" height="114" fill="#fff3df"/>
+    <path d="M190 69h710M190 115h554M190 153h710" class="lane"/>
+    <text x="60" y="76" class="body">P 端计算</text>
+    <text x="60" y="122" class="body">NIC 传输</text>
+    <text x="60" y="160" class="body">D 端就绪</text>
+    <path d="M302 84v15" class="release"/>
+    <path d="M414 84v8h33v7M526 84v8h66v7" class="queue"/>
+    <path d="M737 130v23" class="arrival"/>
+
+    <rect x="190" y="53" width="112" height="31" rx="3" class="compute"/>
+    <rect x="302" y="53" width="112" height="31" rx="3" class="compute"/>
+    <rect x="414" y="53" width="112" height="31" rx="3" class="compute"/>
+    <text x="246" y="76" class="bar-text">第 1 层</text>
+    <text x="358" y="76" class="bar-text">第 2 层</text>
+    <text x="470" y="76" class="bar-text">第 3 层</text>
+
+    <rect x="302" y="99" width="145" height="31" rx="3" class="transfer"/>
+    <rect x="447" y="99" width="145" height="31" rx="3" class="transfer"/>
+    <rect x="592" y="99" width="145" height="31" rx="3" class="transfer"/>
+    <text x="374.5" y="122" class="bar-text">KV 1</text>
+    <text x="519.5" y="122" class="bar-text">KV 2</text>
+    <text x="664.5" y="122" class="bar-text">KV 3</text>
+    <path d="M760 115h21" class="queue"/>
+    <text x="789" y="122" class="small bottleneck">排队等 NIC</text>
+
+    <circle cx="737" cy="153" r="5.5" class="ready"/>
+    <text x="753" y="160" class="small">可进入 Decode</text>
+    <path d="M526 171v6h211v-6" class="bracket"/>
+    <text x="631.5" y="193" class="small bottleneck" text-anchor="middle">积压拉长暴露尾部</text>
+  </g>
+
+  <rect x="36" y="783" width="888" height="67" rx="7" class="panel"/>
+  <text x="60" y="806" class="body" font-weight="700">80 层理想算例</text>
+  <text x="60" y="836" class="small">空载、零启动开销</text>
+  <path d="M233 798v38" class="lane"/>
+  <text x="255" y="824" class="small">单层计算 3.125 ms · 单层传输约 0.105 ms</text>
+  <text x="899" y="824" class="body" font-weight="700" text-anchor="end">暴露约 0.105 ms</text>
+</svg>

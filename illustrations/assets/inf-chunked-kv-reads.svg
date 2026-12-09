@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="438" viewBox="0 0 960 438" role="img" aria-labelledby="title desc">
+  <title id="title">分块预填充会重复访问历史 KV</title>
+  <desc id="desc">将 4096 个 token 均分成 4 块，每步处理一块。第 1 到第 4 步分别涉及 1、2、3、4 块，每步都访问此前已处理的历史 KV 和本步新块。分块方案共计 10 次块访问，整段 Prefill 共计 4 次。在这一简化计数下，逻辑访问量是整段方案的 2.5 倍，实际 GPU HBM 流量需要另行测量。</desc>
+  <style>
+    text { font-family: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #152a38; }
+    .title { font-size: 34px; font-weight: 700; }
+    .section { font-size: 23px; font-weight: 700; }
+    .body { font-size: 20px; }
+    .small { font-size: 18px; fill: #445b6c; }
+    .value { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .ratio { font-size: 31px; font-weight: 700; fill: #8b4312; }
+    .panel { fill: #fff; stroke: #cbd6df; }
+    .history { fill: #50758e; }
+    .current { fill: #277b68; }
+    .unvisited { fill: #f5f7f9; stroke: #dce4eb; }
+  </style>
+  <defs>
+    <rect id="cell" width="72" height="24" rx="3"/>
+  </defs>
+
+  <rect width="960" height="438" fill="#f5f7f9"/>
+  <path d="M36 27h40" stroke="#277b68" stroke-width="4"/>
+  <text x="36" y="64" class="title">分块预填充会重复访问历史 KV</text>
+  <text x="36" y="95" class="small">4096 个 token 均分为 4 块，每块 1024 个 token</text>
+
+  <rect x="36" y="118" width="540" height="269" rx="7" class="panel"/>
+  <text x="60" y="153" class="section">每步涉及的 KV 块</text>
+  <g class="small" text-anchor="middle">
+    <text x="192" y="182">块 1</text>
+    <text x="276" y="182">块 2</text>
+    <text x="360" y="182">块 3</text>
+    <text x="444" y="182">块 4</text>
+    <text x="526" y="182">计数</text>
+  </g>
+  <g transform="translate(0 194)">
+    <text x="60" y="19" class="body">第 1 步</text>
+    <use href="#cell" x="156" class="current"/>
+    <use href="#cell" x="240" class="unvisited"/>
+    <use href="#cell" x="324" class="unvisited"/>
+    <use href="#cell" x="408" class="unvisited"/>
+    <text x="526" y="19" text-anchor="middle" class="body">1</text>
+  </g>
+  <g transform="translate(0 229)">
+    <text x="60" y="19" class="body">第 2 步</text>
+    <use href="#cell" x="156" class="history"/>
+    <use href="#cell" x="240" class="current"/>
+    <use href="#cell" x="324" class="unvisited"/>
+    <use href="#cell" x="408" class="unvisited"/>
+    <text x="526" y="19" text-anchor="middle" class="body">2</text>
+  </g>
+  <g transform="translate(0 264)">
+    <text x="60" y="19" class="body">第 3 步</text>
+    <use href="#cell" x="156" class="history"/>
+    <use href="#cell" x="240" class="history"/>
+    <use href="#cell" x="324" class="current"/>
+    <use href="#cell" x="408" class="unvisited"/>
+    <text x="526" y="19" text-anchor="middle" class="body">3</text>
+  </g>
+  <g transform="translate(0 299)">
+    <text x="60" y="19" class="body">第 4 步</text>
+    <use href="#cell" x="156" class="history"/>
+    <use href="#cell" x="240" class="history"/>
+    <use href="#cell" x="324" class="history"/>
+    <use href="#cell" x="408" class="current"/>
+    <text x="526" y="19" text-anchor="middle" class="body">4</text>
+  </g>
+  <path d="M60 339h492" stroke="#dce4eb"/>
+  <rect x="60" y="353" width="15" height="15" rx="2" class="history"/>
+  <text x="84" y="367" class="small">访问历史 KV</text>
+  <rect x="214" y="353" width="15" height="15" rx="2" class="current"/>
+  <text x="238" y="367" class="small">本步新块</text>
+  <rect x="351" y="353" width="15" height="15" rx="2" class="unvisited"/>
+  <text x="375" y="367" class="small">本步未访问</text>
+
+  <rect x="594" y="118" width="330" height="269" rx="7" class="panel"/>
+  <text x="618" y="153" class="section">逻辑访问量</text>
+  <text x="618" y="187" class="small">分块 Prefill</text>
+  <text x="618" y="216" class="value">1 + 2 + 3 + 4 = 10</text>
+  <path d="M618 231h282" stroke="#dce4eb"/>
+  <text x="618" y="258" class="small">整段 Prefill</text>
+  <text x="618" y="287" class="value">1 步访问 4 块</text>
+  <rect x="618" y="309" width="282" height="52" rx="5" fill="#fff3df" stroke="#e8c6a4"/>
+  <text x="639" y="344" class="body">10 ÷ 4 =</text>
+  <text x="738" y="345" class="ratio">2.5×</text>
+
+  <text x="36" y="419" class="small">按每步涉及的等长 KV 块计数。GPU HBM 流量需另行测量。</text>
+</svg>

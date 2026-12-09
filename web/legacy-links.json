@@ -22,7 +22,8 @@
     "collectives": "communication.html#topic-6-1",
     "scale-out": "optimization.html#topic-22-3",
     "rl-objectives": "rl.html#topic-19-3",
-    "rl-runtime": "agent-rollout.html#topic-20-2"
+    "rl-runtime": "agent-rollout.html#topic-20-2",
+    "inference-systems": "16-inference-systems.html"
   },
   "sections": {
     "topic-0-1": [
@@ -82,7 +83,7 @@
       "topic-12-4"
     ],
     "topic-2-6": [
-      "inference-systems.html",
+      "16-inference-systems.html",
       "topic-15-1"
     ],
     "topic-3-1": [
@@ -412,13 +413,13 @@
     "topic-2-4-量化尺度和矩阵乘路径": "topic-14-1-量化尺度怎样决定码值",
     "topic-2-4-问-transformer-engine-如何支持-fp8-xlm-三仓这次实际用上了吗": "topic-14-2-问-transformer-engine-如何支持-fp8-xlm-三仓这次实际用上了吗",
     "topic-2-5-手写-softmax-一行留在寄存器里": "topic-12-4-练习-检查-35-列-softmax-的尾部",
-    "topic-2-6-cache-aware-路由怎样避免热点实例越忙越热": "topic-16-2-共享前缀与缓存感知路由-ttft-三路成本账本",
-    "topic-2-6-cache-aware-路由怎样避免热点实例越忙越热-进阶-真实系统的成本与版本": "topic-16-2-共享前缀与缓存感知路由-ttft-三路成本账本-真实系统映射-nvidia-dynamo-的-kv-路由代价函数",
-    "topic-2-6-deepep-用带宽还是用启动延迟换时间": "topic-16-4-deepep-v1-双路径对照-带宽利用-vs-启动与同步开销",
-    "topic-2-6-deepep-用带宽还是用启动延迟换时间-进阶-deepep-v1-的两条路径": "topic-16-4-deepep-v1-双路径对照-带宽利用-vs-启动与同步开销",
-    "topic-2-6-从缓存仿真推到并行与-p-d-配比": "topic-16-3-容量规划闭环-从并行方式到-p-d-配比与双容量核验",
-    "topic-2-6-从缓存仿真推到并行与-p-d-配比-用负载仿真选择-p-d-配置": "topic-16-3-容量规划闭环-从并行方式到-p-d-配比与双容量核验",
-    "topic-2-6-从缓存仿真推到并行与-p-d-配比-问-面经里的-tile-cache-指什么": "topic-16-2-边栏-面经中的-tile-cache-指什么-原始出处待核实",
+    "topic-2-6-cache-aware-路由怎样避免热点实例越忙越热": "topic-16-2-缓存感知路由",
+    "topic-2-6-cache-aware-路由怎样避免热点实例越忙越热-进阶-真实系统的成本与版本": "topic-16-2-缓存感知路由-dynamo-路由代价函数",
+    "topic-2-6-deepep-用带宽还是用启动延迟换时间": "topic-16-4-deepep-v1-双路径",
+    "topic-2-6-deepep-用带宽还是用启动延迟换时间-进阶-deepep-v1-的两条路径": "topic-16-4-deepep-v1-双路径",
+    "topic-2-6-从缓存仿真推到并行与-p-d-配比": "topic-16-3-p-d-容量规划",
+    "topic-2-6-从缓存仿真推到并行与-p-d-配比-用负载仿真选择-p-d-配置": "topic-16-3-p-d-容量规划",
+    "topic-2-6-从缓存仿真推到并行与-p-d-配比-问-面经里的-tile-cache-指什么": "topic-16-2-缓存感知路由",
     "topic-4-1-rope-在一个-head-内怎样编码位置": "topic-2-2-rope-在一个-head-内怎样编码位置",
     "topic-4-2-专家容量-溢出与最慢设备": "topic-3-3-专家容量-溢出与最慢设备",
     "topic-4-2-固定路由后的反向与实现检查": "topic-3-2-固定路由后的反向与实现检查",
