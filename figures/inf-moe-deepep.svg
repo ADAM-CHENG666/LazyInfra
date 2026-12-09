@@ -36,7 +36,7 @@
 
   <!-- Top: Intra-layer 3-stage pipeline -->
   <rect class="panel" x="20" y="46" width="840" height="114" rx="8"/>
-  <text class="head" x="36" y="69">每个 MoE 层、每个前向步均执行完整闭环（60 层即每步 120 次跨卡通信）</text>
+  <text class="head" x="36" y="69">每个 MoE 层、每个前向步均执行一次完整流程（60 层即每步 120 次跨卡通信）</text>
 
   <rect class="step-c" x="36" y="84" width="144" height="62" rx="6"/>
   <text class="code center" x="108" y="104">本卡输入 X:[N_tok, H]</text>

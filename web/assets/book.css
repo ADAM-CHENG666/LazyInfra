@@ -116,7 +116,8 @@ dialog{background:var(--paper);border:1px solid var(--line);color:var(--ink)}
 .figure-refs a { white-space: nowrap; text-underline-offset: .15em; }
 
 .reader .inline-diagram { margin: 1.3em 0; }
-.inline-diagram figcaption { font: .9rem/1.6 var(--sans); color: var(--muted); }
+.reader li > .inline-diagram { margin-inline-start: -40px; }
+.inline-diagram figcaption { font: .9rem/1.6 var(--sans); color: var(--muted); max-width: 48rem; margin: 0 auto; }
 .reader .inline-diagram img { margin-bottom: .4rem; }
 
 .reader .reading-aside{margin:1.5rem 0;border-top:1px solid var(--line)}
