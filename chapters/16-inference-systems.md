@@ -179,8 +179,6 @@ $$\Delta N_{\text{need}} = \sum_{i \in \mathcal{R}} \mathbb{I}\!\big[L_i \bmod S
 
 一旦出现 **$\Delta N_{\text{need}} > N_{\text{free}}$**，即发生**显存水位击穿**！以一个具体数字追踪击穿与抢占全过程：设实例 KV 池共有 $N_{\text{blocks}} = 1{,}000$ 个物理页块（$S_{\text{blk}} = 16$ tokens，总容积 $16{,}000$ tokens）。当前 $10$ 条活跃 Decode 请求合计占用了 $995$ 块（$N_{\text{free}} = 5$）。进入下一步前，其中恰好有 $7$ 条跨入新页块，即 $\Delta N_{\text{need}} = 7 > N_{\text{free}} = 5$。
 
-[![图 16.4　单步调度的执行预算与 KV 页块。每块容纳 16 个 token，块内追加无需新块，跨越块边界则需分配一块。本步有 7 块新增需求、5 块空闲，先处理在途请求的页块缺口，再检查等待请求能否准入。](../figures/inf-kv-admission.svg)](../figures/inf-kv-admission.svg)
-
 如果此时什么都不做，全批请求都会因无法分配新块而死锁。调度器必须立即触发**抢占（Preemption）**：
 
 ```python
