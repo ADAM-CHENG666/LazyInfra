@@ -77,7 +77,7 @@ Megatron 先查模块规格与配置、词表、融合投影、专家的布局�
 
 训练端完成更新后，生成端仍可能持有旧权重，或者用旧权重留下的前缀缓存继续生成。只看第二轮答案是否正确，难以区分这些错误与正常的采样波动。因此先固定同一提示和已生成回答（completion），比较训练端与生成端给这些 token 的概率；再用完整题目组做真实更新；最后逐个服务副本确认第二轮请求使用新版。
 
-这个顺序分别验证“同一模型能否算出一致分数”“训练是否改变模型”“新模型是否实际被请求使用”。准备实际生成的 token、逐 token 行为 logprob 和组边界。定义见[训练角色](rl.md#192-在线-rl-状态机actorcriticreference-与-rewardverifier)、[目标函数与归约](rl.md#193-ppo-的-gae-与-clipgrpo-的组内优势与损失归约)和[Rollout 样本](agent-rollout.md#201-rollout-调度工具日志训练行与动作掩码)。新模型先过[训练侧验收](training-onboarding.md#243-数值对齐回归与断点恢复)。
+这个顺序分别验证“同一模型能否算出一致分数”“训练是否改变模型”“新模型是否实际被请求使用”。准备实际生成的 token、逐 token 行为 logprob 和组边界。定义见[训练角色](rl.md#192-在线-rl-状态机actorcriticreference-与-rewardverifier)、[目标函数与归约](rl.md#193-ppo-的-gae-与-clipgrpo-的组内优势与损失归约)和[Rollout 样本](agent-rollout.md#201-rollout-调度工具日志训练行与动作掩码)。新模型先过[训练侧验收](training-onboarding.md#242-从-cpu单卡到多机对齐失败案例与恢复)。
 
 每次采样记录实际使用的权重版本。初始化加两次更新可对应三次发布。
 

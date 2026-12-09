@@ -77,7 +77,7 @@ def site_links(html, source_links):
     return re.sub(r'\b(href|src)="([^"\n]+)"', replace, html)
 
 
-def legacy_links(path, targets):
+def legacy_links(path, targets, source_links):
     """Keep the old directory, article and figure bookmarks usable after renumbering."""
     data = json.loads(path.read_text(encoding="utf-8"))
     redirects = dict(targets)
@@ -98,6 +98,8 @@ def legacy_links(path, targets):
                 break
     for old, part in data["parts"].items():
         redirects[f"part-{old}"] = f"contents.html#part-{part}"
+    for old, new in data.get("source_links", {}).items():
+        source_links[old] = targets[quote(new)]
     return data["pages"], redirects, old_urls
 
 
@@ -160,7 +162,9 @@ class Catalog:
         self.source_links = {slug + ".md": slug + ".html" for slug in self.sources}
         targets = self._index_headings()
         self._index_figures(targets, illustrations)
-        self.legacy_pages, self.redirects, self.old_urls = legacy_links(root / "web" / "legacy-links.json", targets)
+        self.legacy_pages, self.redirects, self.old_urls = legacy_links(
+            root / "web" / "legacy-links.json", targets, self.source_links
+        )
 
     def _validate_numbering(self):
         chapter_numbers = {}

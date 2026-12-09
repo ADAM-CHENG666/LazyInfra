@@ -22,7 +22,17 @@
     "collectives": "communication.html#topic-6-1",
     "scale-out": "optimization.html#topic-22-3",
     "rl-objectives": "rl.html#topic-19-3",
-    "rl-runtime": "agent-rollout.html#topic-20-2"
+    "rl-runtime": "agent-rollout.html#topic-20-2",
+    "training-onboarding": "24-training-onboarding.html"
+  },
+  "source_links": {
+    "training-onboarding.md#241-三仓接入清单权重归属与分片契约": "topic-24-2",
+    "training-onboarding.md#242-从-cpu单卡到多机对齐失败案例与恢复": "topic-24-3",
+    "training-onboarding.md#243-启动排障nanloss-爆炸与性能证据": "topic-24-4",
+    "training-onboarding.md#qwen-flash-next-的并行约束": "topic-24-2-qwen-flash-next-并行约束",
+    "training-onboarding.md#rs-生命周期与-cpu-reuse-的实验证据": "topic-24-4-异步-reducescatter-与-cpu-暂存生命周期",
+    "training-onboarding.md#从全局权重追到每张卡的行号": "topic-24-2-权重分片与本地行号",
+    "training-onboarding.md#沿优化器状态追到第二步": "topic-24-3-沿优化器状态追到第二步"
   },
   "sections": {
     "topic-0-1": [

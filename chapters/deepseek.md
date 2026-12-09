@@ -263,7 +263,7 @@ $$
 多个 query 选中同一 value 时，反向必须累加到原条目。离散 top-k 的并列或临界分数单独记录，以免将选路变化混入连续计算误差。
 
 
-在 XLM Swift revision `fd008278e324ada94c3e16d4df842db0fe389030` 的 `swift/megatron/model/utils.py::_check_padding_free` 中，只有先启用了 `padding_free`，才会进入这项检查。此时若 `experimental_attention_variant == 'dsa'`，未开 Dynamic CP 就将 `padding_free` 和 `packing` 都设为 `False`；同时启用 Dynamic CP 则报错。若入口的 `padding_free` 已为 `False`，这个函数直接返回，并不在这里改写 `packing`。这只是该函数的分支行为，完整配置仍须通过其余校验。记录版本、入口参数、构图后的有效配置及 batch 元数据，才能复现命中的路径。 [V3.2-Exp 官方卡](https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp) · [V3.2 报告 §2](https://arxiv.org/html/2512.02556v1#S2) · [§24.2 模型构建与权重分片](training-onboarding.md#242-模型构建与权重分片)
+在 XLM Swift revision `fd008278e324ada94c3e16d4df842db0fe389030` 的 `swift/megatron/model/utils.py::_check_padding_free` 中，只有先启用了 `padding_free`，才会进入这项检查。此时若 `experimental_attention_variant == 'dsa'`，未开 Dynamic CP 就将 `padding_free` 和 `packing` 都设为 `False`；同时启用 Dynamic CP 则报错。若入口的 `padding_free` 已为 `False`，这个函数直接返回，并不在这里改写 `packing`。这只是该函数的分支行为，完整配置仍须通过其余校验。记录版本、入口参数、构图后的有效配置及 batch 元数据，才能复现命中的路径。 [V3.2-Exp 官方卡](https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp) · [V3.2 报告 §2](https://arxiv.org/html/2512.02556v1#S2) · [§24.1 并行与分片契约](training-onboarding.md#241-三仓接入清单权重归属与分片契约)
 
 ### V4：CSA/HCA、SWA 与 mHC
 
@@ -688,11 +688,11 @@ DFlash 进一步缩短了猜测本身所占的时间。它训练一个轻量的�
 
 推测解码另有一条服务时间线。DSpark 在 2026 年 7 月的方法论文中已经运行于 V4 在线服务，随后 V4.1-Flash 报告公开了与模型配套训练的三层草稿模块。DFlash 来自另一篇 2 月的方法论文，实践中要为目标 checkpoint 匹配草稿模型。后续 Flash-1017 的发布卡把它列为 V4.1-Flash 的小版本更新。[V3.2-Exp 模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp) · [mHC 原论文](https://arxiv.org/abs/2512.24880) · [V4 报告](https://arxiv.org/abs/2606.19348) · [V4.1 报告](https://arxiv.org/html/2609.19969v1) · [DSpark 原论文](https://arxiv.org/abs/2607.05147) · [DFlash 原论文](https://arxiv.org/abs/2602.06036) · [Flash-1017 模型卡](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017)
 
-V4 的训练框架另描述两阶段上下文并行和细粒度激活重算。跨 CP 时重点对齐摘要分组、文档边界和近邻输入；遇到多步前向或离散索引选择分歧时，可按 §24.3 的逐级对齐方法固定输入逐层核查。[V4 报告 §3](https://arxiv.org/abs/2606.19348) · [§24.3 数值对齐与验收](training-onboarding.md#243-数值对齐回归与断点恢复)
+V4 的训练框架另描述两阶段上下文并行和细粒度激活重算。跨 CP 时重点对齐摘要分组、文档边界和近邻输入。§24.2的 V4.1 CP2 案例先定位路由输入来源，再发现 Indexer 选择分歧，整图未达到既定前向门槛，梯度与更新验收仍待完成。 [V4 报告 §3](https://arxiv.org/abs/2606.19348) · [§24.2 工程验收](training-onboarding.md#242-从-cpu单卡到多机对齐失败案例与恢复)
 
 XLM Megatron Core 在 revision `b073652e504495ce5012874bfdcb3c568077f12a` 的 `megatron/core/transformer/experimental_attention_variant/csa_utils/csa2_backend.py` 文件头将来源标为 NVIDIA Megatron-LM PR #7224 的提交 `996c68561cb2f663b904bb8242b3cf9ca306f794`。在该上游快照中，可从 [稀疏注意力实现](https://github.com/NVIDIA/Megatron-LM/blob/996c68561cb2f663b904bb8242b3cf9ca306f794/megatron/core/transformer/experimental_attention_variant/csa_utils/fused_sparse_attention.py#L1444) 对照同名入口 `csa_sparse_attn`。两侧的模块路径不同。
 
-Bridge 负责构图和权重。阅读《梳理 DeepSeek V4 和 Qwen3.8 适配》与 DSV4 重算报告时，将后端 revision 和对应子图、拓扑、前后向覆盖范围一起记录。§5.2.2用同一方法追 Qwen 的递推状态与压缩索引。 [NVIDIA V4.1 追踪与参考 PR](https://github.com/NVIDIA/Megatron-LM/pull/7224) · [§24.3 数值对齐与验收](training-onboarding.md#243-数值对齐回归与断点恢复) · [§5.2.2 Qwen 谱系](qwen.md#522-从-qwen-到-qwen38)
+Bridge 负责构图和权重。阅读《梳理 DeepSeek V4 和 Qwen3.8 适配》与 DSV4 重算报告时，将后端 revision 和对应子图、拓扑、前后向覆盖范围一起记录。§5.2.2用同一方法追 Qwen 的递推状态与压缩索引。 [NVIDIA V4.1 追踪与参考 PR](https://github.com/NVIDIA/Megatron-LM/pull/7224) · [§24.2 工程验收](training-onboarding.md#242-从-cpu单卡到多机对齐失败案例与恢复) · [§5.2.2 Qwen 谱系](qwen.md#522-从-qwen-到-qwen38)
 
 ### 问：DeepSeek-R1 用推理 RL 生成数据后，是从哪份权重做 SFT？
 
