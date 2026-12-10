@@ -25,7 +25,13 @@
     "rl-runtime": "agent-rollout.html#topic-20-2",
     "training-onboarding": "24-training-onboarding.html"
   },
+  "page_anchors": {
+    "training-onboarding.html#topic-24-1": "topic-24-2",
+    "training-onboarding.html#topic-24-2": "topic-24-3",
+    "training-onboarding.html#topic-24-3": "topic-24-4"
+  },
   "source_links": {
+    "finetuning.md#181-sft-数据构造与-loss-masking": "topic-18-1",
     "training-onboarding.md#241-三仓接入清单权重归属与分片契约": "topic-24-2",
     "training-onboarding.md#242-从-cpu单卡到多机对齐失败案例与恢复": "topic-24-3",
     "training-onboarding.md#243-启动排障nanloss-爆炸与性能证据": "topic-24-4",

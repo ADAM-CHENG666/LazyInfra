@@ -96,6 +96,11 @@ def legacy_links(path, targets, source_links):
             if old.startswith(section + "-"):
                 old_urls[page + "#" + fragment] = url
                 break
+    # The old page can reuse section IDs that have different meanings on its replacement.
+    for old, new in data.get("page_anchors", {}).items():
+        url = targets[quote(new)]
+        redirects[old] = url
+        old_urls[old] = url
     for old, part in data["parts"].items():
         redirects[f"part-{old}"] = f"contents.html#part-{part}"
     for old, new in data.get("source_links", {}).items():

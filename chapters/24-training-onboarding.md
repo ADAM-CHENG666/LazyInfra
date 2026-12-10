@@ -6,9 +6,13 @@
 
 ## 24.1 训练入口与样本契约
 
-拿到新模型的 HF 发布目录后，最容易误判的情况是“训练命令不报错、loss 能打印，就以为接入完成了”。即便 checkpoint 的键名和形状都能顺利载入，对话模板仍可能把监督位置标偏，配置解析可能选错混合层分支，权重切分也可能把同形状的通道行写反。承接 [§23.1 的六份契约](adaptation.md#231-计算图差异分析与并行选型)，本节先核清两件事：**前端、桥接层与并行底座的调用入口**，以及 **PT/CPT 与 SFT 的样本张量契约**。
+拿到新模型的 HF 发布目录后，最容易误判的情况是“训练命令不报错、loss 能打印，就以为接入完成了”。即便 checkpoint 的键名和形状都能顺利载入，对话模板仍可能把监督位置标偏，配置解析可能选错混合层分支，权重切分也可能把同形状的通道行写反。承接 [§23.1 的六份契约](adaptation.md#231-计算图差异分析与并行选型)，本节先核清两件事：**前端、桥接层与并行底座的调用入口**，以及 **PT/CPT 与 SFT 的样本张量契约**。三个仓库之间怎样传递配置、样本与权重分片，见[图 24.1](#fig-24-1)。
+
+<span id="fig-24-1"></span>
 
 [![图 24.1　前端 ms-swift、桥接层 mcore-bridge 与并行底座 Megatron Core 的职责边界与首次偏差回溯（GLM-5.3-Flash / 训练栈 A）。出现偏差时，按首次出错的边界反向定位责任仓库。](../figures/onb-three-repo-chain.svg)](../figures/onb-three-repo-chain.svg)
+
+本书绘制 · SVG · [查看大图](../figures/onb-three-repo-chain.svg)
 
 ### 训练栈职责与调用入口
 
@@ -33,9 +37,13 @@
 
 ### PT/CPT 与 SFT 样本契约
 
-在数据送进第一层网络前，PT/CPT 和 SFT 的训练语义已经在模板和 collator 中确定。沿用 [§18.1 的监督定义](finetuning.md)，因果语言模型在第 $t$ 行输出 `logits[t]` 预测下一格 `input_ids[t+1]`；无论数据侧还是模型侧处理移位，整条路径必须**恰好移位一次**。
+在数据送进第一层网络前，PT/CPT 和 SFT 的训练语义已经在模板和 collator 中确定。沿用 [§18.1 的监督定义](finetuning.md#181-sft-数据构造与-loss-masking)，因果语言模型在第 $t$ 行输出 `logits[t]` 预测下一格 `input_ids[t+1]`；无论数据侧还是模型侧处理移位，整条路径必须**恰好移位一次**。[图 24.2](#fig-24-2)对照了 PT/CPT 和 SFT 的已移位标签与掩码。
+
+<span id="fig-24-2"></span>
 
 [![图 24.2　PT/CPT 与 SFT 在 8-token 物理槽位中的 Packing 样本契约对照（两篇完整文档，cu_seqlens=[0, 4, 8]）。图示为数据侧已左移对齐后的目标行与 loss_mask：PT/CPT 有效分母 N=6，SFT 有效分母 N=4。](../figures/onb-pt-sft-packing-mask.svg)](../figures/onb-pt-sft-packing-mask.svg)
+
+本书绘制 · SVG · [查看大图](../figures/onb-pt-sft-packing-mask.svg)
 
 核对样本契约时，要把 **Packing 的结构前提** 与 **标签下标的框架约定** 分开检查：
 
@@ -44,12 +52,12 @@
    - **位置编码按文档重置**：文档 B 在物理位置 4 处把 `position_ids` 重置为 `0`，保证 RoPE 编码与单文档独立前向一致。不同模型模板对 `position_ids` 的构造各有细节（例如 [GLM 模板位置处理](https://github.com/modelscope/ms-swift/blob/826c877/swift/template/templates/glm.py#L440-L459)），核对时应直接打印 collator 实际送入模型的 `position_ids`，而不是靠猜。
 2. **区分两套标签下标约定（未移位 vs 已移位）**：
    - **HF 标准接口（未移位）**：`labels` 与 `input_ids` 同下标对齐，忽略位置填 `-100`，模型内部在算交叉熵前将 `logits[:-1]` 与 `labels[1:]` 配对。
-   - **Megatron / Megatron-SWIFT 训练循环（数据侧已移位）**：数据整理阶段直接把标签左移一格并与 `loss_mask` 对齐（图 24.2 即按数据侧已移位后的预测行绘制），使第 $t$ 行直接对应要预测的目标词和掩码。
-   - 无论哪种约定，**文档 A 末位（位置 3，`EOS_A`）都必须屏蔽**，绝不能让文档 A 结尾去预测文档 B 的开头；若实现用了循环左移（`torch.roll`），**物理末位 7 也须显式屏蔽**，防止第 0 个标签回卷。在图 24.2 的两篇完整样本下，PT/CPT 的有效分母 $N = 6$，SFT 进一步屏蔽提问前缀后有效分母 $N = 4$；若文档 B 因超长截断丢掉 `EOS`，SFT 分母降为 3，比较两套框架的 loss 前须先确认截断策略和 $N$ 一致。
+   - **Megatron / Megatron-SWIFT 训练循环（数据侧已移位）**：数据整理阶段直接把标签左移一格并与 `loss_mask` 对齐（[图 24.2](#fig-24-2)即按数据侧已移位后的预测行绘制），使第 $t$ 行直接对应要预测的目标词和掩码。
+   - 两种约定都要屏蔽跨文档的预测 `logits[3] → input_ids[4]`。未移位的 HF 标签应设 `labels[4] = -100`，数据侧已移位时应设 `loss_mask[3] = 0`。文档 A 的 `EOS_A` 仍由 `logits[2]` 预测，可正常计入监督。若实现用了循环左移（`torch.roll`），还要设 `loss_mask[7] = 0`，防止第 0 个标签回卷。在[图 24.2](#fig-24-2)的两篇完整样本下，PT/CPT 的有效分母 $N = 6$，SFT 进一步屏蔽提问前缀后有效分母 $N = 4$；若文档 B 因超长截断丢掉 `EOS`，SFT 分母降为 3，比较两套框架的 loss 前须先确认截断策略和 $N$ 一致。
 3. **跨微批与跨 DP 副本的 Loss 分母**：不同样本的回答长度不同，各 DP 副本的有效监督数 $N$ 往往不等。全局 token-mean 必须按“总损失和除以总有效目标数”计算，而不能把各副本局部均值直接平均。例如两个 DP 副本分别有 1 个和 3 个有效目标，局部损失和分别是 $2.0$ 和 $3.0$：
    - 正确的全局 token-mean：$\mathcal{L}_{\text{global}} = (2.0 + 3.0) / (1 + 3) = \mathbf{1.25}$；
    - 错误的副本均值再平均：$(2.0/1 + 3.0/3) / 2 = \mathbf{1.50}$。
-   梯度归约同理：跨 $D$ 个 DP 副本执行 AllReduce MEAN 且无额外微批缩放时，每个副本的局部损失和乘以 $D / N_{\text{global}}$。代入 $D = 2, N_{\text{global}} = 4$：各副本先乘 $2/4 = 1/2$，经 AllReduce MEAN 再除以 $2$，每个有效目标对梯度的最终权重恰好都是 $1/4$（完整推导见 [§1.1 全局 token mean](foundations.md#11-数据流全景前向反向与优化器更新)）。
+   梯度归约同理：跨 $D$ 个 DP 副本执行 AllReduce MEAN 且无额外微批缩放时，每个副本的局部损失和乘以 $D / N_{\text{global}}$。代入 $D = 2, N_{\text{global}} = 4$：各副本先乘 $2/4 = 1/2$，经 AllReduce MEAN 再除以 $2$，每个有效目标对梯度的最终权重恰好都是 $1/4$（完整推导见 [§1.2 全局 token mean](foundations.md#两-rank两-microbatch-的全局-token-mean)）。
 
 ---
 
@@ -65,28 +73,36 @@
 - **Dense 层**：`TP=2, DP=2, PP=2, CP=1`，物理 rank 映射为 $r = t + 2d + 4p$（$t \in \{0,1\}$ 为 TP 坐标，$d \in \{0,1\}$ 为 Dense DP 坐标，$p \in \{0,1\}$ 为 PP 阶段）。
 - **MoE 专家层**：`ETP=2, EP=2, PP=2`（专家 DP 为 $8/(2\times 2\times 2)=1$），物理 rank 映射为 $r = u + 2e + 4p$（$u \in \{0,1\}$ 为单专家内 ETP 切分坐标，$e \in \{0,1\}$ 为 EP 专家组坐标）。
 
+<span id="fig-24-3"></span>
+
 [![图 24.3　8 卡三维并行坐标系（PP-last）：同一物理进程在 Dense 视图（TP=2, DP=2, PP=2）与 MoE 专家视图（ETP=2, EP=2, PP=2）中属于不同通信组，两套视图保持相同的 PP 接力组。](../figures/onb-parallel-coords-8gpu.svg)](../figures/onb-parallel-coords-8gpu.svg)
 
-**rank 的整数编号本身不代表并行角色。** 如果另一份日志采用 `DP-last`（$r = t + 2p + 4d$），R2 的坐标就会从 `(t=0, d=1, p=0)` 变成 `(t=0, p=1, d=0)`。比较两次运行或排查缺失参数键前，先从运行时 `parallel_state` 打印各通信组的真实成员，再按坐标还原每张卡的位置。若每个 DP 副本在一个优化步内累积 3 个 microbatch、每个 microbatch 含 2 条样本，8 卡全局批大小是 $2 \times 3 \times 2 = 12$ 条样本——PP 阶段接力处理同一批样本的不同层，不能把 `PP=2` 再乘进样本数。
+本书绘制 · SVG · [查看大图](../figures/onb-parallel-coords-8gpu.svg)
+
+从[图 24.3](#fig-24-3)可以看到，同一个物理 rank 在两套视图里的坐标含义不同。**rank 的整数编号本身不代表并行角色。** 如果另一份日志采用 `DP-last`（$r = t + 2p + 4d$），R2 的坐标就会从 `(t=0, d=1, p=0)` 变成 `(t=0, p=1, d=0)`。比较两次运行或排查缺失参数键前，先从运行时 `parallel_state` 打印各通信组的真实成员，再按坐标还原每张卡的位置。若每个 DP 副本在一个优化步内累积 3 个 microbatch、每个 microbatch 含 2 条样本，8 卡全局批大小是 $2 \times 3 \times 2 = 12$ 条样本——PP 阶段接力处理同一批样本的不同层，不能把 `PP=2` 再乘进样本数。
 
 按全局层号建层时，还要防止**把本地层号误当成全局层号**。例如混合注意力模型规定“全局层号 `global_idx % 4 == 0` 时建全注意力，其余建线性注意力”。若 PP Stage 1 从全局第 10 层开始，它的本地第 0 层对应全局余数 2，应建线性注意力；一旦 Loader 用本地层号 `0` 取模，就会把这一层错建成全注意力，而隐藏宽度与参数量看似完全正常。
 
 #### SwiGLU 门控行配对与分支连续布局
 
-核对分片权重时，先在全局逻辑矩阵上标明行号，再核对目标算子要求的本地存储布局（与 [§23.2 的分片实例](adaptation.md#权重分片实例先确定坐标再确定存储顺序) 对应）。
+核对分片权重时，先在全局逻辑矩阵上标明行号，再核对目标算子要求的本地存储布局（与 [§23.2 的分片实例](adaptation.md#权重分片实例先确定坐标再确定存储顺序) 对应）。SwiGLU 门控与 QKV 头组的两种切法见[图 24.4](#fig-24-4)。
+
+<span id="fig-24-4"></span>
 
 [![图 24.4　SwiGLU 门控行配对（分支连续布局）与 GQA/KDA 头组切分（按头组配对布局）的正反例对照。导入与导出若共用同一错置换，往返文件会假通过，必须保留独立前向检验。](../figures/onb-weight-sharding-contract.svg)](../figures/onb-weight-sharding-contract.svg)
 
+本书绘制 · SVG · [查看大图](../figures/onb-weight-sharding-contract.svg)
+
 设隐藏维为 3、中间维为 4，无偏置，`gate` 与 `up` 源权重各为 $4 \times 3$。计算门控乘积 $\operatorname{SiLU}(x W_{\text{gate}}^\top) \odot (x W_{\text{up}}^\top)$ 时，同号中间通道必须在同一张卡上：
 - **分支连续布局与误切反例**：`TP=2` 下，`R0` 拿两路的第 0、1 行（常见分支连续布局为 `[g0, g1, u0, u1]`），`R1` 拿第 2、3 行（`[g2, g3, u2, u3]`）。如果把拼接后的 8 行 `[gate; up]` 直接对半切，R0 会拿到全部 4 行 `gate`，R1 拿到全部 4 行 `up`；每卡形状仍是合法的 `[4, 3]`，前向代码也能拆成两半相乘，却在毫无报错的情况下把 `gate` 和 `gate` 配在了一起。
-- **两卡前向与梯度归属**：按图 24.4A 取单位输入 $x = [1, 0, 0]$，分别算出 `R0` 局部和 `77.7744`、`R1` 局部和 `885.6838`，TP 组内 AllReduce SUM 得 `963.4582`，与单卡吻合。清空梯度后仅取第 0 通道门控输出 $h_0$ 作标量损失反传：`R0` 上 `gate` 和 `up` 应**只有第 0 行第 0 列**出现非零梯度，`R1` 全零。把同一全局层挪到不同 PP 阶段重跑一次，即可分开“本地行序错”和“全局层号错”。
+- **两卡前向与梯度归属**：按[图 24.4A](#fig-24-4)取单位输入 $x = [1, 0, 0]$，得到门控向量 $h$ 后，再做行并行的 `down` 投影。`down` 的首行是 $[1, 2, 3, 4]$，其余行全零，因此 `R0` 算出首个输出分量的部分和 $h_0 + 2h_1 \approx 77.7744$，`R1` 算出 $3h_2 + 4h_3 \approx 885.6838$。TP 组内 AllReduce SUM 得 $963.4582$，与单卡吻合。清空梯度后仅取第 0 通道门控输出 $h_0$ 作标量损失反传：`R0` 上 `gate` 和 `up` 应**只有第 0 行第 0 列**出现非零梯度，`R1` 全零。把同一全局层挪到不同 PP 阶段重跑一次，即可分开“本地行序错”和“全局层号错”。
 - **为何只做“导入 → 导出”往返或正输入检查不够**：如果导入和导出共用同一个错误置换（比如互换 `gate` 和 `up`），加载后不经更新直接导出（零步导出）的文件会和源文件逐位相等。仅测正输入也可能漏网：取 $W_{\text{gate}}=\operatorname{diag}(10, 20)$、$W_{\text{up}}=\operatorname{diag}(31, 47)$，输入 $e_1=[1,0]$ 时，正确值 $31\operatorname{SiLU}(10) \approx 309.9859$ 与交换后的 $10\operatorname{SiLU}(31) \approx 310.0000$ 在 BF16 舍入后**都是 `310`**；换用负单位向量 $-e_1$（正确值约 `0.0141`，交换后约 $1.1\times 10^{-11}$），或直接比对激活前的独立投影输出，分支互换才会立刻暴露。
 
 #### GQA/KDA 头组与哨兵值校验
 
 与 SwiGLU 的分支连续布局不同，融合 QKV 与 KDA 线性注意力必须按**头组归属**切分：每个查询头必须与其对应的 K/V 头组落在同一 TP rank（见 [`glm5_next.py` L437–L500 的 KDA Q/K/V 分片实现](https://github.com/modelscope/mcore-bridge/blob/89633e213fdc9e03175f2c67a5b681bb880c1096/src/mcore_bridge/model/mm_gpts/glm5_next.py#L437-L500)）。
 
-验收时给源权重首列写入**互异整数哨兵值**——如图 24.4B，4 个 Q 头写 `10..13`，2 个 K 头写 `20..21`，2 个 V 头写 `30..31`（每个头含多通道时编码成 `投影类×1000 + 头号×10 + 通道号`），送入单位向量 $e_1 = [1, 0, \dots]$：
+验收时给源权重首列写入**互异整数哨兵值**——如[图 24.4B](#fig-24-4)，4 个 Q 头写 `10..13`，2 个 K 头写 `20..21`，2 个 V 头写 `30..31`（每个头含多通道时编码成 `投影类×1000 + 头号×10 + 通道号`），送入单位向量 $e_1 = [1, 0, \dots]$：
 - `TP=2` 按头组切分后，`R0` 在 `[Q, K, V]` 观测顺序下应读到 `[10, 11, 20, 30]`，`R1` 应读到 `[12, 13, 21, 31]`；若算子采用按组交错槽位，先按算子文档列出槽位表再逐槽核对。
 - 除首列哨兵值外，须在非对角位置写入不对称标记防止误转置，并保留一条绕过转换器的独立参考前向。
 
@@ -95,7 +111,7 @@
 - **MoE 固定路由用例**：在 `ETP=1, EP=2` 下固定路由，让 2 个不同 token 都只选全局专家 E3，确认只有 E3 的拥有者收到 2 行有效输入、其余专家收到 0 行；再让 1 个 token 按权重 `(0.25, 0.75)` 同时选 E0（输出 2）与 E3（输出 6），核对 combine 输出为 `5.0`，反传单位上游梯度时 E0、E3 分别收到 `0.25` 与 `0.75`。
 - **共享词嵌入与输出头（Tied Embeddings）**：加载时两份权重值相同，不代表更新时绑定同步。让输入查表和输出投影产生不同梯度贡献，做一步更新后检查：① 同进程内参数只在优化器中登记一次且累加两路梯度；② 跨 PP 首尾阶段的两份物理副本在步末同步梯度，更新后与恢复后依然相等。
 - **TP 词表并行交叉熵的两套口径**：核对 Megatron Core 的 [`vocab_parallel_cross_entropy`](https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/core/ops/loss/cross_entropy.py) 时，要分清**目标归属掩码（`target_mask`）**和**物理词表补齐槽处理**这两件事：
-  1. `target_mask` 负责判定目标词表 ID 是否落在本 rank 的 `[vocab_start, vocab_end)` 区间内，并安全跳过无效标签（如 `-100`）；
+  1. `target_mask` 只负责判定目标词表 ID 是否属于本 rank 的 `[vocab_start, vocab_end)`，让本地查表使用安全下标。以 6 个全零 logit、`target=-100` 为例，在无 label smoothing 的默认设置下，目标查表贡献在各 rank 上为零，但未应用 `loss_mask` 的逐 token 损失仍是 $\ln 6$，每个 logit 的梯度仍是 $1/6$。训练侧必须通过 `loss_mask` 将该位置从损失和有效 token 计数中同时排除，辅助头也要用各自的掩码；
   2. 为满足 TP 整除而额外补齐的词表行，若未在 softmax 归一化前显式屏蔽（例如 5 个真实类别补齐到 6 行，且 6 个 logit 全为 0），补齐槽会进入指数和分母，使目标概率从 $1/5$ 降为 $1/6$、loss 从 $\ln 5$ 升为 $\ln 6$，并给补齐槽回传 $1/6$ 的梯度。比较 HF 与 Core 的交叉熵损失前，须核对两端对补齐槽的处理是否一致（推导见 [附录 R 分片词表损失](reference.md#手算分片词表的损失梯度与标签归属)）。
 
 ---
@@ -118,11 +134,17 @@
 
 多 token 预测（Multi-Token Prediction，MTP）在主头（预测下一词 `+1`）之外，增加向前多看一步（`+2`）的辅助预测头。接入和验收 MTP 时，必须独立核对三件事：
 
+<span id="fig-24-5"></span>
+
 [![图 24.5　MTP 双维度验收：左侧对照两篇打包文档下主头（分母 3）与 MTP 辅助头（分母 1）的合法位置；右侧展示源 45 层主干与本地减层 5 层及 MTP-only 尾段的源主干深度映射。](../figures/onb-mtp-mask-and-stage.svg)](../figures/onb-mtp-mask-and-stage.svg)
 
-1. **逐头核对有效位置和分母**：如图 24.5 左侧，两篇打包文档 `甲1, 甲2, 甲3 | 乙1, 乙2` 下，主头合法行 3 处（掩码 `[1, 1, 0, 1, 0]`），MTP 辅助头仅 `甲1→甲3` 合法（掩码 `[1, 0, 0, 0, 0]`，分母为 1）。只改动 `甲3` 的 token ID 时，应看到 `甲2` 的主目标与 `甲1` 的辅助目标同步变化、乙文档所有目标不变。绝不能把主头掩码照搬给辅助头。
+本书绘制 · SVG · [查看大图](../figures/onb-mtp-mask-and-stage.svg)
+
+1. **逐头核对有效位置和分母**：如[图 24.5](#fig-24-5)左侧，两篇打包文档 `甲1, 甲2, 甲3 | 乙1, 乙2` 下，主头合法行 3 处（掩码 `[1, 1, 0, 1, 0]`），MTP 辅助头仅 `甲1→甲3` 合法（掩码 `[1, 0, 0, 0, 0]`，分母为 1）。只改动 `甲3` 的 token ID 时，应看到 `甲2` 的主目标与 `甲1` 的辅助目标同步变化、乙文档所有目标不变。绝不能把主头掩码照搬给辅助头。
 2. **按“源主干深度”取权重**：开发测试常把 45 层主干减为 5 层做单机验证。源 HF checkpoint 中 MTP 权重挂在 `layers.45.eh_proj.weight`（源主干深度之后），而 `layers.5.*` 仍是源主干的普通注意力层（见 [`glm5_next.py` MTP 映射](https://github.com/modelscope/mcore-bridge/blob/89633e213fdc9e03175f2c67a5b681bb880c1096/src/mcore_bridge/model/mm_gpts/glm5_next.py#L501-L596)）。Bridge 加载 MTP 时必须按**源主干总层数**取参数键再映到本地深度，导出时再按导出的主干深度写回。
 3. **单独覆盖 MTP-only 流水线阶段**：PP 切分中，最后一个 stage 可能不含任何主干层（本地主干层表为空）、只承载 MTP 模块。须单独确认：① 正确建出共享 embedding 与 MTP 模块（如 `GPTModel` 在 `pre_process` 或 `mtp_process` 为真时建 embedding）；② 接住上一 stage 传来的隐藏状态并与同一微批输入对齐；③ 辅助损失的梯度能回流到共享权重和上游主干；④ 关闭 MTP 时跳过辅助权重创建，不留悬空参数。
+
+单独归一化时，主头和辅助头分别用各自的掩码求损失和，再除以各自的有效目标数。[图 24.5](#fig-24-5)的例子中，这两个分母分别为 3 和 1。只有一个 MTP 深度时，总目标是 $\mathcal{L}_{\text{main}} + \lambda\mathcal{L}_{\text{MTP}}$，其中 $\lambda$ 由 [`mtp_loss_scaling_factor`](https://github.com/NVIDIA/Megatron-LM/blob/main/docs/user-guide/features/multi_token_prediction.md#related-arguments) 控制。关闭 MTP 后，目标只剩主损失。验收时要核对训练配置采用的归一化方式，尤其别拿日志值代替实际参与反向的损失。
 
 完成 §24.1–§24.2 后，把下面四行核对结果保存下来，作为进入 §24.3 数值对齐的固定起点：
 
@@ -141,9 +163,13 @@
 
 ### 逐级验收与容差校准
 
-不要一上来就在目标多机大拓扑上同时打开 TP、PP、CP、EP、FP8 和激活重算——一旦 loss 偏离，十几个变量缠在一起无从定位。把验收拆成五级，**每一级只多引入一个变量，失败就退回最近一个已通过的参考点**：
+不要一上来就在目标多机大拓扑上同时打开 TP、PP、CP、EP、FP8 和激活重算——一旦 loss 偏离，十几个变量缠在一起无从定位。按[图 24.6](#fig-24-6)把验收拆成五级，**每一级只多引入一个变量，失败就退回最近一个已通过的参考点**。
+
+<span id="fig-24-6"></span>
 
 [![图 24.6　五级渐进验收阶梯（Stage 0 CPU → Stage 4 目标多机）。每一级标明必查证据与未覆盖范围；Stage 4 在测稳态吞吐前必须先过目标多机短步数值门槛。](../figures/onb-progressive-ladder.svg)](../figures/onb-progressive-ladder.svg)
+
+本书绘制 · SVG · [查看大图](../figures/onb-progressive-ladder.svg)
 
 | 验收层级 | 固定输入与拓扑 | 重点保存并比对什么 | 通过后还没覆盖什么 |
 | --- | --- | --- | --- |
@@ -166,6 +192,8 @@
 - 前向：$Y = XW = \begin{bmatrix}4 & 6 \\ 10 & 12\end{bmatrix}$；只对第二条 token 求和作损失 $L = y_{1,0} + y_{1,1} = 22$（检验梯度是否只流向第二行）；
 - 反向：$dY = \begin{bmatrix}0 & 0 \\ 1 & 1\end{bmatrix}$，得 $dX = dY\,W^\top = \begin{bmatrix}0 & 0 \\ 2 & 4\end{bmatrix}$，$dW = X^\top dY = \begin{bmatrix}3 & 3 \\ 4 & 4\end{bmatrix}$；
 - 学习率 $\eta = 0.1$ 走一步纯 SGD，PyTorch `Linear.weight`（存 $W^\top$）的变化量是 $\begin{bmatrix}-0.3 & -0.4 \\ -0.3 & -0.4\end{bmatrix}$。
+
+在仓库根目录运行 `python labs/onboarding_linear_sgd.py`，可用 [PyTorch 算例文件](../labs/onboarding_linear_sgd.py)在 CPU 上复核前向、梯度和一步更新。全部断言通过时，脚本正常退出。
 
 ```python
 import torch
@@ -196,9 +224,13 @@ torch.testing.assert_close(
 
 ### 真实失败案例
 
-实际接入中最棘手的 Bug 往往**不会报任何错误**，甚至在单卡前向或前几步日志里看似正常。下面剖析两起公开的真实训练回归，看清楚从现象、根因到实际复测范围的完整记录。
+实际接入中最棘手的 Bug 往往**不会报任何错误**，甚至在单卡前向或前几步日志里看似正常。下面剖析两起公开的真实训练回归，[图 24.7](#fig-24-7)列出了从故障现象到修复验证的证据。
+
+<span id="fig-24-7"></span>
 
 [![图 24.7　两起公开真实回归的取证链：ms-swift #10686/#10687（GLM-5.3-Flash MTP 掩码缺失与日志重复归一）与 mcore-bridge #173（Qwen3.5 TP=4 + SP 下 lora_B 分叉为 0/0/0/0.007745，导致 rank 0 导出恒零）。](../figures/onb-bug-forensics-cases.svg)](../figures/onb-bug-forensics-cases.svg)
+
+本书绘制 · SVG · [查看大图](../figures/onb-bug-forensics-cases.svg)
 
 #### GLM-5.3-Flash MTP 掩码缺失
 
@@ -225,11 +257,15 @@ torch.testing.assert_close(
 
 用标量权重手算就能看清：设两条路径初始权重相同、忽略权重衰减且首步初始一二阶矩 $m_0 = 0, v_0 = 0$。经偏差校正后，AdamW 第 1 步的更新量退化为：
 
-$$\Delta \theta_1 = -\eta \cdot \frac{g}{|g| + \epsilon}.$$
+$$
+\Delta \theta_1 = -\eta \cdot \frac{g}{|g| + \epsilon}.
+$$
 
 令稳定项 $\epsilon = 10^{-8}$。某归一化参数在参考路径和并行路径上因浮点累加顺序略有不同，算出的近零梯度分别是 $g_A = +10^{-8}$ 和 $g_B = -10^{-8}$：两者的**绝对误差**只有 $2\times 10^{-8}$（很容易被常规绝对容差如 `atol=1e-4` 放行），但按上文定义的**相对 $L_2$ 误差**却是 $2\times 10^{-8} / 10^{-8} = \mathbf{200\%}$。代进上式后：
 
-$$\Delta \theta_{1,A} = -0.5\,\eta, \qquad \Delta \theta_{1,B} = +0.5\,\eta.$$
+$$
+\Delta \theta_{1,A} = -0.5\,\eta, \qquad \Delta \theta_{1,B} = +0.5\,\eta.
+$$
 
 两个绝对值微小的舍入差经 AdamW 归一化后，直接变成**幅值半个学习率、方向完全相反**的参数跳变，随后在第 2 步前向里迅速放大。
 
@@ -250,12 +286,16 @@ MoE 模型在第 2 步还常遇到**“空专家首次收到 token 时超差”*
 - **断点续训**：Step 3 结束后保存完整训练状态并退出进程，重启加载后读入完全相同的第 4 批数据跑 Step 4；
 - **核对顺序（先静态状态，再数据进度，最后下一步更新）**：① 先核对重启加载后的模型权重、分布式优化器格式下的一/二阶矩与 `step` 计数、学习率调度器状态和 RNG 状态与保存前一致；② 再核对数据游标与第 4 批 `input_ids`、有效分母 $N$ 逐位一致；③ 最后比对第 4 步的前向 loss、反向梯度与参数增量 $\Delta W$。
 
+<span id="fig-24-8"></span>
+
 [![图 24.8　断点恢复的“同一下一批”双轨对照与正反实测：先验加载后的权重/矩/step/LR/RNG，再验数据游标与第 4 批输入，最后比对第 4 步更新。下方对照 Plumbline §4.2.2（3.7% vs 0.02%）与 NVIDIA 逐位确定性续训。](../figures/onb-checkpoint-resume-diff.svg)](../figures/onb-checkpoint-resume-diff.svg)
 
-图 24.8 下半部分并排展示了同一套检查在公开实践里的失败拦截与通过案例：
+本书绘制 · SVG · [查看大图](../figures/onb-checkpoint-resume-diff.svg)
 
-- **失败案例 · Plumbline §4.2.2（GLM-5.3-Flash + CPU Offload）**：Amazon 团队在 [Plumbline（arXiv:2611.13393 §4.2.2）](https://arxiv.org/html/2611.13393v1#S4.SS2.SSS2) 抓到过一处极隐蔽的恢复缺陷——当 GLM-5.3-Flash 把优化器状态 offload 到 CPU 时，重启加载漏掉了恢复优化器的 **step count**，步数归零直接重置了 Adam 的偏差校正因子 $1-\beta_1^t$ 与 $1-\beta_2^t$。结果**恢复后的 loss 相对连续运行偏离高达 3.7%**，而相同条件下无中断重复运行的最大波动只有 **0.02%**。这类缺陷在前向对照和权重加载检查里完全看不出来，只有同批次保存恢复对照能第一时间拦住。
-- **通过案例 · NVIDIA Megatron Core 逐位确定性续训**：[NVIDIA 技术博客](https://developer.nvidia.com/blog/scale-bitwise-deterministic-pretraining-with-nvidia-megatron-core/) 展示了在万亿级规模下让无中断运行与断点重启**逐位一致（bitwise identical）**所需的条件：完整保存权重、优化器矩、步数、RNG 与数据游标，并保持并行拓扑（TP/PP/DP/EP/VPP）、样本顺序以及容器/CUDA/cuDNN/NCCL/PyTorch/Transformer Engine 版本一致。
+[图 24.8](#fig-24-8)下半部分并排展示了同一套检查在公开实践里的失败拦截与通过案例：
+
+- **失败案例 · GLM-5.3-Flash + CPU Offload**：Amazon 团队在 [Plumbline 论文](https://arxiv.org/abs/2611.13393)的 [§4.2.2 恢复状态案例](https://arxiv.org/html/2611.13393v1#S4.SS2.SSS2.Px5)记录了一处极隐蔽的恢复缺陷——当 GLM-5.3-Flash 把优化器状态 offload 到 CPU 时，重启加载漏掉了恢复优化器的 **step count**，步数归零直接重置了 Adam 的偏差校正因子 $1-\beta_1^t$ 与 $1-\beta_2^t$。结果**恢复后的 loss 相对连续运行偏离高达 3.7%**，而相同条件下无中断重复运行的最大波动只有 **0.02%**。这类缺陷在前向对照和权重加载检查里完全看不出来，只有同批次保存恢复对照能第一时间拦住。
+- **通过案例 · NVIDIA Megatron Core 逐位确定性续训**：[NVIDIA 技术博客](https://developer.nvidia.com/blog/scale-bitwise-deterministic-pretraining-with-nvidia-megatron-core/) 展示了在万亿级规模下让无中断运行与断点重启**逐位一致（bitwise identical）**所需的条件：完整保存权重、优化器矩、步数、RNG 与数据游标，并保持并行拓扑（TP/PP/DP/EP/VPP）、样本顺序以及容器、CUDA、cuDNN、NCCL、PyTorch 和 Transformer Engine 的版本一致。
 
 如果重启时因扩缩容改变了 TP/PP/EP/DP 度数，需要按 [Megatron Core 分布式优化器 checkpoint 格式文档](https://docs.nvidia.com/megatron/api-guide/core/dist-checkpointing#distributed-optimizer-checkpoint-formats) 另做一次跨拓扑恢复测试，核对参数和优化器分片重映射回全局坐标后是否一致。
 
@@ -269,11 +309,15 @@ MoE 模型在第 2 步还常遇到**“空专家首次收到 token 时超差”*
 
 ### 启动失败与运行挂起
 
-多机进程各自独立启动，只有在集合通信（collective）或显式屏障处才会彼此等待。因此**“Rank 0 还在打日志”或“Rank 0 报 NCCL 超时”几乎从来不是根因**——它只说明 Rank 0 走到了同步点，某个同伴没来。
+多机进程各自独立启动，只有在集合通信（collective）或显式屏障处才会彼此等待。因此，“Rank 0 还在打日志”或“Rank 0 报 NCCL 超时”**通常只是症状**：Rank 0 已走到同步点，还要查哪个同伴没有到达。
+
+<span id="fig-24-9"></span>
 
 [![图 24.9　启动失败与挂起排查：上半部分用 4-Rank 矩阵定位 R2 数据读取早退；下半部分还原 BLOOM-176B 从 2022-04-30 首现评估挂起到 05-18 复现抓栈定因的两轮排查过程。](../figures/onb-rank-stage-hang.svg)](../figures/onb-rank-stage-hang.svg)
 
-1. **Rank 0 报超时、其余卡在通信：按「Rank × 阶段」对齐日志。** 不要拿未同步的跨机时钟猜先后。如图 24.9A，2 节点 × 2 卡作业中 R0、R1、R3 都卡在反向 AllReduce 等待超时；把四个进程按 `1.导入路径 → 2.建层与建组 → 3.数据读取 → 4.前向 → 5.反向归约` 拉齐，才能一眼看到 R2 在阶段 3 因缺挂载文件早已退出。用 R2 的解释器和环境变量单独读该样本，修好挂载后再重放。
+本书绘制 · SVG · [查看大图](../figures/onb-rank-stage-hang.svg)
+
+1. **Rank 0 报超时、其余卡在通信：按「Rank × 阶段」对齐日志。** 不要拿未同步的跨机时钟猜先后。如[图 24.9A](#fig-24-9)，2 节点 × 2 卡作业中 R0、R1、R3 都卡在反向 AllReduce 等待超时；把四个进程按 `1.导入路径 → 2.建层与建组 → 3.数据读取 → 4.前向 → 5.反向归约` 拉齐，才能一眼看到 R2 在阶段 3 因缺挂载文件早已退出。用 R2 的解释器和环境变量单独读该样本，修好挂载后再重放。
 2. **全员已进通信仍卡死：按进程组核对调用序。** 如果日志表明全员已进入反向，按进程组逐 rank 对照：**集合通信序号、操作类型、组成员、张量形状和 dtype**。多个 NCCL 进程组交替通信时，若前一组还有未等待的异步 `Work`，切换前先调 `wait()` 建立 CUDA stream 依赖。收窄边界时先加不改变控制流的轻量日志，别一上来就到处插 `dist.barrier()`，否则容易把竞态时序冲掉。
 3. **无报错、GPU 100% 满载自旋：分轮保留调用栈定位主机锁。** 以 BigScience 公开的 BLOOM-176B 事故纪事为例，这类挂起往往经历多轮才水落石出：首次发生在 [2022-04-30（第 45,000 步评估）](https://github.com/bigscience-workshop/bigscience/blob/master/train/tr11-176B-ml/chronicles.md#2022-04-30-hanging-at-eval)，作业在评估阶段卡死且 GPU 保持 100% 空转、不触发 NCCL 超时；直到 [2022-05-18（Hanging at eval redux）](https://github.com/bigscience-workshop/bigscience/blob/master/train/tr11-176B-ml/chronicles.md#2022-05-18-hanging-at-eval-redux) 再次复现，工程师抓取各 rank 调用栈才最终追到 PyTorch `DataLoader` 的已知多进程锁死锁缺陷（`pytorch/pytorch#25158`），通过把验证集设为 `num_workers=0` 绕过并复测通过。
 
@@ -292,9 +336,13 @@ MoE 模型在第 2 步还常遇到**“空专家首次收到 token 时超差”*
 
 遇到 `NaN` 或恶性 loss 爆炸时，直接盯着总 loss 曲线调小学习率往往治标不治本。标准定位分两轮：**第一轮必须完整保留原训练条件**（原精度、原融合算子、原并行拓扑、原 dropout/随机状态以及触发异常的那个 batch），从故障前最近一个稳定 checkpoint 重放，先确认故障能够复现并截获首个非有限张量——如果一上来就切 FP32 或关随机项，往往会把依赖特定边界条件才触发的溢出直接“改没了”。
 
+<span id="fig-24-10"></span>
+
 [![图 24.10　固定输入重放定位首个异常张量的六道关卡，以及 K2-V2 §3.5（70B 预训练约 464,000 步恶性 loss spike）中线上自动回滚与离线重放归因的分工。](../figures/onb-nan-replay-waterfall.svg)](../figures/onb-nan-replay-waterfall.svg)
 
-在第一轮原条件重放中，沿图 24.10 的六道关卡由左向右截获第一个非有限或数量级跳变的张量：
+本书绘制 · SVG · [查看大图](../figures/onb-nan-replay-waterfall.svg)
+
+在第一轮原条件重放中，沿[图 24.10](#fig-24-10)的六道关卡由左向右截获第一个非有限或数量级跳变的张量：
 
 1. **关 1（输入与分母）**：先打印各副本有效监督数 $N$ 和全局分母。整批全为 `-100` 时直接求均值会除零出 `NaN`；多模态样本还要查图像像素或网格是否含非有限值。
 2. **关 2（前向逐层）**：记录各层 Norm 输出、QK 点积最大值、线性注意力（GDN/KDA）递推状态范数和 MoE 路由分数，定位首个激活尖峰出现的层号与子模块。
@@ -312,11 +360,15 @@ MoE 模型在第 2 步还常遇到**“空专家首次收到 token 时超差”*
 
 有时候前向、单步反向和优化器全都没问题，可一旦打开**异步梯度归约（ReduceScatter，简称 RS）**或 **CPU 激活/参数暂存（CPU offload / reuse）**，跑进第二步或微批尾部就偶发静默数值错乱甚至 `NaN`。这类故障大多不在算子公式，而在**显存缓冲在通信或拷贝读完之前就被提前清零或覆写**（通信与重叠原理见 [§6.1 集合通信手算](communication.md#61-集体通信与点对点通信的两卡手算) 与 [§22.1 通信计算重叠](optimization.md#221-算子融合与通信计算重叠)）。
 
+<span id="fig-24-11"></span>
+
 [![图 24.11　Megatron Core DDP 的 Bucket 异步 ReduceScatter 真实时序（反向累加进桶内 main_grad → 末微批满桶异步 RS → 步末等待后优化器消费本地分片），以及 CPU 暂存回载防覆写与两步整数回归用例。](../figures/onb-async-buffer-lifecycle.svg)](../figures/onb-async-buffer-lifecycle.svg)
+
+本书绘制 · SVG · [查看大图](../figures/onb-async-buffer-lifecycle.svg)
 
 理解排障切入点，要先对照 [Megatron Core DDP 实现（`distributed_data_parallel.py`）](https://github.com/NVIDIA/Megatron-LM/blob/main/megatron/core/distributed/distributed_data_parallel.py) 看清真实时序，再区分自定义内存池与 CPU 暂存路径：
 
-1. **标准 Megatron Core DDP（Bucket 级异步 RS）**：如图 24.11A，框架在初始化时为所有参数按 **bucket** 预分配连续的梯度缓冲区（`grad_data` / `main_grad`）。反向阶段，各层算出的 `dW` 直接累加进对应 bucket 的 `main_grad` 中；当最后一个 microbatch 跑完该 bucket 内的全部参数，DDP 在通信流上对整个 bucket 异步发起 `reduce_scatter(SUM)`（`async_op=True`），与更浅层的反向计算重叠。步末优化器更新前，调用 `finish_grad_sync()` 等待全部 bucket 的 RS 完成，再由分布式优化器读取本卡对应的梯度分片执行 `step()`，最后清零缓冲。**排障盯紧两点**：一是最后一个 microbatch 是否触发了所有 bucket（含空专家或冻结边缘层）的通信与排空（drain），避免漏同步拖到下一步；二是在 `finish_grad_sync()` 完成前，绝不能清零、重分配或跨 stream 覆写正在被通信流读取的 bucket 缓冲。
+1. **标准 Megatron Core DDP（Bucket 级异步 RS）**：如[图 24.11A](#fig-24-11)，框架在初始化时为所有参数按 **bucket** 预分配连续的梯度缓冲区（`grad_data` / `main_grad`）。反向阶段，各层算出的 `dW` 直接累加进对应 bucket 的 `main_grad` 中；当最后一个 microbatch 跑完该 bucket 内的全部参数，DDP 在通信流上对整个 bucket 异步发起 `reduce_scatter(SUM)`（`async_op=True`），与更浅层的反向计算重叠。步末优化器更新前，调用 `finish_grad_sync()` 等待全部 bucket 的 RS 完成，再由分布式优化器读取本卡对应的梯度分片执行 `step()`，最后清零缓冲。**排障盯紧两点**：一是最后一个 microbatch 是否触发了所有 bucket（含空专家或冻结边缘层）的通信与排空（drain），避免漏同步拖到下一步；二是在 `finish_grad_sync()` 完成前，绝不能清零、重分配或跨 stream 覆写正在被通信流读取的 bucket 缓冲。
 2. **自定义延迟 RS / 独立缓冲池与 `record_stream`**：如果为了进一步压峰值在自定义模块中用临时缓冲提交异步 RS（提交后提前释放输入块），必须牢记“CPU 异步提交返回 ≠ GPU 读完”。PyTorch 的 [`Tensor.record_stream()`](https://docs.pytorch.org/docs/stable/generated/torch.Tensor.record_stream.html) 会让缓存分配器推迟底层块复用，但它拦不住手工管理的内存池在未显式等待 CUDA Event 前主动覆写同一缓冲区。
 3. **两项最小回归检查**：
    - **连续两次小整数 RS 回归用例**：两个 rank 第 1 步分别喂 `[1, 2, 3, 4]` 和 `[10, 20, 30, 40]`，按块 `ReduceScatter(SUM)` 应得 `[11, 22]` 与 `[33, 44]`。紧接着第 2 步换成量级悬殊的一组整数放进异步流水线——如果单独跑两步都对，放进流水线后第 1 步却混进了第 2 步的数字，就能立刻定位缓冲被提前覆写。
@@ -340,12 +392,16 @@ MoE 模型在第 2 步还常遇到**“空专家首次收到 token 时超差”*
 
 ### 关键路径 Trace 与到达偏斜
 
+<span id="fig-24-12"></span>
+
 [![图 24.12　性能取证双案例：A 为 Domyn 1T MoE（TorchTitan 图 3，Rank 0 单步 trace 机制示意），将 Muon Newton-Schulz 从 Grace CPU 迁回 GPU，优化器步 41.7 s → 2.2 s，同阶段吞吐 441 → 597 tok/s/GPU（+35%）；B 为 MegaScale §6.3 跨 Rank 到达偏斜导致伪通信等待。](../figures/onb-perf-trace-evidence.svg)](../figures/onb-perf-trace-evidence.svg)
+
+本书绘制 · SVG · [查看大图](../figures/onb-perf-trace-evidence.svg)
 
 - **Domyn 1T MoE（JUPITER / TorchTitan 图 3）——从 Trace 挖出隐形瓶颈**：EUROPA 联盟在 JUPITER 集群（NVIDIA GH200）上用 PyTorch 与 TorchTitan 预训练约 1T 参数 MoE 模型时，[官方工程博客图 3](https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/) 对比了 Rank 0 单步 trace（80 s 之后的优化器阶段）：
   - **优化前**：受 FSDP CPU offload 影响，Muon 优化器的 Newton-Schulz 正交化落在了 72 核 Grace CPU 上执行，光优化器一步耗时 **41.7 s**，反向结束后 Hopper GPU 整整空等 **~34 s**，该阶段吞吐只有 **441 tok/s/GPU**；
   - **单开关改动与整步收益**：保持参数 offload 不变，只把 Newton-Schulz 迁回 GPU 计算，优化器步从 **41.7 s 压到 2.2 s**，GPU 空等消失，同阶段稳态吞吐升至 **597 tok/s/GPU（+35%）**；后续叠加激活重算/offload、通信流与 FlexShard 等全套优化后，在 384–1,536 张 GH200 上将端到端吞吐从最初基线的 ~90 tok/s/GPU 推进到 **~1,300 tok/s/GPU**。用 trace 锁定谁占了关键路径，再用同窗口整步吞吐量变化幅度，两头都能对上账。
-- **MegaScale §6.3——把“伪通信慢”追回单个慢节点**：在超万卡规模训练中，[MegaScale（arXiv:2402.15627 §6.3）](https://arxiv.org/html/2402.15627#S6.SS3) 指出，日志里常见 `AllReduce` / `AllGather` 耗时暴涨，但调优网络参数毫无起色。如图 24.12B，把同一通信组内所有 rank 的时间线对齐后，真正的根因往往是**跨 rank 到达偏斜（arrival skew）**——某一张卡因温度降频、局部显存降级、异常 GC 停顿或个别慢算子晚到同步点，迫使其他正常 rank 在集合通信入口干等。排查通信耗时前，先看各 rank 到达同步点的时刻分布，再判断是真网络拥塞还是单个慢节点拖累。
+- **MegaScale §6.3——把“伪通信慢”追回单个慢节点**：在超万卡规模训练中，[MegaScale（arXiv:2402.15627 §6.3）](https://arxiv.org/html/2402.15627#S6.SS3) 指出，日志里常见 `AllReduce` / `AllGather` 耗时暴涨，但调优网络参数毫无起色。如[图 24.12B](#fig-24-12)，把同一通信组内所有 rank 的时间线对齐后，真正的根因往往是**跨 rank 到达偏斜（arrival skew）**——某一张卡因温度降频、局部显存降级、异常 GC 停顿或个别慢算子晚到同步点，迫使其他正常 rank 在集合通信入口干等。排查通信耗时前，先看各 rank 到达同步点的时刻分布，再判断是真网络拥塞还是单个慢节点拖累。
 
 ### 同条件性能取证单
 
@@ -359,3 +415,7 @@ MoE 模型在第 2 步还常遇到**“空专家首次收到 token 时超差”*
 | **显存峰值账本** | 同时记录 `max_allocated`、`max_reserved` 与设备侧总占用，注明峰值出现阶段（前向/反向/更新/保存） | 只看前向结束显存，漏掉首步优化器新建矩或保存 checkpoint 时的尖峰 |
 | **Trace 关键路径** | 实际命中的内核（是否回退慢路径）、计算/通信/主机等待占比与各 rank 到达偏斜 | 看到通信耗时高就盲调 NCCL，没先核对慢节点到达时间 |
 | **数值复核结果** | 引入新 kernel、低精度或重叠开关后，附回 Stage 1/2 及目标多机短步误差对照记录 | 只看变快了，没复核数值和掩码是否被顺手改坏 |
+
+### 本章小结
+
+接入新模型时，先确认同一份样本在各端预测的是同一批 token，再确认各 rank 拿到的是预期的权重分片。数值对齐要从手算参考逐级走到目标拓扑，并用同一下一批验证断点恢复。故障发生时，沿最近一次通过的配置重放，找到最先偏离的 rank、阶段或张量。前面这些检查都通过后，再用同条件的稳态窗口衡量性能收益，把样本、状态、日志和 trace 留在同一份验收记录里。
