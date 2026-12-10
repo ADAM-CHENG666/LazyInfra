@@ -271,21 +271,6 @@
   },
   {
     "section": "5.2.1",
-    "heading": "Dense、因果边界与 GQA",
-    "file": "deepseek-v1-causal-boundary.svg",
-    "caption": "位置 3（当前 Q）在两种边界条件下的可见范围：绿底为可见并参与加权的位置，橙底虚线为被掩码屏蔽的位置；无论未来位置 4 的 V 设为 100 还是 1000，两种场景输出均保持 3 与 4 不变。",
-    "alt": "位置 3 在因果顺序与多文档边界下的可见与屏蔽状态对照图",
-    "source": "",
-    "method": "svg",
-    "author": "AI Infra 知识全解",
-    "license": "本书原创示意图",
-    "license_url": "",
-    "reference": "https://arxiv.org/abs/2401.02954",
-    "anchor_text": "用一组具体数字演示这两条边界的检验方式",
-    "anchor_id": "fig-4-3-2"
-  },
-  {
-    "section": "5.2.1",
     "heading": "DeepSeekMoE 的专家粒度与回程地址",
     "file": "r3-deepseek-moe-return.svg",
     "caption": "四个路由任务按（原行，专家槽）还原。即使 E2 先返回日志乙，两行仍分别得到 4 和 14，再加各自共享输出；共享支路不占 top-2 路由槽。",
@@ -329,7 +314,7 @@
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://arxiv.org/abs/2412.19437",
-    "anchor_text": "彻底拆成两套分数",
+    "anchor_text": "用两套分数分别选择专家与加权专家输出",
     "anchor_id": "fig-4-3-6"
   },
   {
@@ -391,6 +376,32 @@
     "reference": "https://huggingface.co/deepseek-ai/DeepSeek-V3.2-Exp",
     "anchor_text": "主核只在入选集合内重算与归一",
     "anchor_id": "fig-4-3-11"
+  },
+  {
+    "section": "5.2.1",
+    "heading": "历史摘要、滑窗与联合归一",
+    "file": "deepseek-v4-paper-csa.svg",
+    "caption": "CSA 中，索引器对压缩摘要打分，当前查询选中的摘要与近邻窗口共同进入主注意力。",
+    "alt": "CSA 中，索引器对压缩摘要打分，当前查询选中的摘要与近邻窗口共同进入主注意力。",
+    "source": "https://arxiv.org/html/2606.19348v1#S2.F3",
+    "method": "paper",
+    "author": "DeepSeek-AI 等，V4 技术报告图 3",
+    "reference": "https://arxiv.org/html/2606.19348v1#S2.F3",
+    "anchor_text": "CSA 先压缩，再检索",
+    "anchor_id": "fig-4-3-39"
+  },
+  {
+    "section": "5.2.1",
+    "heading": "历史摘要、滑窗与联合归一",
+    "file": "deepseek-v4-paper-hca.svg",
+    "caption": "HCA 中，压缩器以较大步长生成摘要。全部可见摘要和近邻窗口直接进入主注意力。",
+    "alt": "HCA 中，压缩器以较大步长生成摘要。全部可见摘要和近邻窗口直接进入主注意力。",
+    "source": "https://arxiv.org/html/2606.19348v1#S2.F4",
+    "method": "paper",
+    "author": "DeepSeek-AI 等，V4 技术报告图 4",
+    "reference": "https://arxiv.org/html/2606.19348v1#S2.F4",
+    "anchor_text": "HCA 提高压缩比，直接读取摘要池",
+    "anchor_id": "fig-4-3-40"
   },
   {
     "section": "5.2.1",
