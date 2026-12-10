@@ -19,7 +19,7 @@
   <text x="201" y="232" font-size="20" font-weight="600" text-anchor="middle">主干：全层 MLA + MoE</text>
   <rect x="64" y="254" width="274" height="44" rx="8" fill="#fff0d9" stroke="#d4a36a" stroke-width="1.5"/>
   <text x="201" y="282" font-size="18" text-anchor="middle" fill="#97551f">100% 全局层（低秩压缩 KV）</text>
-  <text x="64" y="336" font-size="18" fill="#2d524e">• 每层把 K/V 压成潜在向量</text>
+  <text x="64" y="336" font-size="18" fill="#2d524e">• 每个位置各存一份压缩 KV</text>
   <text x="64" y="370" font-size="18" fill="#2d524e">• 单独保留 RoPE 位置分量</text>
   <text x="64" y="404" font-size="18" fill="#2d524e">• 配合 MoE 稀疏专家扩容</text>
   <text x="201" y="458" font-size="17" font-weight="600" text-anchor="middle" fill="#97551f">瓶颈：所有层缓存仍随长度增长</text>
@@ -40,7 +40,7 @@
   <text x="410" y="336" font-size="18" fill="#2d524e">• 引入逐通道衰减矩阵 KDA</text>
   <text x="410" y="370" font-size="18" fill="#2d524e">• 消融验证 3:1 为甜点配比</text>
   <text x="410" y="404" font-size="18" fill="#2d524e">• PPL：5.65 / 5.70 / 5.82</text>
-  <text x="547" y="458" font-size="17" font-weight="600" text-anchor="middle" fill="#163e3b">收益：3/4 层缓存恒定 O(1)</text>
+  <text x="547" y="458" font-size="17" font-weight="600" text-anchor="middle" fill="#163e3b">KDA 的单请求历史状态大小固定</text>
 
   <!-- Arrow 2 -->
   <line x1="710" y1="310" x2="730" y2="310" stroke="#163e3b" stroke-width="3" marker-end="url(#arrow)"/>
@@ -75,8 +75,8 @@
   <text x="1335" y="282" font-size="17" text-anchor="middle" fill="#97551f">24 DSA</text>
   <text x="1102" y="336" font-size="18" fill="#2d524e">• 24 槽换成 Gated DSA</text>
   <text x="1102" y="370" font-size="18" fill="#2d524e">• 索引器 32 头 × 128 维</text>
-  <text x="1102" y="404" font-size="18" fill="#2d524e">• 每查询最多选 2048 位置</text>
-  <text x="1239" y="458" font-size="17" font-weight="600" text-anchor="middle" fill="#163e3b">收益：全局层再做稀疏提速</text>
+  <text x="1102" y="404" font-size="18" fill="#2d524e">• 每个查询最多选 2048 个位置</text>
+  <text x="1239" y="458" font-size="17" font-weight="600" text-anchor="middle" fill="#163e3b">按当前查询选择要读取的位置</text>
 
   <!-- Bottom trend bar -->
   <rect x="44" y="516" width="1352" height="68" rx="12" fill="#e3f1ed" stroke="#b6ceca" stroke-width="1.5"/>
