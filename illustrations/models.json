@@ -334,6 +334,21 @@
   },
   {
     "section": "5.2.1",
+    "heading": "MTP 的右移、标签与草稿",
+    "file": "deepseek-mtp-packed-targets.svg",
+    "caption": "位置 c 和 e 各有一个同文档的下一 token，可读入 d 和 f，但两步目标均越界，须屏蔽 MTP 标签。位置 d 和 f 在文档末尾，下一输入和两个预测头的标签都须屏蔽。",
+    "alt": "文档一 a、b、c、d 的一步目标为 b、c、d，两步目标为 c、d。文档二 e、f 只有一步目标 f。",
+    "source": "",
+    "method": "svg",
+    "author": "AI Infra 知识全解",
+    "license": "本书原创示意图",
+    "license_url": "",
+    "reference": "https://arxiv.org/abs/2412.19437",
+    "anchor_text": "箭头起点是基础位置",
+    "anchor_id": "fig-4-3-41"
+  },
+  {
+    "section": "5.2.1",
     "heading": "FP8 的量化、累加与检查",
     "file": "deepseek-v3-fp8-scaling.svg",
     "caption": "V3 细粒度 FP8 矩阵乘：每个局部点积必须先乘回本块的激活尺度与权重尺度，再送入 FP32 累加器；验收时需设两组不等的尺度积以抓出跨块漏缩放错误。",
