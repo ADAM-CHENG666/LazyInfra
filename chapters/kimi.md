@@ -26,6 +26,10 @@ Kimi 家族的三种注意力机制分别改变了历史信息的保存或读取
 
 从 K2 到 K3.1 Pro，Kimi 家族沿着“先压缩全局 KV、再把 3/4 层换成固定大小递推状态、最后给剩余全局层再加稀疏检索”的路线持续演进。
 
+<span id="tab-kimi-models"></span>
+
+**表 5.2.5–1　Kimi 家族的层型与配置**
+
 | 模型版本 | 主干结构 | 层型配比与关键配置 | 核心特点与工程关注点 |
 | :--- | :--- | :--- | :--- |
 | **[Kimi K2](https://huggingface.co/moonshotai/Kimi-K2-Instruct)** | 全层 MLA + MoE | 全局 MLA + MoE | 适配时重点核对 MLA 的低秩潜在表示、单独保留的位置分量，以及 MoE 的专家分组 |
@@ -33,7 +37,7 @@ Kimi 家族的三种注意力机制分别改变了历史信息的保存或读取
 | **[Kimi K3](https://huggingface.co/moonshotai/Kimi-K3)** | KDA + Gated MLA | 共 **93 层**（69 层 KDA + 24 层 Gated MLA） | 公开配置见 [K3 层号配置](https://huggingface.co/moonshotai/Kimi-K3/blob/c7945ea0e737dcaddd22c68ddb7639b1407c081c/config.json)；全局层分布在 4、8、…、92、93 层 |
 | **[Kimi K3.1 Pro](https://huggingface.co/moonshotai/Kimi-K3.1-Pro)** | KDA + Gated DSA | 共 **93 层**（69 层 KDA + 24 层 Gated DSA） | 保留 69 个 KDA 槽，把 24 个全局 Gated MLA 槽换成稀疏检索 **Gated DSA**；索引器 32 头 × 128 维，每个查询最多选 **2048** 个历史位置（[K3.1 Pro 层表配置](https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/80aff651e9b2d2f5b9f70f92a0a7a77054418e16/config.json)） |
 
-从 Kimi Linear 的消融实验可以直观看到权衡：把 KDA 比例从 3:1 提高到 7:1、15:1，显存越来越省，但验证困惑度也会从 5.65 逐步升高到 5.70 和 5.82。保留约四分之一的全局层，正是为了在大幅压缩显存的同时，守住长上下文里的精确回查能力。
+[表 5.2.5–1](#tab-kimi-models) 中，Kimi Linear 将 KDA 与 MLA 的层数比从 3:1 提高到 7:1、15:1 后，需要缓存历史 KV 的层更少，验证困惑度则从 5.65 升至 5.70、5.82。保留约四分之一的全局层，正是为了在大幅压缩显存的同时，守住长上下文里的精确回查能力。
 
 ### KDA 怎样改写状态矩阵
 
@@ -43,13 +47,19 @@ Kimi 家族的三种注意力机制分别改变了历史信息的保存或读取
 
 每来一个新 token（带有当前查询 $q$、键 $k$、值 $v$），KDA 不再把历史拉长，而是对状态矩阵 $S$ 做 **“按列遗忘 → 预测纠错 → 写回更新 → 读取输出”** 四步：
 
+<span id="eq-kimi-kda"></span>
+
 $$
-\bar S = S\operatorname{diag}(\boldsymbol\alpha),\qquad
-S' = \bar S + \beta(v - \bar S k)k^\top,\qquad
-o = S'q.
+\begin{aligned}
+\bar S &= S\operatorname{diag}(\boldsymbol\alpha),\\
+S' &= \bar S + \beta(v - \bar S k)k^\top,\\
+o &= S'q.
+\end{aligned}
+\tag{5.2.5–1}
 $$
 
-把公式里的每个符号翻译成直觉：
+在[式（5.2.5–1）](#eq-kimi-kda) 中，三行依次给出衰减后的状态、写入后的状态和查询输出。各项的含义如下。
+
 - **$\boldsymbol\alpha$（逐通道衰减向量）**：决定旧记忆保留多少。KDA 沿键通道给矩阵**每一列配了独立的衰减系数**，让同一个注意力头的不同列可以按不同速度遗忘历史（有的列记长期主题，有的列只记近期细节）。
 - **$\bar S k$（用旧记忆做预测）**：拿当前键 $k$ 去读衰减后的旧矩阵 $\bar S$，看看旧记忆目前认为这个键对应的值是多少。
 - **$v - \bar S k$（计算预测误差 Delta）**：用当前 token 的值向量 $v$ 减去旧预测，得到“还需要修正多少”。
@@ -99,7 +109,11 @@ $$
 
 下表用一条 128K token（131,072 个 token）的请求比较三种 93 层架构。GQA 和 MLA 的缓存均用 BF16（每个数 2 字节），KDA 递推矩阵用 FP32（每个数 4 字节）。以下维度用于演算，部署时以模型配置为准。
 
-| 方案（同为 93 层，单请求 128K） | 计算依据 | 所列缓存小计 | 相对全层 GQA |
+<span id="tab-kimi-cache"></span>
+
+**表 5.2.5–2　单请求 128K token 时的缓存估算（93 层）**
+
+| 方案 | 计算依据 | 所列缓存小计 | 相对全层 GQA |
 | :--- | :--- | :---: | :---: |
 | **全层标准 GQA**（$n_{\mathrm{KV}} = 8, d_h = 128$） | $2 \times 8 \times 128 \times 2\text{ B} = 4\text{ KiB/token}$，单层 $512\text{ MiB}$ | **46.50 GiB** | 100% |
 | **全层 MLA**（潜在 KV 512 + 位置分量 64） | $576 \times 2\text{ B} = 1{,}152\text{ B/token}$，单层 $144\text{ MiB}$ | **13.08 GiB** | 28.1% |
@@ -107,7 +121,7 @@ $$
 
 混合架构的 **3.51 GiB** 只计入 24 层 MLA 缓存与 69 层 KDA 递推矩阵。短卷积窗口、分页开销和多卡副本均未计入。K3.1 Pro 的全局层使用 DSA，估算时还需单列索引器缓存。
 
-沿用相同维度，把单条请求从 **128K 延长到 256K token**，24 层 MLA 缓存从 **3.38 GiB** 增至 **6.75 GiB**，69 层 KDA 递推矩阵仍占 **0.13 GiB**，两项小计从 **3.51 GiB** 增至 **6.88 GiB**。每个请求占用的历史缓存更少，为提高并发留出了空间。
+沿用[表 5.2.5–2](#tab-kimi-cache) 的维度与存储精度，把单条请求从 **128K 延长到 256K token**，24 层 MLA 缓存从 **3.38 GiB** 增至 **6.75 GiB**，69 层 KDA 递推矩阵仍占 **0.13 GiB**，两项小计从 **3.51 GiB** 增至 **6.88 GiB**。每个请求占用的历史缓存更少，为提高并发留出了空间。
 
 ### 混合架构的代码落地与正确性验收
 
