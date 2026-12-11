@@ -54,7 +54,7 @@
 从原始语料、带答案的样本、偏好对到在线采样，依次核对数据从哪来、损失在哪些位置计算、训练怎样恢复。
 
 - [第 17 章 · 预训练（PT）与持续预训练（CPT）](chapters/pretraining.md)
-- [第 18 章 · 监督微调（SFT）与参数高效微调（PEFT）](chapters/finetuning.md)
+- [第 18 章 · 监督微调（SFT）](chapters/finetuning.md)
 - [第 19 章 · 离线偏好优化与在线强化学习](chapters/rl.md)
 - [第 20 章 · 外部 Agent 轨迹采集与异步训练](chapters/agent-rollout.md)
 
