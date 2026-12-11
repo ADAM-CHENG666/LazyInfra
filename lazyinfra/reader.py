@@ -107,6 +107,8 @@ class Reader:
                 subsection = subsection.lstrip("\n").removeprefix(fold_marker)
             content = self.illustrations.render(section, label, subsection, self.markdown.render)
             quick_bodies[label] = content
+            if section == "16.3" and label == "P:D 容量规划":
+                content += self.output.render("pd-capacity")
             if level == 3 and in_question:
                 question_toc.append((3, f'<a href="#{quote(target)}">{escape(label)}</a>'))
                 questions.append([f'<summary><h3 id="{escape(target)}">{escape(label)}</h3></summary>',
