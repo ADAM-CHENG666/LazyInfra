@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" role="img" aria-labelledby="t d">
 <title id="t">重分词改变 Token 边界的原因与后果</title>
-<desc id="d">推理真实生成北和京两个独立动作，各记一个概率；若丢掉原始编号只存纯文本再重分词，合并为单个北京 Token，导致动作数与概率数不再匹配且前缀缓存失效。</desc>
+<desc id="d">推理真实生成北和京两个独立动作，各记一个概率；若丢掉原始编号只存纯文本再重分词，合并为单个北京 Token，导致训练端动作数与概率数错位，推理端分歧点后的前缀缓存复用缩短。</desc>
 <style>
   text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}
   text.left-label{text-anchor:end}
@@ -43,5 +43,5 @@
 
 <rect x="492" y="146" width="240" height="48" rx="6" fill="#f9ebd2" stroke="#c7954a" stroke-width="1.4"/>
 <text class="right-label" x="508" y="167" font-size="13" font-weight="700" fill="#7c4f13">1 个动作 ≠ 2 个概率</text>
-<text class="right-label" x="508" y="185" font-size="11.5" fill="#7c4f13">训练概率错位 · 多轮重分词失缓存</text>
+<text class="right-label" x="508" y="185" font-size="11.5" fill="#7c4f13">训练概率错位 · 分歧后缓存缩短</text>
 </svg>

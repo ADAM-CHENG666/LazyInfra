@@ -1,43 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 156" role="img" aria-labelledby="t d">
-<title id="t">重启恢复的四步顺序：防止版本脑裂与沙盒残留</title>
-<desc id="d">重启时依次执行：第一步恢复训练器并确定最新版本，第二步强制所有推理引擎同步到最新版本，第三步清理孤儿沙盒并按版本过滤队列，第四步从题目游标放开新采样。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 172" role="img" aria-labelledby="t d">
+<title id="t">重启恢复的四步顺序：版本对齐、队列过滤与半组续跑</title>
+<desc id="d">重启时依次执行：第一步恢复训练器并确定目标恢复版本，第二步按目标版本核验接流量的推理副本，第三步清理孤儿沙盒并剔除过旧与超前版本样本（保留原行为概率），第四步保留半组已接纳槽位并续跑或补采缺口槽位。</desc>
 <style>
   text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}
+  text.muted{fill:#47665e}
+  text.green{fill:#266859}
+  text.amber{fill:#7c4f13}
+  text.amber-sub{fill:#5e3d12}
 </style>
 <defs>
   <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
     <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#266859" stroke-width="1.8"/>
   </marker>
 </defs>
-<rect width="760" height="156" rx="8" fill="#f7faf6"/>
+<rect width="760" height="172" rx="8" fill="#f7faf6"/>
 
 <!-- Step 1 -->
-<rect x="24" y="34" width="152" height="88" rx="8" fill="#e2f0d6" stroke="#266859" stroke-width="1.5"/>
-<text x="100" y="62" font-size="12" font-weight="700" fill="#266859">第 1 步 · 训练状态</text>
-<text x="100" y="88" font-size="15" font-weight="700">恢复训练器</text>
-<text x="100" y="109" font-size="12" fill="#266859">确定最新版本</text>
+<rect x="20" y="28" width="158" height="114" rx="8" fill="#e2f0d6" stroke="#266859" stroke-width="1.5"/>
+<text class="green" x="99" y="54" font-size="11.5" font-weight="700">第 1 步 · 训练状态</text>
+<text x="99" y="80" font-size="14.5" font-weight="700">恢复训练器</text>
+<text class="green" x="99" y="103" font-size="11.5">读取最后完整提交</text>
+<text class="green" x="99" y="121" font-size="11.5">确定目标恢复版本</text>
 
-<line x1="176" y1="78" x2="206" y2="78" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="178" y1="85" x2="202" y2="85" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
 
 <!-- Step 2 -->
-<rect x="210" y="34" width="152" height="88" rx="8" fill="#f9ebd2" stroke="#c7954a" stroke-width="1.6"/>
-<text x="286" y="62" font-size="12" font-weight="700" fill="#7c4f13">第 2 步 · 堵死脑裂</text>
-<text x="286" y="88" font-size="15" font-weight="700" fill="#7c4f13">同步推理引擎</text>
-<text x="286" y="109" font-size="12" fill="#5e3d12">同步到最新版本</text>
+<rect x="206" y="28" width="158" height="114" rx="8" fill="#f9ebd2" stroke="#c7954a" stroke-width="1.6"/>
+<text class="amber" x="285" y="54" font-size="11.5" font-weight="700">第 2 步 · 副本核验</text>
+<text class="amber" x="285" y="80" font-size="14.5" font-weight="700">对齐推理副本</text>
+<text class="amber-sub" x="285" y="103" font-size="11.5">按目标版本核验副本</text>
+<text class="amber-sub" x="285" y="121" font-size="11.5">就绪后再接入流量</text>
 
-<line x1="362" y1="78" x2="392" y2="78" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="364" y1="85" x2="388" y2="85" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
 
 <!-- Step 3 -->
-<rect x="396" y="34" width="152" height="88" rx="8" fill="#fff" stroke="#266859" stroke-width="1.4"/>
-<text x="472" y="62" font-size="12" font-weight="700" fill="#47665e">第 3 步 · 沙盒与队列</text>
-<text x="472" y="88" font-size="15" font-weight="700">清理与对齐</text>
-<text x="472" y="109" font-size="12" fill="#47665e">清沙盒 · 滤旧样本</text>
+<rect x="392" y="28" width="158" height="114" rx="8" fill="#fff" stroke="#266859" stroke-width="1.4"/>
+<text class="muted" x="471" y="54" font-size="11.5" font-weight="700">第 3 步 · 沙盒与队列</text>
+<text x="471" y="80" font-size="14.5" font-weight="700">清理与版本过滤</text>
+<text class="muted" x="471" y="103" font-size="11.5">清孤儿 · 剔过旧与超前</text>
+<text class="muted" x="471" y="121" font-size="11.5">保留原 behavior_logp</text>
 
-<line x1="548" y1="78" x2="578" y2="78" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
+<line x1="550" y1="85" x2="574" y2="85" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
 
 <!-- Step 4 -->
-<rect x="582" y="34" width="154" height="88" rx="8" fill="#dbeedc" stroke="#266859" stroke-width="1.5"/>
-<text x="659" y="62" font-size="12" font-weight="700" fill="#266859">第 4 步 · 采样进度</text>
-<text x="659" y="88" font-size="15" font-weight="700">放开新采样</text>
-<text x="659" y="109" font-size="12" fill="#266859">从题目游标续派</text>
+<rect x="578" y="28" width="162" height="114" rx="8" fill="#dbeedc" stroke="#266859" stroke-width="1.5"/>
+<text class="green" x="659" y="54" font-size="11.5" font-weight="700">第 4 步 · 采样进度</text>
+<text x="659" y="80" font-size="14.5" font-weight="700">半组续跑与放流</text>
+<text class="green" x="659" y="103" font-size="11.5">保留已收槽位（如 3/4）</text>
+<text class="green" x="659" y="121" font-size="11.5">缺槽续跑/补采 · 去重</text>
 </svg>

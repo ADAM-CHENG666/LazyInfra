@@ -5,6 +5,7 @@
   text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}
   text.left-title{text-anchor:start}
   text.break-label{fill:#b03a2e;font-weight:700}
+  text.badge-text{fill:#fff;font-weight:750}
 </style>
 <defs>
   <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
@@ -57,14 +58,14 @@
 
 <!-- Break Marker A (circle badge on Agent & Sandbox right edge, no box) -->
 <circle cx="222" cy="175" r="12" fill="#b03a2e"/>
-<text x="222" y="180" font-size="13" font-weight="750" fill="#fff">A</text>
+<text class="badge-text" x="222" y="180" font-size="13">A</text>
 
 <!-- Break Marker B (circle badge right on Queue -> Trainer link) -->
 <circle cx="508" cy="168" r="12" fill="#b03a2e"/>
-<text x="508" y="173" font-size="13" font-weight="750" fill="#fff">B</text>
+<text class="badge-text" x="508" y="173" font-size="13">B</text>
 
 <!-- Break Marker C (circle badge right on Weight Sync loop) -->
 <circle cx="420" cy="38" r="12" fill="#b03a2e"/>
-<text x="420" y="43" font-size="13" font-weight="750" fill="#fff">C</text>
+<text class="badge-text" x="420" y="43" font-size="13">C</text>
 <text class="break-label" x="420" y="20" font-size="11">权重同步链路</text>
 </svg>
