@@ -113,6 +113,7 @@
     "training-onboarding.html#topic-24-3": "topic-24-4"
   },
   "source_links": {
+    "glm.md#初代-glm-的自回归填空怎样改变训练掩码": "topic-5-2-3-初代-glm-的自回归填空与训练掩码",
     "finetuning.md#181-sft-数据构造与-loss-masking": "topic-18-1",
     "training-onboarding.md#241-三仓接入清单权重归属与分片契约": "topic-24-2",
     "training-onboarding.md#242-从-cpu单卡到多机对齐失败案例与恢复": "topic-24-3",
@@ -541,7 +542,9 @@
     "topic-4-5-kimi-k2-与-kimi-linear": "topic-5-2-5-kimi-家族谱系总览-k2-kimi-linear-k3-k3-1-pro",
     "topic-4-5-minimax-lightning-attention-与-msa": "topic-5-2-4-minimax-lightning-attention-与-msa",
     "topic-4-5-u1-从图片网格到-und-gen-查询": "topic-5-2-6-u1-从图片网格到-und-gen-查询",
-    "topic-4-5-初代-glm-的自回归填空怎样改变训练掩码": "topic-5-2-3-初代-glm-的自回归填空怎样改变训练掩码",
+    "topic-4-5-3-初代-glm-的自回归填空怎样改变训练掩码": "topic-5-2-3-初代-glm-的自回归填空与训练掩码",
+    "topic-5-2-3-初代-glm-的自回归填空怎样改变训练掩码": "topic-5-2-3-初代-glm-的自回归填空与训练掩码",
+    "topic-4-5-初代-glm-的自回归填空怎样改变训练掩码": "topic-5-2-3-初代-glm-的自回归填空与训练掩码",
     "topic-4-5-问-42-层之前会切图吗-二维或三轴-rope-是否操作像素": "topic-5-2-6-问-u1-8b-mot-的-42-层之前会切图吗-三轴-rope-是否操作像素",
     "topic-4-5-问-duplicate-在-gen-后面-就能判断-duplicated_for_und-是否生效吗": "topic-5-2-6-问-duplicate-在-gen-后面-就能判断-duplicated_for_und-是否生效吗",
     "topic-4-5-问-gen-是逐-token-生成吗-怎样控制输出长宽-历史能看到哪些图像状态": "topic-5-2-6-u1-从图片网格到-und-gen-查询",
