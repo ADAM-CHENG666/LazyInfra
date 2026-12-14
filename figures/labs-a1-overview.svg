@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 286" role="img" aria-labelledby="t d">
+<title id="t">附录 A.1 五个零依赖对照实验与四栏记录法总览</title>
+<desc id="d">A.1 的五个零依赖 CPU 实验覆盖全书核心验证场景：上排三个验证数值与结构正确性（数据并行归约、融合权重分片、MoE 路由梯度），下排两个验证性能关键路径与异步链路去重；五者共用底部四栏实验记录法。</desc>
+<style>
+  text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}
+  text.left{text-anchor:start}
+  text.muted{fill:#47665e}
+  text.green{fill:#266859}
+  text.amber{fill:#7c4f13}
+</style>
+<defs>
+  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+    <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#266859" stroke-width="1.6"/>
+  </marker>
+</defs>
+<rect width="760" height="286" rx="8" fill="#f7faf6"/>
+
+<!-- Row 1: 3 Correctness Experiments -->
+<rect x="24" y="18" width="224" height="90" rx="8" fill="#fff" stroke="#266859" stroke-width="1.5"/>
+<rect x="36" y="29" width="60" height="20" rx="10" fill="#e2f0d6"/>
+<text class="green" x="66" y="43" font-size="11" font-weight="700">实验一</text>
+<text class="muted left" x="104" y="43" font-size="11">第 7 章 · 数据并行</text>
+<text class="green" x="136" y="70" font-size="13.5" font-weight="700">多卡梯度归约验证</text>
+<text class="muted" x="136" y="92" font-size="11.5">抓“按卡平均”静默算歪权重</text>
+
+<rect x="268" y="18" width="224" height="90" rx="8" fill="#fff" stroke="#266859" stroke-width="1.5"/>
+<rect x="280" y="29" width="60" height="20" rx="10" fill="#e2f0d6"/>
+<text class="green" x="310" y="43" font-size="11" font-weight="700">实验二</text>
+<text class="muted left" x="348" y="43" font-size="11">第 8/23 章 · 张量并行</text>
+<text class="green" x="380" y="70" font-size="13.5" font-weight="700">融合权重分片探针</text>
+<text class="muted" x="380" y="92" font-size="11.5">抓往返通过却切错通道的 Bug</text>
+
+<rect x="512" y="18" width="224" height="90" rx="8" fill="#fff" stroke="#266859" stroke-width="1.5"/>
+<rect x="524" y="29" width="60" height="20" rx="10" fill="#e2f0d6"/>
+<text class="green" x="554" y="43" font-size="11" font-weight="700">实验三</text>
+<text class="muted left" x="592" y="43" font-size="11">第 3/9 章 · MoE 路由</text>
+<text class="green" x="624" y="70" font-size="13.5" font-weight="700">Top-2 路由与梯度核对</text>
+<text class="muted" x="624" y="92" font-size="11.5">验跨卡派发、合并与零梯度</text>
+
+<!-- Row 2: 2 Performance & Async Link Experiments -->
+<rect x="24" y="122" width="346" height="82" rx="8" fill="#fff" stroke="#c7954a" stroke-width="1.5"/>
+<rect x="38" y="133" width="60" height="20" rx="10" fill="#f9ebd2"/>
+<text class="amber" x="68" y="147" font-size="11" font-weight="700">实验四</text>
+<text class="muted left" x="108" y="147" font-size="11">第 21/22 章 · 性能与关键路径</text>
+<text class="amber" x="197" y="172" font-size="13.5" font-weight="700">A/B/A 往返计时与关键路径遮挡</text>
+<text class="muted" x="197" y="192" font-size="11.5">排除波动 · 识破“局部省时但整步 0 收益”的假优化</text>
+
+<rect x="390" y="122" width="346" height="82" rx="8" fill="#fff" stroke="#c7954a" stroke-width="1.5"/>
+<rect x="404" y="133" width="60" height="20" rx="10" fill="#f9ebd2"/>
+<text class="amber" x="434" y="147" font-size="11" font-weight="700">实验五</text>
+<text class="muted left" x="474" y="147" font-size="11">第 20/25 章 · Agent RL 异步链路</text>
+<text class="amber" x="563" y="172" font-size="13.5" font-weight="700">乱序工具回执与重复计票去重</text>
+<text class="muted" x="563" y="192" font-size="11.5">按 call_id 防串台 · 防重复回执拉偏 GRPO 组内优势</text>
+
+<!-- Bottom shared bar: 4-column experimental discipline -->
+<rect x="24" y="220" width="712" height="48" rx="8" fill="#eaf2ec" stroke="#6f9287" stroke-width="1.4"/>
+<text class="green" x="108" y="249" font-size="13" font-weight="700">共用四栏记录法</text>
+
+<rect x="196" y="230" width="110" height="28" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.2"/>
+<text x="251" y="248" font-size="12" font-weight="650">① 固定条件</text>
+
+<line x1="306" y1="244" x2="328" y2="244" stroke="#266859" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="332" y="230" width="110" height="28" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.2"/>
+<text x="387" y="248" font-size="12" font-weight="650">② 单一改动</text>
+
+<line x1="442" y1="244" x2="464" y2="244" stroke="#266859" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="468" y="230" width="110" height="28" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.2"/>
+<text x="523" y="248" font-size="12" font-weight="650">③ 先写预期</text>
+
+<line x1="578" y1="244" x2="600" y2="244" stroke="#266859" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="604" y="230" width="116" height="28" rx="6" fill="#dbeedc" stroke="#266859" stroke-width="1.3"/>
+<text class="green" x="662" y="248" font-size="12" font-weight="700">④ 实测与边界</text>
+</svg>

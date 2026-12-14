@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 218" role="img" aria-labelledby="t d">
+<title id="t">Top-2 MoE 跨卡派发、负载不均与未命中专家零梯度</title>
+<desc id="d">三个输入词元经 Top-2 路由器派发至两张卡上的四个专家：卡 0 的专家 0 与 1 共收到 4 条路由，卡 1 的专家 2 收到 2 条路由，专家 3 未被选中且反向梯度严格为 0.0。</desc>
+<style>
+  text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}
+  text.left{text-anchor:start}
+  text.muted{fill:#47665e}
+  text.dim{fill:#6b7570}
+  text.green{fill:#266859}
+  text.amber{fill:#7c4f13}
+</style>
+<defs>
+  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+    <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#266859" stroke-width="1.7"/>
+  </marker>
+</defs>
+<rect width="760" height="218" rx="8" fill="#f7faf6"/>
+
+<!-- Left: 3 Tokens -->
+<text x="76" y="34" font-size="12.5" font-weight="700">3 个输入词元</text>
+<rect x="28" y="48" width="96" height="36" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.4"/>
+<text x="76" y="71" font-size="13" font-weight="650">词元 T0</text>
+<rect x="28" y="96" width="96" height="36" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.4"/>
+<text x="76" y="119" font-size="13" font-weight="650">词元 T1</text>
+<rect x="28" y="144" width="96" height="36" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.4"/>
+<text x="76" y="167" font-size="13" font-weight="650">词元 T2</text>
+
+<!-- Arrow to Router -->
+<line x1="124" y1="114" x2="176" y2="114" stroke="#266859" stroke-width="1.9" marker-end="url(#arrow)"/>
+
+<!-- Center: Top-2 Router -->
+<rect x="182" y="68" width="136" height="92" rx="8" fill="#e2f0d6" stroke="#266859" stroke-width="1.6"/>
+<text class="green" x="250" y="106" font-size="14.5" font-weight="700">Top-2 路由器</text>
+<text class="muted" x="250" y="128" font-size="11.5">每词元选 2 个专家</text>
+<text class="green" x="250" y="146" font-size="11.5" font-weight="650">共派发 6 条路由</text>
+
+<!-- Clean orthogonal split arrows to Rank 0 & Rank 1 -->
+<path d="M318 96 H356 V66 H386" fill="none" stroke="#266859" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text class="green" x="356" y="54" font-size="11.5" font-weight="700">4 条</text>
+
+<path d="M318 132 H356 V154 H386" fill="none" stroke="#266859" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text class="amber" x="356" y="176" font-size="11.5" font-weight="700">2 条</text>
+
+<!-- Right Top: Rank 0 -->
+<rect x="392" y="24" width="340" height="78" rx="8" fill="#fff" stroke="#266859" stroke-width="1.5"/>
+<text class="left green" x="408" y="45" font-size="12" font-weight="700">卡 0（收到 4 条路由）</text>
+<rect x="408" y="54" width="144" height="36" rx="6" fill="#e2f0d6" stroke="#266859" stroke-width="1.3"/>
+<text class="green" x="480" y="77" font-size="12.5" font-weight="700">专家 E0 · 参与计算</text>
+<rect x="568" y="54" width="148" height="36" rx="6" fill="#e2f0d6" stroke="#266859" stroke-width="1.3"/>
+<text class="green" x="642" y="77" font-size="12.5" font-weight="700">专家 E1 · 参与计算</text>
+
+<!-- Right Bottom: Rank 1 -->
+<rect x="392" y="116" width="340" height="78" rx="8" fill="#fff" stroke="#c7954a" stroke-width="1.5"/>
+<text class="left amber" x="408" y="137" font-size="12" font-weight="700">卡 1（收到 2 条路由）</text>
+<rect x="408" y="146" width="144" height="36" rx="6" fill="#f9ebd2" stroke="#c7954a" stroke-width="1.3"/>
+<text class="amber" x="480" y="169" font-size="12.5" font-weight="700">专家 E2 · 参与计算</text>
+<rect x="568" y="146" width="148" height="36" rx="6" fill="#eeeae0" stroke="#c5bfb1" stroke-width="1.3" stroke-dasharray="4 3"/>
+<text class="dim" x="642" y="169" font-size="12" font-weight="650">专家 E3 · grad = 0.0</text>
+</svg>
