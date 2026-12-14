@@ -139,6 +139,13 @@ def subhead_start(body):
     return match.start() if match else len(body)
 
 
+def chapter_source(path):
+    # Some Markdown editions link to a larger SVG in the caption or inside the image link.
+    # The web reader provides its own viewer. Keep those labels out of the search index too.
+    raw = path.read_text(encoding="utf-8")
+    return re.sub(r" · \[查看大图\]\(\.\./figures/[\w-]+\.svg\)| 查看大图(?=\]\(\.\./figures/[\w-]+\.svg\))", "", raw)
+
+
 def indexed_sections(raw):
     headings = list(SECTIONS.finditer(raw))
     for index, heading in enumerate(headings):
@@ -159,12 +166,11 @@ class Catalog:
         files = {path.stem: path for path in chapter_dir.glob("*.md")}
         if len(self.reading_order) != len(files) or set(self.reading_order) != files.keys():
             raise ValueError("Every chapter and family case must appear exactly once in contents.md")
-        self.sources = {slug: files[slug].read_text(encoding="utf-8") for slug in self.reading_order}
+        self.sources = {slug: chapter_source(files[slug]) for slug in self.reading_order}
         self.titles = {slug: source.splitlines()[0].removeprefix("# ") for slug, source in self.sources.items()}
         self.sections = {slug: list(indexed_sections(source)) for slug, source in self.sources.items()}
         self.chapter_numbers = self._validate_numbering()
         self.index = []
-        self.headings = {}
         self.source_links = {slug + ".md": slug + ".html" for slug in self.sources}
         targets = self._index_headings()
         self._index_figures(targets, illustrations)
@@ -216,11 +222,8 @@ class Catalog:
 
             for number, title, anchor, body in self.sections[slug]:
                 register(number, anchor, title, body, f"{number} {title}")
-                headings = {"main": [], "faq": []}
-                for level, label, target, subsection, question in subsections(body, anchor):
-                    headings["faq" if question else "main"].append((level, label, target))
+                for _, label, target, subsection, _ in subsections(body, anchor):
                     register(number, target, label, subsection, label)
-                self.headings[anchor] = headings
             for anchor in re.findall(r'<span id="([a-z][\w-]*)"></span>', raw):
                 url = f"{slug}.html#{quote(anchor)}"
                 targets[quote(anchor)] = url

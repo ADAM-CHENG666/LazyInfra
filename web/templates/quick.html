@@ -5,15 +5,34 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>知识速查 · Infra宝典</title>
 <meta name="description" content="按领域、模型、专题、用途和名称查阅 AI Infra 教程，搜索术语、正文及算子前反向计算量。">
+<meta name="theme-color" content="#fbfaf6">
+<link rel="stylesheet" href="reading.css">
 <link rel="stylesheet" href="quick.css">
 <link rel="stylesheet" href="math.css">
+<link rel="stylesheet" href="image-viewer.css">
+<script src="image-viewer.js" defer></script>
 <script src="quick-data.js" defer></script>
 <script src="quick.js" defer></script>
 </head>
 <body>
-<header><div class="top"><h1>Infra宝典</h1><nav aria-label="浏览方式"><a href="contents.html" id="nav-study">顺序学习</a><a href="#quick" id="nav-quick" aria-current="page">知识速查</a></nav></div></header>
+<header class="top">
+  <a href="index.html" class="brand">Infra宝典</a>
+  <nav class="reader-tools" aria-label="浏览方式">
+    <a href="contents.html">全书目录</a>
+    <a href="contents.html" id="nav-study" hidden>返回阅读</a>
+    <a href="#quick" id="nav-quick" aria-current="page">知识速查</a>
+  </nav>
+</header>
 <main class="quick-layout">
 <section id="quick" aria-label="知识速查">
+<div class="quick-heading">
+  <h1>知识速查</h1>
+  <label class="quick-search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+    <input id="search" type="search" aria-label="搜索全书词条和正文" placeholder="搜索模型、词条或正文" aria-keyshortcuts="/">
+    <kbd>/</kbd>
+  </label>
+</div>
 <div class="quick-tools">
   <div class="view-rows" id="quick-views" role="group" aria-label="速查视图">
     <div class="view-row" role="group" aria-label="知识领域">
@@ -37,10 +56,7 @@
       </div>
     </div>
   </div>
-  <div class="quick-utilities">
-    <input id="search" type="search" aria-label="搜索全书词条和正文" placeholder="搜索模型、词条或正文">
-    <div class="quick-meta"><span id="quick-count" role="status"></span><button id="order" type="button" aria-label="按名称切换排序">名称排序</button></div>
-  </div>
+  <div class="quick-meta"><span id="quick-count" role="status"></span><button id="order" type="button" aria-label="按名称切换排序">名称排序</button></div>
 </div>
 @@OPERATOR_REFERENCE@@
 <section id="quick-detail" aria-labelledby="detail-name" hidden></section>

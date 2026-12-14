@@ -113,6 +113,110 @@ function revealSection() {
 revealSection();
 window.addEventListener("hashchange", revealSection);
 
+function setupDirectories() {
+  const menus = document.querySelector(".directories");
+  if (!menus) return;
+  const buttons = menus.querySelectorAll("button[aria-expanded]");
+  const toggleParts = menus.querySelector(".toggle-parts");
+  const parts = [...menus.querySelectorAll(".book-parts details")];
+  const outline = menus.querySelector(".page-nav");
+  const entries = Array.from(outline.querySelectorAll('a[href^="#"]'), link => ({
+    link, target: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+  })).filter(entry => entry.target);
+  let current;
+
+  // Scroll a long directory without changing the reader's position in the document.
+  function keepVisible(link) {
+    if (!link?.getClientRects().length) return;
+    const panel = link.closest(".directory-links");
+    if (panel.scrollHeight <= panel.clientHeight) return;
+    const bounds = panel.getBoundingClientRect();
+    const row = link.getBoundingClientRect();
+    if (row.top < bounds.top || row.bottom > bounds.bottom) {
+      panel.scrollTop += row.top - bounds.top - (bounds.height - row.height) / 2;
+    }
+  }
+
+  function labelToggle() {
+    const label = parts.some(part => part.open) ? "全折叠" : "全展开";
+    if (toggleParts.textContent !== label) toggleParts.textContent = label;
+  }
+  for (const part of parts) part.addEventListener("toggle", labelToggle);
+  toggleParts.addEventListener("click", () => {
+    const expand = !parts.some(part => part.open);
+    for (const part of parts) part.open = expand;
+    if (expand) keepVisible(menus.querySelector('[aria-current="page"]'));
+  });
+  labelToggle();
+
+  function showMenu(button) {
+    for (const item of buttons) item.setAttribute("aria-expanded", String(item === button));
+    if (button) keepVisible(button.parentElement.querySelector("a[aria-current]"));
+  }
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      showMenu(button.getAttribute("aria-expanded") === "true" ? null : button);
+    });
+  }
+  menus.classList.add("ready");
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a");
+    // Following the same fragment twice won't trigger hashchange.
+    if (link && outline.contains(link) && link.hash === location.hash) revealSection();
+    if ((link || !menus.contains(event.target)) && menus.querySelector('button[aria-expanded="true"]')) {
+      showMenu(null);
+    }
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    const open = menus.querySelector('button[aria-expanded="true"]');
+    if (open) {
+      showMenu(null);
+      open.focus();
+    }
+  });
+  menus.addEventListener("focusout", event => {
+    if (event.relatedTarget && !menus.contains(event.relatedTarget)) showMenu(null);
+  });
+  keepVisible(menus.querySelector('[aria-current="page"]'));
+
+  let pending = false;
+  function trackHeading() {
+    pending = false;
+    if (!entries.length) return;
+    const boundary = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 4;
+    const atEnd = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    let next = entries[0];
+    for (const entry of entries) {
+      if (!entry.target.getClientRects().length) continue;
+      const top = entry.target.getBoundingClientRect().top;
+      if (top > boundary && !atEnd) break;
+      next = entry;
+      // A short last section may never reach the top edge after a link jump.
+      if (atEnd && top >= boundary - 6 && entry.target.matches(":target")) break;
+    }
+    if (current === next) return;
+    current?.link.removeAttribute("aria-current");
+    current = next;
+    current.link.setAttribute("aria-current", "location");
+    keepVisible(current.link);
+  }
+  function scheduleTracking() {
+    if (!pending) requestAnimationFrame(trackHeading);
+    pending = true;
+  }
+  window.addEventListener("scroll", scheduleTracking, {passive: true});
+  window.addEventListener("resize", () => {
+    if (!buttons[0].getClientRects().length) showMenu(null);
+    for (const link of menus.querySelectorAll("a[aria-current]")) keepVisible(link);
+    scheduleTracking();
+  });
+  window.addEventListener("hashchange", scheduleTracking);
+  document.querySelector("main").addEventListener("toggle", scheduleTracking, true);
+  scheduleTracking();
+}
+setupDirectories();
+
 function matchesSearchTerm(text, term) {
   if (/^[a-z0-9]{1,3}$/.test(term)) return (" " + text + " ").includes(" " + term + " ");
   return text.includes(term);
