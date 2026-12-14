@@ -39,55 +39,62 @@ class Reader:
         self.markdown = markdown
         self.output = output
         self.quick_bodies = {}
-        self.part_links = {part.id: self.contents_links(part.chapters) for part in catalog.parts}
 
-    def contents_links(self, chapters, active=None):
+    def contents_links(self, chapters):
+        """The full catalog page also lists numbered sections and their case studies."""
         rows = ['<ul class="chapter-list">']
         for chapter in chapters:
             slug = chapter.slug
-            current = ' aria-current="page"' if slug == active else ""
-            rows.append(f'<li><a class="chapter-link" href="{slug}.html"{current}>'
+            rows.append(f'<li><a class="chapter-link" href="{slug}.html">'
                         f'{escape(self.catalog.titles[slug])}</a><ul class="section-list">')
             for number, title, anchor, _ in self.catalog.sections[slug]:
-                trees = []
-                for kind, headings in self.catalog.headings[anchor].items():
-                    if not headings:
-                        continue
-                    entries = [(level, f'<a href="{slug}.html#{quote(target)}">{escape(label)}</a>')
-                               for level, label, target in headings]
-                    tree = toc_subtree(entries)
-                    if kind == "faq":
-                        tree = f'<details class="toc-faq"><summary>常见问题（{len(entries)}）</summary>{tree}</details>'
-                    trees.append(tree)
-                outline = (f'<details class="topic-outline"><summary>知识点目录</summary>'
-                           f'{"".join(trees)}</details>') if trees else ""
                 cases = []
                 for case in chapter.cases:
                     case_number, _, case_anchor, _ = self.catalog.sections[case][0]
                     if case_number.rpartition(".")[0] == number:
-                        case_current = ' aria-current="page"' if case == active else ""
-                        cases.append(f'<li><a href="{case}.html#{case_anchor}"{case_current}>'
+                        cases.append(f'<li><a href="{case}.html#{case_anchor}">'
                                      f'{escape(self.catalog.titles[case])}</a></li>')
                 family_links = f'<ul class="family-list">{"".join(cases)}</ul>' if cases else ""
                 rows.append(f'<li><a href="{slug}.html#{anchor}">'
-                            f'<span>§{number}</span> {escape(title)}</a>{outline}{family_links}</li>')
+                            f'<span>§{number}</span> {escape(title)}</a>{family_links}</li>')
             rows.append('</ul></li>')
         rows.append('</ul>')
         return "".join(rows)
 
     def navigation(self, active):
+        """Keep the book menu at document level, including standalone case pages."""
+        def link(slug, label=None):
+            current = ' aria-current="page"' if slug == active else ""
+            title = escape(self.catalog.titles[slug])
+            return f'<a href="{slug}.html"{current} aria-label="{title}">{label or title}</a>'
+
         rows = ['<ul class="book-parts">']
-        active_part, _ = self.catalog.locations.get(active, (None, None))
         for part in self.catalog.parts:
-            opened = " open" if part is active_part else ""
-            links = self.contents_links(part.chapters, active) if opened else self.part_links[part.id]
-            rows.append(f'<li><details{opened}><summary>{escape(part.short_title)}</summary>'
-                        f'{links}</details></li>')
-        rows.append('</ul><ul class="book-tools"><li><a href="quick.html#quick">知识速查</a></li><li><a href="faq.html">关键知识问答</a></li></ul>')
+            if not part.id.isdecimal():
+                rows.extend(f'<li>{link(chapter.slug)}</li>' for chapter in part.chapters)
+                continue
+            rows.append(f'<li><details open><summary>{escape(part.short_title)}</summary>'
+                        '<ul class="chapter-list">')
+            for chapter in part.chapters:
+                slug = chapter.slug
+                number = self.catalog.chapter_numbers[slug]
+                name = escape(self.catalog.titles[slug].partition(" · ")[2])
+                label = f'<span class="chapter-number">{number:02d}</span>{name}'
+                rows.append(f'<li>{link(slug, label)}')
+                if chapter.cases:
+                    rows.append('<ul class="family-list">')
+                    rows.extend(f'<li>{link(case)}</li>' for case in chapter.cases)
+                    rows.append('</ul>')
+                rows.append('</li>')
+            rows.append('</ul></details></li>')
+        faq_current = ' aria-current="page"' if active == "faq" else ""
+        rows.append('</ul><ul class="book-tools"><li><a href="quick.html#quick">知识速查</a></li>'
+                    f'<li><a href="faq.html"{faq_current}>关键知识问答</a></li></ul>')
         return "".join(rows)
 
-    def shell(self, title, content, active=None):
-        return self.output.render("reader", title=escape(title), content=content, nav=self.navigation(active))
+    def shell(self, title, content, active=None, toc=()):
+        return self.output.render("reader", title=escape(title), content=content,
+                                  nav=self.navigation(active), outline="".join(toc))
 
     def topic_contents(self, body, anchor, section):
         lead = self.illustrations.render(section, "", body[:subhead_start(body)], self.markdown.render)
@@ -182,17 +189,17 @@ class Reader:
         body = (
             f'<article class="reader"><header class="article-head">{breadcrumb}'
             f'<h1>{escape(page_title)}</h1>{intro}</header>'
-            '<details class="local-outline"><summary>本页目录</summary><nav aria-label="本页目录">'
-            f'<ul>{"".join(toc)}</ul>'
-            f'</nav></details>{"".join(sections)}{pager}</article>'
+            f'{"".join(sections)}{pager}</article>'
         )
-        return self.shell(page_title, body, slug)
+        return self.shell(page_title, body, slug, toc)
 
     def contents(self):
         parts = []
+        toc = []
         for part in self.catalog.parts:
+            toc.append(f'<li><a href="#part-{part.id}">{escape(part.short_title)}</a></li>')
             parts.append(f'<section class="book-home-part" id="part-{part.id}"><h2>{escape(part.title)}</h2>'
-                         f'{self.markdown.render(part.intro)}{self.part_links[part.id]}</section>')
+                         f'{self.markdown.render(part.intro)}{self.contents_links(part.chapters)}</section>')
         body = (
             '\n<div class="book-home">\n'
             f'<header class="catalog-head"><h1>{escape(self.catalog.title)}</h1>{self.markdown.render(self.catalog.intro)}\n'
@@ -200,7 +207,7 @@ class Reader:
             f'<section class="contents-page" aria-label="课程结构">{"".join(parts)}</section>\n'
             '</div>'
         )
-        return self.shell("全书目录 · Infra宝典", body)
+        return self.shell("全书目录 · Infra宝典", body, toc=toc)
 
     def faq(self):
         groups = {self.catalog.titles[slug]: [] for slug in self.catalog.reading_order}
@@ -215,7 +222,7 @@ class Reader:
             if not entries:
                 continue
             anchor = f"faq-{slug}"
-            toc.append(f'<a href="#{anchor}">{escape(group)}</a>')
+            toc.append(f'<li><a href="#{anchor}">{escape(group)}</a></li>')
             links = "".join(f'<li><a href="{escape(url)}">{escape(title)}</a></li>'
                             for url, title in entries)
             sections.append(f'<section class="topic faq-section" id="{anchor}">'
@@ -224,7 +231,6 @@ class Reader:
             '<article class="reader"><header class="article-head"><a href="contents.html">全书目录</a>'
             '<h1>关键知识问答</h1>'
             '<blockquote>遇到训练现象时，按专题找到相应问题。打开问题可查看推导、适用条件和排查示例。</blockquote>'
-            '</header><nav class="local-toc" aria-label="问答主题">'
-            f'{"".join(toc)}</nav>{"".join(sections)}</article>'
+            f'</header>{"".join(sections)}</article>'
         )
-        return self.shell("关键知识问答 · Infra宝典", body, "faq")
+        return self.shell("关键知识问答 · Infra宝典", body, "faq", toc)
