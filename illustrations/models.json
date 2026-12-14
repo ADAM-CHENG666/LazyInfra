@@ -892,17 +892,17 @@
   },
   {
     "section": "23.1",
-    "heading": "先判断“新”在哪里",
+    "heading": "计算图与六份接入契约",
     "file": "r2-adaptation-three-inputs.svg",
-    "caption": "样本与模板形成输入张量，配置与 spec 构造模块，checkpoint 转换向其中写入参数。参数目标必须先存在，输入与已加载的模型才进入同一次前向；三条关系分别核对。",
-    "alt": "样本与模板形成输入张量，配置与 spec 构造模块，checkpoint 转换向其中写入参数。参数目标必须先存在，输入与已加载的模型才进入同一次前向；三条关系分别核对。",
+    "caption": "输入、模型结构与发布权重分开核对。中路先建立目标参数，下路才能写入权重。三行表示职责，不能据此推断取数据的时间。",
+    "alt": "输入、模型结构与发布权重分开核对。中路先建立目标参数，下路才能写入权重。三行表示职责，不能据此推断取数据的时间。",
     "source": "",
     "method": "svg",
     "author": "AI Infra 知识全解",
     "license": "本书原创插图",
     "license_url": "",
-    "reference": "https://ai-infra-atlas.scse1082.chatgpt.site/adaptation#topic-4-6",
-    "anchor_text": "这条路径也划分了适配职责",
+    "reference": "https://github.com/modelscope/ms-swift/blob/93e0f54f4866bc09569d69e2901989f675ffce25/swift/megatron/trainers/base.py#L186-L197",
+    "anchor_text": "三路在 Megatron Core 前向时汇合",
     "anchor_id": "fig-4-6-1"
   },
   {
@@ -916,7 +916,7 @@
     "author": "AI Infra 知识全解",
     "license": "本书原创示意图",
     "license_url": "",
-    "reference": "https://ai-infra-atlas.scse1082.chatgpt.site/adaptation#topic-4-6",
+    "reference": "https://huggingface.co/Qwen/Qwen3-0.6B/blob/c1899de289a04d12100db370d81485cdf75e47ca/config.json",
     "anchor_text": "rank 0 应拿",
     "anchor_id": "fig-4-6-2"
   },
@@ -931,8 +931,8 @@
     "author": "AI Infra 知识全解",
     "license": "本书原创插图",
     "license_url": "",
-    "reference": "https://ai-infra-atlas.scse1082.chatgpt.site/adaptation#topic-4-6",
-    "anchor_text": "保存与恢复要做同一下一批",
+    "reference": "https://deepspeed.readthedocs.io/en/stable/model-checkpointing.html",
+    "anchor_text": "图中上路连续运行",
     "anchor_id": "fig-4-6-5"
   },
   {
