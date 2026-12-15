@@ -274,6 +274,20 @@ function openIndex() {
 document.querySelector("#open-search").addEventListener("click", openIndex);
 document.querySelector("#hero-search")?.addEventListener("click", openIndex);
 document.querySelector("#close-search").addEventListener("click", () => dialog.close());
+// Backdrop clicks are dispatched to the dialog itself, as are clicks on its padding.
+function outsideSearch(event) {
+  const rect = dialog.getBoundingClientRect();
+  return event.clientX < rect.left || event.clientX >= rect.right ||
+    event.clientY < rect.top || event.clientY >= rect.bottom;
+}
+let pressedBackdrop = false;
+dialog.addEventListener("pointerdown", event => {
+  pressedBackdrop = event.target === dialog && outsideSearch(event);
+});
+dialog.addEventListener("click", event => {
+  if (pressedBackdrop && event.target === dialog && outsideSearch(event)) dialog.close();
+  pressedBackdrop = false;
+});
 query.addEventListener("input", renderResults);
 query.addEventListener("keydown", event => {
   if (event.key === "Enter" && !event.isComposing) results.querySelector("a")?.click();

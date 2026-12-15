@@ -58,5 +58,11 @@ class SiteOutput:
             attribute, name = match.groups()
             return f'{attribute}="{name}?v={self.versions[name]}"'
 
+        def fill_slot(match):
+            key = match[1].lower()
+            if key in slots:
+                return slots[key]
+            return self.templates[key.replace("_", "-")].strip()
+
         html = ASSET_URL.sub(version_asset, self.templates[template])
-        return TEMPLATE_SLOT.sub(lambda match: slots[match[1].lower()], html)
+        return TEMPLATE_SLOT.sub(fill_slot, html)
