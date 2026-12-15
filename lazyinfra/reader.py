@@ -212,19 +212,37 @@ class Reader:
         for url, title, group, _, _ in self.catalog.index:
             if is_question(title):
                 groups[group].append((url, title[2:].strip()))
-        toc = []
-        sections = []
-        for slug in self.catalog.reading_order:
-            group = self.catalog.titles[slug]
-            entries = groups[group]
+
+        def question_list(slug):
+            entries = groups[self.catalog.titles[slug]]
             if not entries:
-                continue
-            anchor = f"faq-{slug}"
-            toc.append(f'<li><a href="#{anchor}">{escape(group)}</a></li>')
+                return ""
             links = "".join(f'<li><a href="{escape(url)}">{escape(title)}</a></li>'
                             for url, title in entries)
+            return f'<ul class="faq-list">{links}</ul>'
+
+        toc = []
+        sections = []
+        chapters = (chapter for part in self.catalog.parts for chapter in part.chapters)
+        for chapter in chapters:
+            questions = question_list(chapter.slug)
+            case_toc = []
+            case_sections = []
+            for case in chapter.cases:
+                answers = question_list(case)
+                if not answers:
+                    continue
+                title = escape(self.catalog.titles[case])
+                case_toc.append((3, f'<a href="#faq-{case}">{title}</a>'))
+                case_sections.append(f'<section class="faq-case"><h3 id="faq-{case}">{title}</h3>'
+                                     f'{answers}</section>')
+            if not questions and not case_sections:
+                continue
+            anchor = f"faq-{chapter.slug}"
+            title = escape(self.catalog.titles[chapter.slug])
+            toc.append(f'<li><a href="#{anchor}">{title}</a>{toc_subtree(case_toc)}</li>')
             sections.append(f'<section class="topic faq-section" id="{anchor}">'
-                            f'<h2>{escape(group)}</h2><ul class="faq-list">{links}</ul></section>')
+                            f'<h2>{title}</h2>{questions}{"".join(case_sections)}</section>')
         body = (
             '<article class="reader"><header class="article-head"><a href="contents.html">全书目录</a>'
             '<h1>关键知识问答</h1>'
