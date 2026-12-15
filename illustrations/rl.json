@@ -190,7 +190,7 @@
   },
   {
     "section": "25.1",
-    "heading": "从训练 checkpoint 到 rollout 版本切换",
+    "heading": "从训练权重到推理权重",
     "file": "rl-7-5-01.webp",
     "caption": "左矩阵按输出行切，右矩阵按输入列切。右侧任一张卡都需要左侧上、下两片中的对应列，只把整块原样复制无法完成这个变换。",
     "source": "",
@@ -198,25 +198,25 @@
     "license": "本书原创 · AI 辅助绘制",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "从两个源分片各取对应列的两个元素",
+    "anchor_text": "两张生成卡各取一列",
     "anchor_id": "fig-7-5-2"
   },
   {
     "section": "25.1",
-    "heading": "固定一条轨迹核对行为概率",
+    "heading": "固定轨迹与对齐基准",
     "file": "rl-7-5-02.webp",
-    "caption": "两个箭头分别从产生 logits 的输入位置指向被打分的动作。第二个动作 B 要在实际包含工具观察 O 的前缀上重算。",
+    "caption": "图中 P、A、O、B 依次对应月报任务的 U、A₁、O、A₂。箭头从给出预测的输入位置指向目标动作。第二个箭头从 O 出发，此时模型能看到 U、A₁、O。",
     "source": "",
     "author": "AI Infra 知识全解",
     "license": "本书原创 · AI 辅助绘制",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "后者的真实条件包含 P、A、O",
+    "anchor_text": "编号为 412 的答案",
     "anchor_id": "fig-7-5-3"
   },
   {
     "section": "25.2",
-    "heading": "第二轮采样如何证明权重生效",
+    "heading": "权重发布与逐副本验收",
     "file": "rl-7-5-03.webp",
     "caption": "左列仅有部分分片切换到 v1，仍须等待；右列的两个分片均为 v1，才满足该副本的版本一致性条件。",
     "source": "",
@@ -224,7 +224,7 @@
     "license": "本书原创 · AI 辅助绘制",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "同一副本的并行进程全部就绪才接单",
+    "anchor_text": "按完整副本切换",
     "anchor_id": "fig-7-5-4"
   },
   {
@@ -237,25 +237,25 @@
     "license": "本书原创 · AI 辅助绘制",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "两条路径都可用同一份初始模型检查固定输入下的层输出",
+    "anchor_text": "先查启动配置选中的训练引擎",
     "anchor_id": "fig-7-5-5"
   },
   {
     "section": "25.1",
-    "heading": "",
+    "heading": "固定轨迹与对齐基准",
     "file": "rl-7-5-opening.webp",
-    "caption": "训练端与 A 标为 v2，B 仍标为 v1。逐副本发固定输入并核对目标分数，能发现服务池中混有旧权重。",
+    "caption": "图中用独立的版本编号演示一次不完整的切换。训练端与 A 已到 v2，B 还在 v1。定向重放同一动作，再核对各副本实际加载的版本。",
     "source": "",
     "author": "AI Infra 知识全解",
     "license": "本书原创 · AI 辅助绘制",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "副本 B 仍可能停留在 v1",
+    "anchor_text": "实际接单的副本",
     "anchor_id": "fig-7-5-1"
   },
   {
     "section": "25.2",
-    "heading": "固定动作怎样验证一轮参数更新",
+    "heading": "固定动作与单步参数更新",
     "file": "rl-9-1-01-extra.webp",
     "caption": "虚线示意用固定优势加权策略更新；求导只经过当前动作的 logprob，不沿优势或评分器反向传播。原图展示含奖励模型和参考惩罚的一般构造，本节探针固定优势为一并关闭参考惩罚。",
     "source": "https://github.com/natolambert/rlhf-book/blob/b0926fd5f57c64295a086ebabcd8a04e4c71cce7/book/images/reinforce_tikz.png",
@@ -263,12 +263,12 @@
     "license": "MIT",
     "license_url": "https://github.com/natolambert/rlhf-book/blob/b0926fd5f57c64295a086ebabcd8a04e4c71cce7/LICENSE-CODE",
     "method": "source",
-    "anchor_text": "看下方策略更新示意图中从动作优势返回策略的虚线",
+    "anchor_text": "图中从优势指回策略的虚线",
     "anchor_id": "fig-9-1-3"
   },
   {
     "section": "25.2",
-    "heading": "固定动作怎样验证一轮参数更新",
+    "heading": "权重发布与逐副本验收",
     "file": "review3-rlp-probe-intervals.svg",
     "caption": "两版评分为 −0.69315 与 −0.64440，各容差 ±0.004 nat，区间分离。下方另设中心只差 0.003 的反例，同一读数可能同时落入两版区间；需换更敏感的探针或依据实测误差重定容差。",
     "source": "",
@@ -276,7 +276,7 @@
     "license": "本书原创确定性 SVG",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "图中蓝色和橙色分别标出了旧版和新版的合格区间",
+    "anchor_text": "两版的合格区间没有交集",
     "anchor_id": "fig-9-1-4",
     "alt": "两版评分为 −0.69315 与 −0.64440，各容差 ±0.004 nat，区间分离。下方另设中心只差 0.003 的反例，同一读数可能同时落入两版区间；需换更敏感的探针或依据实测误差重定容差。",
     "anchor_aliases": [
@@ -285,7 +285,7 @@
   },
   {
     "section": "25.2",
-    "heading": "固定动作怎样验证一轮参数更新",
+    "heading": "KV 缓存的版本隔离",
     "file": "review3-rlp-cache-routes.svg",
     "caption": "真实模型分别验证 v1 冷重算、v1 缓存命中及误用 v0 KV 的故障路径。冷、热路固定同一输入与评分设置；若更新没有改变 KV，仅凭分数一致无法证明版本隔离，还须查看缓存条目版本与实际命中记录。",
     "source": "",
@@ -293,13 +293,13 @@
     "license": "本书原创确定性 SVG",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "一旦出现异常热路径，就会读到 v0 的前缀状态",
+    "anchor_text": "正常热请求应命中 v1",
     "anchor_id": "fig-9-1-5",
     "alt": "真实模型分别验证 v1 冷重算、v1 缓存命中及误用 v0 KV 的故障路径。冷、热路固定同一输入与评分设置；若更新没有改变 KV，仅凭分数一致无法证明版本隔离，还须查看缓存条目版本与实际命中记录。"
   },
   {
     "section": "25.2",
-    "heading": "",
+    "heading": "两轮同步训练的完整时序",
     "file": "review1-rlp-publish-versions.svg",
     "caption": "初始化发布 v0，第一次更新后发布 v1，第二次更新后发布 v2。按该同步时序，两轮采样预期分别使用 v0 和 v1。核实某次采样用了哪版，还需核对该请求实际命中的副本及其服务版本。",
     "source": "",
@@ -307,7 +307,7 @@
     "license": "本书原创确定性 SVG",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "初始化加两次更新可对应三次发布",
+    "anchor_text": "把实验开始时的权重记作 v0",
     "anchor_id": "fig-9-1-1",
     "alt": "初始化发布 v0，第一次更新后发布 v1，第二次更新后发布 v2。按该同步时序，两轮采样预期分别使用 v0 和 v1。核实某次采样用了哪版，还需核对该请求实际命中的副本及其服务版本。",
     "anchor_aliases": [
@@ -316,7 +316,7 @@
   },
   {
     "section": "25.3",
-    "heading": "用分阶段计数定位代理与评分故障",
+    "heading": "沙箱网络与代理排查",
     "file": "review3-rlp-proxy-config.svg",
     "caption": "启动器把配置传到子进程，实际客户端再按自身规则采用环境或显式配置。直连例外命中时直接访问目标，代理生效时经独立代理端点访问；模型与工具客户端分别验证。",
     "source": "",
@@ -324,7 +324,7 @@
     "license": "本书原创确定性 SVG",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "先检查子进程实际拿到的代理配置",
+    "anchor_text": "启动器把环境传给子进程",
     "anchor_id": "fig-9-2-7",
     "alt": "启动器把配置传到子进程，实际客户端再按自身规则采用环境或显式配置。直连例外命中时直接访问目标，代理生效时经独立代理端点访问；模型与工具客户端分别验证。"
   },
@@ -338,12 +338,12 @@
     "license": "本书原创 · AI 辅助绘制",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "网关无记录就查前一跳的连接、代理",
+    "anchor_text": "沿同一个请求 ID 查四处记录",
     "anchor_id": "fig-9-2-8"
   },
   {
     "section": "25.3",
-    "heading": "用分阶段计数定位代理与评分故障",
+    "heading": "从阶段计数定位失败",
     "file": "rl-9-2-02-case.webp",
     "caption": "把未发出首次请求和已生成但评分缺失分开计数。二者都可能让训练样本变少，负责修复的组件却不同。图中 Invalid 表示评分尚缺，原候选暂不入组。取回原回执，或对同一提交物补评成功后，原候选即可入组。",
     "source": "",
@@ -351,12 +351,12 @@
     "license": "本书原创 · AI 辅助绘制",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "“未发出首次请求”和“已生成回答但缺少评分”两类失败分开计数",
+    "anchor_text": "有两类记录尤其容易混淆",
     "anchor_id": "fig-9-2-3"
   },
   {
     "section": "25.3",
-    "heading": "用分阶段计数定位代理与评分故障",
+    "heading": "从阶段计数定位失败",
     "file": "review3-rlp-stage-counts.svg",
     "caption": "100、98、96、90、88 均为同批派发 100 次尝试在各阶段成功的累计数。各横条共用 0–100% 坐标；条件首次生成率 96/98≈97.96%，需工具任务的完成率 90/96=93.75%，与累计比例分开。",
     "source": "",
@@ -364,13 +364,13 @@
     "license": "本书原创确定性 SVG",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "相邻两段的计数断崖指向优先排查的依赖",
+    "anchor_text": "同批派发的 100 次尝试",
     "anchor_id": "fig-9-2-4",
     "alt": "100、98、96、90、88 均为同批派发 100 次尝试在各阶段成功的累计数。各横条共用 0–100% 坐标；条件首次生成率 96/98≈97.96%，需工具任务的完成率 90/96=93.75%，与累计比例分开。"
   },
   {
     "section": "25.3",
-    "heading": "重试后如何保证每个逻辑槽位只贡献一份有效样本",
+    "heading": "候选槽位与重复回执",
     "file": "rl-9-2-03-case.webp",
     "caption": "本例上游已持久化选择 A2 与 B1。回执按该选择及逻辑槽位接纳，A1 迟到或先到都不能改占 A 的训练位置；原子提交与重复回执处理见正文。",
     "source": "",
@@ -378,7 +378,7 @@
     "license": "本书原创 · AI 辅助绘制",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "组号和槽位为唯一键",
+    "anchor_text": "用两个槽位做一次回放",
     "anchor_id": "fig-9-2-5",
     "alt": "本例上游已持久化选择 A2 与 B1。回执按该选择及逻辑槽位接纳，A1 迟到或先到都不能改占 A 的训练位置；原子提交与重复回执处理见正文。",
     "anchor_aliases": [
@@ -387,21 +387,21 @@
   },
   {
     "section": "25.3",
-    "heading": "",
+    "heading": "月报任务的执行链路",
     "file": "rl-9-2-opening-extra.webp",
-    "caption": "一般可验证奖励回路：图中的 γ 是“答对时给多少分”的固定常数，不是 GAE 的时间折扣因子；本章 smoke 的实际奖励还包含长度分。调试网络问题时，分别确认是否生成了回答，以及评分器是否收到足以判分的结果。",
+    "caption": "图中的一般评分规则在答对时给固定分 γ，答错给零分。γ 在这里表示分值。月报任务由独立评分器核对原文件，训练侧还要确认分数属于哪次提交。",
     "source": "https://github.com/natolambert/rlhf-book/blob/b0926fd5f57c64295a086ebabcd8a04e4c71cce7/book/images/rlvr-system.png",
     "author": "Nathan Lambert",
     "license": "MIT",
     "license_url": "https://github.com/natolambert/rlhf-book/blob/b0926fd5f57c64295a086ebabcd8a04e4c71cce7/LICENSE-CODE",
     "method": "source",
-    "anchor_text": "按尝试把有效奖励与动作配对",
+    "anchor_text": "图中的判分规则只看对错",
     "anchor_id": "fig-9-2-1",
-    "alt": "一般可验证奖励回路：图中的 γ 是“答对时给多少分”的固定常数，不是 GAE 的时间折扣因子；本章 smoke 的实际奖励还包含长度分。调试网络问题时，分别确认是否生成了回答，以及评分器是否收到足以判分的结果。"
+    "alt": "图中的一般评分规则在答对时给固定分 γ，答错给零分。γ 在这里表示分值。月报任务由独立评分器核对原文件，训练侧还要确认分数属于哪次提交。"
   },
   {
     "section": "25.3",
-    "heading": "",
+    "heading": "月报任务的执行链路",
     "file": "review2-rlp-agent-paths.svg",
     "caption": "模型请求经过 Gateway/Router 到达引擎，响应回到 Harness。工具结果进入后续上下文，最终提交物送交 Verifier，评分再按 attempt 与动作配对。沿创建、启动、接收、首 token、提交、评分事件查找最后成功阶段。",
     "source": "",
@@ -409,26 +409,26 @@
     "license": "本书原创确定性 SVG",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "找创建、启动、接收、首 token 的最后一个成功事件",
+    "anchor_text": "月报文件在沙箱内",
     "anchor_id": "fig-9-2-2",
     "alt": "模型请求经过 Gateway/Router 到达引擎，响应回到 Harness。工具结果进入后续上下文，最终提交物送交 Verifier，评分再按 attempt 与动作配对。沿创建、启动、接收、首 token、提交、评分事件查找最后成功阶段。"
   },
   {
     "section": "25.4",
-    "heading": "压缩、编辑和分支怎样切成训练行",
+    "heading": "上下文压缩后的训练行切分",
     "file": "rl-9-3-01.webp",
-    "caption": "P 是共同前缀，X 和 Y 是两种不同的后续上下文，A 是同一个待评分动作。两行分别在 P X 和 P Y 下给 A 打分。正文用压缩前后的前缀演算这种差异。",
+    "caption": "上行和下行对同一动作 A 评分。对照正文，P 对应原题 U，X 为空，Y 是后来生成的摘要 C。只改前缀，概率比就从 1.25 变为 2。",
     "source": "",
     "author": "AI Infra 知识全解",
     "license": "本书原创 · AI 辅助绘制",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "这里比较的是固定 P 下的动作条件概率",
+    "anchor_text": "重算调用 A₁ 的第一个 token",
     "anchor_id": "fig-9-3-4"
   },
   {
     "section": "25.4",
-    "heading": "压缩、编辑和分支怎样切成训练行",
+    "heading": "人工编辑与轨迹分支",
     "file": "review1-rlp-edited-branches.svg",
     "caption": "共同历史到第七轮。原 A8 后的旧动作仍按原前缀评分；人工 A8′ 后重新采样新动作。图按真实采样事件计权，A8 另存原生成行，后缀行中的 A8 只作条件，人工编辑 A8′ 不作动作目标。",
     "source": "",
@@ -436,13 +436,13 @@
     "license": "本书原创确定性 SVG",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "从分叉处分别沿两条后缀查看各分支的父路径",
+    "anchor_text": "从第八轮开始比较",
     "anchor_id": "fig-9-3-2",
     "alt": "共同历史到第七轮。原 A8 后的旧动作仍按原前缀评分；人工 A8′ 后重新采样新动作。图按真实采样事件计权，A8 另存原生成行，后缀行中的 A8 只作条件，人工编辑 A8′ 不作动作目标。"
   },
   {
     "section": "25.4",
-    "heading": "用请求记录区分前缀失配和缓存未命中",
+    "heading": "轨迹重建的工程验收",
     "file": "review2-rlp-compression-routes.svg",
     "caption": "用压缩请求 ID 对齐两端记录，先看服务端何时接收、开始和结束，再查调用方何时收到摘要、主会话何时恢复生成。",
     "source": "",
@@ -450,13 +450,13 @@
     "license": "本书原创确定性 SVG",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "给每一次压缩调用分配独立的请求 ID",
+    "anchor_text": "给压缩调用分配独立请求 ID",
     "anchor_id": "fig-9-3-3",
     "alt": "压缩请求依次经过调用方发出、服务端处理、调用方收到摘要和主会话继续生成四个阶段。服务端的接收、开始和结束时间可以区分排队与处理耗时。"
   },
   {
     "section": "25.4",
-    "heading": "",
+    "heading": "人工编辑与轨迹分支",
     "file": "rl-9-3-opening.webp",
     "caption": "虚线框表示各分支的上下文，包含编辑后的前缀与本次请求新采样的动作。分叉前的共同历史可用于构造两个前缀，复制或编辑前缀不会新增采样记录。右侧的归属标签仅指各分支本次请求实际采样的新动作。",
     "source": "",
@@ -464,26 +464,26 @@
     "license": "本书原创 · AI 辅助绘制",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "分叉前的共同历史可复制或编辑成分支前缀",
+    "anchor_text": "从同一段历史继续生成",
     "anchor_id": "fig-9-3-1"
   },
   {
     "section": "25.5",
-    "heading": "四个答案都正确，怎么算组内优势？",
+    "heading": "从八条奖励记录复现评分",
     "file": "review2-rlp-reward-lengths.svg",
-    "caption": "柱长按第一步 CSV 的 642、985、421、496 个字符等比例绘制，右侧奖励由同一长度公式复算。A、B 各自形成两回答组，分别计算组均值和标准差。",
+    "caption": "横条长度表示字符数。每题各有两个回答，右列给出长度奖励计入后的总分。先在 A、B 各自组内找出较短的回答，再比较同题分差。",
     "source": "",
     "author": "AI Infra 知识全解",
     "license": "本书原创确定性 SVG",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "按题分别核对长度奖励与标准差",
+    "anchor_text": "第一步 A 题的标准答案是 14",
     "anchor_id": "fig-9-4-3",
-    "alt": "柱长按第一步 CSV 的 642、985、421、496 个字符等比例绘制，右侧奖励由同一长度公式复算。A、B 各自形成两回答组，分别计算组均值和标准差。"
+    "alt": "横条长度表示字符数。每题各有两个回答，右列给出长度奖励计入后的总分。先在 A、B 各自组内找出较短的回答，再比较同题分差。"
   },
   {
     "section": "25.5",
-    "heading": "从非零优势到一次可验证的更新",
+    "heading": "从优势到参数更新",
     "file": "review2-rlp-two-action-probabilities.svg",
     "caption": "二选一教学算例固定优势为 +1、−1，学习率为 0.2。更新后短答概率从 0.5 升至约 0.524979，长答降至约 0.475021；同一前缀的两项概率之和始终为 1。",
     "source": "",
@@ -491,7 +491,7 @@
     "license": "本书原创确定性 SVG",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "短答 logprob 对 $z$ 的导数",
+    "anchor_text": "两个动作的贡献各为",
     "anchor_id": "fig-9-4-4",
     "alt": "二选一教学算例固定优势为 +1、−1，学习率为 0.2。更新后短答概率从 0.5 升至约 0.524979，长答降至约 0.475021；同一前缀的两项概率之和始终为 1。"
   },
@@ -505,7 +505,7 @@
     "license": "本书原创确定性 SVG",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "中心化偏差是 −0.01 和 +0.01",
+    "anchor_text": "长答得 1.00 分",
     "anchor_id": "fig-9-4-5",
     "alt": "同组奖励 [1.00,1.02] 乘十后，中心偏差与标准差都乘十。忽略稳定项时，总体标准化的优势保持 [−1,+1]，样本标准化保持 [−1/√2,+1/√2]；只中心化的优势才放大十倍。"
   },
@@ -532,7 +532,7 @@
     "license": "本书原创 · AI 辅助绘制",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "短答高于组均值、长答低于组均值",
+    "anchor_text": "两个对勾表示答案都正确",
     "anchor_id": "fig-9-4-2"
   },
   {
@@ -819,7 +819,7 @@
     "anchor_text": "三次处理后均应选中尝试二，累计接纳次数为 1、1、1",
     "anchor_id": "fig-A-4-3",
     "alt": "离线构造的三次回执预期：先接纳持新租约的尝试二，再拒绝旧尝试一的迟到回执，最后对尝试二的重复回执返回原结果。选中产物始终为尝试二，累计入队为 1、1、1。此图不声称真实服务已通过故障验收。",
-    "replaced_by": "topic-25-3-重试后如何保证每个逻辑槽位只贡献一份有效样本"
+    "replaced_by": "topic-25-3-候选槽位与重复回执"
   },
   {
     "section": "A.4",
