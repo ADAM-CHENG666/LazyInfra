@@ -187,6 +187,14 @@
       "cuda-precision.html",
       "topic-12-3"
     ],
+    "topic-12-2": [
+      "operators.html",
+      "topic-12-2"
+    ],
+    "topic-12-3": [
+      "operators.html",
+      "topic-12-3"
+    ],
     "topic-2-4": [
       "cuda-precision.html",
       "topic-14-1"
@@ -520,6 +528,9 @@
     "topic-2-3-地址布局-管线与实际症状-共享布局与-bank-冲突": "topic-12-3-地址布局-全局-sector-与共享-bank-共享布局与-bank-冲突",
     "topic-2-3-地址布局-管线与实际症状-同一个转置-tile-的-padding-与-xor-swizzle": "topic-12-3-地址布局-全局-sector-与共享-bank-同一个转置-tile-的-padding-与-xor-swizzle",
     "topic-2-3-地址布局-管线与实际症状-异步流水与缓冲复用": "topic-12-3-异步流水与缓冲复用",
+    "topic-12-2-保存边界怎样决定重算范围": "topic-12-2-保存边界与激活重算范围",
+    "topic-12-3-线程块与-triton-program-怎样覆盖数据": "topic-12-3-cuda-线程块与-triton-program-的数据分工",
+    "topic-12-3-问-tma-wgmma-与-umma-怎样接入前面的流水-wgmma-与-umma-怎样发起和完成计算": "topic-12-3-问-tma-wgmma-与-umma-怎样接入前面的流水-wgmma-与-umma-的指令发起与同步",
     "topic-2-4-w4a4-稀疏必须同时满足数值-布局和指令约束": "topic-14-1-进阶组合例-int4-w4a4-与软件块稀疏",
     "topic-2-4-三条-gemm-的-fp8-配方与分片尺度": "topic-14-2-三条-gemm-的-fp8-配方与分片尺度",
     "topic-2-4-从一个点积理解-fp8-的缩放与误差": "topic-14-2-从一个点积理解-fp8-的缩放与误差",
