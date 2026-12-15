@@ -314,7 +314,7 @@
   },
   {
     "section": "11.2",
-    "heading": "换卡后，一次参数更新能快多少？",
+    "heading": "估算换卡后的单步训练时间",
     "file": "r2-hardware-bandwidth-roofline.svg",
     "caption": "用 H100 SXM 的 3.35 TB/s 和 H200 SXM 的 4.8 TB/s 隔离带宽影响，两条曲线都固定在 989.4 TFLOP/s 的计算上界。横纵轴均为线性刻度；算术强度 100 FLOP/B 时，上界为 335 与 480 TFLOP/s，进入共同平台后差异消失。这是理想模型，未表示设备实测或整步加速比。",
     "source": "",
