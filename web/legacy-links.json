@@ -78,6 +78,9 @@
       "author": "PyTorch Tutorials 贡献者",
       "license": "BSD 3-Clause",
       "license_url": "https://github.com/pytorch/tutorials/blob/5277794075fd393cf24f139ac978f96bc06b5aa3/LICENSE"
+    },
+    {
+      "file": "model-000.webp"
     }
   ],
   "parts": {
@@ -136,7 +139,10 @@
     "labs.md#重试产物如何做到幂等": "topic-25-3-重试后如何保证每个逻辑槽位只贡献一份有效样本",
     "labs.md#lazymind-实现注记": "topic-a-1-实验三-怎样确认工具结果送回了正确的请求",
     "labs.md#问返回-tool_calls-就能证明外部-agent-有工具闭环吗": "topic-a-1-实验三-怎样确认工具结果送回了正确的请求",
-    "labs.md#fig-A-4-3": "topic-25-3-重试后如何保证每个逻辑槽位只贡献一份有效样本"
+    "labs.md#fig-A-4-3": "topic-25-3-重试后如何保证每个逻辑槽位只贡献一份有效样本",
+    "architectures.md#rope-在一个-head-内怎样编码位置": "topic-2-2-rope-的头内位置编码",
+    "architectures.md#同一行查询如何访问-kv": "topic-2-2-单行查询的-kv-读取与汇总",
+    "architectures.md#softmax": "topic-2-2-softmax-的归一化与反向计算"
   },
   "sections": {
     "topic-0-1": [
