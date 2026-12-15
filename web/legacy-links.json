@@ -136,7 +136,18 @@
     "labs.md#重试产物如何做到幂等": "topic-25-3-重试后如何保证每个逻辑槽位只贡献一份有效样本",
     "labs.md#lazymind-实现注记": "topic-a-1-实验三-怎样确认工具结果送回了正确的请求",
     "labs.md#问返回-tool_calls-就能证明外部-agent-有工具闭环吗": "topic-a-1-实验三-怎样确认工具结果送回了正确的请求",
-    "labs.md#fig-A-4-3": "topic-25-3-重试后如何保证每个逻辑槽位只贡献一份有效样本"
+    "labs.md#fig-A-4-3": "topic-25-3-重试后如何保证每个逻辑槽位只贡献一份有效样本",
+    "reference.md#一台八卡机器上状态分片能否消除-oom": "topic-r-1-八卡训练的显存预算与-zero-分片",
+    "reference.md#两台机器十六张卡哪个并行组应该跨机": "topic-r-1-双机十六卡的并行分组与跨机通信",
+    "reference.md#两个消费者分别求损失哪些梯度应当相加": "topic-r-2-allgather-的梯度求和与分片归还",
+    "reference.md#两张卡发送不同数量的-token反向如何还原原行号": "topic-r-2-变长-alltoall-的逆向收发与行序恢复",
+    "reference.md#手算一个注意力头的位置旋转和梯度": "topic-r-3-rope-的通道配对与反向旋转",
+    "reference.md#选卡时显存容量与显存带宽分别决定什么": "topic-r-4-两卡训练的容量预算与显存带宽",
+    "reference.md#两台机器各有八卡为什么要数共享网口": "topic-r-4-共享网口与跨机传输下界",
+    "reference.md#从第二次前向的偏差回溯第一个错误张量": "topic-r-5-两步训练的首处数值偏差",
+    "reference.md#从通信等待区分慢-rank传输与数据准备": "topic-r-5-慢进程-网络传输与下游等待",
+    "reference.md#用三个输入定位分片权重放错了哪一行": "topic-r-6-用三个输入核对权重分片与通道顺序",
+    "reference.md#用同一个动作验证推理服务真正换了权重": "topic-r-6-用固定动作验证推理服务的权重版本"
   },
   "sections": {
     "topic-0-1": [
