@@ -183,6 +183,14 @@
       "attention.html",
       "topic-13-1"
     ],
+    "topic-13-1": [
+      "attention.html",
+      "topic-13-1"
+    ],
+    "topic-13-2": [
+      "attention.html",
+      "topic-13-2"
+    ],
     "topic-2-3": [
       "cuda-precision.html",
       "topic-12-3"
@@ -514,6 +522,9 @@
     "topic-2-2-按完整头切分-attention-投影": "topic-8-1-分组查询注意力的按头切分",
     "topic-2-2-案例-mot-历史回放与整步对照": "topic-13-3-案例-mot-历史回放与整步对照",
     "topic-2-2-问-lazyattention-从-magi-和-fa4-分别借鉴了什么": "topic-13-3-问-lazyattention-从-magi-和-fa4-分别借鉴了什么",
+    "topic-13-1-一个线程块为什么持有完整查询行": "topic-13-1-按查询行给线程块分配任务",
+    "topic-13-1-问-历史分到多张卡后-怎样得到同一行输出-分布式-attention-怎样合并局部结果": "topic-13-1-问-历史分到多张卡后-怎样得到同一行输出-分布式-attention-的局部结果合并",
+    "topic-13-2-flashattention-四代如何迁移瓶颈": "topic-13-2-flashattention-各代的优化重点与验证指标",
     "topic-2-3-从-ampere-到-blackwell-谁负责搬运-计算与保存结果": "topic-11-3-从-ampere-到-blackwell-谁负责搬运-计算与保存结果",
     "topic-2-3-地址布局-管线与实际症状": "topic-12-3-地址布局-全局-sector-与共享-bank",
     "topic-2-3-地址布局-管线与实际症状-全局访存与-sector": "topic-12-3-地址布局-全局-sector-与共享-bank-全局访存与-sector",
