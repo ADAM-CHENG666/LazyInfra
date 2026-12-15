@@ -549,7 +549,8 @@
     "anchor_id": "fig-A-1-2",
     "anchor_aliases": [
       "fig-A-1-3"
-    ]
+    ],
+    "replaced_by": "topic-a-1-实验一-数据并行下的多卡梯度归约验证"
   },
   {
     "section": "A.1",

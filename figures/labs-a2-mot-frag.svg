@@ -24,7 +24,7 @@
 <text x="263" y="71" font-size="12" font-weight="650">长期数据</text>
 
 <rect x="322" y="44" width="66" height="44" rx="5" fill="#fff" stroke="#c7954a" stroke-width="1.3" stroke-dasharray="3 2"/>
-<text class="muted" x="355" y="70" font-size="10.5">碎片空</text>
+<text class="muted" x="355" y="70" font-size="10.5">空闲块</text>
 
 <rect x="392" y="44" width="76" height="44" rx="5" fill="#d5e4dc" stroke="#6f9287" stroke-width="1.3"/>
 <text x="430" y="71" font-size="12" font-weight="650">长期</text>
