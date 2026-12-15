@@ -257,7 +257,7 @@
   },
   {
     "section": "5.2.5",
-    "heading": "KDA 怎样改写状态矩阵",
+    "heading": "KDA 的状态矩阵改写机制",
     "file": "kimi-kda-update.svg",
     "caption": "KDA 单步手算。沿键 k 写回一半误差，得到新状态 [2, 1]。先令查询 q 等于 k，读出 2，再用 [1, 1] 查询同一状态，读出 3。",
     "alt": "KDA 状态矩阵四步读改写手算图",
