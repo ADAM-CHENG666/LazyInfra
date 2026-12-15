@@ -39,7 +39,7 @@ Kimi 家族的三种注意力机制分别改变了历史信息的保存或读取
 | 模型版本 | 主干结构 | 层型配比与关键配置 | 核心特点与工程关注点 |
 | :--- | :--- | :--- | :--- |
 | **[Kimi K2](https://huggingface.co/moonshotai/Kimi-K2-Instruct)** | 全层 MLA + **MoE（混合专家）** | 全局 MLA + MoE | 适配时重点核对 MLA 的低秩潜在表示、单独保留的位置分量，以及 MoE 的专家分组 |
-| **[Kimi Linear](https://arxiv.org/abs/2510.26692)** | KDA + MLA 混合 | 论文实测 **3:1**（每 3 层 KDA 接 1 层全局 MLA） | 总层数相同时，KDA 占比越高，需要保存历史 KV 的层越少；在 16 层、16 头、同训练 **FLOPs（浮点运算量）** 预算的消融实验中，3:1、7:1、15:1 的**验证困惑度（Perplexity，衡量预测不确定性的指标，越低越好）**分别为 **5.65、5.70、5.82**（[Kimi Linear §4、§5.2](https://arxiv.org/html/2510.26692v1)） |
+| **[Kimi Linear](https://arxiv.org/abs/2510.26692)** | KDA + MLA 混合 | 论文实测 **3:1**（每 3 层 KDA 接 1 层全局 MLA） | 总层数相同时，KDA 占比越高，需要保存历史 KV 的层越少；在 16 层、16 头、同训练 **FLOPs（浮点运算量）** 预算的消融实验中，3:1、7:1、15:1 的**验证困惑度**（Perplexity，衡量预测不确定性的指标，越低越好）分别为 **5.65、5.70、5.82**（[Kimi Linear §4、§5.2](https://arxiv.org/html/2510.26692v1)） |
 | **[Kimi K3](https://huggingface.co/moonshotai/Kimi-K3)** | KDA + Gated MLA | 共 **93 层**（69 层 KDA + 24 层 Gated MLA） | 公开配置见 [K3 层号配置](https://huggingface.co/moonshotai/Kimi-K3/blob/c7945ea0e737dcaddd22c68ddb7639b1407c081c/config.json)；全局层分布在 4、8、…、92、93 层 |
 | **[Kimi K3.1 Pro](https://huggingface.co/moonshotai/Kimi-K3.1-Pro)** | KDA + Gated DSA | 共 **93 层**（69 层 KDA + 24 层 Gated DSA） | 保留 69 个 KDA 槽，把 24 个全局 Gated MLA 槽换成稀疏检索 **Gated DSA**；索引器 32 头 × 128 维，每个查询最多选 **2048** 个历史位置（[K3.1 Pro 层表配置](https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/80aff651e9b2d2f5b9f70f92a0a7a77054418e16/config.json)） |
 
@@ -53,7 +53,7 @@ Kimi 家族的三种注意力机制分别改变了历史信息的保存或读取
 
 承接上一节的 3:1 混合配比：本节聚焦占了 69 层的 **KDA**，目标是用一套公式和一组手算数字讲清楚它如何在**固定大小的状态矩阵**上持续写入与读取历史，并补齐工程实现中的三个关键细节与训练并行策略。
 
-**KDA** 沿用了**门控增量网络（Gated DeltaNet，GDN，一种通过误差修正更新固定状态矩阵的线性注意力结构）**的状态形状 $S \in \mathbb{R}^{d_v \times d_k}$。你可以把矩阵 $S$ 理解成一本**固定大小的键值对记忆表**：它的每一列，记录了键空间里某一个方向当前保存的值。
+**KDA** 沿用了**门控增量网络**（Gated DeltaNet，GDN，一种通过误差修正更新固定状态矩阵的线性注意力结构）的状态形状 $S \in \mathbb{R}^{d_v \times d_k}$。你可以把矩阵 $S$ 理解成一本**固定大小的键值对记忆表**：它的每一列，记录了键空间里某一个方向当前保存的值。
 
 每来一个新 token（带有当前查询 $q$、键 $k$、值 $v$），KDA 不再把历史拉长，而是对状态矩阵 $S$ 做 **“按列遗忘 → 预测纠错 → 写回更新 → 读取输出”** 四步：
 
