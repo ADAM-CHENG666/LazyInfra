@@ -3,23 +3,23 @@
     "section": "5.1",
     "heading": "",
     "file": "image-text-modalities.svg",
-    "caption": "小猫图片提供视觉内容，文字问题说明要识别什么。图像与文本是两种输入模态，共同构成一次图文提问。",
-    "alt": "左侧是一只橘色小猫的图像，右侧是文字问题“图中是什么动物？”，并列展示图像与文本两种模态。",
+    "caption": "图像表示为 RGB 像素值，文本表示为 token ID。分词与 ID 仅作教学示意。",
+    "alt": "图像表示为 RGB 像素值，文本表示为 token ID。分词与 ID 仅作教学示意。",
     "source": "",
     "author": "Infra宝典",
     "license": "本书原创插图",
     "license_url": "",
-    "method": "imagegen",
+    "method": "svg",
     "reference": "",
     "anchor_id": "fig-ch5-1-9",
-    "adaptation": "保留原有 SVG 布局与文字，仅将卡通猫替换为 ImageGen 生成的写实小猫。小猫以透明 PNG 内嵌，画布保持纯白，不依赖外部图片文件。",
+    "adaptation": "沿用原图中由 ImageGen 生成的写实小猫，增加照片局部 4×4 RGB 像素值、四个问题 token、回答和 EOS 的教学 ID。白底 SVG 由 illustrations/scripts/draw_multimodal_inputs.py 生成。",
     "placement": "markdown"
   },
   {
     "section": "5.1",
     "heading": "",
     "file": "vision-language-inputs.svg",
-    "caption": "图像和文本分别形成四行视觉特征与六行词嵌入，按顺序组成十行语言输入。D 是语言主干隐藏宽度，D_v 是视觉特征宽度，V_vocab 是词表大小；图中省略批量轴。",
+    "caption": "四行视觉特征与六行词嵌入组成十行输入。宽度 D、D_v 与词表大小 V_vocab 的含义见下文。",
     "source": "",
     "author": "Infra宝典",
     "license": "本书原创插图",
@@ -28,13 +28,14 @@
     "reference": "https://arxiv.org/abs/2409.12191",
     "anchor_id": "fig-ch5-1-1",
     "adaptation": "基于作者草稿中的 SVG 插图，沿用网格、序列与坐标算例。",
-    "placement": "markdown"
+    "placement": "markdown",
+    "alt": "四行视觉特征与六行词嵌入组成十行输入。宽度 D、D_v 与词表大小 V_vocab 的含义见下文。"
   },
   {
     "section": "5.1",
     "heading": "从像素网格到视觉 token",
     "file": "image-preprocessing.svg",
-    "caption": "两条示意路径分别采用缩放后裁剪、缩放后填充，实际操作由模型决定。尺寸按高×宽标注。8×8 图像分为 16 个 2×2 patch；放大的一个 patch 含 R、G、B 各四个数，共 12 个值。像素值和展开顺序仅作示意。",
+    "caption": "缩放后裁剪或填充均可得到 8×8 图像；每个 2×2 RGB patch 含 12 个数。像素值与排列仅作示意。",
     "source": "",
     "author": "Infra宝典",
     "license": "本书原创插图",
@@ -43,14 +44,15 @@
     "reference": "",
     "anchor_id": "fig-ch5-1-7",
     "adaptation": "为图像尺寸调整、patch 划分与 RGB 数值计数绘制的教学示意图。像素值仅作示意，展平顺序按通道优先展示。",
-    "placement": "markdown"
+    "placement": "markdown",
+    "alt": "缩放后裁剪或填充均可得到 8×8 图像；每个 2×2 RGB patch 含 12 个数。像素值与排列仅作示意。"
   },
   {
     "section": "5.1",
     "heading": "从像素网格到视觉 token",
     "file": "vit-architecture.png",
-    "caption": "ViT 原论文的架构图。左侧由下至上展示划块、投影、加入位置信息和编码；右侧展开重复 L 次的编码器块。原模型用 [class] 向量和分类头输出类别，这里的图文接入保留 patch 特征供语言主干使用，不接分类头。",
-    "alt": "ViT 架构：图像块经线性投影与位置编码进入 Transformer 编码器；编码器由归一化、多头注意力、MLP 和残差连接组成，原图顶部为分类头。",
+    "caption": "ViT 从下往上完成划块、投影和编码；图文接入保留 patch 特征，不接原图顶部的分类头。",
+    "alt": "ViT 从下往上完成划块、投影和编码；图文接入保留 patch 特征，不接原图顶部的分类头。",
     "source": "https://github.com/google-research/vision_transformer/blob/main/vit_figure.png",
     "author": "Dosovitskiy 等，ViT 论文作者官方仓库",
     "license": "Apache-2.0",
@@ -65,7 +67,7 @@
     "section": "5.1",
     "heading": "从像素网格到视觉 token",
     "file": "patch-merging.svg",
-    "caption": "4×4 patch 网格按相邻 2×2 分组，合并为四个视觉 token。左上组是 0、1、4、5；空间分组与逐行展平后的连续四行不同。",
+    "caption": "相邻 2×2 patch 合并为一个视觉 token。左上组是 0、1、4、5，并非连续的 0—3。",
     "source": "",
     "author": "Infra宝典",
     "license": "本书原创插图",
@@ -74,13 +76,14 @@
     "reference": "https://arxiv.org/abs/2409.12191",
     "anchor_id": "fig-ch5-1-2",
     "adaptation": "基于作者草稿中的 SVG 插图，沿用网格、序列与坐标算例。 去除重叠的分组外框，以颜色对应空间分组。",
-    "placement": "markdown"
+    "placement": "markdown",
+    "alt": "相邻 2×2 patch 合并为一个视觉 token。左上组是 0、1、4、5，并非连续的 0—3。"
   },
   {
     "section": "5.1",
     "heading": "把视觉特征放进语言序列",
     "file": "visual-embedding-replacement.svg",
-    "caption": "IMG 是重复使用的图片占位 ID；E[0]—E[5] 表示六个文本 ID 查得的词嵌入，v[0]—v[3] 表示四行不同的视觉特征，分别填入物理位置 2—5。其余位置保留文本嵌入。",
+    "caption": "教学 ID 查表得到词嵌入；IMG 占位位置改填视觉特征，其余位置保留文本嵌入。",
     "source": "",
     "author": "Infra宝典",
     "license": "本书原创插图",
@@ -88,14 +91,15 @@
     "method": "svg",
     "reference": "https://arxiv.org/abs/2409.12191",
     "anchor_id": "fig-ch5-1-3",
-    "adaptation": "基于作者草稿中的 SVG 插图，沿用网格、序列与坐标算例。 图内重复说明移入图注。",
-    "placement": "markdown"
+    "adaptation": "基于作者草稿中的 SVG 插图，沿用网格、序列与坐标算例。 图内重复说明移入图注。 输入 ID 与开篇的教学编号对应，明确编号与词嵌入的区别。",
+    "placement": "markdown",
+    "alt": "教学 ID 查表得到词嵌入；IMG 占位位置改填视觉特征，其余位置保留文本嵌入。"
   },
   {
     "section": "5.1",
     "heading": "图文序列的三轴位置编号",
     "file": "multimodal-positions.svg",
-    "caption": "视觉段的时间坐标相同，行列坐标保留网格关系。后续文本从最大坐标加一继续编号；位置 6 的坐标是 (4,4,4)，物理行号与位置编码各有用途。",
+    "caption": "视觉段共用时间坐标，以行列坐标保留网格关系；物理下标与三轴编号各有用途。",
     "source": "",
     "author": "Infra宝典",
     "license": "本书原创插图",
@@ -104,13 +108,14 @@
     "reference": "https://arxiv.org/abs/2409.12191",
     "anchor_id": "fig-ch5-1-4",
     "adaptation": "基于作者草稿中的 SVG 插图，沿用网格、序列与坐标算例。",
-    "placement": "markdown"
+    "placement": "markdown",
+    "alt": "视觉段共用时间坐标，以行列坐标保留网格关系；物理下标与三轴编号各有用途。"
   },
   {
     "section": "5.1",
     "heading": "三轴 RoPE 对 Q、K 的位置旋转",
     "file": "mrope-channels.svg",
-    "caption": "以单个查询头的六个通道 q0—q5 为例，三对分别使用时间 τ、高度 h、宽度 w，旋转频率依次记为 ω0、ω1、ω2。Q[0:2] 表示查询的第 0、1 两个通道，其余切片依此类推。等量分配和相邻配对仅用于示意。",
+    "caption": "时间、高度、宽度各控制一对 Q、K 通道；等量分配和相邻配对仅作示意。",
     "source": "",
     "author": "Infra宝典",
     "license": "本书原创插图",
@@ -119,13 +124,14 @@
     "reference": "https://arxiv.org/abs/2409.12191",
     "anchor_id": "fig-ch5-1-5",
     "adaptation": "基于作者草稿中的 SVG 插图，沿用网格、序列与坐标算例。 图内重复说明移入图注。",
-    "placement": "markdown"
+    "placement": "markdown",
+    "alt": "时间、高度、宽度各控制一对 Q、K 通道；等量分配和相邻配对仅作示意。"
   },
   {
     "section": "5.1",
     "heading": "三轴 RoPE 对 Q、K 的位置旋转",
     "file": "mrope-score-comparison.svg",
-    "caption": "三幅图只比较同一六维头的宽度通道对，其余四个通道设为零。蓝色箭头为 V3 的查询，绿色箭头为候选键；同向时两箭头重合。横轴、纵轴分别为这对通道的第一、第二个分量。旋转保持长度，却可改变夹角与点积；实际频率按模型配置确定。",
+    "caption": "蓝色为查询，绿色为候选键；同向时箭头重合。横轴、纵轴分别是宽度通道对的第一、第二个分量。转角改变夹角与点积，频率仅为教学取值。",
     "source": "",
     "author": "Infra宝典",
     "license": "本书原创插图",
@@ -134,13 +140,14 @@
     "reference": "https://arxiv.org/abs/2104.09864",
     "anchor_id": "fig-ch5-1-8",
     "adaptation": "沿用 V3 查询与 V2、V1 候选键，隔离宽度通道对，展示教学频率 π/4 下的向量、点积和按六维头缩放后的分数。",
-    "placement": "markdown"
+    "placement": "markdown",
+    "alt": "蓝色为查询，绿色为候选键；同向时箭头重合。横轴、纵轴分别是宽度通道对的第一、第二个分量。转角改变夹角与点积，频率仅为教学取值。"
   },
   {
     "section": "5.1",
     "heading": "视觉编码器与语言主干的可见范围",
     "file": "attention-visibility.svg",
-    "caption": "行 Q 表示查询，列 K 表示键。左侧 P0—P15 是 patch 编号，所有 patch 在同一图片内双向可见；右侧是十位置语言序列的因果范围，橙框标出视觉位置 2—5。蓝色表示允许读取，灰色表示屏蔽。",
+    "caption": "行 Q 查询列 K：蓝色允许读取，灰色屏蔽。左侧图内双向，右侧按因果顺序读取；橙框标出四个视觉位置。",
     "source": "",
     "author": "Infra宝典",
     "license": "本书原创插图",
@@ -149,6 +156,7 @@
     "reference": "https://arxiv.org/abs/2409.12191",
     "anchor_id": "fig-ch5-1-6",
     "adaptation": "基于作者草稿中的 SVG 插图，沿用网格、序列与坐标算例。",
-    "placement": "markdown"
+    "placement": "markdown",
+    "alt": "行 Q 查询列 K：蓝色允许读取，灰色屏蔽。左侧图内双向，右侧按因果顺序读取；橙框标出四个视觉位置。"
   }
 ]
