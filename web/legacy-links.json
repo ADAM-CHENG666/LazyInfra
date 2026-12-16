@@ -121,6 +121,7 @@
     "training-onboarding.md#rs-生命周期与-cpu-reuse-的实验证据": "topic-24-4-异步-reducescatter-与-cpu-暂存生命周期",
     "training-onboarding.md#从全局权重追到每张卡的行号": "topic-24-2-权重分片与本地行号",
     "training-onboarding.md#沿优化器状态追到第二步": "topic-24-3-沿优化器状态追到第二步",
+    "optimization.md#实测只换-gated-deltanet-的输出组装收益能跨长度吗": "topic-22-1-实测-gated-deltanet-输出组装在不同序列长度下的收益",
     "labs.md#a1-实验记录模板": "topic-a-1",
     "labs.md#a2-xlmmot-与-agent-rl-历史案例": "topic-a-2",
     "labs.md#一次局部释放怎样影响显存峰值": "topic-a-2",

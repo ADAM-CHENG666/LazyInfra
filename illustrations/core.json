@@ -426,7 +426,7 @@
   },
   {
     "section": "22.1",
-    "heading": "某个 rank 没有本地梯度时，桶如何完成",
+    "heading": "部分 rank 缺少本地梯度时的分桶与归约",
     "file": "core-gen-6-3-3.webp",
     "caption": "一个 rank 本批没有图像输入时，其他 rank 的图像参数仍可能有梯度；各方必须遵守相同的通信协议。",
     "source": "",
@@ -439,7 +439,7 @@
   },
   {
     "section": "22.2",
-    "heading": "卸载同一份激活时怎样赶上反向",
+    "heading": "按反向计算的开始时刻安排激活回传",
     "file": "r2-performance-offload-lifetimes.svg",
     "caption": "每次 1 GiB 拷贝按 25 GB/s 约需 42.95 ms。图将 D2H 设在 0–42.95 ms、H2D 设在 55–97.95 ms，100 ms 首次读取。源、目标在传输期间均占空间，锁页副本保留到 H2D 读取结束；GPU 回取目标还要保留到 110 ms 的最后一次反向读取。本图是明确假设下的时序推算。",
     "source": "",
@@ -1336,7 +1336,7 @@
   },
   {
     "section": "22.2",
-    "heading": "反向究竟在等待哪一块显存",
+    "heading": "反向计算所需的激活与显存占用",
     "file": "core-hf-activationrecomputation_memory.svg",
     "caption": "原书 8B 示意配置的显存预算图，横轴为序列长度，纵轴为 GB，分别采用不重算、选择性重算和全层重算假设。柱高是参数、梯度、优化器状态与激活的估算总和；红线是 80 GB 容量参照，不是本轮 GPU 实测。",
     "source": "https://huggingface.co/spaces/nanotron/ultrascale-playbook/blob/c93890dd4b22356ee18ed9b863e6f2d0909729bc/assets/images/activationrecomputation_memory.svg",
@@ -1362,7 +1362,7 @@
   },
   {
     "section": "22.3",
-    "heading": "两台机器上能量什么，放大后还要量什么？",
+    "heading": "双机测量与大规模集群复验",
     "file": "core-hf-what_we_learnt_parallel_coordinates.webp",
     "caption": "每条折线代表一次扩展实验。沿同一条线可读出各配置轴上的取值，以及最左轴上的模型 FLOPs 利用率（MFU）。右侧色条也用 MFU 为折线着色，可据此比较不同配置的 MFU。",
     "source": "https://huggingface.co/spaces/nanotron/ultrascale-playbook/blob/c93890dd4b22356ee18ed9b863e6f2d0909729bc/assets/images/what_we_learnt_parallel_coordinates.svg",
