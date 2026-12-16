@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="518" height="214" viewBox="0 0 518 214" role="img" aria-labelledby="title desc">
-  <title id="title">一个 token、同一权重的两种分工</title>
-  <desc id="desc">同一行输入二和三乘权重。左侧绿色和黄色分别覆盖权重的一列，各算出八十和一百八十。右侧分别覆盖权重的一行，得二十和六十、六十和一百二十两组部分和，逐项相加得到相同输出。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="518" height="234" viewBox="0 -20 518 234" role="img" aria-labelledby="title desc">
+  <title id="title">同一个词元的投影，按权重列切与按权重行切</title>
+  <desc id="desc">输入只有一行，两个特征为 2 和 3。左栏按权重列切，两卡都读完整输入，算出 80 和 180 后拼接。右栏按权重行切，卡 0 用 2 乘第一行得到 20 和 60，卡 1 用 3 乘第二行得到 60 和 120。对应坐标相加，结果也是 80 和 180。</desc>
   <style>
     text { font: 17px system-ui, "PingFang SC", sans-serif; fill: #223d34; text-anchor: middle }
     .title { font-weight: 650 } .note { font-size: 15px } .digit { font-variant-numeric: tabular-nums }
@@ -8,9 +8,13 @@
     .rule { stroke: #c5cfc7; fill: none } .arrow { fill: none; stroke: #677f71; stroke-width: 1.7; marker-end: url(#end) }
   </style>
   <defs><marker id="end" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5" fill="#677f71"/></marker></defs>
-  <text x="124" y="21" class="title">按输出列切</text>
-  <text x="392" y="21" class="title">按输入行切</text>
-  <path d="M257 8V183" class="rule"/>
+  <text x="124" y="1" class="title">按权重列切</text>
+  <text x="392" y="1" class="title">按权重行切</text>
+  <path d="M257 -12V183" class="rule"/>
+  <text x="59.5" y="27" class="note">输入 X</text>
+  <text x="170.5" y="27" class="note">权重 W</text>
+  <text x="325.5" y="27" class="note">输入 X</text>
+  <text x="436.5" y="27" class="note">权重 W</text>
   <rect x="26" y="52" width="33" height="24" rx="2" class="both"/>
   <text x="42.5" y="70" class="digit">2</text>
   <rect x="60" y="52" width="33" height="24" rx="2" class="both"/>
@@ -48,8 +52,8 @@
   <text x="383" y="128">+</text>
   <rect x="400" y="109" width="100" height="25" rx="2" class="b"/>
   <text x="450" y="127.5" class="digit">60, 120</text>
-  <text x="124" y="156" class="note">拼接不同坐标</text>
-  <text x="392" y="156" class="note">合并同一坐标</text>
+  <text x="124" y="156" class="note">按列拼接</text>
+  <text x="392" y="156" class="note">同一坐标相加</text>
   <text x="124" y="180" class="title">[80, 180]</text>
   <text x="392" y="180" class="title">[80, 180]</text>
   <rect x="117" y="197" width="11" height="11" rx="2" class="a"/>

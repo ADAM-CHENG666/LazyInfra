@@ -146,9 +146,8 @@ class PlateLibrary:
         folded = set()
         for row in rows:
             if row.get("placement") == "markdown":
-                name = re.escape(row["file"])
-                image = re.compile(r'\[!\[[^\n]*?\]\(\.\./figures/' + name
-                                   + r'\)\]\(\.\./figures/' + name + r'\)')
+                path = re.escape("../" + row.get("directory", "illustrations/assets") + "/" + row["file"])
+                image = re.compile(r'\[!\[[^\n]*?\]\(' + path + r'\)\]\(' + path + r'\)')
                 matches = list(image.finditer(markdown))
                 if len(matches) != 1:
                     raise ValueError(f'{section} {row["file"]}: expected one Markdown image, got {len(matches)}')

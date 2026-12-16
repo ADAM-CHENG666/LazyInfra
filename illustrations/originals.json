@@ -1,16 +1,16 @@
 [
   {
     "section": "1.1",
-    "heading": "从预测下一个 token 到一次参数更新",
+    "heading": "从输入文本到预测标签",
     "anchor_id": "fig-0-1-2",
     "source": "",
     "author": "",
     "license": "",
     "license_url": "",
     "method": "diagram",
-    "anchor_text": "图里第二行的标签比输入往左挪一格",
+    "anchor_text": "再往左挪一格",
     "file": "foundation-label-shift.webp",
-    "caption": "每列是一道预测题。第一列用「天气」预测「很」，第二列用「天气 很」预测「好」。末列在本例中没有下一个 token 可评分。"
+    "caption": "把相邻词元配成一题。最右边的「好」没有下一项可以预测。"
   },
   {
     "section": "17.1",
@@ -32,15 +32,15 @@
   },
   {
     "section": "1.1",
-    "heading": "接回完整模型和一句话中的多个位置",
+    "heading": "从两个选项到整张词表",
     "file": "d2l-softmaxreg.svg",
-    "caption": "下方四个输入节点是一处预测位置的四个特征，上方三个输出节点是三个候选类别的分数。连线表示各特征参与各类别的打分；这张图展示输出层的映射，节点数不代表三个时间步。",
+    "caption": "一个位置的四个输入特征，分别参与三个候选的打分。",
     "source": "https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/img/softmaxreg.svg",
     "author": "Zhang、Lipton、Li、Smola《动手学深度学习》",
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
     "method": "source",
-    "anchor_text": "下面这张图只画一个位置",
+    "anchor_text": "每个候选各有一组权重",
     "anchor_id": "fig-0-1-4"
   },
   {

@@ -31,12 +31,17 @@ def swapped_backward(x, w):
     y.register_hook(lambda grad: grad[[1, 0, 2, 3]])
     return y
 
+for expected, actual in zip(run(reference, dy_uniform), run(swapped_backward, dy_uniform)):
+    torch.testing.assert_close(actual, expected, atol=1e-12, rtol=1e-12)
+print("dy_uniform: 前两行相同，错接仍通过检查")
+
 expected_y, expected_dx, expected_dw = run(reference, dy_distinct)
 actual_y, actual_dx, actual_dw = run(swapped_backward, dy_distinct)
 torch.testing.assert_close(actual_y, expected_y, atol=1e-12, rtol=1e-12)
 bad_dx = ~torch.isclose(actual_dx, expected_dx, atol=1e-12, rtol=1e-12)
 bad_dw = ~torch.isclose(actual_dw, expected_dw, atol=1e-12, rtol=1e-12)
 assert bad_dx.any() or bad_dw.any(), "测试未识别故意引入的反向错误"
+print("dy_distinct: 前向一致，梯度检查发现错接")
 if bad_dx.any():
     row, col = bad_dx.nonzero()[0].tolist()
     print("dX mismatch", (row, col), expected_dx[row, col].item(),

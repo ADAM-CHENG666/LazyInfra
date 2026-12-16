@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 800" role="img" aria-labelledby="title desc">
+  <title id="title">T₂ 的排序与合并，以及四位专家的负载变化</title>
+  <desc id="desc">偏置只改变排序。T₂ 的 E0 排序分降到 0.19，E3 以 0.20 入选。合并时用 E2、E3 加偏置前的路由概率归一化。T₂、T₃ 各从 E0 移走一条调用，调整后每位专家有两条调用。</desc>
+  <style>
+    text { font: 29px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; fill: #173436; font-variant-numeric: tabular-nums }
+    .title { font-size: 34px; font-weight: 650 }
+    .small { font-size: 25px; fill: #455f63 }
+    .prob { font-size: 34px; font-weight: 600 }
+    .chosen { fill: #086358; font-weight: 650 }
+    .changed { fill: #9a4017; font-weight: 650 }
+    .card { fill: #fff; stroke: #becfcd; stroke-width: 2 }
+    .keep { fill: #eef3f1; stroke: #c4d5d2 }
+    .add { fill: #daf0ea; stroke: #12806e; stroke-width: 2 }
+    .drop { fill: #fff0de; stroke: #bf5a20; stroke-width: 2 }
+  </style>
+  <defs>
+    <rect id="score" width="132" height="60" rx="12" x="-66" y="-42"/>
+    <rect id="token" width="88" height="46" rx="9" x="-44" y="-34"/>
+    <g id="load">
+      <rect class="card" width="666" height="340" rx="15"/>
+      <text class="small" x="636" y="46" text-anchor="end">调用数</text>
+      <path d="M28 66H638" stroke="#ccd9d8" stroke-width="2"/>
+      <text x="31" y="118">E0</text><text x="31" y="182">E1</text>
+      <text x="31" y="246">E2</text><text x="31" y="310">E3</text>
+      <g text-anchor="middle">
+        <g transform="translate(167 118)"><use href="#token" class="keep"/><text>T₀</text></g>
+        <g transform="translate(273 118)"><use href="#token" class="keep"/><text>T₁</text></g>
+        <g transform="translate(167 182)"><use href="#token" class="keep"/><text>T₀</text></g>
+        <g transform="translate(273 182)"><use href="#token" class="keep"/><text>T₁</text></g>
+        <g transform="translate(379 246)"><use href="#token" class="keep"/><text>T₂</text></g>
+        <g transform="translate(485 310)"><use href="#token" class="keep"/><text>T₃</text></g>
+      </g>
+    </g>
+  </defs>
+  <rect width="1440" height="800" fill="#f8f8f4"/>
+  <g transform="translate(36 26)">
+    <rect class="card" width="904" height="290" rx="15"/>
+    <text class="title" x="28" y="53">T₂ 的专家排序</text>
+    <text class="small" x="876" y="52" text-anchor="end">只给 E0 加 −0.19，绿色标出前两名</text>
+    <text x="28" y="176">偏置前概率</text>
+    <text x="28" y="253">偏置后排序分</text>
+    <g text-anchor="middle">
+      <text x="300" y="110">E0</text><text x="463" y="110">E1</text>
+      <text x="626" y="110">E2</text><text x="789" y="110">E3</text>
+      <g transform="translate(300 176)"><use href="#score" class="add"/><text class="prob chosen">0.38</text></g>
+      <g transform="translate(463 176)"><use href="#score" class="keep"/><text class="prob">0.11</text></g>
+      <g transform="translate(626 176)"><use href="#score" class="add"/><text class="prob chosen">0.31</text></g>
+      <g transform="translate(789 176)"><use href="#score" class="keep"/><text class="prob">0.20</text></g>
+      <g transform="translate(300 253)"><use href="#score" class="drop"/><text class="prob changed">0.19</text></g>
+      <g transform="translate(463 253)"><use href="#score" class="keep"/><text class="prob">0.11</text></g>
+      <g transform="translate(626 253)"><use href="#score" class="add"/><text class="prob chosen">0.31</text></g>
+      <g transform="translate(789 253)"><use href="#score" class="add"/><text class="prob chosen">0.20</text></g>
+    </g>
+  </g>
+  <path d="M943 261h35m-11-10 11 10-11 10" fill="none" stroke="#086358" stroke-width="4"/>
+  <g transform="translate(984 26)">
+    <rect width="420" height="290" rx="15" fill="#e6f1f6" stroke="#aac9da" stroke-width="2"/>
+    <text class="title" x="28" y="53">T₂ 的合并权重</text>
+    <text class="small" x="28" y="108">用入选专家的偏置前概率</text>
+    <path d="M28 132H392" stroke="#aac9da" stroke-width="2"/>
+    <text class="prob" x="28" y="191">E2</text><text class="prob" x="116" y="191">0.31 ÷ 0.51</text>
+    <text class="prob" x="28" y="253">E3</text><text class="prob" x="116" y="253">0.20 ÷ 0.51</text>
+  </g>
+  <text class="title" x="36" y="392">整批的八次调用</text>
+  <text class="small" x="1400" y="390" text-anchor="end">同一列跟踪同一个词元，橙色标出移走的调用，绿色标出去向</text>
+  <g transform="translate(36 426)">
+    <use href="#load"/>
+    <text class="title" x="28" y="47">调整前</text>
+    <g text-anchor="middle">
+      <g transform="translate(379 118)"><use href="#token" class="drop"/><text class="changed">T₂</text></g>
+      <g transform="translate(485 118)"><use href="#token" class="drop"/><text class="changed">T₃</text></g>
+      <text class="prob"><tspan x="601" y="118">4</tspan><tspan x="601" y="182">2</tspan><tspan x="601" y="246">1</tspan><tspan x="601" y="310">1</tspan></text>
+    </g>
+  </g>
+  <g transform="translate(738 426)">
+    <use href="#load"/>
+    <text class="title" x="28" y="47">调整后</text>
+    <g text-anchor="middle">
+      <g transform="translate(485 246)"><use href="#token" class="add"/><text class="chosen">T₃</text></g>
+      <g transform="translate(379 310)"><use href="#token" class="add"/><text class="chosen">T₂</text></g>
+      <text class="prob"><tspan x="601" y="118">2</tspan><tspan x="601" y="182">2</tspan><tspan x="601" y="246">2</tspan><tspan x="601" y="310">2</tspan></text>
+    </g>
+  </g>
+</svg>

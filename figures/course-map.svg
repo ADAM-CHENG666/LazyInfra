@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="882" viewBox="0 0 1060 882" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">Infra宝典 · 课程架构</title>
+  <desc id="desc">第 1 篇从一次训练出发。第 2、3、4 篇是可以按需选读的三个方向，分别关注模型结构、多卡协作与单卡执行。第 5、6 篇将这些方法用于推理和训练，第 7 篇串起性能调优与新模型接入。章名在图中采用简写。</desc>
+  <style>
+    svg {
+      --paper: #f5f2ea; --panel: #fffdf7; --ink: #202d29; --muted: #4f5d56;
+      --line: #c6cdc4; --wire: #70887e; --base: #183d37; --skill: #285f54;
+      --task: #89512b; --practice: #594c40;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --paper: #191b1c; --panel: #222526; --ink: #f1ede4; --muted: #c2c8bf;
+        --line: #484f4e; --wire: #90a69d; --base: #b5d8cd; --skill: #93cbb9;
+        --task: #edbc8b; --practice: #d8cabb;
+      }
+    }
+    text { fill: var(--ink); font-size: 19px; }
+    .foundation { color: var(--base); }
+    .skills { color: var(--skill); }
+    .tasks { color: var(--task); }
+    .practice { color: var(--practice); }
+    .stage, .title {
+      font-family: "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", SimSun, serif;
+      font-size: 21px; font-weight: 700;
+    }
+    .stage { fill: currentColor; }
+    .symbol { stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .panel { fill: var(--panel); stroke: var(--line); }
+    .top { fill: none; stroke: currentColor; stroke-width: 3; }
+    .rule { stroke: var(--line); fill: none; }
+    .part, .key { fill: currentColor; font-size: 16px; font-weight: 600; }
+    .num { fill: currentColor; font: 600 18px Georgia, serif; font-variant-numeric: tabular-nums; }
+    .note { fill: var(--muted); font-size: 17px; }
+    .branch { stroke: var(--wire); stroke-width: 1.8; fill: none; stroke-linejoin: round; }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 9 5 0 10Z" fill="var(--wire)"/>
+    </marker>
+  </defs>
+  <rect width="1060" height="882" fill="var(--paper)"/>
+
+  <!-- Chapters follow contents.md. The four rows mirror STAGES in lazyinfra/cover.py. -->
+  <g class="branch">
+    <path d="M584 122V143 M278 143H890"/>
+    <path d="M278 434V455H890V434 M584 434V455"/>
+    <path d="M308 657V678H767V657"/>
+    <g marker-end="url(#arrow)">
+      <path d="M278 143V160"/>
+      <path d="M584 143V160"/>
+      <path d="M890 143V160"/>
+      <path d="M308 455V472"/>
+      <path d="M767 455V472"/>
+      <path d="M584 678V695"/>
+    </g>
+  </g>
+
+  <g class="foundation" transform="translate(0 22)">
+    <g transform="translate(22 8)">
+      <path class="symbol" d="M0 8 17 0 34 8 17 16Z M0 15 17 23 34 15 M0 22 17 30 34 22"/>
+      <text class="stage" y="58">共同基础</text>
+      <text class="note" y="84">手算一步</text>
+    </g>
+    <g transform="translate(132 0)">
+      <rect class="panel" width="904" height="100"/>
+      <path class="top" d="M0 0H904"/>
+      <text class="part" x="17" y="39">第 1 篇</text>
+      <text class="title" x="79" y="40">基础篇</text>
+      <text class="note" x="17" y="74">模型怎样从一批数据中学习？</text>
+      <path class="rule" d="M299 18V82"/>
+      <text class="num" x="323" y="39">01</text>
+      <text x="356" y="39">一次完整的训练迭代</text>
+      <text class="note" x="356" y="74">前向、反向与参数更新</text>
+      <text class="num" x="629" y="39">02</text>
+      <text x="662" y="39">模型结构与计算图</text>
+      <text class="note" x="662" y="74">拆解一层 Transformer</text>
+    </g>
+  </g>
+
+  <g class="skills" transform="translate(0 164)">
+    <g transform="translate(22 14)">
+      <path class="symbol" d="M13 0H21V8H13Z M17 8V15 M3 22V15H31V22 M17 15V22 M0 22H6V28H0Z M14 22H20V28H14Z M28 22H34V28H28Z"/>
+      <text class="stage" y="58">专业能力</text>
+      <text class="note" y="84">按需选读</text>
+    </g>
+    <g transform="translate(132 0)">
+      <rect class="panel" width="292" height="270"/>
+      <path class="top" d="M0 0H292"/>
+      <text class="part" x="17" y="37">第 2 篇</text>
+      <text class="title" x="79" y="38">模型架构演化篇</text>
+      <text class="note" x="17" y="70">结构变了，计算量怎样变？</text>
+      <path class="rule" d="M17 87H275"/>
+      <text class="num" x="17" y="119">03</text><text x="50" y="119">MoE 架构与容量管理</text>
+      <text class="num" x="17" y="151">04</text><text x="50" y="151">注意力变体与上下文扩展</text>
+      <text class="num" x="17" y="183">05</text><text x="50" y="183">模型家族与多模态</text>
+      <path class="rule" d="M51 199V249"/>
+      <text class="note" x="64" y="217">DeepSeek · Qwen · GLM</text>
+      <text class="note" x="64" y="244">MiniMax · Kimi · U1</text>
+    </g>
+    <g transform="translate(438 0)">
+      <rect class="panel" width="292" height="270"/>
+      <path class="top" d="M0 0H292"/>
+      <text class="part" x="17" y="37">第 3 篇</text>
+      <text class="title" x="79" y="38">分布式与宏观扩展篇</text>
+      <text class="note" x="17" y="70">一张卡放不下，怎样分工？</text>
+      <path class="rule" d="M17 87H275"/>
+      <text class="num" x="17" y="119">06</text><text x="50" y="119">通信原语与网络拓扑</text>
+      <text class="num" x="17" y="151">07</text><text x="50" y="151">数据并行与训练状态切分</text>
+      <text class="num" x="17" y="183">08</text><text x="50" y="183">模型切分与流水线并行</text>
+      <text class="num" x="17" y="215">09</text><text x="50" y="215">专家并行与路由调度</text>
+      <text class="num" x="17" y="247">10</text><text x="50" y="247">多维并行与权重生命周期</text>
+    </g>
+    <g transform="translate(744 0)">
+      <rect class="panel" width="292" height="270"/>
+      <path class="top" d="M0 0H292"/>
+      <text class="part" x="17" y="37">第 4 篇</text>
+      <text class="title" x="79" y="38">算子与微观执行篇</text>
+      <text class="note" x="17" y="70">单卡怎样算得快、存得省？</text>
+      <path class="rule" d="M17 87H275"/>
+      <text class="num" x="17" y="119">11</text><text x="50" y="119">训练硬件与存储层级</text>
+      <text class="num" x="17" y="151">12</text><text x="50" y="151">基础算子与反向显存管理</text>
+      <text class="num" x="17" y="183">13</text><text x="50" y="183">注意力内核与长序列优化</text>
+      <text class="num" x="17" y="215">14</text><text x="50" y="215">低精度训练与量化算子</text>
+    </g>
+  </g>
+
+  <g class="tasks" transform="translate(0 476)">
+    <g transform="translate(22 14)">
+      <path class="symbol" d="M0 14H7Q12 14 12 9T17 4H33 M28 0 33 4 28 8 M7 14Q12 14 12 19T17 24H33 M28 20 33 24 28 28"/>
+      <text class="stage" y="58">应用流程</text>
+      <text class="note" y="84">结合任务</text>
+    </g>
+    <g transform="translate(132 0)">
+      <rect class="panel" width="352" height="181"/>
+      <path class="top" d="M0 0H352"/>
+      <text class="part" x="17" y="37">第 5 篇</text>
+      <text class="title" x="79" y="38">推理服务篇</text>
+      <text class="note" x="17" y="70">怎样让用户更快收到回答？</text>
+      <path class="rule" d="M17 87H335"/>
+      <text class="num" x="17" y="121">15</text><text x="50" y="121">生成流程与 KV Cache</text>
+      <text class="num" x="17" y="155">16</text><text x="50" y="155">推理通信、路由与容量规划</text>
+    </g>
+    <g transform="translate(498 0)">
+      <rect class="panel" width="538" height="181"/>
+      <path class="top" d="M0 0H538"/>
+      <text class="part" x="17" y="37">第 6 篇</text>
+      <text class="title" x="79" y="38">训练范式篇</text>
+      <text class="note" x="17" y="70">不同训练阶段用什么数据、优化什么目标？</text>
+      <path class="rule" d="M17 87H521"/>
+      <text class="num" x="17" y="121">17</text><text x="50" y="121">预训练与持续预训练</text>
+      <text class="num" x="17" y="155">18</text><text x="50" y="155">监督微调</text>
+      <text class="num" x="262" y="121">19</text><text x="295" y="121">偏好优化与在线强化学习</text>
+      <text class="num" x="262" y="155">20</text><text x="295" y="155">Agent 轨迹与异步训练</text>
+    </g>
+  </g>
+
+  <g class="practice" transform="translate(0 699)">
+    <g transform="translate(22 14)">
+      <path class="symbol" d="M1 0V29H35 M6 21 15 12 22 17 33 4 M25 4H33V12"/>
+      <text class="stage" y="58">综合工程</text>
+      <text class="note" y="84">实测验收</text>
+    </g>
+    <g transform="translate(132 0)">
+      <rect class="panel" width="904" height="161"/>
+      <path class="top" d="M0 0H904"/>
+      <text class="part" x="17" y="36">第 7 篇</text>
+      <text class="title" x="17" y="73">系统调优与工程实战篇</text>
+      <text class="note" x="17" y="109">怎样找出瓶颈、验证优化，</text>
+      <text class="note" x="17" y="136">再接入和验收新模型？</text>
+      <path class="rule" d="M299 19V142"/>
+      <text class="key" x="323" y="36">性能调优</text>
+      <text class="num" x="323" y="73">21</text><text x="356" y="73">性能分析与瓶颈定位</text>
+      <text class="num" x="323" y="106">22</text><text x="356" y="106">系统优化与规模外推</text>
+      <text class="key" x="600" y="36">模型接入</text>
+      <text class="num" x="600" y="73">23</text><text x="633" y="73">接入方法与验收标准</text>
+      <text class="num" x="600" y="106">24</text><text x="633" y="106">预训练与微调接入实战</text>
+      <text class="num" x="600" y="139">25</text><text x="633" y="139">强化学习与 Agent 联调</text>
+    </g>
+  </g>
+</svg>

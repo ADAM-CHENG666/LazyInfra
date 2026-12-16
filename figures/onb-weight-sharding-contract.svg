@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 472" role="img" aria-labelledby="title desc">
-  <title id="title">权重分片正反例：SwiGLU 门控前馈行配对与 GQA/KDA 头组哨兵值切分</title>
+  <title id="title">权重分片正反例：SwiGLU 门控前馈行配对与 GQA 头组哨兵值切分</title>
   <desc id="desc">上半部分对比 SwiGLU 的 gate 与 up 权重（各 4×3）在 TP=2 下的正确配对切分（R0 持 g0,g1,u0,u1 得局部输出 77.7744，R1 持 g2,g3,u2,u3 得 885.6838，归约得 963.4582）与错误拼接平分（R0 全拿 gate、R1 全拿 up，形状合法但门控乘积全错）。下半部分展示 4 个 Q 头、2 个 K 头、2 个 V 头使用行号哨兵值 10..13、20..21、30..31 校验 TP=2 按头组切分，并警示导入与导出共用错置换会造成往返假通过。</desc>
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -32,7 +32,7 @@
   </style>
 
   <rect x="1" y="1" width="898" height="470" rx="10" fill="#f4f8f3" stroke="#c7d6cc"/>
-  <text class="title" x="24" y="29">从全局逻辑坐标到本地 Rank 行号：SwiGLU 与 GQA/KDA 分片正反例</text>
+  <text class="title" x="24" y="29">从全局逻辑坐标到本地 Rank 行号：SwiGLU 与 GQA 分片正反例</text>
 
   <!-- Top Panel: SwiGLU -->
   <rect class="panel" x="20" y="44" width="860" height="206" rx="8"/>
@@ -73,9 +73,9 @@
   <text class="small" x="636" y="190">形状 [4,3] 完全合法，却不报错</text>
   <text class="small accent" x="636" y="216">必须用独立前向验证，不能只验 shape</text>
 
-  <!-- Bottom Panel: GQA / KDA Head-Group Sharding -->
+  <!-- Bottom Panel: GQA Head-Group Sharding -->
   <rect class="panel" x="20" y="262" width="860" height="194" rx="8"/>
-  <text class="head" x="36" y="285">B. GQA / KDA 头组切分与哨兵值校验（4 Q 头 + 2 K 头 + 2 V 头，TP=2）</text>
+  <text class="head" x="36" y="285">B. GQA 头组切分与哨兵值校验（4 Q 头 + 2 K 头 + 2 V 头，TP=2）</text>
 
   <!-- Source rows with sentinels -->
   <text class="small" x="36" y="309">源张量首列写入互异哨兵值（区分行号）</text>
@@ -91,7 +91,7 @@
   <!-- Correct split -->
   <path class="edge" d="M484 334 H514"/>
   <rect class="good" x="518" y="298" width="348" height="72" rx="6"/>
-  <text class="green" x="530" y="317">✓ 按头组归属切分（glm5_next KDA / GQA 同理）</text>
+  <text class="green" x="530" y="317">✓ 按头组归属切分（本例每卡一个 KV 头组）</text>
   <text class="code" x="530" y="338">R0: [10, 11, 20, 30]  (Q0, Q1, K0, V0)</text>
   <text class="code" x="530" y="357">R1: [12, 13, 21, 31]  (Q2, Q3, K1, V1)</text>
 
