@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="550" height="449" viewBox="0 0 550 449" role="img" aria-labelledby="title desc">
-  <title id="title">收齐与环传的两步时序，以及按头交换的去程和回程</title>
+  <title id="title">AllGather 收齐键值、Ring Attention 环传键值和 Ulysses 按头交换</title>
   <desc id="desc">上半图中卡零发送位置零至三的键和值，卡一计算查询六。下半图实线追踪头 A：卡一发送后四个位置的 Q、K、V，卡零计算头 A，将对应的输出送回卡一。虚线表示头 B。</desc>
   <style>
     text { font: 16px system-ui, "PingFang SC", sans-serif; fill: #243c33; text-anchor: middle }
@@ -14,7 +14,7 @@
     <marker id="reverse" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#745b33"/></marker>
     <marker id="other-end" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#909e96"/></marker>
   </defs>
-  <text x="8" y="24" class="title" style="text-anchor:start">收齐与环传：卡 0 发 K/V，卡 1 算「窗台」</text>
+  <text x="8" y="24" class="title" style="text-anchor:start">卡 0 发送 K/V，卡 1 计算「窗台」的注意力</text>
   <rect x="8" y="37" width="183" height="30" rx="4" class="card0"/>
   <text x="100" y="57.5">卡 0　位置 0–3</text>
   <rect x="355" y="37" width="185" height="30" rx="4" class="card1"/>
@@ -26,22 +26,22 @@
   <text x="184" y="125" class="op">卡 0 正在发送</text>
   <text x="421" y="125" class="op">卡 1 已经收到</text>
   <path d="M278 120h52" class="fwd"/>
-  <text x="44" y="165" class="op">收齐后算</text>
-  <rect x="88" y="142" width="207" height="39" rx="4" class="shared"/>
-  <text x="191.5" y="167">卡 1 等待 K/V 到齐</text>
+  <text x="56" y="167" class="op">AllGather</text>
+  <rect x="112" y="142" width="183" height="39" rx="4" class="shared"/>
+  <text x="203.5" y="167">卡 1 等待 K/V 到齐</text>
   <rect x="314" y="142" width="225" height="39" rx="4" class="card1"/>
   <text x="426.5" y="167">卡 1 一次算完 0–6</text>
   <path d="M297 161h13" class="fwd"/>
-  <text x="44" y="213" class="op">沿环传块</text>
-  <rect x="88" y="190" width="207" height="39" rx="4" class="card1"/>
-  <text x="191.5" y="215">卡 1 先算本地 4–6</text>
+  <text x="56" y="205" class="op">Ring<tspan x="56" dy="18">Attention</tspan></text>
+  <rect x="112" y="190" width="183" height="39" rx="4" class="card1"/>
+  <text x="203.5" y="215">卡 1 先算本地 4–6</text>
   <rect x="314" y="190" width="225" height="39" rx="4" class="card1"/>
   <text x="426.5" y="215">卡 1 用 0–3 续算并合并</text>
   <path d="M297 209h13" class="fwd"/>
-  <text x="8" y="251" class="note" style="text-anchor:start">环传时，卡 1 将两块的分子、分母分别累加。</text>
+  <text x="8" y="251" class="note" style="text-anchor:start">环传时，卡 1 先统一两块的基准，再分别累加分子和分母。</text>
   <path d="M8 268h532" class="guide"/>
-  <text x="8" y="294" class="title" style="text-anchor:start">按头交换</text>
-  <text x="276" y="293" class="note">实线：头 A　　虚线：头 B</text>
+  <text x="8" y="294" class="title" style="text-anchor:start">Ulysses 用两次 All-to-All 按头交换</text>
+  <text x="540" y="293" class="note" style="text-anchor:end">实线为头 A，虚线为头 B</text>
   <text x="85" y="321" class="op">按位置</text>
   <text x="275" y="321" class="op">按头计算</text>
   <text x="466" y="321" class="op">还给原位置</text>
