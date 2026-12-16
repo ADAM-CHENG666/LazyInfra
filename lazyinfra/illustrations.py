@@ -70,7 +70,7 @@ class PlateLibrary:
             for row in json.loads(path.read_text(encoding="utf-8")):
                 if row.get("placement", "after") not in {"after", "markdown"}:
                     raise ValueError(f"Invalid illustration placement in {path}: {row['placement']}")
-                directory = row.setdefault("directory", "illustrations/assets")
+                directory = row.get("directory", "illustrations/assets")
                 if directory not in {"illustrations/assets", "figures"}:
                     raise ValueError(f"Invalid illustration directory in {path}: {directory}")
                 name = row["file"]
@@ -146,8 +146,8 @@ class PlateLibrary:
         folded = set()
         for row in rows:
             if row.get("placement") == "markdown":
-                path = re.escape(f"../{row['directory']}/{row['file']}")
-                image = re.compile(rf'\[!\[[^\n]*?\]\({path}\)\]\({path}\)')
+                path = re.escape("../" + row.get("directory", "illustrations/assets") + "/" + row["file"])
+                image = re.compile(r'\[!\[[^\n]*?\]\(' + path + r'\)\]\(' + path + r'\)')
                 matches = list(image.finditer(markdown))
                 if len(matches) != 1:
                     raise ValueError(f'{section} {row["file"]}: expected one Markdown image, got {len(matches)}')

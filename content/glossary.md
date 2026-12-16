@@ -164,7 +164,7 @@ RMSNorm 用本行均方根缩放；LayerNorm 还先减均值。两者共享行�
 
 > FA2 | FA3 | FA4 | flash attention
 
-[阅读正文](../chapters/attention.md#flashattention-四代如何迁移瓶颈)
+[阅读正文](../chapters/attention.md#flashattention-各代的优化重点与验证指标)
 
 分块计算注意力并用在线 softmax 合并结果，减少大概率矩阵的显存读写；反向可利用保存的统计量复算。
 
@@ -180,7 +180,7 @@ RMSNorm 用本行均方根缩放；LayerNorm 还先减均值。两者共享行�
 
 > CTA | thread block | program | 线程块
 
-[阅读正文](../chapters/operators.md#线程块与-triton-program-怎样覆盖数据)
+[阅读正文](../chapters/operators.md#cuda-线程块与-triton-program-的数据分工)
 
 把张量工作分给线程块或 Triton program，再检查线程、warp、寄存器、共享内存和访存布局。
 
@@ -204,7 +204,7 @@ RMSNorm 用本行均方根缩放；LayerNorm 还先减均值。两者共享行�
 
 > 混合精度 | mixed precision | 量化 | quantization
 
-[阅读正文](../chapters/precision.md#量化尺度怎样决定码值)
+[阅读正文](../chapters/precision.md#量化尺度对码值的影响)
 
 低精度改变表示范围、舍入误差与传输量。核对量化尺度、累积精度、矩阵布局和多步参数更新。
 

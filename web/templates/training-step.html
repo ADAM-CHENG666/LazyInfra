@@ -1,0 +1,53 @@
+<link rel="stylesheet" href="training-step.css">
+<script src="training-step.js" defer></script>
+
+<template data-step-figure="fig-0-1-3">
+  <div class="step-demo" id="weight-trace" role="group" aria-labelledby="weight-caption">
+    <strong id="weight-caption">追踪权重从 0 到 0.1 的变化</strong>
+    <div class="step-choices">
+      <button type="button">前向</button>
+      <button type="button">反向</button>
+      <button type="button">更新</button>
+      <button type="button">再测一次</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="step-pair"><span></span><span></span></div>
+      <div class="step-bar" aria-hidden="true"><i></i></div>
+      <dl>
+        <div><dt>权重 w</dt><dd></dd></div>
+        <div><dt>本步梯度</dt><dd></dd></div>
+        <div><dt>损失</dt><dd></dd></div>
+      </dl>
+      <output></output>
+    </div>
+  </div>
+  <details class="step-notes"><summary>对照完整的计算过程</summary></details>
+</template>
+
+<template data-step-figure="fig-0-1-7">
+  <div class="step-demo" id="token-avg" role="group" aria-labelledby="average-caption">
+    <strong id="average-caption">对比按卡平均和按标签平均</strong>
+    <div class="step-choices">
+      <button type="button">每张卡等权</button>
+      <button type="button">每个标签等权</button>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="step-pair"><span></span><span></span></div>
+      <div class="step-bar" aria-hidden="true"><i></i></div>
+      <div class="step-pair"><small>1536 个标签 · 均值 1</small><small>1024 个标签 · 均值 3</small></div>
+      <output></output>
+    </div>
+  </div>
+  <details class="step-notes"><summary>并排看两种算法</summary></details>
+</template>
+
+<template data-step-figure="fig-0-2-3">
+  <div class="step-demo" id="peak-mem" role="group" aria-labelledby="peak-caption">
+    <strong id="peak-caption">减少第二批反向时的临时空间</strong>
+    <label for="step-delta">减少量　<output for="step-delta"></output></label>
+    <input id="step-delta" type="range" min="0" max="100" step="5" value="0">
+    <div class="step-phases"></div>
+    <output aria-live="polite" aria-atomic="true"></output>
+  </div>
+  <details class="step-notes"><summary>查看调整前的显存堆叠图</summary></details>
+</template>
