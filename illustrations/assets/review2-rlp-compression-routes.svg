@@ -1,16 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 346" width="560" height="346" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 44 560 302" width="560" height="302" role="img" aria-labelledby="title desc">
   <title id="title">摘要请求的排队与处理</title>
-  <desc id="desc">调用方发出请求，服务端接收后排队并执行压缩。响应交回调用方之后，主会话才可以用这份摘要继续生成。</desc>
-  <rect width="560" height="346" fill="#f6faf8"/>
+  <desc id="desc">调用方发出摘要请求，压缩服务端接收后排队处理。调用方按请求 ID 匹配返回的摘要，主会话再用摘要继续生成。</desc>
+  <rect y="44" width="560" height="302" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
-    <text x="20" y="37" font-size="22" font-weight="650" text-anchor="start">按请求 ID 配对</text>
-    <rect x="18" y="63" width="157" height="56" rx="7" fill="#d9efe5"/>
-    <text x="96.5" y="98" font-size="20" font-weight="650" fill="#096856">调用方发出</text>
-    <path d="M185 91 L217.3 91" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M213 96 L221 91 L213 86Z" fill="#47615e"/>
-    <rect x="229" y="63" width="313" height="56" rx="7" fill="#efe9fa"/>
-    <text x="385.5" y="98" font-size="20" font-weight="650" fill="#684990">压缩服务端收到请求</text>
-    <path d="M385 121 V136 H72" fill="none" stroke="#684990" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="18" y="63" width="254" height="56" rx="7" fill="#d9efe5"/>
+    <text x="145" y="98" font-size="20" font-weight="650" fill="#096856">调用方发出摘要请求</text>
+    <path d="M280 91 H304" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M300 96 L308 91 L300 86Z" fill="#47615e"/>
+    <rect x="316" y="63" width="226" height="56" rx="7" fill="#efe9fa"/>
+    <text x="429" y="98" font-size="20" font-weight="650" fill="#684990">压缩服务端收到请求</text>
+    <path d="M429 121 V136 H72" fill="none" stroke="#684990" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M72 136 L72 147.3" fill="none" stroke="#684990" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M67 143 L72 151 L77 143Z" fill="#684990"/>
     <rect x="18" y="153" width="524" height="83" rx="9" fill="#efe9fa"/>
@@ -28,14 +27,14 @@
     <text x="174" y="190" font-size="20" font-weight="650" fill="#684990">排队</text>
     <rect x="348" y="161" width="68" height="38" rx="9" fill="#efe9fa"/>
     <text x="382" y="190" font-size="20" font-weight="650" fill="#684990">处理</text>
-    <path d="M488 237 V251 H96" fill="none" stroke="#47615e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M96 251 L96 267.3" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M91 263 L96 271 L101 263Z" fill="#47615e"/>
-    <rect x="18" y="274" width="208" height="53" rx="7" fill="#d9efe5"/>
-    <text x="122" y="307.5" font-size="20" font-weight="650" fill="#096856">调用方收到摘要</text>
-    <path d="M235 301 L273.3 301" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M269 306 L277 301 L269 296Z" fill="#47615e"/>
-    <rect x="284" y="274" width="258" height="53" rx="7" fill="#d9efe5"/>
-    <text x="413" y="307.5" font-size="20" font-weight="650" fill="#096856">主会话用摘要继续生成</text>
+    <path d="M488 237 V251 H145" fill="none" stroke="#47615e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M145 251 L145 267.3" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M140 263 L145 271 L150 263Z" fill="#47615e"/>
+    <rect x="18" y="274" width="254" height="53" rx="7" fill="#d9efe5"/>
+    <text x="145" y="307.5" font-size="20" font-weight="650" fill="#096856">调用方按请求 ID 匹配摘要</text>
+    <path d="M280 301 H304" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M300 306 L308 301 L300 296Z" fill="#47615e"/>
+    <rect x="316" y="274" width="226" height="53" rx="7" fill="#d9efe5"/>
+    <text x="429" y="307.5" font-size="20" font-weight="650" fill="#096856">主会话用摘要继续生成</text>
   </g>
 </svg>

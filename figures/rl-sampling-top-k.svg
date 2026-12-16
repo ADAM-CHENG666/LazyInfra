@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 349" width="560" height="349" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 50 560 299" width="560" height="299" role="img" aria-labelledby="title desc">
   <title id="title">Top-k 截断前后的概率</title>
   <desc id="desc">一格代表一份权重。截断前 500 占八格，412 占两格，600 占一格。截断后划掉 600 的一格，412 仍占两格，参与归一化的总数从十一格变成十格。</desc>
   <defs>
@@ -19,10 +19,8 @@
       </g>
     </g>
   </defs>
-  <rect width="560" height="349" fill="#f6faf8"/>
+  <rect y="50" width="560" height="299" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="500" fill="#153c39">
-    <text x="23" y="36" font-size="23" font-weight="650"><tspan fill="#096856">412</tspan> 仍占两格</text>
-    <text x="536" y="35" text-anchor="end" fill="#47615e" font-size="18">每格代表一份权重</text>
     <g text-anchor="middle" font-weight="650">
       <text x="209" y="86" fill="#245e98">500</text>
       <text x="445" y="86" fill="#096856">412</text>
@@ -39,5 +37,6 @@
     <text x="24" y="298" font-weight="650">截断后　共 10 格</text>
     <text x="536" y="298" text-anchor="end" font-weight="650" fill="#096856" font-size="23">2 / 10 = 20%</text>
     <text x="24" y="330" fill="#47615e" font-size="19">top_k = 2，去掉分数最低的 600</text>
+    <text x="536" y="330" text-anchor="end" fill="#47615e" font-size="19">每格代表一份权重</text>
   </g>
 </svg>
