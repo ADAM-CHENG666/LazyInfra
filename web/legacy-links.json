@@ -1,6 +1,9 @@
 {
   "plates": [
     {
+      "file": "moe-bias-load-shift.webp"
+    },
+    {
       "file": "core-gen-0-1-1.webp"
     },
     {
@@ -143,6 +146,19 @@
     "training-onboarding.md#rs-生命周期与-cpu-reuse-的实验证据": "topic-24-4-异步-reducescatter-与-cpu-暂存生命周期",
     "training-onboarding.md#从全局权重追到每张卡的行号": "topic-24-2-权重分片与本地行号",
     "training-onboarding.md#沿优化器状态追到第二步": "topic-24-3-优化器状态与多步数值一致性",
+    "moe.md#路由器怎样选专家合并输出": "topic-3-1-单个词元的选路与加权合并",
+    "moe.md#派发dispatch按专家重排": "topic-3-1-把输入按专家排好-再合回原位-派发-dispatch-与行号记录",
+    "moe.md#合并combine按回程地址还原": "topic-3-1-把输入按专家排好-再合回原位-合并-combine-与梯度回传",
+    "moe.md#这一层存多少权重单个-token-用多少": "topic-3-1-总参数-活跃参数与权重显存",
+    "moe.md#问moe-是谁提出的": "topic-3-1-从-switch-mixtral-到-deepseekmoe",
+    "moe.md#32-路由-bias辅助-loss-与负载均衡": "topic-3-2",
+    "moe.md#路由偏置怎样换掉一位专家": "topic-3-2-路由偏置与专家排序",
+    "moe.md#辅助损失怎样改变后续路由": "topic-3-2-辅助损失与路由器训练",
+    "moe.md#固定路由后的反向与实现检查": "topic-3-2-门控梯度与专家输出梯度",
+    "moe.md#问训练数据属于相近领域expert-会集中吗aux-loss-会训练更多专家吗": "topic-3-2-辅助损失与路由器训练",
+    "moe.md#容量不够时哪些调用留下": "topic-3-3-每位专家的容量与整批空位",
+    "moe.md#容量补齐和不丢弃": "topic-3-3-容量-补齐与变长执行",
+    "moe.md#从专家计数找到最忙的卡": "topic-3-3-专家放置与最慢的显卡",
     "labs.md#a1-实验记录模板": "topic-a-1",
     "labs.md#a2-xlmmot-与-agent-rl-历史案例": "topic-a-2",
     "labs.md#一次局部释放怎样影响显存峰值": "topic-a-2",
