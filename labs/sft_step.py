@@ -1,5 +1,13 @@
-"""第 18 章。CPU PyTorch，无需下载模型。运行 python labs/sft_step.py。"""
+"""第 18 章。CPU PyTorch，无需下载模型。
+
+单进程：python labs/sft_step.py
+双进程：torchrun --standalone --nproc-per-node=2 labs/sft_step.py
+"""
+import os
+from datetime import timedelta
+
 import torch
+import torch.distributed as dist
 from torch.nn import functional as F
 
 # 把每个短语当作一个 token。两条样本分别有 2 和 6 个监督目标。
@@ -14,7 +22,7 @@ def forward(samples, weight, *, isolate=True):
     lengths = torch.tensor(list(map(len, samples)))
     segment = torch.arange(len(samples)).repeat_interleave(lengths)
     local = torch.cat([torch.arange(n) for n in lengths])
-    labels = ids.masked_fill(local < 3, -100)  # 本例两条提示都占三格
+    labels = ids.masked_fill(local < 3, -100)  # 本例两条提示都占三个位置
     visible = torch.ones(len(ids), len(ids), dtype=torch.bool).tril()
     if isolate:
         visible &= segment[:, None] == segment[None, :]
@@ -49,7 +57,7 @@ def check_gradients():
     print("微批等权造成的最大梯度差 %.6f" % (wrong - grad).abs().max())
     leaked = forward([a, b], w, isolate=False)[2][len(a):]
     assert not torch.allclose(ref[2], leaked[2])
-    print("取消隔离后 B 首个回答的最大分数差 %.6f" % (ref[2] - leaked[2]).abs().max().item())
+    print("取消隔离后 B 预测首个回答 token 时的最大分数差 %.6f" % (ref[2] - leaked[2]).abs().max().item())
 
 
 def fit_one():
@@ -92,8 +100,60 @@ def lora():
             right -= 0.125 * db
 
 
+class TokenLoss(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.weight = torch.nn.Parameter(torch.eye(size, dtype=torch.float64))
+
+    def forward(self, sample):
+        total, count, _, _ = forward([sample], self.weight)
+        return total, count
+
+
+def check_ddp():
+    rank, world = dist.get_rank(), dist.get_world_size()
+    if world != 2:
+        raise ValueError("请用两个进程运行 DDP 实验")
+    model = torch.nn.parallel.DistributedDataParallel(TokenLoss())
+    weight = model.module.weight
+    lr = 0.1
+    optimizer = torch.optim.SGD(model.parameters(), lr=lr)
+
+    # 截断到前三个 token 后，只剩提示，没有监督目标。
+    for samples in ([a, b], [a[:3], b], [a[:3], b[:3]]):
+        optimizer.zero_grad(set_to_none=True)
+        ref = weight.detach().clone().requires_grad_()
+        total, count = model(samples[rank])
+        n = torch.tensor(count)
+        dist.all_reduce(n, op=dist.ReduceOp.SUM)
+        batch_loss, batch_count, _, _ = forward(samples, ref)
+        assert n.item() == batch_count
+        if n.item() == 0:
+            # 所有进程都根据同一个全局计数跳过反向和参数更新。
+            assert weight.grad is None and torch.equal(weight, ref)
+            if rank == 0:
+                print("DDP targets=0 skip")
+            continue
+
+        # DDP 将梯度求和后除以进程数。局部没有目标时，损失和为零，仍需反向。
+        (total * (world / n.item())).backward()
+        expected, = torch.autograd.grad(batch_loss / batch_count, ref)
+        torch.testing.assert_close(weight.grad, expected)
+        optimizer.step()
+        torch.testing.assert_close(weight.detach(), ref.detach() - lr * expected)
+        if rank == 0:
+            print(f"DDP targets={batch_count} gradient=ok SGD=ok")
+
+
 if __name__ == "__main__":
     torch.set_num_threads(1)
-    check_gradients()
-    fit_one()
-    lora()
+    if int(os.environ.get("WORLD_SIZE", "1")) > 1:
+        dist.init_process_group("gloo", timeout=timedelta(seconds=30))
+        try:
+            check_ddp()
+        finally:
+            dist.destroy_process_group()
+    else:
+        check_gradients()
+        fit_one()
+        lora()
