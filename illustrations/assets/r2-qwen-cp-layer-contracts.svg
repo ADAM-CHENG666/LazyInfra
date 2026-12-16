@@ -2,7 +2,7 @@
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#237f72"/></marker></defs>
 <rect width="1200" height="710" rx="20" fill="#f5f9fa"/>
 <g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#173b3a">
-<text x="40" y="53" font-size="30" font-weight="700">三种 CP 路径：各自对齐自己的 CP=1 参考</text>
+<text x="40" y="53" font-size="30" font-weight="700">不同类型的层要跨卡传递什么？</text>
 <text x="40" y="94" font-size="22" font-weight="400">先固定检查点与层型，再比较相同权重、输入、文档边界下的输出和梯度。</text>
 <rect x="40" y="132" width="275" height="63" rx="0" fill="#d9ece6" stroke="#b9cdcc"/>
 <rect x="315" y="132" width="440" height="63" rx="0" fill="#d9ece6" stroke="#b9cdcc"/>

@@ -2,7 +2,7 @@
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#237f72"/></marker></defs>
 <rect width="1200" height="860" rx="20" fill="#f5f9fa"/>
 <g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#173b3a">
-<text x="40" y="52" font-size="29" font-weight="700" fill="#173b3a" text-anchor="start">视觉槽与监督目标：第 5 行 logits 预测位置 6 的词</text>
+<text x="40" y="52" font-size="29" font-weight="700" fill="#173b3a" text-anchor="start">哪一行预测图后的第一个词？</text>
 <text x="40" y="94" font-size="21" font-weight="400" fill="#173b3a" text-anchor="start">教学例：省略角色与图像起止符，只有文本位置 6–9 参与损失；槽位编号从 0 开始。</text>
 <text x="65" y="143" font-size="24" font-weight="700" fill="#173b3a" text-anchor="start">ViT：4×4 特征</text>
 <rect x="72" y="162" width="35" height="28" rx="3" fill="#d7eee7" stroke="#b9cdcc"/>

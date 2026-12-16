@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="710" viewBox="0 0 1440 710" role="img" aria-labelledby="title desc">
-  <title id="title">U1 干净副本可见性：按「查询 → 键」核对两条边</title>
+  <title id="title">干净副本的可见性检验</title>
   <desc id="desc">统一按「谁想读什么（查询 → 键）」绘制两行对照：第一行当前 GEN 查询读自己的干净答案图，必须屏蔽，扰动 V 读出差为 0；第二行同文档后续文字查询读干净图内容，允许，扰动 V 读出差等于注意力权重乘以 ΔV。</desc>
   <defs>
     <marker id="arrowBlock" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
@@ -13,7 +13,7 @@
   <rect width="1440" height="710" rx="22" fill="#f4f8f7"/>
 
   <g font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" fill="#163e3b">
-    <text x="44" y="54" font-size="31" font-weight="700">干净副本（duplicate）可见性：统一按「谁想读什么」查两条边</text>
+    <text x="44" y="54" font-size="31" font-weight="700">谁能读到干净副本？</text>
     <text x="44" y="92" font-size="21" fill="#3c5d5a">箭头方向与正文「查询 → 键」一致；只改变干净图位置的值向量 ΔV，在单头加权求和后、输出投影前取样检验。</text>
 
     <!-- 列标题 -->

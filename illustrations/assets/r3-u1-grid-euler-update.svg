@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="700" viewBox="0 0 1440 700" role="img" aria-labelledby="title desc">
-  <title id="title">U1 整图采样更新：2×2 网格位置不变，各格的像素分量同步更新</title>
+  <title id="title">2×2 网格的一步欧拉更新</title>
   <desc id="desc">左右并排展示更新前（t=0.5）与更新后（t=0.6）的 2×2 网格。四个网格位置坐标不变，高亮格 (0,0) 中的一个颜色分量由 0.20 经预测干净值 0.50、速度 0.60、步长 0.1 更新为 0.26，其余三格同步推进。</desc>
   <defs>
     <marker id="arrowStep" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
@@ -10,7 +10,7 @@
   <rect width="1440" height="700" rx="22" fill="#f4f8f7"/>
 
   <g font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" fill="#163e3b">
-    <text x="44" y="54" font-size="31" font-weight="700">整图采样：2×2 网格位置不变，各格的像素分量同步更新</text>
+    <text x="44" y="54" font-size="31" font-weight="700">一轮采样后，四格怎样变化？</text>
     <text x="44" y="92" font-size="21" fill="#3c5d5a">一次前向计算为四格各给出一组预测。每格只展示一个颜色分量，按欧拉法从 t = 0.5 推进到 t = 0.6。</text>
 
     <!-- 左侧：更新前 2×2 网格 -->
