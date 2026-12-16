@@ -10,10 +10,6 @@
 
 最后，假设同一道题的几个回答都正确，评分器又给较短的回答加了一点分。我们会从这点分差出发，沿着优势和梯度追到参数更新，检验这项奖励会怎样影响模型。
 
-<span id="rl-training-overview"></span>
-
-[![月报任务的两轮同步训练](../figures/rl-publish-swimlane.svg)](../figures/rl-publish-swimlane.svg)
-
 ## 25.1 训练端与生成端的数值对齐
 
 先取出[训练侧验收](24-training-onboarding.md#243-数值对齐回归与断点恢复)留下的 checkpoint、权重版本、对话模板和固定样本。冻结参数，选定月报任务中提交答案的那一步。先找到两端给同一动作打分的位置，再分别核对采样处理前后的概率。如果连处理前的分数也对不上，就从第一个出现偏差的位置查起，必要时追到权重分片的转换。
@@ -244,7 +240,11 @@ print(f"{raw:.6f} {behavior:.6f} "
 
 ### 两轮同步训练的完整时序
 
-回看[章首的两轮训练时序图](rl-onboarding.md#rl-training-overview)。图中用 v0 表示初始权重，v1 和 v2 分别表示两次更新后的权重。对应到月报任务，三个版本就是 v10、v11 和 v12。实际日志保留作业自己的版本号。
+<span id="rl-training-overview"></span>
+
+图中用 v0 表示初始权重，v1 和 v2 分别表示两次更新后的权重。对应到月报任务，三个版本就是 v10、v11 和 v12。实际日志保留作业自己的版本号。
+
+[![两轮采样与三次权重发布](../figures/rl-publish-swimlane.svg)](../figures/rl-publish-swimlane.svg)
 
 沿图中左侧的生成端一列往下看。第一轮用 v0 采样。评分器核对这一轮的回答，训练端据此更新参数。接收副本装好 v1 并确认就绪后，才开始第二轮采样。
 
@@ -365,7 +365,7 @@ v0 生成前 20 个 token｜保留原前缀和 20 步行为 logprob > 发布 v1�
 
 ### 问：两次训练更新和三次权重同步可以证明什么？
 
-在所引 veRL 同步实现中，初始化结束时同步一次，每个训练步结束后再同步一次。按[版本图](rl-onboarding.md#fig-9-1-1)的时序，两次更新预期触发三次同步。观察到三次回调，说明同步流程按预期触发。要确认第二轮用了 v1，还要查优化器执行记录、装载回执、实际接单的 worker 和执行 runner，以及该请求对应的版本。[同步训练器的两个回调](https://github.com/verl-project/verl/blob/781052063c338cdc911e585a6404e96cfeb04681/verl/trainer/ppo/v1/trainer_sync.py#L31-L38)
+在所引 veRL 同步实现中，初始化结束时同步一次，每个训练步结束后再同步一次。按[两轮训练时序图](rl-onboarding.md#rl-training-overview)，两次更新预期触发三次同步。观察到三次回调，说明同步流程按预期触发。要确认第二轮用了 v1，还要查优化器执行记录、装载回执、实际接单的 worker 和执行 runner，以及该请求对应的版本。[同步训练器的两个回调](https://github.com/verl-project/verl/blob/781052063c338cdc911e585a6404e96cfeb04681/verl/trainer/ppo/v1/trainer_sync.py#L31-L38)
 
 仓库的[两轮八条奖励记录（CSV）](../labs/rl-smoke-scores.csv)可以按 `step,group` 复核每步两题、每题两答及其奖励。表里没有优化器事件或副本记录。验证特定层是否更新，应在同一逻辑层、同一参数坐标比较更新前后的数值，并记录分片位置。验证发布失败后的恢复，还要查失败期间由哪一版提供服务、哪些样本进入了训练，以及回滚后固定输入的评分。
 

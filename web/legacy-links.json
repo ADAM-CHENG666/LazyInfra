@@ -1026,6 +1026,7 @@
     "topic-9-2-问-专家有-256-个-top-k-6-时-allgather-一定比-alltoall-浪费吗": "topic-9-2-按目的设备计算派发载荷",
     "topic-9-3-问-为何普通-ep-把副本分散-fsep-却有人提议把副本放近-历史负载可靠么": "topic-9-3-在执行位置重建专家",
     "diagram-moe-dispatch-return": "topic-9-2-每条路由都要有回程地址",
+    "diagram-rl-publish-swimlane": "fig-25-2-1",
     "topic-10-1-两张卡如何共同持有一张矩阵": "topic-10-2-权重的三层视图",
     "topic-1-6-两张卡如何共同持有一张矩阵": "topic-10-2-权重的三层视图",
     "topic-10-1-权重布局-填充与执行期峰值": "topic-10-3-从通信提交到缓冲复用",

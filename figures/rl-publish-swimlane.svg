@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 544" width="600" height="544" role="img" aria-labelledby="title desc">
-  <title id="title">月报任务的两轮同步训练</title>
+  <title id="title">两轮采样与三次权重发布</title>
   <desc id="desc">从上到下，训练端先发布 v0。Agent 使用 v0 读取月报并提交增幅，评分后更新到 v1。第二轮用 v1 采样，更新到 v2 后用固定请求验收。</desc>
   <rect width="600" height="544" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
