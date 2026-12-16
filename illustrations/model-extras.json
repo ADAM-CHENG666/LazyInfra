@@ -12,7 +12,8 @@
     "license": "本书原创示意图",
     "license_url": "",
     "anchor_text": "取两个教学头，每头两个通道",
-    "anchor_id": "fig-4-4-4"
+    "anchor_id": "fig-4-4-4",
+    "caption_only": true
   },
   {
     "section": "2.2",

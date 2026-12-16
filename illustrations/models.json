@@ -328,7 +328,8 @@
     "license_url": "",
     "reference": "https://arxiv.org/html/2605.12500v1#S3.SS2",
     "anchor_text": "才会提供蓝围巾答案图",
-    "anchor_id": "fig-4-5-12"
+    "anchor_id": "fig-4-5-12",
+    "caption_only": true
   },
   {
     "section": "5.2.6",
@@ -343,7 +344,8 @@
     "license_url": "",
     "reference": "https://ai-infra-atlas.scse1082.chatgpt.site/model-variants#topic-4-5",
     "anchor_text": "分桶后仍须保留每个位置的样本归属",
-    "anchor_id": "fig-4-5-7"
+    "anchor_id": "fig-4-5-7",
+    "caption_only": true
   },
   {
     "section": "5.2.6",
@@ -358,7 +360,8 @@
     "license_url": "",
     "reference": "https://github.com/OpenSenseNova/SenseNova-U1/blob/9b92332171a037dce2cbec83cc29482e45e61217/src/sensenova_u1/models/neo_unify/modeling_neo_chat.py",
     "anchor_text": "列轴通道应采用不同角度",
-    "anchor_id": "fig-4-5-8"
+    "anchor_id": "fig-4-5-8",
+    "caption_only": true
   },
   {
     "section": "5.2.6",
@@ -373,7 +376,8 @@
     "license_url": "",
     "reference": "https://arxiv.org/html/2605.12500v1#S3",
     "placement": "markdown",
-    "anchor_id": "fig-4-5-10"
+    "anchor_id": "fig-4-5-10",
+    "caption_only": true
   },
   {
     "section": "5.2.6",
@@ -388,7 +392,8 @@
     "license_url": "",
     "reference": "https://arxiv.org/html/2605.12500v1#S3.SS2",
     "anchor_text": "只把干净图位置的值向量从零换成一个单位向量",
-    "anchor_id": "fig-4-5-11"
+    "anchor_id": "fig-4-5-11",
+    "caption_only": true
   },
   {
     "section": "5.2.1",
@@ -783,7 +788,8 @@
     "license_url": "",
     "reference": "https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct",
     "anchor_text": "交替堆叠递推层与注意力层",
-    "anchor_id": "fig-4-4-1"
+    "anchor_id": "fig-4-4-1",
+    "caption_only": true
   },
   {
     "section": "5.2.2",
@@ -798,7 +804,8 @@
     "license_url": "",
     "reference": "https://huggingface.co/Qwen/Qwen2.5-7B/blob/main/config.json",
     "anchor_text": "前七个查询头共用同一个键值头",
-    "anchor_id": "fig-4-4-3"
+    "anchor_id": "fig-4-4-3",
+    "caption_only": true
   },
   {
     "section": "5.2.2",
@@ -813,7 +820,8 @@
     "license_url": "",
     "reference": "https://arxiv.org/html/2409.12191",
     "anchor_text": "旋转角由分配给它的坐标决定",
-    "anchor_id": "fig-4-4-6"
+    "anchor_id": "fig-4-4-6",
+    "caption_only": true
   },
   {
     "section": "5.2.2",
@@ -828,7 +836,8 @@
     "license_url": "",
     "reference": "https://arxiv.org/html/2511.21631v1#S2",
     "anchor_text": "接收未移位 labels 的训练器",
-    "anchor_id": "fig-4-4-11"
+    "anchor_id": "fig-4-4-11",
+    "caption_only": true
   },
   {
     "section": "5.2.2",
@@ -843,7 +852,8 @@
     "license_url": "",
     "reference": "https://arxiv.org/html/2608.30320v1#S2.SS1.SSS2",
     "anchor_text": "展开第二块的四个原始位置",
-    "anchor_id": "fig-4-4-8"
+    "anchor_id": "fig-4-4-8",
+    "caption_only": true
   },
   {
     "section": "5.2.2",
@@ -858,7 +868,8 @@
     "license_url": "",
     "reference": "https://arxiv.org/html/2608.30320v1#S2.SS2",
     "anchor_text": "加回各自的**原残差**",
-    "anchor_id": "fig-4-4-9"
+    "anchor_id": "fig-4-4-9",
+    "caption_only": true
   },
   {
     "section": "5.2.2",
@@ -873,7 +884,8 @@
     "license_url": "",
     "reference": "https://docs.nvidia.com/nemo/megatron-bridge/latest/training/dynamic-context-parallel.html",
     "anchor_text": "对它的梯度会送回该值的所有者",
-    "anchor_id": "fig-4-4-10"
+    "anchor_id": "fig-4-4-10",
+    "caption_only": true
   },
   {
     "section": "5.2.2",
@@ -888,7 +900,8 @@
     "license_url": "",
     "reference": "https://ai-infra-atlas.scse1082.chatgpt.site/qwen#topic-4-4",
     "anchor_text": "通信前后逻辑位置与头的归属",
-    "anchor_id": "fig-4-4-13"
+    "anchor_id": "fig-4-4-13",
+    "caption_only": true
   },
   {
     "section": "23.1",
