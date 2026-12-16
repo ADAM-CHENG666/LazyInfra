@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 264" role="img" aria-labelledby="title desc">
+  <title id="title">7B 模型三种微调方案的静态显存对比</title>
+  <desc id="desc">横轴从零开始，单位为 GiB。全量微调共需 104.31，BF16 LoRA 需要 13.63，QLoRA 需要 4.65。两种 LoRA 方案都只需要约 0.60 GiB 来保存适配器和相应的训练状态。</desc>
+  <rect width="660" height="264" rx="10" fill="#f6f9fc"/>
+  <g font-family="system-ui, 'PingFang SC', 'Microsoft YaHei', sans-serif" fill="#172e45" font-size="18">
+    <rect x="24" y="21" width="18" height="18" rx="3" fill="#166e78"/>
+    <text x="52" y="37">基座权重</text>
+    <rect x="170" y="21" width="18" height="18" rx="3" fill="#d88a32"/>
+    <text x="198" y="37">适配器权重、梯度、主权重与优化器状态</text>
+    <path d="M150 60V215 M250 60V215 M350 60V215 M450 60V215 M550 60V215" fill="none" stroke="#c4d0de"/>
+    <g text-anchor="end" font-weight="600">
+      <text x="134" y="95">全量微调</text>
+      <text x="134" y="145">BF16 LoRA</text>
+      <text x="134" y="195">QLoRA</text>
+    </g>
+    <!-- Each GiB is four SVG units. The orange segment includes all non-base states. -->
+    <g fill="#166e78">
+      <rect x="150" y="74" width="52.154" height="28"/>
+      <rect x="150" y="124" width="52.154" height="28"/>
+      <rect x="150" y="174" width="16.217" height="28"/>
+    </g>
+    <g fill="#d88a32">
+      <rect x="202.154" y="74" width="365.078" height="28"/>
+      <rect x="202.154" y="124" width="2.384" height="28"/>
+      <rect x="166.217" y="174" width="2.384" height="28"/>
+    </g>
+    <g font-weight="700" font-size="20">
+      <text x="580" y="95">104.31</text>
+      <text x="217" y="145">13.63</text>
+      <text x="181" y="195">4.65</text>
+    </g>
+    <g fill="#445971" text-anchor="middle" font-size="17">
+      <text x="150" y="242">0</text>
+      <text x="250" y="242">25</text>
+      <text x="350" y="242">50</text>
+      <text x="450" y="242">75</text>
+      <text x="550" y="242">100</text>
+      <text x="611" y="242">GiB</text>
+    </g>
+  </g>
+</svg>
