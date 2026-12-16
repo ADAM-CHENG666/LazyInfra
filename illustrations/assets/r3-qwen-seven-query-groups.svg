@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="672" viewBox="0 48 1200 672">
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#237f72"/></marker></defs>
-<rect width="1200" height="720" rx="20" fill="#f5f9fa"/>
+<rect y="48" width="1200" height="672" rx="20" fill="#f5f9fa"/>
 <g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#173b3a">
-<text x="40" y="52" font-size="29" font-weight="700" fill="#173b3a" text-anchor="start">Qwen2.5-7B：每 7 个查询头读取同一个 KV 头</text>
 <text x="40" y="94" font-size="21" font-weight="400" fill="#173b3a" text-anchor="start">头编号从 0 开始；每头宽 128。按完整 KV 组做 TP=2，避免把组内查询打散。</text>
 <rect x="40" y="125" width="1120" height="92" rx="10" fill="white" stroke="#b9cdcc"/>
 <text x="63" y="162" font-size="25" font-weight="700" fill="#173b3a" text-anchor="start">标准 MHA 对照（32:32）：q0 → KV0，q1 → KV1，…，q31 → KV31</text>

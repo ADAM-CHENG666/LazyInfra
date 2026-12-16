@@ -1,9 +1,9 @@
 [
   {
     "section": "5.2.2",
-    "heading": "Qwen3 的 QK-Norm 为什么按头计算",
+    "heading": "Qwen3 的逐头 QK 归一化",
     "file": "r3-qwen-qk-two-head-rms.svg",
-    "caption": "固定同一位置的两个 Q 头，分别用 √12.5 与 √50 归一。错误摊平会让两头共用 √31.25；即使拆回原形状，数值也已改变。K 另行逐头处理，随后再施加 RoPE。",
+    "caption": "逐头归一化与跨头归一化对比",
     "alt": "固定同一位置的两个 Q 头，分别用 √12.5 与 √50 归一。错误摊平会让两头共用 √31.25；即使拆回原形状，数值也已改变。K 另行逐头处理，随后再施加 RoPE。",
     "method": "svg",
     "source": "",
@@ -12,7 +12,8 @@
     "license": "本书原创示意图",
     "license_url": "",
     "anchor_text": "取两个教学头，每头两个通道",
-    "anchor_id": "fig-4-4-4"
+    "anchor_id": "fig-4-4-4",
+    "caption_only": true
   },
   {
     "section": "2.2",
