@@ -164,7 +164,7 @@ RMSNorm 用本行均方根缩放；LayerNorm 还先减均值。两者共享行�
 
 > FA2 | FA3 | FA4 | flash attention
 
-[阅读正文](../chapters/attention.md#flashattention-四代如何迁移瓶颈)
+[阅读正文](../chapters/attention.md#flashattention-各代的优化重点与验证指标)
 
 分块计算注意力并用在线 softmax 合并结果，减少大概率矩阵的显存读写；反向可利用保存的统计量复算。
 
