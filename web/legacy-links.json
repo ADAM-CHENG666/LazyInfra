@@ -84,6 +84,44 @@
     },
     {
       "file": "model-000.webp"
+    },
+    {
+      "file": "rl-7-5-01.webp"
+    },
+    {
+      "file": "rl-7-5-02.webp"
+    },
+    {
+      "file": "rl-7-5-03.webp"
+    },
+    {
+      "file": "rl-7-5-04.webp"
+    },
+    {
+      "file": "rl-7-5-opening.webp"
+    },
+    {
+      "file": "rl-9-1-01-extra.webp",
+      "section": "25.2",
+      "source": "https://github.com/natolambert/rlhf-book/blob/b0926fd5f57c64295a086ebabcd8a04e4c71cce7/book/images/reinforce_tikz.png",
+      "author": "Nathan Lambert",
+      "license": "MIT",
+      "license_url": "https://github.com/natolambert/rlhf-book/blob/b0926fd5f57c64295a086ebabcd8a04e4c71cce7/LICENSE-CODE"
+    },
+    {
+      "file": "rl-9-2-01.webp"
+    },
+    {
+      "file": "rl-9-2-02-case.webp"
+    },
+    {
+      "file": "rl-9-2-03-case.webp"
+    },
+    {
+      "file": "rl-9-3-01.webp"
+    },
+    {
+      "file": "rl-9-4-opening.webp"
     }
   ],
   "parts": {
@@ -174,13 +212,13 @@
     "labs.md#自测的错误路径": "topic-a-3",
     "labs.md#a4-lazymind-工具与工作流验收": "topic-a-1-实验五-异步工具回执对齐与重复计票去重",
     "labs.md#工具在线失败的逐跳定位": "topic-a-1-实验五-异步工具回执对齐与重复计票去重",
-    "labs.md#重试产物如何做到幂等": "topic-25-3-重试后如何保证每个逻辑槽位只贡献一份有效样本",
+    "labs.md#重试产物如何做到幂等": "topic-25-3-候选槽位与重复回执",
     "architectures.md#rope-在一个-head-内怎样编码位置": "topic-2-2-rope-的头内位置编码",
     "architectures.md#同一行查询如何访问-kv": "topic-2-2-单行查询的-kv-读取与汇总",
     "architectures.md#softmax": "topic-2-2-softmax-的归一化与反向计算",
     "labs.md#lazymind-实现注记": "topic-a-1-实验五-异步工具回执对齐与重复计票去重",
     "labs.md#问返回-tool_calls-就能证明外部-agent-有工具闭环吗": "topic-a-1-实验五-异步工具回执对齐与重复计票去重",
-    "labs.md#fig-A-4-3": "topic-25-3-重试后如何保证每个逻辑槽位只贡献一份有效样本",
+    "labs.md#fig-A-4-3": "topic-25-3-候选槽位与重复回执",
     "reference.md#一台八卡机器上状态分片能否消除-oom": "topic-r-1-八卡训练的显存预算与-zero-分片",
     "reference.md#两台机器十六张卡哪个并行组应该跨机": "topic-r-1-双机十六卡的并行分组与跨机通信",
     "reference.md#两个消费者分别求损失哪些梯度应当相加": "topic-r-2-allgather-的梯度求和与分片归还",
@@ -191,7 +229,13 @@
     "reference.md#从第二次前向的偏差回溯第一个错误张量": "topic-r-5-两步训练的首处数值偏差",
     "reference.md#从通信等待区分慢-rank传输与数据准备": "topic-r-5-慢进程-网络传输与下游等待",
     "reference.md#用三个输入定位分片权重放错了哪一行": "topic-r-6-用三个输入核对权重分片与通道顺序",
-    "reference.md#用同一个动作验证推理服务真正换了权重": "topic-r-6-用固定动作验证推理服务的权重版本"
+    "reference.md#用同一个动作验证推理服务真正换了权重": "topic-r-6-用固定动作验证推理服务的权重版本",
+    "rl-onboarding.md#251-训练端与生成端对齐权重转换与-logprob": "topic-25-1",
+    "rl-onboarding.md#固定动作怎样验证一轮参数更新": "topic-25-2-固定动作与单步参数更新",
+    "rl-onboarding.md#253-沙箱网络代理评分故障与重试去重": "topic-25-3",
+    "rl-onboarding.md#重试后如何保证每个逻辑槽位只贡献一份有效样本": "topic-25-3-候选槽位与重复回执",
+    "rl-onboarding.md#254-harness-压缩编辑和分支后的轨迹重建": "topic-25-4",
+    "rl-onboarding.md#255-全答对的-grpo-组为何仍可能有梯度": "topic-25-5"
   },
   "sections": {
     "topic-0-1": [
@@ -704,9 +748,9 @@
     "topic-7-3-扩展-学生前缀上的教师监督": "topic-20-4-教师在学生的前缀上评分",
     "topic-7-4-从一次提交恢复训练": "topic-20-3-用提交清单决定重放范围",
     "topic-7-4-问-opd-主线-先跑通-rl-与-rl-scaling-在技术上是什么分工": "topic-20-4-四种学习方式的反馈来源",
-    "topic-7-5-第二轮采样如何证明权重生效": "topic-25-2-第二轮采样如何证明权重生效",
-    "topic-9-2-重试后如何保证一个任务只贡献一份有效样本": "topic-25-3-重试后如何保证每个逻辑槽位只贡献一份有效样本",
-    "topic-9-4-问-四个答案都正确-grpo-的组内优势还可能非零吗": "topic-25-5-四个答案都正确-怎么算组内优势",
+    "topic-7-5-第二轮采样如何证明权重生效": "topic-25-2-权重发布与逐副本验收",
+    "topic-9-2-重试后如何保证一个任务只贡献一份有效样本": "topic-25-3-候选槽位与重复回执",
+    "topic-9-4-问-四个答案都正确-grpo-的组内优势还可能非零吗": "topic-25-5-从八条奖励记录复现评分",
     "topic-a-2-四次任务为何能写出七条轨迹": "topic-a-3-五-不同归约分母对多轨迹损失权重的影响",
     "topic-a-3-历史提问与可复查边界": "topic-a-2",
     "topic-a-3-复盘例题-历史-mot-生命周期变化": "topic-a-2",
@@ -714,6 +758,9 @@
     "topic-4-4-xlm-的三种-cp-实际路径": "topic-5-2-2-xlm-的三种-cp-路径核对",
     "topic-4-5-2-xlm-的三种-cp-实际路径": "topic-5-2-2-xlm-的三种-cp-路径核对",
     "topic-4-5-6-问-gen-是逐-token-生成吗-怎样控制输出长宽-历史能看到哪些图像状态": "topic-5-2-6-u1-从图片网格到-und-gen-查询",
+    "topic-5-2-2-qwen3-的-qk-norm-为什么按头计算": "topic-5-2-2-qwen3-的逐头-qk-归一化",
+    "topic-5-2-2-qwen3-next-的-gated-attention-在哪里加门": "topic-5-2-2-qwen3-next-的注意力输出门",
+    "topic-5-2-2-qwen3-next-gated-deltanet-的状态与两-chunk-手算": "topic-5-2-2-qwen3-next-的-gated-deltanet-状态更新与分块手算",
     "topic-5-2-2-xlm-的三种-cp-实际路径": "topic-5-2-2-xlm-的三种-cp-路径核对",
     "topic-5-2-2-qwen1-5-qwen2-与-qwen2-5-的七十亿参数检查点怎样切头": "topic-5-2-2-qwen2-5-与-qwen3-的-gqa-切头-kv-缓存与-tp-分片",
     "topic-5-2-2-不同检查点的-kv-与专家布局核验": "topic-5-2-2-稀疏-moe-路由与检查点移植核验",
@@ -1043,6 +1090,7 @@
     "topic-9-2-问-专家有-256-个-top-k-6-时-allgather-一定比-alltoall-浪费吗": "topic-9-2-按目的设备计算派发载荷",
     "topic-9-3-问-为何普通-ep-把副本分散-fsep-却有人提议把副本放近-历史负载可靠么": "topic-9-3-在执行位置重建专家",
     "diagram-moe-dispatch-return": "topic-9-2-每条路由都要有回程地址",
+    "diagram-rl-publish-swimlane": "fig-25-2-1",
     "topic-10-1-两张卡如何共同持有一张矩阵": "topic-10-2-权重的三层视图",
     "topic-1-6-两张卡如何共同持有一张矩阵": "topic-10-2-权重的三层视图",
     "topic-10-1-权重布局-填充与执行期峰值": "topic-10-3-从通信提交到缓冲复用",
@@ -1091,7 +1139,7 @@
     "topic-a-3-cpu-数值复现": "topic-a-3-二-用点积检验-allgather-反向",
     "topic-a-3-自测的错误路径": "topic-a-3",
     "topic-a-4-工具在线失败的逐跳定位": "topic-a-1-实验五-异步工具回执对齐与重复计票去重",
-    "topic-a-4-重试产物如何做到幂等": "topic-25-3-重试后如何保证每个逻辑槽位只贡献一份有效样本",
+    "topic-a-4-重试产物如何做到幂等": "topic-25-3-候选槽位与重复回执",
     "topic-a-4-lazymind-实现注记": "topic-a-1-实验五-异步工具回执对齐与重复计票去重",
     "topic-a-4-问-返回-tool_calls-就能证明外部-agent-有工具闭环吗": "topic-a-1-实验五-异步工具回执对齐与重复计票去重",
     "topic-4-1-单步解码如何复用-kv-cache": "topic-4-1-单步解码中的-kv-cache-复用机制",
@@ -1099,6 +1147,22 @@
     "topic-4-1-缓存大小怎么算": "topic-4-1-单-token-缓存体积计算与对比",
     "topic-4-1-mla-投影吸收与手算对照": "topic-4-1-mla-投影吸收与计算示例",
     "topic-4-3-为什么直接拉长会出问题": "topic-4-3-长序列直接外推的相位越界问题",
-    "topic-4-3-线性位置插值-pi-与手算例子": "topic-4-3-线性位置插值-pi-与计算示例"
+    "topic-4-3-线性位置插值-pi-与手算例子": "topic-4-3-线性位置插值-pi-与计算示例",
+    "topic-25-1-从训练-checkpoint-到-rollout-版本切换": "topic-25-1-从训练权重到推理权重",
+    "topic-25-1-固定一条轨迹核对行为概率": "topic-25-1-原始概率与行为概率的复算",
+    "topic-25-1-同版模型的-logprob-仍有差异时怎样排查": "topic-25-1-数值偏差的定位",
+    "topic-25-2-第二轮采样如何证明权重生效": "topic-25-2-权重发布与逐副本验收",
+    "topic-25-2-固定动作怎样验证一轮参数更新": "topic-25-2-固定动作与单步参数更新",
+    "topic-25-2-两题两答怎样完成一次真实-grpo-更新": "topic-25-2-完整-grpo-组的参数更新",
+    "topic-25-2-从最小实验扩展到实际模型": "topic-25-2-从最小实验扩展到真实模型",
+    "topic-25-3-用分阶段计数定位代理与评分故障": "topic-25-3-从阶段计数定位失败",
+    "topic-25-3-用分阶段计数定位代理与评分故障-代理隧道的分阶段检查": "topic-25-3-沙箱网络与代理排查",
+    "topic-25-3-用分阶段计数定位代理与评分故障-重试完成后怎样统计有效吞吐": "topic-25-3-有效吞吐与补采偏差",
+    "topic-25-3-用分阶段计数定位代理与评分故障-评分延迟定位与超时回执处置": "topic-25-3-评分超时与任务恢复",
+    "topic-25-3-重试后如何保证每个逻辑槽位只贡献一份有效样本": "topic-25-3-候选槽位与重复回执",
+    "topic-25-4-压缩-编辑和分支怎样切成训练行": "topic-25-4-上下文压缩后的训练行切分",
+    "topic-25-4-用请求记录区分前缀失配和缓存未命中": "topic-25-4-轨迹重建的工程验收",
+    "topic-25-5-四个答案都正确-怎么算组内优势": "topic-25-5-从八条奖励记录复现评分",
+    "topic-25-5-从非零优势到一次可验证的更新": "topic-25-5-从优势到参数更新"
   }
 }

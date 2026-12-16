@@ -292,7 +292,7 @@ RMSNorm 用本行均方根缩放；LayerNorm 还先减均值。两者共享行�
 
 > GDN | 门控 DeltaNet | 线性注意力
 
-[阅读正文](../chapters/qwen.md#qwen3-nextgated-deltanet-的状态与两-chunk-手算)
+[阅读正文](../chapters/qwen.md#qwen3-next-的-gated-deltanet-状态更新与分块手算)
 
 用门控递推状态保存历史，通过写入规则更新状态；两 chunk 算例检查跨边界状态和反向依赖。
 

@@ -36,7 +36,7 @@ $$
 | 4 | $[0,1]^\top$ | 6 | $[5/2,15/2]$ | 10 |
 | 5 | $[1,0]^\top$ | 4 | $[21/4,15/4]$ | 9 |
 
-第三步，第一列衰减后剩下的 1 和新写入的 4 直接相加。Gated DeltaNet（GDN）会先用当前键从衰减后的状态读出预测值，再把预测误差按输入决定的强度沿当前键写回。GDN 在同一头内每步共用一个随输入变化的衰减系数。Kimi Delta Attention（KDA）沿用这种纠错更新，并让状态矩阵沿键维的各列分别衰减。 [Qwen 的 GDN 算例](qwen.md#qwen3-nextgated-deltanet-的状态与两-chunk-手算) · [Kimi 的 KDA 算例](kimi.md)
+第三步，第一列衰减后剩下的 1 和新写入的 4 直接相加。Gated DeltaNet（GDN）会先用当前键从衰减后的状态读出预测值，再把预测误差按输入决定的强度沿当前键写回。GDN 在同一头内每步共用一个随输入变化的衰减系数。Kimi Delta Attention（KDA）沿用这种纠错更新，并让状态矩阵沿键维的各列分别衰减。 [Qwen 的 GDN 算例](qwen.md#qwen3-next-的-gated-deltanet-状态更新与分块手算) · [Kimi 的 KDA 算例](kimi.md)
 
 这样累积过后，同一列已经混合了多个位置的写入。头宽固定时，每条请求在每个 Lightning 头只保留 $d_vd_k$ 个状态元素，递推核心的单步计算量也固定。MiniMax-Text-01 和 M1 每七层 Lightning Attention 接一层全量 softmax 注意力，全量层仍保留逐位置的 KV，供后续查询回查。做推理预算还要另计短期工作区。训练激活显存要看反向传播保存和重算哪些中间量。
 

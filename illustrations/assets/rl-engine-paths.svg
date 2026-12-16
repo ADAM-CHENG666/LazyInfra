@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 311" width="560" height="311" role="img" aria-labelledby="title desc">
+  <title id="title">训练引擎的接入与对齐</title>
+  <desc id="desc">根据配置选择 Megatron 或 FSDP。两路最终都使用同一份固定输入比较权重坐标与层输出。</desc>
+  <rect width="560" height="311" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
+    <text x="280" y="37" font-size="22" font-weight="650">启动配置选择训练引擎</text>
+    <path d="M280 48 V61 H141 V70 M280 61 H419 V70" fill="none" stroke="#47615e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="17" y="78" width="248" height="115" rx="9" fill="#dfecfa"/>
+    <path d="M141 66 L141 73.3" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M136 69 L141 77 L146 69Z" fill="#47615e"/>
+    <text x="141" y="109" font-size="22" font-weight="650" fill="#245e98">Megatron</text>
+    <text x="141" y="144" font-size="20">Megatron Bridge</text>
+    <text x="141" y="174" font-size="20">核对融合与分片</text>
+    <path d="M141 193 L141 212" fill="none" stroke="#47615e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="295" y="78" width="248" height="115" rx="9" fill="#d9efe5"/>
+    <path d="M419 66 L419 73.3" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M414 69 L419 77 L424 69Z" fill="#47615e"/>
+    <text x="419" y="109" font-size="22" font-weight="650" fill="#096856">FSDP / FSDP2</text>
+    <text x="419" y="144" font-size="20">原始 PyTorch 模块</text>
+    <text x="419" y="174" font-size="20">核对包装与还原</text>
+    <path d="M419 193 L419 212" fill="none" stroke="#47615e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M141 212 H419" fill="none" stroke="#47615e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M280 212 L280 228.3" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M275 224 L280 232 L285 224Z" fill="#47615e"/>
+    <rect x="17" y="234" width="526" height="60" rx="9" fill="#ffffff" stroke="#cbdbd6" stroke-width="1.5"/>
+    <text x="280" y="271" font-size="21" font-weight="650">用同一输入比对权重坐标与层输出</text>
+  </g>
+</svg>

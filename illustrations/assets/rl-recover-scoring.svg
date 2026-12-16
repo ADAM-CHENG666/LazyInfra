@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 364" width="560" height="364" role="img" aria-labelledby="title desc">
+  <title id="title">沙箱启动后的两类故障</title>
+  <desc id="desc">模型请求没有发出时先查客户端与网络。已提交却缺评分时先取回原回执，必要时对原提交物补评，再核对入组资格。</desc>
+  <rect width="560" height="364" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
+    <text x="280" y="35" font-size="22" font-weight="650">沙箱已启动</text>
+    <path d="M280 49 V60 H143 V69 M280 60 H417 V69" fill="none" stroke="#47615e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M143 68 L143 78.3" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M138 74 L143 82 L148 74Z" fill="#47615e"/>
+    <rect x="17" y="85" width="252" height="55" rx="7" fill="#aa3d2d"/>
+    <text x="143" y="119.85" font-size="21" font-weight="650" fill="#ffffff">未发出模型请求</text>
+    <path d="M143 143 L143 157.3" fill="none" stroke="#aa3d2d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M138 153 L143 161 L148 153Z" fill="#aa3d2d"/>
+    <rect x="17" y="165" width="252" height="77" rx="9" fill="#ffffff" stroke="#cbdbd6" stroke-width="1.5"/>
+    <text x="143" y="197" font-size="21" font-weight="650">查客户端和代理</text>
+    <text x="143" y="226" font-size="20" fill="#47615e">确认能否发出请求</text>
+    <path d="M143 245 L143 260.3" fill="none" stroke="#aa3d2d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M138 256 L143 264 L148 256Z" fill="#aa3d2d"/>
+    <rect x="17" y="267" width="252" height="77" rx="9" fill="#fbe4de"/>
+    <text x="143" y="298" font-size="21" font-weight="650" fill="#aa3d2d">恢复后按约定重试</text>
+    <text x="143" y="327" font-size="20" fill="#aa3d2d">保留原尝试记录</text>
+    <path d="M417 68 L417 78.3" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M412 74 L417 82 L422 74Z" fill="#47615e"/>
+    <rect x="291" y="85" width="252" height="55" rx="7" fill="#905209"/>
+    <text x="417" y="119.85" font-size="21" font-weight="650" fill="#ffffff">已提交，缺评分</text>
+    <path d="M417 143 L417 157.3" fill="none" stroke="#905209" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M412 153 L417 161 L422 153Z" fill="#905209"/>
+    <rect x="291" y="165" width="252" height="77" rx="9" fill="#ffffff" stroke="#cbdbd6" stroke-width="1.5"/>
+    <text x="417" y="197" font-size="21" font-weight="650">先取回原回执</text>
+    <text x="417" y="226" font-size="20" fill="#47615e">必要时补评原答案</text>
+    <path d="M417 245 L417 260.3" fill="none" stroke="#905209" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M412 256 L417 264 L422 256Z" fill="#905209"/>
+    <rect x="291" y="267" width="252" height="77" rx="9" fill="#faebce"/>
+    <text x="417" y="298" font-size="21" font-weight="650" fill="#905209">核对选中的尝试</text>
+    <text x="417" y="327" font-size="20" fill="#905209">符合条件再入组</text>
+  </g>
+</svg>
