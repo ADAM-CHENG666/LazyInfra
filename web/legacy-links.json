@@ -121,7 +121,7 @@
     "training-onboarding.md#qwen-flash-next-的并行约束": "topic-24-2-qwen-flash-next-并行约束",
     "training-onboarding.md#rs-生命周期与-cpu-reuse-的实验证据": "topic-24-4-异步-reducescatter-与-cpu-暂存生命周期",
     "training-onboarding.md#从全局权重追到每张卡的行号": "topic-24-2-权重分片与本地行号",
-    "training-onboarding.md#沿优化器状态追到第二步": "topic-24-3-沿优化器状态追到第二步",
+    "training-onboarding.md#沿优化器状态追到第二步": "topic-24-3-优化器状态与多步数值一致性",
     "labs.md#a1-实验记录模板": "topic-a-1",
     "labs.md#a2-xlmmot-与-agent-rl-历史案例": "topic-a-2",
     "labs.md#一次局部释放怎样影响显存峰值": "topic-a-2",
@@ -382,6 +382,8 @@
     ]
   },
   "anchors": {
+    "topic-24-3-沿优化器状态追到第二步": "topic-24-3-优化器状态与多步数值一致性",
+    "topic-24-5-同条件性能取证单": "topic-24-5-性能对照实验记录",
     "topic-2-2-同一行查询如何访问-kv": "topic-2-2-同一行查询如何访问-kv",
     "topic-4-1-问-四个-q-heads-共用一份-kv-计算和梯度怎样处理": "topic-4-1-问-四个-q-heads-共用一份-kv-计算和梯度怎样处理",
     "chapter-0": "foundations.html",
@@ -430,7 +432,7 @@
     "fig-8-1-3": "topic-24-1-训练栈职责与调用入口",
     "fig-8-3-1": "topic-24-3",
     "fig-8-4-1": "topic-24-3",
-    "fig-8-4-4": "topic-24-3-沿优化器状态追到第二步",
+    "fig-8-4-4": "topic-24-3-优化器状态与多步数值一致性",
     "fig-8-5-1": "topic-24-4",
     "fig-9-1-2": "fig-9-1-4",
     "fig-9-1-6": "rl-onboarding-scheduling-reference",

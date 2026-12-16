@@ -29,11 +29,11 @@
   </style>
 
   <rect x="1" y="1" width="898" height="418" rx="10" fill="#f4f8f3" stroke="#c7d6cc"/>
-  <text class="title" x="24" y="29">断点恢复验收：“同一下一批”双轨对照与 CPU Offload 漏恢复案例</text>
+  <text class="title" x="24" y="29">断点恢复验证：对照同一批次的参数更新与优化器状态</text>
 
   <!-- Top Panel: Twin-Track Protocol -->
   <rect class="panel" x="20" y="44" width="860" height="196" rx="8"/>
-  <text class="head green" x="36" y="67">A. 同批次双轨对照协议（必须核对六项状态，不只比模型权重）</text>
+  <text class="head green" x="36" y="67">A. 连续训练与断点恢复的六项状态对照</text>
 
   <!-- Track 1: Continuous -->
   <text class="code" x="36" y="106">连续轨</text>
