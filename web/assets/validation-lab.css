@@ -1,0 +1,30 @@
+#vl {
+  --warn:#a04a27; --series:#2c5784; --axis:3rem;
+  display:grid;
+  grid-template-columns:var(--axis) minmax(0,1fr);
+  align-items:center;
+  margin:1.3rem 0;
+  padding:1rem .85rem 1rem 0;
+  border-block:1px solid var(--line);
+  font:14px/1.6 var(--sans);
+  font-variant-numeric:tabular-nums;
+}
+#vl[hidden] { display:none }
+[data-theme="dark"] #vl { --warn:#f5ae85; --series:#98c3ef }
+#vl :is(.vl-heading,.vl-label,figcaption,output) { grid-column:1 / -1 }
+#vl .vl-heading { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem }
+#vl-jump button { padding:4px 8px; border:1px solid var(--line); margin-right:6px; font:inherit; background:var(--paper); color:var(--warn); cursor:pointer }
+#vl .vl-label { margin:1rem 0 .75rem }
+#vl .vl-chart,#vl .vl-axis { grid-column:2; position:relative }
+#vl .vl-chart { height:146px; border-bottom:1px solid var(--line); cursor:crosshair }
+#vl .vl-chart::after { position:absolute; top:0; bottom:0; left:var(--selected); content:""; border-left:1px solid var(--ink) }
+#vl .vl-chart svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; fill:none; stroke:var(--series); stroke-width:1.8 }
+#vl .vl-axis { height:26px }
+#vl .vl-chart div { position:absolute; width:100%; border-top:1px solid var(--line); color:var(--muted) }
+#vl div.vl-limit { border-top:1.5px dashed var(--warn); color:var(--warn) }
+#vl .vl-chart div span { position:absolute; right:calc(100% + 6px); transform:translateY(-50%); font-size:12px }
+#vl .vl-axis span { position:absolute; transform:translateX(-50%); font-size:12px; color:var(--muted) }
+#vl .vl-exception { position:absolute; width:7px; height:7px; transform:translate(-50%,-50%); background:var(--warn); border-radius:50% }
+#vl-step { width:calc(100% + 16px); margin:0 -8px; accent-color:var(--series); cursor:ew-resize }
+#vl output { white-space:pre-line; padding:.6rem; margin:.7rem 0; background:#48849512 }
+#vl figcaption { font:13px/1.6 var(--sans); color:var(--muted) }

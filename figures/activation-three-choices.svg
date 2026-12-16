@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="438" viewBox="0 0 1000 438" role="img" aria-labelledby="title desc">
-  <title id="title">反向还要用的中间结果，放在哪里？</title>
+  <title id="title">反向传播所需激活的三种保存策略</title>
   <desc id="desc">从上到下是同一份激活的三种处理方式，每一行从左往右读。。保存在卡上要占显存，重算要付计算时间，卸载要留足往返传输的时间。</desc>
   <g font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
     <rect x="0" y="0" width="1000" height="438" rx="0" fill="#fbfaf5" stroke="none"/>
     <rect x="32" y="30" width="6" height="34" rx="2" fill="#9b5217" stroke="none"/>
-    <text x="53" y="57" font-size="32" fill="#173540" text-anchor="start" font-weight="700">反向还要用的中间结果，放在哪里？</text>
+    <text x="53" y="57" font-size="32" fill="#173540" text-anchor="start" font-weight="700">反向传播所需激活的三种保存策略</text>
     <text x="34" y="94" font-size="20" fill="#53666c" text-anchor="start" font-weight="400">从上到下是同一份激活的三种处理方式，每一行从左往右读。</text>
     <text x="281" y="140" font-size="20" fill="#53666c" text-anchor="middle" font-weight="600">前向算完</text>
     <text x="558" y="140" font-size="20" fill="#53666c" text-anchor="middle" font-weight="600">等待反向</text>

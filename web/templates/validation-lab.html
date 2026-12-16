@@ -1,0 +1,16 @@
+<link rel="stylesheet" href="validation-lab.css">
+<script src="validation-steps.js" defer></script>
+<script src="validation-lab.js" defer></script>
+<figure id="vl" hidden>
+  <div class="vl-heading"><strong>Qwen3-8B · LoRA　/　第一对复验</strong>
+    <div id="vl-jump"></div>
+  </div>
+  <div class="vl-label">（a）梯度范数相对偏差 / %</div>
+  <div id="vl-grad" class="vl-chart"></div>
+  <div class="vl-label">（b）损失绝对偏差</div>
+  <div id="vl-loss" class="vl-chart"></div>
+  <div class="vl-axis"></div>
+  <label for="vl-step">更新步</label><input id="vl-step" type="range" min="1" max="100" value="94">
+  <output for="vl-step" aria-live="polite"></output>
+  <figcaption>图 22–11　单卡 H800 实测。虚线为本次实验的容差，竖线为所选更新。下图纵轴是绝对差，不能和上图直接比较高度。</figcaption>
+</figure>

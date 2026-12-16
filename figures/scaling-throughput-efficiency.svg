@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" role="img" aria-labelledby="title desc">
-  <title id="title">卡数变成 32 倍，为什么吞吐只到原来的 25.6 倍？</title>
+  <title id="title">扩卡倍率与吞吐倍率的对照</title>
   <desc id="desc">教学假设　·　每卡每步处理 1,000 个 token。深色是按假设步时算出的倍率，浅色补足理想倍率。。16 卡为基准。512 卡一步从 100 ms 增至 125 ms，扩展效率为 25.6 ÷ 32 = 80%。</desc>
   <g font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
     <rect x="0" y="0" width="1000" height="470" rx="0" fill="#fbfaf5" stroke="none"/>
     <rect x="32" y="30" width="6" height="34" rx="2" fill="#9b5217" stroke="none"/>
-    <text x="53" y="57" font-size="32" fill="#173540" text-anchor="start" font-weight="700">卡数变成 32 倍，为什么吞吐只到原来的 25.6 倍？</text>
+    <text x="53" y="57" font-size="32" fill="#173540" text-anchor="start" font-weight="700">扩卡倍率与吞吐倍率的对照</text>
     <text x="34" y="94" font-size="20" fill="#53666c" text-anchor="start" font-weight="400">教学假设　·　每卡每步处理 1,000 个 token。深色是按假设步时算出的倍率，浅色补足理想倍率。</text>
     <text x="34" y="177" font-size="22" fill="#173540" text-anchor="start" font-weight="700">16 卡</text>
     <text x="34" y="202" font-size="16" fill="#53666c" text-anchor="start" font-weight="400">100 ms / 步</text>
