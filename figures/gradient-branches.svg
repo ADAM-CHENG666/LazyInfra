@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 370" role="img" aria-labelledby="title desc">
+  <title id="title">同一输入的两条梯度路径</title>
+  <desc id="desc">输入 x 分别产生 y1 等于 2x、y2 等于 3x，再相加为损失 L。损失对两项输出的上游梯度都是 1，沿两条路径传回的贡献分别为 2 和 3，相加得到输入梯度 5。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L6 3 L0 6 Z" fill="#507467"/>
+    </marker>
+  </defs>
+  <style>
+    text{font:18px system-ui,sans-serif;fill:#203d39;text-anchor:middle}
+    .equation{font-size:23px;font-weight:600}
+    .note{font-size:16px;fill:#526964}
+    .edge{fill:none;stroke:#507467;stroke-width:2;marker-end:url(#arrow)}
+  </style>
+  <rect width="640" height="370" fill="#FFFFFF"/>
+  <rect x="20" y="112" width="100" height="68" rx="10" fill="#edf4fc" stroke="#7295bc" stroke-width="1.5"/>
+  <text x="70" y="141">输入</text>
+  <text x="70" y="168" class="equation">x</text>
+  <rect x="247" y="28" width="146" height="62" rx="10" fill="#e9f5ef" stroke="#6da18d" stroke-width="1.5"/>
+  <text x="320" y="66" class="equation">y₁ = 2x</text>
+  <rect x="247" y="202" width="146" height="62" rx="10" fill="#fff5e7" stroke="#c69b60" stroke-width="1.5"/>
+  <text x="320" y="240" class="equation">y₂ = 3x</text>
+  <rect x="507" y="112" width="113" height="68" rx="10" fill="#edf4fc" stroke="#7295bc" stroke-width="1.5"/>
+  <text x="563.5" y="141">损失</text>
+  <text x="563.5" y="168" class="equation">L = y₁ + y₂</text>
+  <path class="edge" d="M126 134 L238 63"/>
+  <path class="edge" d="M126 158 L238 229"/>
+  <path class="edge" d="M401 63 L499 134"/>
+  <path class="edge" d="M401 229 L499 158"/>
+  <text x="172" y="78" class="note">局部导数 2</text>
+  <text x="172" y="258" class="note">局部导数 3</text>
+  <text x="461" y="78" class="note">上游梯度 1</text>
+  <text x="461" y="258" class="note">上游梯度 1</text>
+  <rect x="20" y="290" width="600" height="60" rx="10" fill="#f5f8f6" stroke="#b9cec3"/>
+  <text x="320" y="315">输入梯度 = 上路贡献 + 下路贡献</text>
+  <text x="320" y="340" class="equation">1 × 2 + 1 × 3 = 5</text>
+</svg>

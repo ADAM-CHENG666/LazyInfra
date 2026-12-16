@@ -387,6 +387,7 @@
     ]
   },
   "anchors": {
+    "topic-2-1-前馈支路-swiglu-swiglu": "topic-2-1-前馈支路-swiglu",
     "topic-2-2-同一行查询如何访问-kv": "topic-2-2-同一行查询如何访问-kv",
     "topic-4-1-问-四个-q-heads-共用一份-kv-计算和梯度怎样处理": "topic-4-1-问-四个-q-heads-共用一份-kv-计算和梯度怎样处理",
     "chapter-0": "foundations.html",
