@@ -83,4 +83,6 @@ python build.py
 
 在[对应的插图配置](illustrations/pretraining.json)中填写章节、文件名、图注、来源和锚点，设置 `"placement": "markdown"` 和 `"directory": "figures"`。构建时会在引用位置生成编号插图。引用图片的来源与许可汇总在 [illustration-notices.txt](https://lazyagi.github.io/LazyInfra/illustration-notices.txt)。
 
+[§5.1](chapters/model-variants.md) 的配图保留在 `illustrations/assets/`，Markdown 引用路径为 `../illustrations/assets/name.svg`（或 `.png`）。对应配置同样使用 `"placement": "markdown"`，资源目录采用默认值 `illustrations/assets`；图注、来源、图片锚点和编号仍由插图配置生成。
+
 </details>

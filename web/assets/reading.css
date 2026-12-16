@@ -14,7 +14,7 @@ body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink)}
 }
 :where(.reader,#quick-detail) :is(code,math){text-align:start;line-break:auto}
 :where(.reader,#quick-detail) :is(ul,ol){margin-block:var(--paragraph-gap)}
-:where(.reader,#quick-detail) :is(h1,h2,h3,h4){text-wrap:balance}
+:where(.reader,#quick-detail) :is(h1,h2,h3,h4){text-wrap:wrap}
 @media(max-width:540px){
   :root{--prose-leading:1.66}
 }

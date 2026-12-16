@@ -27,9 +27,9 @@
     <text x="1939" y="95" fill="#2865B0" font-family="'Heiti SC','Heiti TC','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" font-size="32" font-weight="600" text-anchor="middle" dominant-baseline="central">9</text>
     <text x="105" y="220" fill="#17324D" font-family="'Heiti SC','Heiti TC','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" font-size="30" font-weight="600" text-anchor="middle" dominant-baseline="central">输入内容</text>
     <rect x="230" y="175" width="160" height="90" rx="15" fill="#E8F1FE" stroke="#2865B0" stroke-width="3" />
-    <text x="310" y="220" fill="#2865B0" font-family="'Heiti SC','Heiti TC','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" font-size="32" font-weight="600" text-anchor="middle" dominant-baseline="central">请</text>
+    <text x="310" y="220" fill="#2865B0" font-family="'Heiti SC','Heiti TC','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" font-size="32" font-weight="600" text-anchor="middle" dominant-baseline="central">图中</text>
     <rect x="411" y="175" width="160" height="90" rx="15" fill="#E8F1FE" stroke="#2865B0" stroke-width="3" />
-    <text x="491" y="220" fill="#2865B0" font-family="'Heiti SC','Heiti TC','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" font-size="32" font-weight="600" text-anchor="middle" dominant-baseline="central">看图</text>
+    <text x="491" y="220" fill="#2865B0" font-family="'Heiti SC','Heiti TC','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" font-size="32" font-weight="600" text-anchor="middle" dominant-baseline="central">是</text>
     <rect x="592" y="175" width="160" height="90" rx="15" fill="#E2F4EF" stroke="#107F7A" stroke-width="3" />
     <text x="672" y="220" fill="#107F7A" font-family="'Heiti SC','Heiti TC','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" font-size="32" font-weight="600" text-anchor="middle" dominant-baseline="central">V0</text>
     <rect x="773" y="175" width="160" height="90" rx="15" fill="#E2F4EF" stroke="#107F7A" stroke-width="3" />
@@ -39,7 +39,7 @@
     <rect x="1135" y="175" width="160" height="90" rx="15" fill="#E2F4EF" stroke="#107F7A" stroke-width="3" />
     <text x="1215" y="220" fill="#107F7A" font-family="'Heiti SC','Heiti TC','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" font-size="32" font-weight="600" text-anchor="middle" dominant-baseline="central">V3</text>
     <rect x="1316" y="175" width="160" height="90" rx="15" fill="#E8F1FE" stroke="#2865B0" stroke-width="3" />
-    <text x="1396" y="220" fill="#2865B0" font-family="'Heiti SC','Heiti TC','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" font-size="32" font-weight="600" text-anchor="middle" dominant-baseline="central">是什么</text>
+    <text x="1396" y="220" fill="#2865B0" font-family="'Heiti SC','Heiti TC','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" font-size="32" font-weight="600" text-anchor="middle" dominant-baseline="central">什么动物</text>
     <rect x="1497" y="175" width="160" height="90" rx="15" fill="#E8F1FE" stroke="#2865B0" stroke-width="3" />
     <text x="1577" y="220" fill="#2865B0" font-family="'Heiti SC','Heiti TC','PingFang SC','Noto Sans CJK SC','Microsoft YaHei',Arial,sans-serif" font-size="32" font-weight="600" text-anchor="middle" dominant-baseline="central">？</text>
     <rect x="1678" y="175" width="160" height="90" rx="15" fill="#E8F1FE" stroke="#2865B0" stroke-width="3" />
