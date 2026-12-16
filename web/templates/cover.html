@@ -6,7 +6,11 @@
 <meta name="description" content="@@DESCRIPTION@@">
 <meta name="theme-color" content="#f5f2ea">
 <title>Infra宝典 · 大模型基础设施教程</title>
+<script src="theme.js"></script>
 <link rel="stylesheet" href="cover.css">
+<link rel="stylesheet" href="image-viewer.css">
+<link rel="stylesheet" href="theme.css">
+<script src="image-viewer.js" defer></script>
 <script src="cover.js" defer></script>
 </head>
 <body>
@@ -17,6 +21,7 @@
     <a href="contents.html">全书目录</a>
     <a href="quick.html#quick">知识速查</a>
     <a href="https://github.com/LazyAGI/LazyInfra">GitHub</a>
+    @@THEME_TOGGLE@@
   </nav>
 </header>
 <main id="main">
@@ -37,10 +42,30 @@
       </figure>
     </section>
     <section class="course-map" id="course-map" aria-labelledby="course-title">
-      <h2 id="course-title">课程路线</h2>
-      <ol class="course-grid">
-@@COURSE_LINKS@@
-      </ol>
+      <div class="map-heading">
+        <h2 id="course-title">课程路线</h2>
+        <div class="map-topics" role="group" aria-label="查看跨篇关联" hidden>
+          <button type="button" aria-pressed="true" aria-controls="route-all">全图</button>
+          @@TOPICS@@
+        </div>
+      </div>
+      <div class="map-notes" aria-live="polite">
+        <p id="route-all">沿箭头看各篇怎样衔接，按需选读。<span>点篇名查看每章要点，点章名进入正文。</span></p>
+        @@ROUTES@@
+      </div>
+      <div class="course-graph">
+        <svg aria-hidden="true" class="map-lines">
+          <defs>
+            <marker id="map-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+              <path d="M1 1L7 4L1 7" fill="none" stroke="context-stroke" stroke-width="1.4"/>
+            </marker>
+          </defs>
+          <path class="map-branches"/>
+          <g class="map-endpoints" marker-end="url(#map-arrow)"></g>
+          <path class="map-connection" marker-end="url(#map-arrow)"/>
+        </svg>
+@@STAGES@@
+      </div>
     </section>
     <section class="cover-appendices" aria-labelledby="appendix-title">
       <h2 id="appendix-title">查阅与练习</h2>

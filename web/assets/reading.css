@@ -1,0 +1,31 @@
+/* Shared paper, typography and masthead for the reader and quick reference. */
+:root{
+  color-scheme:light;
+  --ink:#272722;--muted:#65645c;--line:#d8d5ca;--paper:#fbfaf6;--accent:#76442f;
+  --teal:var(--accent);--tint:#f2ebe2;
+  --prose-leading:1.62;--paragraph-gap:.62em;
+  --serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong","SimSun",Georgia,serif;
+  --sans:"Instrument Sans","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink)}
+/* Justify prose without stretching its final line, code blocks or displayed math. */
+:where(.reader,.book-home,#quick-detail,#op-reference) p{
+  text-align:justify;text-align-last:start;line-break:strict;overflow-wrap:anywhere;
+}
+:where(.reader,#quick-detail) :is(code,math){text-align:start;line-break:auto}
+:where(.reader,#quick-detail) :is(ul,ol){margin-block:var(--paragraph-gap)}
+:where(.reader,#quick-detail) :is(h1,h2,h3,h4){text-wrap:balance}
+@media(max-width:540px){
+  :root{--prose-leading:1.66}
+}
+.top{
+  display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:3;
+  height:3.15rem;padding:0 clamp(1rem,4vw,4rem);color:var(--ink);background:var(--paper);border-bottom:1px solid var(--line)
+}
+.brand{font:650 1.13rem/1.4 var(--serif);letter-spacing:.025em;color:var(--ink);text-decoration:none}
+.reader-tools{display:flex;align-items:center;gap:.7rem;flex-shrink:0}
+.reader-tools>a{color:var(--ink);font:.86rem var(--sans);text-underline-offset:4px}
+.reader-tools>a[aria-current]{color:var(--accent);font-weight:650;text-decoration:none}
+@media(max-width:480px){
+  .top{padding-inline:12px}.brand{font-size:.95rem}.reader-tools{gap:.45rem}.reader-tools>a{font-size:.81rem}
+}

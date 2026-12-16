@@ -230,14 +230,10 @@ class PlateLibrary:
             credit = citation(row["author"], row["source"])
             if row.get("license"):
                 credit += " · " + citation(row["license"], row.get("license_url"))
-        footer = "" if row.get("caption_only") and not row.get("source") else (
-            f'<small>{credit} · <a class="plate-zoom" href="{image}" target="_blank" '
-            f'aria-label="查看{label}大图，在新标签页打开">查看大图</a></small>'
-        )
+        footer = "" if row.get("caption_only") and not row.get("source") else f'<small>{credit}</small>'
         return (
-            f'<figure class="book-plate" id="{anchor}">{aliases}<a class="plate-image" href="{image}" target="_blank" '
-            f'aria-label="放大{label}，在新标签页打开"><img src="{image}" '
-            f'alt="{escape(row.get("alt") or row["caption"], quote=True)}"{size} loading="lazy" decoding="async"></a>'
+            f'<figure class="book-plate" id="{anchor}">{aliases}<div class="plate-image"><img src="{image}" '
+            f'alt="{escape(row.get("alt") or row["caption"], quote=True)}"{size} loading="lazy" decoding="async"></div>'
             f'<figcaption><b>{label}</b>　{note}{footer}</figcaption></figure>'
         )
 

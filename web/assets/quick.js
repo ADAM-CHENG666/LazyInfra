@@ -1,5 +1,4 @@
-// Lookup layout and interactions adapted from artifacts/training-infra-knowledge.html.
-// Content is generated from the current book by quick_lookup.py.
+// Content is generated from the current book by quick_reference.py.
 const $ = selector => document.querySelector(selector);
 const byName = new Intl.Collator('zh-Hans-CN-u-co-pinyin', {numeric:true, sensitivity:'base'});
 const normalize = text => text.normalize('NFKC').toLowerCase().replace(/[\s_‐‑‒–—-]+/g, '');
@@ -31,7 +30,10 @@ const readingStorageKey = "atlas-last-reading:" + new URL(".", location.href).pa
 try {
   const previous = new URLSearchParams(location.search).get('from') || sessionStorage.getItem(readingStorageKey);
   const chapters = new Set(['contents.html', 'faq.html', ...points.map(point => point.url.split('#')[0])]);
-  if (previous && chapters.has(previous.split('#')[0])) $('#nav-study').href = previous;
+  if (previous && previous !== 'contents.html' && chapters.has(previous.split('#')[0])) {
+    $('#nav-study').href = previous;
+    $('#nav-study').hidden = false;
+  }
 } catch {}
 const terms = quickData.terms.map(term => {
   const point = pointById.get(term.target);

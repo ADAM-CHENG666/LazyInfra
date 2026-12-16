@@ -6,20 +6,44 @@
 <meta name="description" content="Infra宝典的大模型基础设施教程。从训练迭代读到模型架构、分布式、算子、推理服务、训练范式和工程实战。">
 <meta name="theme-color" content="#fbfaf6">
 <title>@@TITLE@@</title>
+<script src="theme.js"></script>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="reading.css">
 <link rel="stylesheet" href="book.css">
 <link rel="stylesheet" href="math.css">
+<link rel="stylesheet" href="image-viewer.css">
+<link rel="stylesheet" href="theme.css">
+<script src="image-viewer.js" defer></script>
 <script src="index-data.js" defer></script>
 <script src="reader.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
-<header class="top"><a href="index.html" class="brand">Infra宝典</a><div class="reader-tools"><a href="contents.html">全书目录</a><a href="quick.html#quick">知识速查</a><button id="open-search" type="button">搜索知识点 <kbd>/</kbd></button></div></header>
+<header class="top">
+  <a href="index.html" class="brand">Infra宝典</a>
+  <div class="reader-tools">
+    <a href="contents.html">全书目录</a>
+    <a href="quick.html#quick">知识速查</a>
+    <button id="open-search" type="button">搜索知识点 <kbd>/</kbd></button>
+    @@THEME_TOGGLE@@
+  </div>
+</header>
 <div class="shell">
-<aside class="side">
-<div class="book-menu-desktop"><strong class="book-menu-title">全书目录</strong><nav aria-label="全书目录">@@NAV@@</nav></div>
-<details class="book-menu-mobile"><summary>全书目录</summary><nav aria-label="全书目录">@@NAV@@</nav></details>
-</aside>
+<div class="directories">
+  <nav class="book-nav" aria-label="篇章目录">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>
+    <strong class="directory-title">篇章目录</strong>
+    <button type="button" aria-controls="book-links" aria-expanded="false">篇章目录</button>
+    <button type="button" class="toggle-parts" aria-controls="book-links">全折叠</button>
+    <div class="directory-links" id="book-links">@@NAV@@</div>
+  </nav>
+  <nav class="page-nav" aria-label="本页目录">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h1m4 0h12M4 12h1m4 0h12M4 19h1m4 0h12"/></svg>
+    <strong class="directory-title">本页目录</strong>
+    <button type="button" aria-controls="page-links" aria-expanded="false">本页目录</button>
+    <div class="directory-links" id="page-links"><ul>@@OUTLINE@@</ul></div>
+  </nav>
+</div>
 <main id="main">
 @@CONTENT@@
 <footer class="colophon"><a href="illustration-notices.txt">插图来源与许可说明</a></footer>

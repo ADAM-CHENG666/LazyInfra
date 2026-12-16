@@ -319,9 +319,10 @@ python rollout_receipts.py
 | **Part 1 基础篇**（第 1–2 章） | `first_update.py`、`tiny_decoder.py`、`llama_dense.py` | Python 3 / NumPy | 单标量 SGD 更新、单层 GQA 与两层解码器前向/梯度核对 |
 | **Part 3 分布式篇**（第 6–10 章） | `parallel_example.py`、`bucket_readiness.py`、`ddp_unused_cpu.py`、`rank_budget.csv` | Python 3（DDP 需 PyTorch） | 两逻辑 rank 并行计算、梯度桶通信序、DDP 未使用参数死锁与跨机带宽账本 |
 | **Part 4 算子篇**（第 12 章） | `ch12_softmax_check.py`、`ch12_rmsnorm_check.py`、`ch12_device_timing.py`、`ch12_triton_add.py`、`ch12_warp.cu` | PyTorch / Triton / CUDA | Softmax 与 RMSNorm 数值对齐、GPU 事件计时与 Triton/CUDA 内核 |
-| **Part 5 推理服务**（第 15 章） | `mechanism_probes.py gqa` | PyTorch CPU | KV Cache 复用一致性与 RoPE 重复旋转导致的错位 |
-| **Part 6 训练范式**（第 17–19 章） | `mechanism_probes.py packing` / `ppo` / `dpo` | PyTorch CPU | 序列打包的注意力/标签越界故障、PPO 裁剪与 DPO 梯度核对 |
-| **Part 7 调优与实战**（第 22–25 章） | `paired_throughput.py`、`paired_windows.csv`、`onboarding_linear_sgd.py`、`rl-smoke-scores.csv` | Python 3 / PyTorch CPU | 稳态窗口配对吞吐统计、新模型 CPU 一步更新验收与 RL 两步奖励核对 |
+| **Part 5 推理服务**（第 15–16 章） | `mechanism_probes.py gqa`、`serving_capacity.py` | 前者需 PyTorch CPU，后者只需 Python 3 | KV Cache 复用、RoPE 重复旋转与服务容量估算 |
+| **Part 6 训练范式**（第 17–19 章） | `mechanism_probes.py packing` / `ppo` / `dpo`、`sft_step.py` | PyTorch CPU | 序列打包边界、监督微调的一步更新、PPO 裁剪与 DPO 梯度核对 |
+| **Part 7 调优与实战**（第 22–25 章） | `paired_throughput.py`、`paired_windows.csv`、`rl-smoke-scores.csv` | Python 3.10+ | 稳态窗口配对吞吐统计与 RL 两步奖励核对 |
+| **Part 7 新模型接入**（第 24 章） | `onboarding_linear_sgd.py`、`onboarding_tp.py`、`onboarding_rs.py`、`onboarding_resume.py` | PyTorch CPU | 第一步更新、张量分片、连续梯度归约与断点恢复 |
 
 ---
 
