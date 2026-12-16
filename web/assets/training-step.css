@@ -4,7 +4,7 @@
   margin: 1.25rem 0 .6rem;
   padding: clamp(.75rem, 2vw, 1.25rem);
   border: 1px solid var(--line);
-  background: #fffdf8;
+  background: var(--panel, #fffdf8);
   font: .96rem/1.6 var(--sans);
   font-variant-numeric: tabular-nums;
 }
@@ -17,7 +17,7 @@
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: .3rem;
-  background: white;
+  background: var(--raised, white);
   cursor: pointer;
 }
 .step-choices button[aria-pressed="true"] { background: var(--first); color: white; border-color: var(--first); }
@@ -35,9 +35,10 @@
   gap: .3em;
   font-size: clamp(.8rem, 2vw, .96rem);
 }
-.step-bar.waiting, .step-phases .step-bar { background: #e8e6df; }
+.step-bar.waiting, .step-phases .step-bar { background: var(--raised, #e8e6df); }
 .step-phases span:last-child { text-align: right; }
-.step-phases .peak { font-weight: 700; color: var(--first); }
+.step-phases .peak { font-weight: 700; color: var(--deep, var(--first)); }
+.step-phases .step-bar i { background: var(--deep, var(--first)); }
 .step-phases > div:not(.peak) i { opacity: .45; }
 @media (prefers-reduced-motion: no-preference) {
   .step-bar i { transition: width .18s; }
