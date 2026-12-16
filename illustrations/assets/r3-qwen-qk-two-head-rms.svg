@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="602" viewBox="0 48 1200 602">
 <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#237f72"/></marker></defs>
-<rect width="1200" height="650" rx="20" fill="#f5f9fa"/>
+<rect y="48" width="1200" height="602" rx="20" fill="#f5f9fa"/>
 <g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#173b3a">
-<text x="40" y="52" font-size="29" font-weight="700" fill="#173b3a" text-anchor="start">两个头一起归一化会怎样？</text>
 <text x="40" y="94" font-size="21" font-weight="400" fill="#173b3a" text-anchor="start">固定同一 token 的两个教学 Q 头；每头两个通道，缩放参数为 1，忽略 epsilon。</text>
 <rect x="40" y="127" width="550" height="365" rx="10" fill="#d7eee7" stroke="#b9cdcc"/>
 <rect x="610" y="127" width="550" height="365" rx="10" fill="#fde7d5" stroke="#b9cdcc"/>
