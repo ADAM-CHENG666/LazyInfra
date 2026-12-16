@@ -43,7 +43,7 @@
 <text class="amber" x="68" y="147" font-size="11" font-weight="700">实验四</text>
 <text class="muted left" x="108" y="147" font-size="11">第 21/22 章 · 性能与关键路径</text>
 <text class="amber" x="197" y="172" font-size="13.5" font-weight="700">A/B/A 往返计时与关键路径遮挡</text>
-<text class="muted" x="197" y="192" font-size="11.5">排除波动 · 识破“局部省时但整步 0 收益”的假优化</text>
+<text class="muted" x="197" y="192" font-size="11.5">检查基线漂移 · 区分局部等待和整步耗时</text>
 
 <rect x="390" y="122" width="346" height="82" rx="8" fill="#fff" stroke="#c7954a" stroke-width="1.5"/>
 <rect x="404" y="133" width="60" height="20" rx="10" fill="#f9ebd2"/>

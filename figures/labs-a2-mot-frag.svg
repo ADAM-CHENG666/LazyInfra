@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 218" role="img" aria-labelledby="t d">
-<title id="t">显存碎片化 OOM（版本 B）与连续空间保留（版本 C）对比</title>
-<desc id="d">版本 B 提前释放临时缓冲导致空闲显存被长期块切碎，最大连续空闲块仅 60.29 MiB，反向申请 1.24 GiB 时 OOM；版本 C 先分配长期块再释放临时块，留出大块连续空间，平稳跑完 10 步。</desc>
+<title id="t">B 与 C 的缓冲区分配顺序示意</title>
+<desc id="d">B 提前清理临时引用，第 2 步反向申请约 1.24 GiB 时 OOM。rank 0 在独立通信池外的最大空闲块为 60.29 MiB。C 先分配长期缓冲区再释放临时空间，完成 10 步。方块仅为示意。</desc>
 <style>
   text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}
   text.left{text-anchor:start}
@@ -11,14 +11,14 @@
 <rect width="760" height="218" rx="8" fill="#f7faf6"/>
 
 <!-- Top row: Version B (Fragmented OOM) -->
-<text class="left red" x="28" y="32" font-size="13" font-weight="700">版本 B（提前释放 → 显存碎片化，第 2 步 OOM）</text>
+<text class="left red" x="28" y="32" font-size="13" font-weight="700">版本 B · 先清理临时引用，再分配长期缓冲区</text>
 
 <!-- Memory bar B (x=28..518, w=490) -->
 <rect x="28" y="44" width="106" height="44" rx="5" fill="#d5e4dc" stroke="#6f9287" stroke-width="1.3"/>
 <text x="81" y="71" font-size="12" font-weight="650">长期数据</text>
 
 <rect x="138" y="44" width="66" height="44" rx="5" fill="#fff" stroke="#c7954a" stroke-width="1.3" stroke-dasharray="3 2"/>
-<text class="muted" x="171" y="70" font-size="10.5">60 MiB</text>
+<text class="muted" x="171" y="70" font-size="10.5">空闲块</text>
 
 <rect x="208" y="44" width="110" height="44" rx="5" fill="#d5e4dc" stroke="#6f9287" stroke-width="1.3"/>
 <text x="263" y="71" font-size="12" font-weight="650">长期数据</text>
@@ -34,14 +34,14 @@
 
 <!-- Result B -->
 <rect x="538" y="44" width="194" height="44" rx="7" fill="#fce8e6" stroke="#b03a2e" stroke-width="1.5"/>
-<text class="red" x="635" y="63" font-size="12" font-weight="700">反向申请 1.24 GiB ✗</text>
-<text class="red" x="635" y="80" font-size="10.5">最大连续块仅 60.29 MiB</text>
+<text class="red" x="635" y="63" font-size="12" font-weight="700">第 2 步反向申请约 1.24 GiB 失败</text>
+<text class="red" x="635" y="80" font-size="10.5">rank 0 最大空闲块 60.29 MiB</text>
 
 <!-- Divider -->
 <line x1="28" y1="108" x2="732" y2="108" stroke="#d5dfd9" stroke-width="1"/>
 
 <!-- Bottom row: Version C (Contiguous block) -->
-<text class="left green" x="28" y="134" font-size="13" font-weight="700">版本 C（先分配长期块、再释放临时缓冲 → 留出连续空间）</text>
+<text class="left green" x="28" y="134" font-size="13" font-weight="700">版本 C · 先分配长期缓冲区，再清理临时引用</text>
 
 <!-- Memory bar C (x=28..518, w=490) -->
 <rect x="28" y="146" width="292" height="44" rx="5" fill="#d5e4dc" stroke="#6f9287" stroke-width="1.3"/>
@@ -52,6 +52,7 @@
 
 <!-- Result C -->
 <rect x="538" y="146" width="194" height="44" rx="7" fill="#e2f0d6" stroke="#266859" stroke-width="1.5"/>
-<text class="green" x="635" y="165" font-size="12" font-weight="700">顺利放入 1.24 GiB ✓</text>
+<text class="green" x="635" y="165" font-size="12" font-weight="700">临时空间可整块复用</text>
 <text class="green" x="635" y="182" font-size="10.5">平稳跑完 10 步对照</text>
+<text class="muted" x="625" y="31" font-size="11">分配顺序示意 · 未按容量比例绘制</text>
 </svg>
