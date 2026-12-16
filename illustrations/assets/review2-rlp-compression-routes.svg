@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 346" width="560" height="346" role="img" aria-labelledby="title desc">
-  <title id="title">一次摘要请求的等待时间</title>
+  <title id="title">摘要请求的排队与处理</title>
   <desc id="desc">调用方发出请求，服务端接收后排队并执行压缩。响应交回调用方之后，主会话才可以用这份摘要继续生成。</desc>
   <rect width="560" height="346" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
-    <text x="20" y="37" font-size="22" font-weight="650" text-anchor="start">按请求 ID 串起两端记录</text>
+    <text x="20" y="37" font-size="22" font-weight="650" text-anchor="start">按请求 ID 配对</text>
     <rect x="18" y="63" width="157" height="56" rx="7" fill="#d9efe5"/>
     <text x="96.5" y="98" font-size="20" font-weight="650" fill="#096856">调用方发出</text>
     <path d="M185 91 L217.3 91" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>

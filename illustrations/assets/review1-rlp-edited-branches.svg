@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 388" width="560" height="388" role="img" aria-labelledby="title desc">
-  <title id="title">人工编辑后的两条生成路径</title>
+  <title id="title">人工编辑后的轨迹分支</title>
   <desc id="desc">保留原文与人工改写分别生成第九、第十轮动作。A₈ 单独计权，A′₈ 是人工输入。后续训练行只监督各自新增的动作。</desc>
   <rect width="560" height="388" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">

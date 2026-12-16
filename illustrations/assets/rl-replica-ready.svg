@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 317" width="560" height="317" role="img" aria-labelledby="title desc">
-  <title id="title">同一推理副本内的分片切换</title>
+  <title id="title">推理副本的就绪条件</title>
   <desc id="desc">左侧 GPU 0 已加载 v1，GPU 1 仍为 v0，副本要等待。右侧分片版本一致，缓存已隔离，可以接收 v1 请求。</desc>
   <rect width="560" height="317" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">

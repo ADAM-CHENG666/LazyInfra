@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 399" width="560" height="399" role="img" aria-labelledby="title desc">
-  <title id="title">同一模型的三条缓存验收路径</title>
+  <title id="title">KV 缓存的版本隔离</title>
   <desc id="desc">同一前缀、同一目标位置，v1 冷重算作参考。清除本地缓存后，正常热请求应实际命中外部的 v1 缓存，故障对照模拟 v1 误读 v0 的缓存。</desc>
   <rect width="560" height="399" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
-    <text x="280" y="37" font-size="22" font-weight="650">固定 v1 权重、前缀和目标位置</text>
+    <text x="280" y="37" font-size="22" font-weight="650">v1 · 相同前缀与目标位置</text>
     <rect x="17" y="61" width="210" height="96" rx="9" fill="#dfecfa"/>
     <text x="122" y="98" font-size="21" font-weight="650" fill="#245e98">冷请求</text>
     <text x="122" y="133" font-size="20" fill="#245e98">无缓存命中</text>

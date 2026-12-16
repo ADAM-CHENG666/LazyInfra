@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 341" width="560" height="341" role="img" aria-labelledby="title desc">
-  <title id="title">固定甲动作的一步更新</title>
+  <title id="title">单步更新前后的动作概率</title>
   <desc id="desc">固定旧概率 0.5、甲的优势 1 和乙的 logit 0。起点损失梯度为 −0.5，学习率 0.2，一步更新使甲的 logit 到达 0.1。</desc>
   <rect width="560" height="341" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">

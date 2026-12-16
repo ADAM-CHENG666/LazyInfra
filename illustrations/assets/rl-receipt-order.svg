@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 479" width="560" height="479" role="img" aria-labelledby="title desc">
-  <title id="title">先选定尝试，再接纳回执</title>
+  <title id="title">评分回执的筛选与去重</title>
   <desc id="desc">选择记录已确定 A2 与 B1。四次到达中只接纳第一次返回的 A2 和 B1，迟到的 A1 以及内容相同的 A2 重复回执均不增加样本。</desc>
   <rect width="560" height="479" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">

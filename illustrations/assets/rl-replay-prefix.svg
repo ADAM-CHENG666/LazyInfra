@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 399" width="560" height="399" role="img" aria-labelledby="title desc">
-  <title id="title">重算同一个读取动作 A₁</title>
+  <title id="title">前缀对动作概率的影响</title>
   <desc id="desc">真实生成 A₁ 时只见原题 U，当前概率 0.50。事后加入含销售额的摘要 C 时当前概率变为 0.80。两次使用同一条记录的分母 0.40，得到 1.25 与 2。</desc>
   <rect width="560" height="399" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
-    <text x="280" y="37" font-size="23" font-weight="650">重算同一动作 A₁，行为概率固定为 0.40</text>
+    <text x="280" y="37" font-size="23" font-weight="650">A₁ 的行为概率为 0.40</text>
     <rect x="17" y="60" width="526" height="150" rx="9" fill="#ffffff" stroke="#cbdbd6" stroke-width="1.5"/>
     <rect x="32" y="73" width="126" height="37" rx="7" fill="#d9efe5"/>
     <text x="95" y="98.5" font-size="20" font-weight="650" fill="#096856">真实前缀</text>

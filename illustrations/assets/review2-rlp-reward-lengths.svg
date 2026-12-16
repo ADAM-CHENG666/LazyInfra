@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 369" width="560" height="369" role="img" aria-labelledby="title desc">
-  <title id="title">第一步两道题的字符数与记录总分</title>
+  <title id="title">回答长度与记录总分</title>
   <desc id="desc">A 题两条回答为 642 和 985 个字符，B 题为 421 和 496 个字符。右侧总分均直接取自 CSV 的 recorded_score 列，保留六位小数。</desc>
   <rect width="560" height="369" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">

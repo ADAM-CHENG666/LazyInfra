@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 390" width="560" height="390" role="img" aria-labelledby="title desc">
-  <title id="title">客户端配置与两条网络路径</title>
+  <title id="title">代理配置与请求路径</title>
   <desc id="desc">先核对启动配置、子进程环境和实际客户端的代理设置。示例中内部模型服务命中直连例外，外部工具服务经代理访问。</desc>
   <rect width="560" height="390" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
-    <text x="19" y="37" font-size="22" font-weight="650" text-anchor="start">先查进程实际采用的配置</text>
+    <text x="19" y="37" font-size="22" font-weight="650" text-anchor="start">进程的代理配置</text>
     <rect x="15" y="60" width="144" height="79" rx="9" fill="#ffffff" stroke="#cbdbd6" stroke-width="1.5"/>
     <text x="87" y="91" font-size="21" font-weight="650">启动器</text>
     <text x="87" y="121" font-size="20" fill="#47615e">传递配置</text>
@@ -18,7 +18,7 @@
     <text x="473" y="91" font-size="21" font-weight="650">客户端</text>
     <text x="473" y="121" font-size="20" fill="#47615e">查显式设置</text>
     <path d="M18 160 L542 160" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="19" y="195" font-size="22" font-weight="650" text-anchor="start">再看请求经过的网络路径</text>
+    <text x="19" y="195" font-size="22" font-weight="650" text-anchor="start">请求的网络路径</text>
     <rect x="19" y="216" width="147" height="52" rx="7" fill="#d9efe5"/>
     <text x="92.5" y="249" font-size="20" font-weight="650" fill="#096856">模型客户端</text>
     <rect x="389" y="216" width="152" height="52" rx="7" fill="#d9efe5"/>

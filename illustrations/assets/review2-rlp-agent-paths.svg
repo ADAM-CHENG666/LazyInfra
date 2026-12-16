@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 553" width="560" height="553" role="img" aria-labelledby="title desc">
-  <title id="title">一次月报任务如何产生一条评分回执</title>
+  <title id="title">月报任务的执行与评分</title>
   <desc id="desc">同一个执行标识下，Harness 请求模型、执行工具并回填销售额，随后提交模型算出的增幅。评分器独立读取文件核对结果。训练端配对提交物、动作和回执。</desc>
   <rect width="560" height="553" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
-    <text x="280" y="35" font-size="22" font-weight="650">用 attempt ID 关联一次尝试的各步记录</text>
+    <text x="280" y="35" font-size="22" font-weight="650">按 attempt ID 关联记录</text>
     <path d="M94 138 L94 155.3" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M89 151 L94 159 L99 151Z" fill="#47615e"/>
     <rect x="18" y="58" width="525" height="81" rx="9" fill="#ffffff" stroke="#cbdbd6" stroke-width="1.5"/>

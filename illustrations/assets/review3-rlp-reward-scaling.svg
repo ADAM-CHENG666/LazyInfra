@@ -3,7 +3,7 @@
   <desc id="desc">奖励乘十后，中心化偏差、总体标准差和样本标准差都乘十。忽略稳定项时，用同一标准差口径计算的优势不变。</desc>
   <rect width="560" height="451" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
-    <text x="17" y="36" font-size="22" font-weight="650" text-anchor="start">两份回答按长答、短答排列</text>
+    <text x="17" y="36" font-size="22" font-weight="650" text-anchor="start">长答在前，短答在后</text>
     <text x="102" y="87" font-size="21" font-weight="650">同一组</text>
     <text x="286" y="87" font-size="21" font-weight="650">原奖励</text>
     <text x="464" y="87" font-size="21" font-weight="650">全部乘 10</text>

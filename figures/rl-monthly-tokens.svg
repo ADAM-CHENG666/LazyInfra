@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 510" width="560" height="510" role="img" aria-labelledby="title desc">
-  <title id="title">从第二次请求的第 0 步找到训练行里的答案 412</title>
+  <title id="title">生成步与训练位置</title>
   <desc id="desc">第一次输入 101，生成 205。工具补入 309。第二次输入 101、205、309，第 0 步生成 412，第 1 步生成 2。训练行下标 2 的输出预测下标 3 的答案 412。工具返回的动作掩码是 0，答案的是 1。</desc>
   <rect width="560" height="510" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="500" text-anchor="middle" fill="#153c39">
-    <text x="19" y="35" text-anchor="start" font-size="23" font-weight="650">生成记录 · 每次请求都从第 0 步开始</text>
+    <text x="19" y="35" text-anchor="start" font-size="23" font-weight="650">生成记录 · 每次从 0 开始</text>
     <g fill="#47615e" font-size="19">
       <text x="54" y="72">请求</text>
       <text x="191" y="72">输入 ID</text>
@@ -27,7 +27,7 @@
     <text x="366" y="198" font-size="24" font-weight="700" fill="#a04c10">412</text>
     <text x="486" y="197">2</text>
     <path d="M19 231 H541" stroke="#cbdbd6" stroke-width="1.6"/>
-    <text x="19" y="266" text-anchor="start" font-size="23" font-weight="650">训练行 · 用<tspan fill="#245e98">第 2 行</tspan>的分数预测<tspan fill="#096856">位置 3</tspan></text>
+    <text x="19" y="266" text-anchor="start" font-size="23" font-weight="650">训练行 · <tspan fill="#245e98">第 2 行</tspan>预测<tspan fill="#096856">位置 3</tspan></text>
     <g fill="#47615e" font-size="20" text-anchor="start">
       <text x="19" y="305">下标</text>
       <text x="19" y="383">内容</text>
