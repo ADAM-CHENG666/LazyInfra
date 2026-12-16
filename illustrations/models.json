@@ -257,7 +257,7 @@
   },
   {
     "section": "5.2.5",
-    "heading": "KDA 怎样改写状态矩阵",
+    "heading": "KDA 的状态矩阵改写机制",
     "file": "kimi-kda-update.svg",
     "caption": "KDA 单步手算。沿键 k 写回一半误差，得到新状态 [2, 1]。先令查询 q 等于 k，读出 2，再用 [1, 1] 查询同一状态，读出 3。",
     "alt": "KDA 状态矩阵四步读改写手算图",
@@ -571,7 +571,7 @@
   },
   {
     "section": "5.2.1",
-    "heading": "CSA 如何生成、选择和读取压缩条目",
+    "heading": "CSA 的摘要生成、检索与读取",
     "file": "r1-mo-csa-causality.svg",
     "caption": "步长为 4 的 CSA 从第二条摘要起使用相邻两组投影。摘要 0、1、2 分别依赖到位置 3、7、11；查询 8 只能在前两条摘要中选择。",
     "alt": "步长为 4 的 CSA 从第二条摘要起使用相邻两组投影。摘要 0、1、2 分别依赖到位置 3、7、11；查询 8 只能在前两条摘要中选择。",
@@ -586,7 +586,7 @@
   },
   {
     "section": "5.2.1",
-    "heading": "HCA 如何从长前缀生成较短的稠密历史",
+    "heading": "HCA 的分组压缩与稠密历史读取",
     "file": "r3-deepseek-hca-channels.svg",
     "caption": "HCA 教学压缩把两位置的两通道内容变为 [4,12.5]。各通道分别沿位置归一，固定门权的反向也沿同一权重分配；HCA 主核读取全部合法摘要。",
     "alt": "HCA 教学压缩把两位置的两通道内容变为 [4,12.5]。各通道分别沿位置归一，固定门权的反向也沿同一权重分配；HCA 主核读取全部合法摘要。",
@@ -667,7 +667,7 @@
   },
   {
     "section": "5.2.1",
-    "heading": "CED 从哪里取得 decoder 的全局 KV",
+    "heading": "CED 的 Decoder 全局 KV 来源与尾段重放",
     "file": "r3-deepseek-ced-sources.svg",
     "caption": "CED 的 decoder 全局状态由 H20 投影，主 query 和本地 SWA 仍由各 decoder 层自己的输入生成。只让最后一个 prompt 窗口通过 decoder 是部署的近似恢复；新 token 仍经过两段。",
     "alt": "CED 的 decoder 全局状态由 H20 投影，主 query 和本地 SWA 仍由各 decoder 层自己的输入生成。只让最后一个 prompt 窗口通过 decoder 是部署的近似恢复；新 token 仍经过两段。",
@@ -697,7 +697,7 @@
   },
   {
     "section": "5.2.1",
-    "heading": "Single-Pass mHC 如何减少重复读写",
+    "heading": "Single-Pass mHC 的跨层读门与访存缩减",
     "file": "r1-mo-single-pass.svg",
     "caption": "当前子层使用上一子层准备的读门，同时累积下一子层所需的新门统计。两个独立数值探针分别得到 1 和 0.4，能查到读门错用一个子层。",
     "alt": "当前子层使用上一子层准备的读门，同时累积下一子层所需的新门统计。两个独立数值探针分别得到 1 和 0.4，能查到读门错用一个子层。",

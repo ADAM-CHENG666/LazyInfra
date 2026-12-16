@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 398" role="img" aria-labelledby="title desc">
-  <title id="title">五级渐进验收阶梯：从 CPU 手算参考到目标多机稳态性能</title>
-  <desc id="desc">展示新模型接入的五级验收阶梯：Stage 0 CPU 静态与手算、Stage 1 单卡或最小参考子图、Stage 2 少卡单轴（TP2/CP2/PP2/EP2）、Stage 3 完整模型多步与保存恢复、Stage 4 目标多机稳态性能。每级并排注明固定什么输入/坐标、验收什么证据，以及通过后仍未覆盖的风险边界。</desc>
+  <title id="title">模型接入的五个验证阶段：从 CPU 手算参考到目标多机稳态性能</title>
+  <desc id="desc">展示新模型接入的五个验证阶段：Stage 0 CPU 静态与手算、Stage 1 单卡或最小参考子图、Stage 2 少卡单轴（TP2/CP2/PP2/EP2）、Stage 3 完整模型多步与保存恢复、Stage 4 目标多机稳态性能。每级并排注明固定什么输入/坐标、验收什么证据，以及通过后仍未覆盖的风险边界。</desc>
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0 0L10 5L0 10Z" fill="#225d4e"/>
@@ -28,7 +28,7 @@
   </style>
 
   <rect x="1" y="1" width="898" height="396" rx="10" fill="#f4f8f3" stroke="#c7d6cc"/>
-  <text class="title" x="24" y="29">逐级对齐验收阶梯：每级只新开一个变量，失败立刻停在最近通过的参考点</text>
+  <text class="title" x="24" y="29">模型接入的逐级验证：每次只改变一个条件，与上一次通过的结果比较</text>
 
   <!-- Stage 0 -->
   <rect class="s0" x="20" y="50" width="156" height="236" rx="8"/>
