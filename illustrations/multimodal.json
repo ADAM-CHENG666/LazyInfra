@@ -2,6 +2,22 @@
   {
     "section": "5.1",
     "heading": "",
+    "file": "image-text-modalities.svg",
+    "caption": "小猫图片提供视觉内容，文字问题说明要识别什么。图像与文本是两种输入模态，共同构成一次图文提问。",
+    "alt": "左侧是一只橘色小猫的图像，右侧是文字问题“图中是什么动物？”，并列展示图像与文本两种模态。",
+    "source": "",
+    "author": "Infra宝典",
+    "license": "本书原创插图",
+    "license_url": "",
+    "method": "imagegen",
+    "reference": "",
+    "anchor_text": "文字和图片是两种模态",
+    "anchor_id": "fig-ch5-1-9",
+    "adaptation": "保留原有 SVG 布局与文字，仅将卡通猫替换为 ImageGen 生成的写实小猫。小猫以透明 PNG 内嵌，画布保持纯白，不依赖外部图片文件。"
+  },
+  {
+    "section": "5.1",
+    "heading": "",
     "file": "vision-language-inputs.svg",
     "caption": "图像和文本分别形成四行视觉特征与六行词嵌入，按顺序组成十行语言输入。D 是语言主干隐藏宽度，D_v 是视觉特征宽度，V_vocab 是词表大小；图中省略批量轴。",
     "source": "",
@@ -10,7 +26,7 @@
     "license_url": "",
     "method": "svg",
     "reference": "https://arxiv.org/abs/2409.12191",
-    "anchor_text": "这些数据必须逐项对应",
+    "anchor_text": "按序交给语言主干",
     "anchor_id": "fig-ch5-1-1",
     "adaptation": "基于作者草稿中的 SVG 插图，沿用网格、序列与坐标算例。"
   },
@@ -28,6 +44,22 @@
     "anchor_text": "一个 patch 共包含",
     "anchor_id": "fig-ch5-1-7",
     "adaptation": "为图像尺寸调整、patch 划分与 RGB 数值计数绘制的教学示意图。像素值仅作示意，展平顺序按通道优先展示。"
+  },
+  {
+    "section": "5.1",
+    "heading": "从像素网格到视觉 token",
+    "file": "vit-architecture.png",
+    "caption": "ViT 原论文的架构图。左侧由下至上展示划块、投影、加入位置信息和编码；右侧展开重复 L 次的编码器块。原模型用 [class] 向量和分类头输出类别，这里的图文接入保留 patch 特征供语言主干使用，不接分类头。",
+    "alt": "ViT 架构：图像块经线性投影与位置编码进入 Transformer 编码器；编码器由归一化、多头注意力、MLP 和残差连接组成，原图顶部为分类头。",
+    "source": "https://github.com/google-research/vision_transformer/blob/main/vit_figure.png",
+    "author": "Dosovitskiy 等，ViT 论文作者官方仓库",
+    "license": "Apache-2.0",
+    "license_url": "https://github.com/google-research/vision_transformer/blob/main/LICENSE",
+    "method": "source",
+    "reference": "https://arxiv.org/abs/2010.11929",
+    "anchor_text": "原图展示的是 ViT 的图像分类模型",
+    "anchor_id": "fig-ch5-1-10",
+    "adaptation": "原图直接引用，未修改；来自 ViT 作者官方 vision_transformer 仓库的 vit_figure.png，仓库采用 Apache-2.0 许可。来源声明保存在 illustrations/notices/vit-architecture.txt，完整许可随站点插图许可汇总发布。"
   },
   {
     "section": "5.1",
@@ -61,7 +93,7 @@
   },
   {
     "section": "5.1",
-    "heading": "在同一条序列里标出坐标和可见性",
+    "heading": "图文序列的三轴位置编号",
     "file": "multimodal-positions.svg",
     "caption": "视觉段的时间坐标相同，行列坐标保留网格关系。后续文本从最大坐标加一继续编号；位置 6 的坐标是 (4,4,4)，物理行号与位置编码各有用途。",
     "source": "",
@@ -76,7 +108,7 @@
   },
   {
     "section": "5.1",
-    "heading": "三轴 RoPE 怎样作用于 Q、K",
+    "heading": "三轴 RoPE 对 Q、K 的位置旋转",
     "file": "mrope-channels.svg",
     "caption": "以单个查询头的六个通道 q0—q5 为例，三对分别使用时间 τ、高度 h、宽度 w，旋转频率依次记为 ω0、ω1、ω2。Q[0:2] 表示查询的第 0、1 两个通道，其余切片依此类推。等量分配和相邻配对仅用于示意。",
     "source": "",
@@ -91,7 +123,7 @@
   },
   {
     "section": "5.1",
-    "heading": "三轴 RoPE 怎样作用于 Q、K",
+    "heading": "三轴 RoPE 对 Q、K 的位置旋转",
     "file": "mrope-score-comparison.svg",
     "caption": "三幅图只比较同一六维头的宽度通道对，其余四个通道设为零。蓝色箭头为 V3 的查询，绿色箭头为候选键；同向时两箭头重合。横轴、纵轴分别为这对通道的第一、第二个分量。旋转保持长度，却可改变夹角与点积；实际频率按模型配置确定。",
     "source": "",
