@@ -302,14 +302,17 @@
   {
     "section": "4.2",
     "heading": "从窗口、索引和递推状态看历史信息",
-    "file": "r2-operators-history-paths.svg",
-    "caption": "三个面板独立比较位置 11 的历史来源：滑窗读取 8–11，索引稀疏的本例读取 1、4、10，递推方案读取逐位置更新的状态。三者的保留对象和归一化范围由各自模型定义。",
+    "file": "context-history-paths.svg",
+    "file_aliases": [
+      "r2-operators-history-paths.svg"
+    ],
+    "caption": "查询位置 11 时，滑窗读取位置 8–11 的 KV，索引稀疏在本例中读取位置 1、4、10 的 KV，历史压缩读取 2 条摘要和 4 条原始 KV，线性递推读取固定大小的状态。",
     "source": "",
     "author": "AI Infra 知识全解",
     "license": "本书原创插图",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "下图把同一查询位置 11 的滑窗、索引与递推三种方案并排画出",
+    "anchor_text": "下图以查询位置 11 为例，对比滑窗、索引稀疏、历史压缩和线性递推四种方案",
     "anchor_id": "fig-2-2-6"
   },
   {
