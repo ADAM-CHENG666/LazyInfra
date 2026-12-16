@@ -66,7 +66,8 @@ void expect_near(float actual, double expected) {
     }
 }
 
-void test_rmsnorm(int width) {
+void test_rmsnorm(int width, bool include_zero_row = false) {
+    const float eps = include_zero_row ? 1.0f / 1024.0f : 0.0f;
     constexpr int rows = 2;
     const int count = rows * width;
     float* storage = nullptr;
@@ -75,9 +76,11 @@ void test_rmsnorm(int width) {
     float* y = x + count;
     float* gamma = y + count;
     float* inverse_rms = gamma + width;
-    for (int i = 0; i < count; ++i) x[i] = static_cast<float>(i + 3);
+    for (int i = 0; i < count; ++i) {
+        x[i] = (include_zero_row && i < width) ? 0.0f : static_cast<float>(i + 3);
+    }
     for (int col = 0; col < width; ++col) gamma[col] = 1.0f + (width == 2 ? 0.0f : 0.01f * col);
-    rms_norm_rows<<<rows, 32>>>(x, gamma, y, inverse_rms, width, 0.0f);
+    rms_norm_rows<<<rows, 32>>>(x, gamma, y, inverse_rms, width, eps);
     check_cuda(cudaGetLastError());
     check_cuda(cudaDeviceSynchronize());
     for (int row = 0; row < rows; ++row) {
@@ -86,7 +89,7 @@ void test_rmsnorm(int width) {
             const double value = x[row * width + col];
             square_sum += value * value;
         }
-        const double r = 1.0 / std::sqrt(square_sum / width);
+        const double r = 1.0 / std::sqrt(square_sum / width + eps);
         expect_near(inverse_rms[row], r);
         for (int col = 0; col < width; ++col) {
             const int i = row * width + col;
@@ -128,6 +131,7 @@ int main() {
     test_rmsnorm(2);
     test_rmsnorm(3);
     test_rmsnorm(35);
+    test_rmsnorm(2, true);  // 全零行的逆尺度应为 32，输出应全为 0。
     test_softmax();
-    std::puts("RMSNorm (2, 3, 35 columns) and Softmax (35 columns) passed.");
+    std::puts("RMSNorm (2, 3, 35 columns and zero row) and Softmax (35 columns) passed.");
 }

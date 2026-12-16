@@ -16,7 +16,7 @@
 
 - **建什么层。** [`config.json`](https://huggingface.co/Qwen/Qwen3-0.6B/blob/c1899de289a04d12100db370d81485cdf75e47ca/config.json) 中的 `model_type=qwen3` 和 `architectures=["Qwen3ForCausalLM"]` 给出模型类型和任务类。先记下 28 层、隐藏宽度 1024、每层 16 个查询头和 8 组键值头，待会儿用它们检查建出的模型。
 - **往层里装什么。** `model.safetensors` 的文件头列出参数名、形状和数据类型。先找第 0 层的投影权重，看看目标框架里有没有对应的参数。遇到多文件发布，先从 `model.safetensors.index.json` 的 `weight_map` 找到目标参数所在的文件。
-- **模型读到什么。** `tokenizer_config.json` 里的 [`chat_template`](https://huggingface.co/Qwen/Qwen3-0.6B/blob/c1899de289a04d12100db370d81485cdf75e47ca/tokenizer_config.json) 把对话排成文本。分词器（Tokenizer）按 `tokenizer.json` 中的词表和合并规则把文本编码成[词元（token）](foundations.md#从预测下一个-token-到一次参数更新)编号。`generation_config.json` 管生成时的默认设置，训练时给哪些词计分还要另定。
+- **模型读到什么。** `tokenizer_config.json` 里的 [`chat_template`](https://huggingface.co/Qwen/Qwen3-0.6B/blob/c1899de289a04d12100db370d81485cdf75e47ca/tokenizer_config.json) 把对话排成文本。分词器（Tokenizer）按 `tokenizer.json` 中的词表和合并规则把文本编码成[词元（token）](foundations.md#从输入文本到预测标签)编号。`generation_config.json` 管生成时的默认设置，训练时给哪些词计分还要另定。
 
 **先查手上的版本支持到哪一步。** 在候选框架的模型注册表中搜 `qwen3`，顺着注册项找到建层代码和权重加载器，再查这套实现支持的精度、并行方式和反向计算。本例可以把层数缩到 1，保留头宽和分组方式，核对参数名和形状，跑一次前向、反向和更新。如果只找到了推理入口，还得另外验证训练。
 
@@ -100,7 +100,7 @@ Qwen3-0.6B 的词嵌入和输出层共享权重，只计一次，共 596,049,920
 
 ### 权重分片实例：先确定坐标，再确定存储顺序
 
-取预测 `2` 的第 15 行。[注意力层](architectures.md#同一行查询如何访问-kv)用权重把输入变换成 Q、K 和 V，这一步叫投影。Qwen3-0.6B 每两个查询头共用一组 K/V。先把一层缩成 4 个 Q 头和 2 组 K/V，分给两个进程，用[组内编号（rank）](communication.md#61-集群中的-gpu进程与通信组)区分它们。
+取预测 `2` 的第 15 行。[注意力层](architectures.md#单行查询的-kv-读取与汇总)用权重把输入变换成 Q、K 和 V，这一步叫投影。Qwen3-0.6B 每两个查询头共用一组 K/V。先把一层缩成 4 个 Q 头和 2 组 K/V，分给两个进程，用[组内编号（rank）](communication.md#61-集群中的-gpu进程与通信组)区分它们。
 
 假设目标算子约定每组按两个 Q 头、一个 K 头、一个 V 头排列。每个头先只留一行权重，输入取 1，省去偏置，输出就等于权重。Q 的四行是 10、11、12、13，K 的两行是 20、21，V 的两行是 30、31。按这个约定，rank 0 应拿 `Q0,Q1,K0,V0`，rank 1 拿 `Q2,Q3,K1,V1`。
 
@@ -271,7 +271,7 @@ Transformers 已支持 `qwen3`，可直接构造 `Qwen3ForCausalLM`。装载后�
 
 ### 组合 A：Qwen3-Next 接入 Swift、Bridge 与 Megatron Core
 
-如果训练框架已经能处理前面的 Qwen3，换个模型名能不能接入 Qwen3-Next？先看前四层。原来的建层循环每次都创建同一种注意力。Qwen3-Next Instruct 的前 3 层用[门控增量网络（GDN）](qwen.md#qwen3-nextgated-deltanet-的状态与两-chunk-手算)，第 4 层才用带输出门的全注意力。只把层数改成 48，第一层就建错了。
+如果训练框架已经能处理前面的 Qwen3，换个模型名能不能接入 Qwen3-Next？先看前四层。原来的建层循环每次都创建同一种注意力。Qwen3-Next Instruct 的前 3 层用[门控增量网络（GDN）](qwen.md#qwen3-next-的-gated-deltanet-状态更新与分块手算)，第 4 层才用带输出门的全注意力。只把层数改成 48，第一层就建错了。
 
 沿着所引 Bridge 的 GDN 实现，可以把这项适配拆成三处改动。
 
@@ -347,4 +347,4 @@ megatron sft --model "$HF_MODEL" --dataset "$SFT_DATA" \
 固定发布版本｜查清配置、权重、分词器和训练入口 > 对齐一条对话｜只在第 15、16 行计分 > 建层并装权重｜核对头宽、归一化和首层投影 > 验证一次更新｜分数、梯度和参数增量与参考一致 > 按预算扩到两卡｜用同样的 8 条样本复验 ZeRO-2 > 从存档续训｜下一批与第二步更新一致，再测吞吐和峰值显存
 :::
 
-[第 24 章](24-training-onboarding.md#241-训练入口与样本契约)把这套检查用到预训练（PT）和监督微调实战。强化学习（RL）还要核对生成端。[第 25 章](rl-onboarding.md#251-训练端与生成端对齐权重转换与-logprob)固定前缀和动作，比较逐词元的对数概率（Logprob），再检查[更新后的生成副本](rl-onboarding.md#252-两轮训练与权重发布闭环)是否用上新权重和对应的缓存。
+[第 24 章](24-training-onboarding.md#241-训练入口与样本契约)把这套检查用到预训练（PT）和监督微调实战。强化学习（RL）还要核对生成端。[第 25 章](rl-onboarding.md#251-训练端与生成端的数值对齐)固定前缀和动作，比较逐词元的对数概率（Logprob），再检查[更新后的生成副本](rl-onboarding.md#252-两轮训练与权重发布闭环)是否用上新权重和对应的缓存。
