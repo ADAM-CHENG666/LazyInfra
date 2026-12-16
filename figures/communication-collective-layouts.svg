@@ -1,31 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="234" viewBox="0 0 720 234" role="img" aria-labelledby="title desc">
-  <title id="title">三种集体操作在 rank 2 上的输出</title>
-  <desc id="desc">四卡各输入 M 字节。AllGather 产生 X₀、X₁、X₂、X₃，共 4M 字节。求和 AllReduce 产生含 A、B、C、D 的完整张量，共 M 字节。ReduceScatter 在 rank 2 上只保留 C，共 M/4 字节。三行的条长与字节数成比例。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="716" height="244" viewBox="0 0 716 244" role="img" aria-labelledby="title desc">
+  <title id="title">四卡统计照片时，rank 2 拿到的结果和收发的数据量</title>
+  <desc id="desc">每个计数占 4 字节。AllGather 收齐四行，结果占 64 字节。AllReduce 先收齐再按列求和，得到 11、13、10、6，结果占 16 字节。两者都发送 48 字节、接收 48 字节。直接交换的 ReduceScatter 只得到鸟类照片的总数 10，结果占 4 字节，发送和接收各 12 字节。</desc>
   <style>
-    text { font: 17px "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif; fill: #233e40; }
-    .muted { fill: #49696b; font-size: 16px; }
-    .middle { text-anchor: middle; }
-    .right { text-anchor: end; }
+    text { font: 17px "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif; fill: #233e40; font-variant-numeric: tabular-nums; }
+    .head text { fill: #49696b; font-size: 16px; }
+    .mid { text-anchor: middle; }
+    .bird { fill: #20675f; }
+    .count { fill: white; font-weight: 600; }
+    .rule { stroke: #c8d7d2; }
   </style>
-  <rect width="720" height="234" fill="#fcfdfb"/>
-  <text x="24" y="33" class="muted">操作</text>
-  <text x="194" y="33" class="muted">rank 2 的输出</text>
-  <text x="696" y="33" class="muted right">字节数</text>
-  <path d="M24 48h672" stroke="#c8d7d2"/>
-  <text x="24" y="90">AllGather</text>
-  <g fill="#e5edf5" stroke="#becfde">
-    <rect x="194" y="65" width="94" height="36" rx="4"/><rect x="290" y="65" width="94" height="36" rx="4"/>
-    <rect x="386" y="65" width="94" height="36" rx="4"/><rect x="482" y="65" width="94" height="36" rx="4"/>
+  <rect width="716" height="244" fill="#fcfdfb"/>
+  <g class="head">
+    <text x="10" y="29">操作</text>
+    <text x="138" y="29">rank 2 拿到的结果</text>
+    <g class="mid">
+      <text x="565" y="29">结果大小</text>
+      <text x="634" y="29">发出</text>
+      <text x="688" y="29">收到</text>
+    </g>
   </g>
-  <g class="middle"><text x="241" y="89">X₀</text><text x="337" y="89">X₁</text><text x="433" y="89">X₂</text><text x="529" y="89">X₃</text></g>
-  <text class="right" x="696" y="90">4M</text>
-  <text x="24" y="148">AllReduce</text>
-  <rect x="194" y="123" width="96" height="36" rx="4" fill="#ddede6" stroke="#a7cabb"/>
-  <path d="M218 126v30m24-30v30m24-30v30" stroke="#aacabb"/>
-  <g class="middle"><text x="206" y="148">A</text><text x="230" y="148">B</text><text x="254" y="148">C</text><text x="278" y="148">D</text></g>
-  <text class="muted" x="310" y="148">完整的和 S</text><text class="right" x="696" y="148">M</text>
-  <text x="24" y="207">ReduceScatter</text>
-  <rect x="194" y="182" width="24" height="36" rx="4" fill="#ddede6" stroke="#a7cabb"/>
-  <text class="middle" x="206" y="207">C</text><text class="muted" x="237" y="207">S 的第 3 块</text>
-  <text class="right" x="696" y="207">M/4</text>
+  <path d="M10 42H706 M10 114H706 M10 180H706" class="rule"/>
+  <text x="10" y="87">AllGather</text>
+  <g class="mid">
+    <rect x="138" y="63" width="384" height="36" rx="4" fill="#e4edf3"/>
+    <path d="M234 62v38 M330 62v38 M426 62v38" stroke="#fcfdfb" stroke-width="4"/>
+    <path class="bird" d="M186 63h24v36h-24z M282 63h24v36h-24z M378 63h24v36h-24z M474 63h24v36h-24z"/>
+    <text x="150 174 198 222" y="87">34<tspan class="count">1</tspan>2</text>
+    <text x="246 270 294 318" y="87">25<tspan class="count">2</tspan>1</text>
+    <text x="342 366 390 414" y="87">41<tspan class="count">3</tspan>2</text>
+    <text x="438 462 486 510" y="87">23<tspan class="count">4</tspan>1</text>
+    <text x="565" y="87">64</text><text x="634" y="87">48</text><text x="688" y="87">48</text>
+  </g>
+  <text x="10" y="153">AllReduce</text>
+  <rect x="138" y="129" width="96" height="36" rx="4" fill="#dceee6"/>
+  <path d="M162 130v34" stroke="#a0beb8"/>
+  <rect class="bird" x="186" y="129" width="24" height="36"/>
+  <g class="mid">
+    <text x="150" y="153">11</text><text x="174" y="153">13</text>
+    <text x="198" y="153" class="count">10</text><text x="222" y="153">6</text>
+    <text x="565" y="153">16</text><text x="634" y="153">48</text><text x="688" y="153">48</text>
+  </g>
+  <text x="251" y="153">每一类照片的总数</text>
+  <text x="10" y="219">ReduceScatter</text>
+  <rect class="bird" x="186" y="195" width="24" height="36" rx="3"/>
+  <g class="mid">
+    <text x="198" y="219" class="count">10</text>
+    <text x="565" y="219">4</text><text x="634" y="219">12</text><text x="688" y="219">12</text>
+  </g>
+  <text x="251" y="219">只拿到鸟类照片的总数</text>
 </svg>

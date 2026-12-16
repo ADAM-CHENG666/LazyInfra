@@ -1,51 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 172" role="img" aria-labelledby="t d">
-<title id="t">重启恢复的四步顺序：版本对齐、队列过滤与半组续跑</title>
-<desc id="d">重启时依次执行：第一步恢复训练器并确定目标恢复版本，第二步按目标版本核验接流量的推理副本，第三步清理孤儿沙盒并剔除过旧与超前版本样本（保留原行为概率），第四步保留半组已接纳槽位并续跑或补采缺口槽位。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 166" role="img" aria-labelledby="t d">
+<title id="t">恢复训练的四个步骤</title>
+<desc id="d">先按最近的完整提交恢复训练器，核验推理副本的版本，再回收失联沙盒、留出重放数据并筛选队列，最后恢复采样。前三格仍有效时只补第四格，重复回执按行键去重。</desc>
 <style>
-  text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}
-  text.muted{fill:#47665e}
-  text.green{fill:#266859}
-  text.amber{fill:#7c4f13}
-  text.amber-sub{fill:#5e3d12}
+  text{font:15px system-ui,-apple-system,"PingFang SC",sans-serif;fill:#35594f;text-anchor:middle}
+  .label{font-size:17px;font-weight:650;fill:#173d35}
+  .note{font-size:14px;fill:#47665e}
+  .card{fill:#fff;stroke:#a4bfb3;stroke-width:1.4}
+  .green{fill:#e4f3eb;stroke:#6aa28c;stroke-width:1.4}
+  .amber{fill:#fff3dd;stroke:#d6a45c;stroke-width:1.4}
+  .warm{fill:#805114}
+  .arrow{fill:none;stroke:#266859;stroke-width:2;marker-end:url(#arrow)}
 </style>
 <defs>
-  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-    <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#266859" stroke-width="1.8"/>
+  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse">
+    <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#266859" stroke-width="1.5"/>
   </marker>
 </defs>
-<rect width="760" height="172" rx="8" fill="#f7faf6"/>
-
-<!-- Step 1 -->
-<rect x="20" y="28" width="158" height="114" rx="8" fill="#e2f0d6" stroke="#266859" stroke-width="1.5"/>
-<text class="green" x="99" y="54" font-size="11.5" font-weight="700">第 1 步 · 训练状态</text>
-<text x="99" y="80" font-size="14.5" font-weight="700">恢复训练器</text>
-<text class="green" x="99" y="103" font-size="11.5">读取最后完整提交</text>
-<text class="green" x="99" y="121" font-size="11.5">确定目标恢复版本</text>
-
-<line x1="178" y1="85" x2="202" y2="85" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
-
-<!-- Step 2 -->
-<rect x="206" y="28" width="158" height="114" rx="8" fill="#f9ebd2" stroke="#c7954a" stroke-width="1.6"/>
-<text class="amber" x="285" y="54" font-size="11.5" font-weight="700">第 2 步 · 副本核验</text>
-<text class="amber" x="285" y="80" font-size="14.5" font-weight="700">对齐推理副本</text>
-<text class="amber-sub" x="285" y="103" font-size="11.5">按目标版本核验副本</text>
-<text class="amber-sub" x="285" y="121" font-size="11.5">就绪后再接入流量</text>
-
-<line x1="364" y1="85" x2="388" y2="85" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
-
-<!-- Step 3 -->
-<rect x="392" y="28" width="158" height="114" rx="8" fill="#fff" stroke="#266859" stroke-width="1.4"/>
-<text class="muted" x="471" y="54" font-size="11.5" font-weight="700">第 3 步 · 沙盒与队列</text>
-<text x="471" y="80" font-size="14.5" font-weight="700">清理与版本过滤</text>
-<text class="muted" x="471" y="103" font-size="11.5">清孤儿 · 剔过旧与超前</text>
-<text class="muted" x="471" y="121" font-size="11.5">保留原 behavior_logp</text>
-
-<line x1="550" y1="85" x2="574" y2="85" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
-
-<!-- Step 4 -->
-<rect x="578" y="28" width="162" height="114" rx="8" fill="#dbeedc" stroke="#266859" stroke-width="1.5"/>
-<text class="green" x="659" y="54" font-size="11.5" font-weight="700">第 4 步 · 采样进度</text>
-<text x="659" y="80" font-size="14.5" font-weight="700">半组续跑与放流</text>
-<text class="green" x="659" y="103" font-size="11.5">保留已收槽位（如 3/4）</text>
-<text class="green" x="659" y="121" font-size="11.5">缺槽续跑/补采 · 去重</text>
+<rect width="800" height="166" rx="14" fill="#f7faf6"/>
+<g transform="translate(98 0)">
+  <rect class="card" x="-87" y="12" width="174" height="142" rx="11"/>
+  <text class="note" y="37">第 1 步</text>
+  <text class="label" y="62">恢复训练器</text>
+  <path d="M-63 74H63" stroke="#b8cec2"/>
+  <text y="97">按最新提交清单</text>
+  <text y="118">加载对应的存档</text>
+  <text y="139">确定目标版本</text>
+  <path class="arrow" d="M89 83H109"/>
+</g>
+<g transform="translate(299 0)">
+  <rect class="card" x="-87" y="12" width="174" height="142" rx="11"/>
+  <text class="note" y="37">第 2 步</text>
+  <text class="label" y="62">核验推理副本</text>
+  <path d="M-63 74H63" stroke="#b8cec2"/>
+  <text y="97">逐个检查权重版本</text>
+  <text y="118">只启用已加载</text>
+  <text y="139">目标版本的副本</text>
+  <path class="arrow" d="M89 83H109"/>
+</g>
+<g transform="translate(500 0)">
+  <rect class="card" x="-87" y="12" width="174" height="142" rx="11"/>
+  <text class="note" y="37">第 3 步</text>
+  <text class="label" y="62">清理沙盒和队列</text>
+  <path d="M-63 74H63" stroke="#b8cec2"/>
+  <text y="97">核查并回收失联沙盒</text>
+  <text y="118">先留出要重放的数据</text>
+  <text y="139">再按版本筛选待用行</text>
+  <path class="arrow" d="M89 83H109"/>
+</g>
+<g transform="translate(701 0)">
+  <rect class="green" x="-87" y="12" width="174" height="142" rx="11"/>
+  <text class="note" y="37">第 4 步</text>
+  <text class="label" y="62">恢复采样</text>
+  <path d="M-63 74H63" stroke="#b8cec2"/>
+  <text y="97">若前三格仍有效</text>
+  <text y="118">就只补第四格</text>
+  <text y="139">重复回执按行键去重</text>
+</g>
 </svg>

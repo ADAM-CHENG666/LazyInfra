@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 442" role="img" aria-labelledby="title desc">
-  <title id="title">两起公开真实失败案例的症状、首处偏差、修复与复测边界对照</title>
+  <title id="title">两起训练回归案例的现象、首次偏差、修复与验证范围</title>
   <desc id="desc">上半部分解剖 ms-swift #10686/#10687（GLM-5.3-Flash MTP SFT）：漏传 loss_mask 使 Megatron 退化为全 1 掩码，向忽略位置反传 +softmax(logits) 梯度，叠加日志重复除以微批与步数；修复传参并拆分统计后通过单元验证，整程 GPU 配对复测待补证。下半部分解剖 mcore-bridge #173（Qwen3.5 TP+SP LoRA）：TP 组内复制的 lora_B 缺少 SP 标记与跨 rank 梯度求和，导致三步后同组参数分叉；修复后重跑三步对齐，公开观测点在第三步参数。</desc>
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -29,7 +29,7 @@
   </style>
 
   <rect x="1" y="1" width="898" height="440" rx="10" fill="#f4f8f3" stroke="#c7d6cc"/>
-  <text class="title" x="24" y="29">真实失败案例取证链：症状 → 首处偏差 → 根因与修复 → 复测覆盖边界</text>
+  <text class="title" x="24" y="29">数值回归案例：故障现象 → 首次偏差 → 原因与修复 → 复测范围</text>
 
   <!-- Case 1: ms-swift #10686 / #10687 -->
   <rect class="panel" x="20" y="44" width="860" height="184" rx="8"/>

@@ -194,6 +194,8 @@ class Reader:
             f'<h1>{escape(page_title)}</h1>{intro}</header>'
             f'{"".join(sections)}{pager}</article>'
         )
+        if slug == "foundations":
+            body += self.output.render("training-step")
         return self.shell(page_title, body, slug, toc)
 
     def contents(self):
