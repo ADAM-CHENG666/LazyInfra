@@ -1,43 +1,46 @@
 # 第 16 章 · 推理通信、路由与容量规划
 
-> 两条请求相隔 20 毫秒到达，首字等待时间却分别是 40 毫秒和 120 毫秒。为什么会差这么多？
+> 两条请求相隔 20 毫秒到达，TTFT 却分别是 40 毫秒和 120 毫秒。为什么会差这么多？
 
-[第 15 章](generation.md)追踪了一条请求。现在我们把另一条请求放到同一条时间轴上。先让它们排队，再让它们一起计算，观察首个 token 和后续 token 分别何时回到用户手里。我们称能独立接单的一张或一组 GPU 为一个**服务实例**。
+[第 15 章](generation.md)介绍了请求从预填充（Prefill）到解码（Decode）的生成过程。多条请求到达同一个**服务实例**时，调度器需要决定每轮计算处理哪些请求。我们先比较串行处理和批处理，分析调度方式如何影响首个 token 的等待时间和后续 token 的输出间隔。这里的服务实例指部署在一张或一组 GPU 上、能够独立处理请求的模型服务。
 
-本章有两次选择。第一次，手里多了一个实例，新请求该发给空闲的实例，还是发给已经读过这篇文档的实例？第二次，手里有 16 张卡，应该让每个实例兼顾读和写，还是把它们分开？最后，我们让不同 GPU 上的专家共同完成一次预测，看看前面的估算还剩多少余量。
+当多个实例都能处理同一条请求时，**请求路由**需要权衡排队时间与前缀缓存的复用收益。例如，一个实例当前空闲，另一个实例已有请求排队，却缓存了新请求的文档前缀。选择哪个实例能更早返回首个 token？
+
+本章的内容如下：在 16 张 GPU 下，我们进一步比较两种部署方式。一种由每个实例同时承担 Prefill 和 Decode，另一种为两个阶段分别配置独立的实例池。最后，我们分析混合专家模型（MoE）的跨卡通信如何影响两个阶段的处理能力，以及如何据此调整实例配比。
 
 ## 16.1 实例内调度
 
-先让服务器做一件容易计算的事。它读完一个问题，写完全部回答，才接下一个问题。暂时忽略网络时延。
+为便于分析，我们先考虑单实例串行处理请求的情形，暂时忽略网络时延。
 
 ### 朴素串行基线
 
-这里的服务实例既可以是单卡，也可以是采用张量并行 `TP=4` 的 4 卡组。在串行基线中，一条慢请求占住实例，后面较短的请求即使已经就绪也只能等。这种等待称为**队头阻塞**（Head-of-Line Blocking，HoL）。
+一个服务实例可以使用单张 GPU，也可以通过张量并行（`TP=4`）使用 4 张 GPU。如果队首请求耗时较长，后续请求即使只需很短的处理时间，也必须等待。这种现象称为**队头阻塞**（Head-of-Line Blocking，HoL）。
 
-最简单的在线推理服务是**单实例串行**（Naive Serial Serving）：系统只有 1 个服务实例，严格按先来先服务（First-Come, First-Served，FCFS）顺序逐条处理请求。实例先处理整段输入（Prefill），再逐步生成余下的 token（Decode），直到输出结束标记（`EOS`）；此后才开始处理下一条请求。对按到达顺序编号的请求 $i$，其串行排队等待时长由上一条请求的完成时刻 $t_{i-1,\text{end}}$ 与自身到达时刻 $t_{i,\text{arr}}$ 决定：
+在**单实例串行服务**中，实例按先来先服务（First-Come, First-Served，FCFS）的顺序处理请求。每条请求完成 Prefill 和后续 Decode 后，实例才开始处理下一条请求。对按到达顺序编号的请求 $i$，其串行排队等待时长由上一条请求的完成时刻 $t_{i-1,\text{end}}$ 与自身到达时刻 $t_{i,\text{arr}}$ 决定：
 
 $$W_{i,\text{queue}} = \max\!\big(0,\; t_{i-1,\text{end}} - t_{i,\text{arr}}\big).$$
 
-两条请求都读入 1024 个 token，生成 5 个 token。读完输入需要 40 ms，此时就能采样第一个 token。再做 4 次各 15 ms 的预测，最后一个 token 是结束符。于是每条请求独占实例 $40+4\times15=100$ ms。
+假设两条请求的输入长度均为 1024 个 token，输出长度均为 5 个 token。Prefill 耗时 40 ms，结束时生成首个 token。随后执行 4 步 Decode，每步耗时 15 ms，最后一步生成结束符。每条请求的处理时间为 $40+4\times15=100$ ms。
 
-| 请求 | 到达 | 开始计算 | 依次收到五个 token 的时刻（ms） | 等到首个 token |
-| --- | ---: | ---: | --- | ---: |
-| $R_1$ | 0 | 0 | 40，55，70，85，100 | 40 ms |
-| $R_2$ | 20 | 100 | 140，155，170，185，200 | 120 ms |
+对第二条请求而言，$140-100=40$ ms 是 Prefill 耗时，$140-20=120$ ms 是 TTFT。两者相差的 80 ms 是排队时间。
 
-注意第二行的两个减法。$140-100=40$ ms 是读入时间，$140-20=120$ ms 才是用户的等待时间。把所有计算耗时减半，第一条在 50 ms 结束，第二条在 70 ms 吐出首个 token。两人分别等了 20 和 50 ms。第二个人额外省下的 10 ms 从哪里来？他按下发送键的时刻没有跟着减半。
+若各阶段的计算耗时均减半，第一条请求将在 50 ms 时完成。第二条请求仍在 20 ms 时到达，因此只需排队 30 ms，再经过 20 ms 的 Prefill 即可收到首个 token。两条请求的 TTFT 分别降至 20 ms 和 50 ms。第二条请求的 TTFT 降幅超过一半，原因是排队时间从 80 ms 缩短到了 30 ms。
 
-[![图 16.1　朴素串行推理下 R1 与 R2 的时间线与四项核心延迟指标边界。R2 虽然仅比 R1 晚到 20 ms，却因串行队头阻塞在队外空等 80 ms，TTFT 放大至 120 ms。](../figures/inf-naive-metrics.svg)](../figures/inf-naive-metrics.svg)
+[![图 16.1　朴素串行推理下 R1 与 R2 的时间线与四项核心延迟指标边界。R2 虽然仅比 R1 晚到 20 ms，却因串行队头阻塞在队列中等待 80 ms，TTFT 放大至 120 ms。](../figures/inf-naive-metrics.svg)](../figures/inf-naive-metrics.svg)
 
 ---
 
 ### 推理服务的指标
 
-我们希望用户尽快看到开头，读到一半也不用停下来等。下面把这两种体验写成对时间戳的计算。
+在16.1 中的例子中，两条请求的 Prefill 和 Decode 耗时完全相同，TTFT 却相差了 80 ms。这部分差异完全来自串行调度产生的排队等待。如果允许第二条请求在第一条请求尚未完成时就参与计算，便有可能缩短它的等待时间。然而，两条请求共享 GPU 的计算资源，也可能使第一条请求的输出间隔变长。
+
+因此，在比较不同的调度策略之前，我们需要明确如何衡量推理服务的性能，包括单条请求的响应延迟、生成速度，以及整个服务的吞吐量。
+
+流式生成的延迟可以从两个方面衡量。首个 token 的到达时间反映初始等待时长，后续 token 的到达间隔反映输出是否连贯。
 
 #### 四项核心延迟指标
 
-承接[第 15 章的时间边界约定](generation.md#151-一条请求的生成路径prefilldecode延迟与吞吐)并与主流压测工具（如 `vllm bench serve`）对齐，流式生成场景下用四项延迟指标刻画一条请求 $i$（到达时刻 $t_{i,\text{arr}}$，第 $k$ 个输出 token 到达客户端的时刻 $t_{i,k}$，共生成 $L_{\text{out},i}$ 个输出 token）的体验：[vLLM 压测指标](https://docs.vllm.ai/en/latest/cli/bench/serve/#-percentile-metrics)
+流式生成场景下，经常用四项延迟指标刻画一条请求 $i$（到达时刻 $t_{i,\text{arr}}$，第 $k$ 个输出 token 到达客户端的时刻 $t_{i,k}$，共生成 $L_{\text{out},i}$ 个输出 token）的体验：[vLLM 压测指标](https://docs.vllm.ai/en/latest/cli/bench/serve/#-percentile-metrics)
 
 | 指标 | 全称与直观含义 | 精确定义 | 上例 $R_1$ / $R_2$ |
 | --- | --- | --- | --- |
@@ -46,10 +49,10 @@ $$W_{i,\text{queue}} = \max\!\big(0,\; t_{i-1,\text{end}} - t_{i,\text{arr}}\big
 | **TPOT** | Time Per Output Token（首 token 后平均生成间隔） | $\text{TPOT}_i = \dfrac{t_{i,L_{\text{out},i}} - t_{i,1}}{L_{\text{out},i} - 1} = \dfrac{\text{E2EL}_i - \text{TTFT}_i}{L_{\text{out},i} - 1}$ | $15\text{ ms}$ / $15\text{ ms}$ |
 | **E2EL** | End-to-End Latency（端到端总延迟） | $\text{E2EL}_i = t_{i,L_{\text{out},i}} - t_{i,\text{arr}} = \text{TTFT}_i + (L_{\text{out},i}-1)\,\text{TPOT}_i$ | $100\text{ ms}$ / $180\text{ ms}$ |
 
-使用上述定义时有两处边界必须核对清楚：
+计算这些指标时，需要明确以下两点。
 
 1. **分母为何是 $L_{\text{out},i} - 1$**：生成 $L_{\text{out},i}$ 个输出 token 需要 1 次 Prefill（产出首 token $y_1$，耗时归入 TTFT）以及后续 $L_{\text{out},i} - 1$ 步 Decode。因此 TPOT 恰好等于该请求全部 $L_{\text{out},i} - 1$ 个相邻输出间隔（ITL）的算术平均值；若某条请求只输出了 1 个 token（$L_{\text{out},i} = 1$），则不存在后续解码间隔，压测脚本中需排除该条的 TPOT/ITL 以防除以零。
-2. **TTFT 涵盖的系统环节**：客户端视角下，TTFT 包含网络往返、路由与排队等待、Prefill 计算、首 token 采样与回传。在 §16.3 的 P/D 分离部署中，若首 token 由 P 实例直接回传，KV 交接延迟落在首 token 之后（计入第一个 ITL）；若须等 KV 交付给 D 实例后再由 D 统一吐字，KV 交接则计入 TTFT。做跨系统对拍时，必须显式注明首 token 的交付端边界。
+2. **TTFT 涵盖的系统环节**：客户端视角下，TTFT 包含网络往返、路由与排队等待、Prefill 计算、首 token 采样与回传。
 
 #### 吞吐量、有效吞吐、达标率
 
@@ -61,13 +64,13 @@ $$\mathbb{I}_i^{\text{SLO}} = \mathbb{I}\!\big[\text{TTFT}_i \le \tau_{\text{TTF
 
 $$X_{\text{req}} = \frac{N_{\text{comp}}}{T_{\text{win}}},\qquad X_{\text{tok}} = \frac{\sum_{i=1}^{N_{\text{comp}}} L_{\text{out},i}}{T_{\text{win}}},\qquad G_{\text{SLO}} = \frac{N_{\text{good}}}{T_{\text{win}}},\qquad \text{Attainment} = \frac{N_{\text{good}}}{N_{\text{sub}}}.$$
 
-前两项分别数每秒完成多少条请求、交付多少个输出 token。第三项只数按时完成的请求，第四项回答提交者中有多少人得到了合格服务。若 100 人提交，80 人收到回答且全部按时，达标率是 80%。只看成功日志会算成 100%。
+前两项分别表示每秒完成的请求数和生成的输出 token 数。第三项表示每秒满足 SLO 的请求数，第四项表示满足 SLO 的请求占全部提交请求的比例。例如，提交 100 条请求，其中 80 条成功完成且均满足 SLO，其余 20 条超时，达标率为 80%。若只统计成功完成的请求，达标率就会被高估为 100%。
 
-这里按提交批次核算，每秒的分母取提交窗口长度。短窗口若有大量工作在窗外才做完，还要另报排空时间。衡量机器实际产出时可以直接数窗口内的完成事件，这些事件可能来自上一批，不能拿它们除以本批提交数。下文把 $G_{\text{SLO}}$ 称为达标吞吐，另用**满足目标达标率的最大可持续到达率**描述容量，参见 [DistServe 的评估目标](https://arxiv.org/abs/2401.09670)。
+以上指标按提交批次统计，吞吐量的分母为提交窗口的时长。如果窗口结束时仍有大量请求未完成，还应报告处理完剩余请求所需的时间。若按窗口内的完成事件统计实际吞吐量，其中可能包含较早提交的请求，因此不能直接用这些完成事件计算本批请求的达标率。下文把 $G_{\text{SLO}}$ 称为达标吞吐，另用**满足目标达标率的最大可持续到达率**描述容量，参见 [DistServe 的评估目标](https://arxiv.org/abs/2401.09670)。
 
 #### P50 / P95
 
-均值极易掩盖突发排队与长尾卡顿，生产与压测报告通常至少同时报告 **P50（中位数，反映常态体验）** 与 **P95（第 95 百分位，反映繁忙/突发时的尾部体验；严格线上服务还常加报 P99）**。对任意升序排列的样本序列 $x_{(1)} \le x_{(2)} \le \dots \le x_{(M)}$，第 $p$ 百分位 $P_p$ 表示至少有 $p\%$ 的样本不超过该阈值（按最近秩口径可写为 $P_p = x_{(\lceil pM/100 \rceil)}$；不同统计库如 NumPy 默认采用线性插值，在大样本下差异极小，但跨工具对拍时须保持同一插值口径）。
+所有请求的平均 TTFT 可能掩盖少数请求因排队而经历的长时间等待。同样，单条请求的平均输出间隔（TPOT）也可能掩盖生成过程中个别过长的输出间隔（ITL）。因此，线上监控和压测报告通常同时给出 **P50（中位数，反映常态体验）** 与 **P95（第 95 百分位，反映繁忙/突发时的尾部体验；严格线上服务还常加报 P99）**。对任意升序排列的样本序列 $x_{(1)} \le x_{(2)} \le \dots \le x_{(M)}$，第 $p$ 百分位 $P_p$ 表示至少有 $p\%$ 的样本不超过该阈值（按最近秩口径可写为 $P_p = x_{(\lceil pM/100 \rceil)}$；不同统计库如 NumPy 默认采用线性插值，在大样本下差异极小，但跨工具对拍时须保持同一插值口径）。
 
 需要注意的是，两类指标对应的**统计样本池**不同：
 
@@ -96,9 +99,9 @@ vllm bench serve \
 
 ---
 
-### 从两条请求到十条请求
+### 均匀流量与突发流量下的推理延迟
 
-沿用刚才的机器，在一秒内发十条请求。先每隔 100 ms 发一条，再每隔 20 ms 发一条。两次平均到达率、每条请求的计算量和总工作量都相同。动手算之前，猜猜哪一个指标会保持不变。
+沿用上述串行服务模型，在两个 1 秒的窗口内分别提交 10 条请求。第一组每隔 100 ms 提交一条，第二组每隔 20 ms 提交一条。两组的平均到达率和总计算量相同，区别在于第二组的请求集中在窗口开始后的 180 ms 内。这样的到达时间分布会如何影响 TTFT 和 ITL？
 
 ```python
 free = 0
@@ -108,9 +111,10 @@ for arrival in range(0, 200, 20):
     free = start + 100
 ```
 
-输出从 40 开始，每次增加 80，最后是 760。每次新请求到来，上一条只来得及做 20 ms 的工作，余下 80 ms 留给了队列。后续生成始终独占实例，所以每个间隔仍是 15 ms。
+第二组首条请求的 TTFT 为 40 ms。每条请求需要 100 ms 的处理时间，而相邻请求仅间隔 20 ms，因此每新增一条请求，排队时间就增加 80 ms。第十条请求的 TTFT 达到 $40+9\times80=760$ ms。由于实例串行处理请求，排队只影响开始计算的时刻，进入 Decode 后的 ITL 仍为 15 ms。
 
-在仓库根目录运行 `python labs/serving_capacity.py`。[完整代码](../labs/serving_capacity.py)保留了每个 token 的到达时刻，首字门槛为 100 ms，平均间隔门槛为 20 ms。十条样本的最近秩 P95 恰好是最大值。
+:::fold Lab · 请求到达间隔与实例数对推理延迟的影响
+在仓库根目录运行 `python labs/serving_capacity.py`。[完整代码](../labs/serving_capacity.py)保留了每个 token 的到达时刻，TTFT 上限为 100 ms，TPOT 上限为 20 ms。十条样本的最近秩 P95 恰好是最大值。
 
 | 发送间隔 | 实例数 | 完成数 | P95 TTFT | 达标数 | 达标吞吐 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -118,13 +122,16 @@ for arrival in range(0, 200, 20):
 | 20 ms | 1 | 10 | 760 ms | 1 | 1 条/秒 |
 | 20 ms | 2 | 10 | 280 ms | 4 | 4 条/秒 |
 
-第三行每次挑最早空闲的实例。每台依次收到五条，相隔 40 ms，首字等待依次为 40、100、160、220、280 ms。两台各有两条压线或提前完成首字。多加一台机器仍然有六个人等得太久。下一步我们试着改变一台机器内部的执行顺序。
+第三组使用两个实例，每条请求分配给最早可用的实例。每个实例收到 5 条请求，到达间隔为 40 ms，TTFT 依次为 40、100、160、220 和 280 ms。每个实例只有前两条请求满足 SLO。即使实例数翻倍，仍有 6 条请求超过时限。接下来考察单个实例能否通过组批缩短等待时间。
+:::
 
 ### Continuous Batching
 
-回到上面的朴素串行实例：它不仅让 $R_2$ 承受了 $80\text{ ms}$ 的队头阻塞，还存在严重的硬件利用率浪费。[第 15 章](generation.md#151-一条请求的生成路径prefilldecode延迟与吞吐)已说明，自回归 Decode 每步只向模型输入 **1 个新 token**，但 GPU 仍必须把全部模型权重（例如 70B BF16 约 $130.4\text{ GiB}$）从**高带宽显存**（High Bandwidth Memory，HBM）完整读入一次。
+串行处理使 $R_2$ 等待了 80 ms，也限制了 GPU 对模型权重的复用。[第 15 章](generation.md#151-一条请求的生成路径prefilldecode延迟与吞吐)已说明，自回归 Decode 每步只向模型输入 **1 个新 token**，但对于稠密模型，每步通常仍需将大部分权重（例如 70B BF16 约 $130.4\text{ GiB}$）从**高带宽显存**（High Bandwidth Memory，HBM）读入计算单元。
 
-用**屋顶线模型**（Roofline Model）将这一浪费定量化：定义**算术强度**（Arithmetic Intensity，AI）为算子执行的总浮点运算量与总显存访存字节数之比（单位：FLOPs/B），定义硬件的**算力/带宽平衡拐点**（Ridge Point）为峰值算力与显存带宽之比 $I_{\text{ridge}} = F_{\text{peak}} / \text{BW}_{\text{HBM}}$。对单个形状为 $d_{\text{in}} \times d_{\text{out}}$、单元素占 $b_w$ 字节的线性层权重矩阵，当一次前向步合并处理 $B$ 个 token（且 $B \ll d_{\text{in}}, d_{\text{out}}$ 时激活读写远小于权重读取）时，矩阵乘计算量约为 $2 B d_{\text{in}} d_{\text{out}}$ FLOPs、权重访存量约为 $b_w d_{\text{in}} d_{\text{out}}$ Bytes，因此算术强度与算力饱和临界批大小分别为：
+可以用**屋顶线模型**（Roofline Model）估算组批对线性层吞吐量的影响。定义**算术强度**（Arithmetic Intensity，AI）为算子执行的总浮点运算量与总显存访存字节数之比（单位：FLOPs/B），定义硬件的**算力/带宽平衡拐点**（Ridge Point）为峰值算力与显存带宽之比 $I_{\text{ridge}} = F_{\text{peak}} / \text{BW}_{\text{HBM}}$。
+
+对单个形状为 $d_{\text{in}} \times d_{\text{out}}$、单元素占 $b_w$ 字节的线性层权重矩阵，当一次前向步合并处理 $B$ 个 token（且 $B \ll d_{\text{in}}, d_{\text{out}}$ 时激活读写远小于权重读取）时，矩阵乘计算量约为 $2 B d_{\text{in}} d_{\text{out}}$ FLOPs、权重访存量约为 $b_w d_{\text{in}} d_{\text{out}}$ Bytes，因此算术强度与算力饱和临界批大小分别为：
 
 $$\text{AI}(B) \approx \frac{2 B d_{\text{in}} d_{\text{out}}}{b_w d_{\text{in}} d_{\text{out}}} = \frac{2B}{b_w}\;\text{(FLOPs/B)}, \qquad B_{\text{crit}} \approx \frac{b_w}{2} \cdot I_{\text{ridge}} = \frac{b_w F_{\text{peak}}}{2\,\text{BW}_{\text{HBM}}}.$$
 
@@ -132,69 +139,99 @@ $$\text{AI}(B) \approx \frac{2 B d_{\text{in}} d_{\text{out}}}{b_w d_{\text{in}}
 
 [![图 16.3　H100 SXM 的 BF16 屋顶线。横轴为算术强度，纵轴为线性层理论吞吐上限，两轴均为对数刻度。组批让多个 token 分摊权重读取，沿带宽上限抬高理论吞吐，直到约 295 FLOPs/B 时触及计算上限。](../figures/inf-h100-roofline.svg)](../figures/inf-h100-roofline.svg)
 
-要压低单位成本并提升吞吐量，实例内调度必须把多条请求放进同一个计算步中分摊权重读取。最直观的改进是**固定组批**（Static / Request-Level Batching）：调度器一次从队列中取出 $B$ 条请求打包成静态批次，先统一执行 Prefill，再同步执行 Decode；**直到批内最长的那条请求生成 `EOS`（或达到最大长度），整批才宣告结束**，释放槽位接纳下一批请求。
+多条请求在同一计算步中使用相同的权重，可以减少每个 token 分摊的权重读取量。最简单的实现是**固定组批**（Static / Request-Level Batching）：调度器一次从队列中取出 $B$ 条请求打包成静态批次，先统一执行 Prefill，再同步执行 Decode；**直到批内最长的那条请求生成 `EOS`（或达到最大长度），整批才宣告结束**，释放槽位接纳下一批请求。
 
-固定组批虽然在 Decode 初期分摊了权重读取，却因为对话输出长度方差极大而制造出严重气泡。设批内 $B$ 条请求的生成长度（含 Prefill 产出首字与后续 Decode 步数）分别为 $L_{\text{out},1}, \dots, L_{\text{out},B}$，该批次的**槽位有效利用率**为：
+固定组批可以复用权重，但较短的请求结束后，其槽位仍需等到整个批次完成后才能复用。设批内 $B$ 条请求的生成长度（含 Prefill 产出首字与后续 Decode 步数）分别为 $L_{\text{out},1}, \dots, L_{\text{out},B}$，该批次的**槽位有效利用率**为：
 
 $$\eta_{\text{static}} = \frac{\sum_{i=1}^{B} L_{\text{out},i}}{B \cdot \max_{1 \le i \le B} L_{\text{out},i}}.$$
 
+:::fold Lab · 固定组批下的槽位有效利用率
 看一个 4 槽位小算例：4 条请求同时在 $t = 0$ 进入批次，生成长度分别为 $L_{\text{out}} = [2, 3, 2, 8]$：
 
-- **固定组批下**：第 2 步结束时 $R_1$ 与 $R_3$ 已输出 `EOS`，第 3 步结束时 $R_2$ 也已完成，但它们占用的 3 个槽位只能保持填充空转，跟随最长的 $R_4$ 执行到第 8 步。代入上式，整个批次共消耗 $4 \times 8 = 32$ 个请求-步槽位，实际有效产出仅 $2 + 3 + 2 + 8 = 15$ 步，**槽位有效利用率仅 $\eta_{\text{static}} = 15 / 32 = 46.9\%$**（$17$ 个槽位处于空转状态）。此外，即便新请求 $R_5$ 在第 3 步就已到达，也必须等到第 8 步整批结束后才能入场，TTFT 随之拉长。
+- **固定组批下**：第 2 步结束时 $R_1$ 与 $R_3$ 已输出 `EOS`，第 3 步结束时 $R_2$ 也已完成，但它们占用的 3 个槽位只能保持填充空转，跟随最长的 $R_4$ 执行到第 8 步。代入上式，整个批次共消耗 $4 \times 8 = 32$ 个请求-步槽位，实际有效产出仅 $2 + 3 + 2 + 8 = 15$ 步，**槽位有效利用率仅 $\eta_{\text{static}} = 15 / 32 = 46.9\%$**（$17$ 个槽位处于空转状态）。此外，即便新请求 $R_5$ 在第 3 步就已到达，也必须等到第 8 步结束后才能开始处理，TTFT 随之拉长。
+:::
 
-要消除短请求的尾部空转与新请求的跨批等待，就必须打破“整批同进同出”的耦合——这就是 **Orca** 提出的**连续批处理（Continuous Batching，又称迭代级调度 / Iteration-Level Scheduling）**：[Orca](https://www.usenix.org/conference/osdi22/presentation/yu)
+#### 以一次迭代为单位调度请求
 
-1. **按生成步动态进出**：调度的基本原子不再是一整条请求，而是**单次前向迭代步**。每步结束后，调度器立即检查哪些请求输出了 `EOS`，随即将其移出批次并回收占用的 KV 块，同时从等待队列拉入新请求补齐空槽。沿用上例：第 2 步后 $R_1, R_3$ 退出、$R_5, R_6$ 在第 3 步立即补位；第 3 步后 $R_2$ 退出、$R_7$ 在第 4 步补位，批内空转气泡基本消除。
-2. **解耦注意力与统一线性层（Selective Batching）**：不同步入场的请求所处阶段和历史长度各不相同（有的刚进入 Prefill，有的已解码到第 500 个 token），无法直接拼成传统二维矩形张量做标准 Attention。因此引擎在**线性投影（QKV/O、MLP）与归一化**处将全批待算 token 展平为统一二维矩阵 `[total_tokens, H]` 合并为大矩阵乘以提升算力利用率，而在 **Attention 算子**处按各请求各自的长度与页表（**PagedAttention**，见[第 15 章](generation.md#152-kv-cache-的生成复用与交接)）分别计算并读回各自的历史 KV。
+固定组批中，短请求结束后，为什么还要等待最长的请求完成？自回归生成要求同一条请求按顺序生成 token。例如，$R_4$ 必须先生成第 2 个 token，才能用它预测第 3 个 token。但这一步并不依赖 $R_1$ 的输出。只要保留 $R_4$ 的历史 KV 和刚生成的 token，下一次前向计算就可以继续处理 $R_4$，同时让新请求使用 $R_1$ 释放的槽位。
+
+**连续批处理**（Continuous Batching）利用了请求之间的这种独立性。每次前向计算结束后，调度器移出已完成的请求，保留未完成请求的生成状态，再根据可用槽位、token 预算和 KV 显存，从等待队列中选择新请求加入下一轮计算。[Orca](https://www.usenix.org/conference/osdi22/presentation/yu) 将这种调度方式称为**迭代级调度**（Iteration-Level Scheduling）。
+
+假设实例有 4 个槽位，首批请求 $R_1$ 到 $R_4$ 分别生成 2、3、2、8 个 token。$R_5$ 和 $R_6$ 在第 3 轮调度前到达，$R_7$ 在第 4 轮调度前到达。为便于比较，假设每条新请求都能在加入批次的当轮完成 Prefill 并生成首个 token，且至少生成 2 个 token。
+
+| 迭代 | 槽位 1 | 槽位 2 | 槽位 3 | 槽位 4 |
+| --- | --- | --- | --- | --- |
+| 第 1 轮 | $R_1$ 预填充 | $R_2$ 预填充 | $R_3$ 预填充 | $R_4$ 预填充 |
+| 第 2 轮 | $R_1$ 解码后结束 | $R_2$ 解码 | $R_3$ 解码后结束 | $R_4$ 解码 |
+| 第 3 轮 | $R_5$ 预填充 | $R_2$ 解码后结束 | $R_6$ 预填充 | $R_4$ 解码 |
+| 第 4 轮 | $R_5$ 解码 | $R_7$ 预填充 | $R_6$ 解码 | $R_4$ 解码 |
+
+比较 $R_5$ 的等待时间。固定组批时，$R_5$ 要等到 $R_4$ 在第 8 轮结束后，才能在第 9 轮开始预填充。连续批处理时，$R_1$ 在第 2 轮结束后释放槽位，$R_5$ 在第 3 轮就能开始预填充。连续批处理使 $R_5$ 少等待了 6 轮。要计算实际缩短了多少毫秒，还需要知道每轮的耗时。
+
+#### 同一轮中的预填充与解码
+
+再看第 3 轮。$R_2$ 和 $R_4$ 各需处理 1 个新 token，而 $R_5$ 和 $R_6$ 需要处理各自的完整输入。假设两条新请求的输入长度分别为 4 和 2，那么这一轮虽然只有 4 条请求，却要计算 $4+1+2+1=8$ 个 token。
+
+这些 token 可以共同执行哪些运算？以线性投影为例，设隐藏维度为 $H$，投影权重为 $W$。每个 token 的输入向量都右乘同一个 $W$，各行之间互不依赖。因此，按槽位顺序将 8 个向量组成矩阵 $X\in\mathbb{R}^{8\times H}$，就可以通过一次矩阵乘法 $XW$ 完成投影。
+
+注意力计算还需要知道每一行属于哪条请求。以从 0 开始的行号为例，$R_5$ 占第 0 至 3 行，$R_2$ 占第 4 行。如果直接对这 8 行使用一个普通的下三角因果掩码，第 4 行就能访问 $R_5$ 的 4 个输入位置，却无法仅凭这 8 行获得 $R_2$ 在前两轮积累的历史 KV。
+
+因此，执行 Attention 时，引擎需要保留每条请求的边界和历史状态。以[第 15 章](generation.md#152-kv-cache-的生成复用与交接)介绍的 PagedAttention 为例，$R_2$ 通过自己的页表访问历史 KV，$R_5$ 的每个位置只能访问本请求中截至该位置的输入。根据算子的特点选择组批方式，称为**选择性组批**（Selective Batching）。
+
+这一轮处理了 8 个 token，但只生成 4 个新 token。$R_5$ 和 $R_6$ 分别用各自输入的最后一行预测首个输出，$R_2$ 和 $R_4$ 则各生成一个后续 token。若 $R_5$ 的输入从 4 个 token 增至 4096 个，整轮计算的耗时就可能显著增加，$R_4$ 也要等待更久才能收到下一个 token。
 
 ---
 
 ### Chunked Prefill
 
-连续批处理消除了批内气泡，但同时暴露出第二类冲突——**Prefill–Decode 调度干扰**。
+连续批处理缩短了新请求等待空闲槽位的时间，但新请求的 Prefill 也会影响正在执行 Decode 的请求。
 
 假设实例上已有 $B_D = 32$ 条活跃请求正在平稳执行 Decode，每步耗时 $15\text{ ms}$（ITL 稳定在 $15\text{ ms}$）。此时新到达一条 $L_{\text{in}} = 4096$ token 的长文档请求，整段 Prefill 在该实例上需耗时 $160\text{ ms}$。在没有分块机制的连续批处理引擎里，调度器面临两难：
 
-- **Prefill 优先（插入整段长 Prefill）**：下一步调度器将这 $4096$ 个 token 整段送入 GPU，单次前向步耗时拉长至 $160\text{ ms}$。正在解码的 $32$ 条老请求全部被迫冻结等待，共同经历一次 **$160\text{ ms}$ 的 ITL 尖峰**（生成停顿，Generation Stall）。
-- **Decode 优先（推迟新 Prefill）**：保住了老请求的 ITL，但新请求迟迟无法入场，排队时间迅速累积，**TTFT 违约**。
+- **Prefill 优先**。若暂停 Decode，先执行 160 ms 的 Prefill，再执行 15 ms 的 Decode，在途请求的这次输出间隔将达到约 175 ms。若同一次混合迭代能在 160 ms 内完成两类计算，则这次间隔为 160 ms。
+- **Decode 优先**。在途请求可以维持原有的 ITL，但新请求的排队时间会增加，TTFT 可能超过目标值。
 
-[![图 16.4　三种实例内调度的时间线演进：固定组批产生严重槽位气泡与跨批排队；连续批处理消除气泡但整段长 Prefill 引发百毫秒级 ITL 卡顿；分块预填充把长 Prefill 切块搭车 Decode，将单步耗时锁在预算上限内。](../figures/inf-scheduling-evolution.svg)](../figures/inf-scheduling-evolution.svg)
+[![图 16.4　三种实例内调度的时间线演进：固定组批产生严重槽位气泡与跨批排队；连续批处理减少槽位空闲时间但整段长 Prefill 可能使 ITL 增至数百毫秒；分块预填充将部分输入与 Decode token 合批，限制每步处理的输入长度。](../figures/inf-scheduling-evolution.svg)](../figures/inf-scheduling-evolution.svg)
 
-要同时避免老请求卡顿与新请求长排队，可利用注意力机制与硬件执行的两项基本性质：
+分块预填充（Chunked Prefill）将长输入分配到多次迭代中处理。理解这一方法需要考虑两个问题。分块后计算结果是否相同？每次迭代还能处理多少个输入 token？
 
 1. **数学可切分性（因果掩码性质）**：由于因果注意力只允许位置 $t$ 访问 $\le t$ 的历史 KV，一条 $L_{\text{in}} = 4096$ token 的长 Prompt 完全可以沿序列维切成若干连续块分步送入模型。第 $m$ 块只需读取前 $m-1$ 块已写入 KV Cache 的历史键值以及本块自身，全部块算完后生成的 KV Cache 与末位置 logits，在数学上与整段一次性 Prefill **完全等价**。
-2. **硬件 Roofline 互补性（算力搭车 / Piggybacking）**：承接前文算出的临界批大小 $B_{\text{crit}} \approx 295$，纯 Decode 步（$B_D = 32$ 仅 32 个 token）仍深处访存受限区，读一次权重花的时间里 Tensor Core 大量空闲。**Sarathi-Serve** 的核心洞见在于利用这一算力富余，将**分块预填充**（Chunked Prefill）与活跃 Decode 拼入同一个混合批次（Stall-Free Hybrid Batching）：设每步总 token 预算为 $N_{\text{budget}}$（对应引擎参数 `max_num_batched_tokens`），在扣除活跃 Decode 所占的 $B_D$ 个 token 后，单步可用于 Prefill 的最大分块宽度为 $C \le N_{\text{budget}} - B_D$。权重只从 HBM 读一次，同时完成 $B_D$ 个 Decode token 与 $C$ 个 Prefill token 的线性投影，既不打断 Decode，又把空转算力转化为 Prefill 吞吐。[Sarathi-Serve](https://www.usenix.org/conference/osdi24/presentation/agrawal)
+2. **混合批处理（Hybrid Batching）**。前文估算的线性层临界批大小为 $B_{\text{crit}}\approx295$。当一次 Decode 仅处理 32 个 token 时，线性层的吞吐量主要受显存带宽限制。[Sarathi-Serve](https://www.usenix.org/conference/osdi24/presentation/agrawal) 将 Prefill 分块与 Decode token 纳入同一批次，使两者在线性投影中复用权重。设每步总 token 预算为 $N_{\text{budget}}$（对应引擎参数 `max_num_batched_tokens`），在扣除活跃 Decode 所占的 $B_D$ 个 token 后，单步可用于 Prefill 的最大分块宽度为 $C \le N_{\text{budget}} - B_D$。
 
 记每步分配给该请求的 Prefill 分块大小为 $C$，则完成整条 Prompt 所需的分块步数 $k$ 与零排队 TTFT 分别为：
 
 $$k = \left\lceil \frac{L_{\text{in}}}{C} \right\rceil, \qquad \text{TTFT}_{\text{chunk}} = \sum_{m=1}^{k} t_{\text{step}}^{(m)} \approx k \cdot \bar{t}_{\text{step}},$$
 
-其中 $t_{\text{step}}^{(m)}$ 为包含第 $m$ 个分块的第 $m$ 次混合迭代步耗时。沿用上例（$B_D = 32$ 条活跃 Decode 纯解码步长 $15\text{ ms}$；新来 1 条 $L_{\text{in}} = 4096$ token 请求整段 Prefill 需 $160\text{ ms}$），对比四种分块粒度下 **TTFT、活跃请求 ITL 与前缀 KV 重复读取量**的真实取舍：
+其中 $t_{\text{step}}^{(m)}$ 为包含第 $m$ 个分块的第 $m$ 次混合迭代步耗时。沿用上例（$B_D = 32$ 条活跃 Decode 纯解码步长 $15\text{ ms}$；新增 1 条 $L_{\text{in}} = 4096$ token 请求整段 Prefill 需 $160\text{ ms}$），下表假设了四种分块大小对应的混合迭代耗时，据此比较新请求的 TTFT、在途请求的 ITL 和前缀 KV 的逻辑访问量。
 
-| 策略（每步 Prefill 分块 $C$） | 分块步数 $k$ | 混合单步耗时（活跃请求 ITL） | 新请求零排队 TTFT | 前缀 KV 跨步重复读倍数 $(k+1)/2$ | 核心得失 |
+| 策略（每步 Prefill 分块 $C$） | 分块步数 $k$ | 混合单步耗时（活跃请求 ITL） | 新请求零排队 TTFT | 前缀 KV 跨步重复读倍数 $(k+1)/2$ | 对延迟的影响 |
 | --- | ---: | ---: | ---: | ---: | --- |
-| 整段 Prefill（$C = 4096$） | $1$ | **$160\text{ ms}$**（尖峰卡顿） | **$160\text{ ms}$** | $1.0\times$ | TTFT 最短，但老请求遭遇 10× ITL 尖峰 |
-| 大分块（$C = 1024$） | $4$ | $48\text{ ms}$ | $192\text{ ms}$ | $2.5\times$ | 削平百毫秒尖峰，单步仍偏高 |
-| 均衡分块（$C = 512$） | $8$ | **$30\text{ ms}$** | $240\text{ ms}$ | $4.5\times$ | ITL 压进流畅区间，权重搭车收益高 |
-| 过小分块（$C = 256$） | $16$ | $22\text{ ms}$ | **$352\text{ ms}$** | **$8.5\times$** | TTFT 恶化超一倍，且重复读 KV 拖低吞吐 |
+| 整段 Prefill（$C = 4096$） | $1$ | **$160\text{ ms}$**（尖峰卡顿） | **$160\text{ ms}$** | $1.0\times$ | TTFT 最短，但在途请求的 ITL 从 15 ms 增至 160 ms |
+| 大分块（$C = 1024$） | $4$ | $48\text{ ms}$ | $192\text{ ms}$ | $2.5\times$ | 单步耗时降至 48 ms |
+| 中等分块（$C = 512$） | $8$ | **$30\text{ ms}$** | $240\text{ ms}$ | $4.5\times$ | ITL 降至 30 ms，TTFT 增至 240 ms |
+| 小分块（$C = 256$） | $16$ | $22\text{ ms}$ | **$352\text{ ms}$** | **$8.5\times$** | TTFT 超过整段 Prefill 的两倍 |
 
-表中「前缀 KV 跨步重复读倍数」常在粗略估算时被忽略，却是决定分块下限的关键物理项：当一条长为 $L_{\text{in}}$ 的 Prompt 被均分为 $k$ 个长为 $C = L_{\text{in}}/k$ 的分块时，第 $m$ 步单独启动 Attention 内核，必须从 HBM 重新读取前 $m-1$ 块的全部历史 KV 以及本块自身（共 $m C = \frac{m}{k} L_{\text{in}}$ 个位置）。累加 $m = 1 \dots k$，跨步累计逻辑 KV 读取总长与总字节量为：
+分块大小也会影响前缀 KV 的逻辑访问量。当一条长为 $L_{\text{in}}$ 的 Prompt 被均分为 $k$ 个长为 $C = L_{\text{in}}/k$ 的分块时，第 $m$ 步的 Attention 计算需要访问前 $m-1$ 块的全部历史 KV 以及本块自身（共 $m C = \frac{m}{k} L_{\text{in}}$ 个位置）。累加 $m = 1 \dots k$，跨步累计逻辑 KV 读取总长与总字节量为：
 
 $$L_{\text{KV,read}} = \sum_{m=1}^{k} \frac{m}{k} L_{\text{in}} = \frac{k(k+1)}{2k} L_{\text{in}} = \frac{k + 1}{2} L_{\text{in}}, \qquad B_{\text{KV,read}} = \frac{k + 1}{2} L_{\text{in}} \cdot b_{\text{tok}},$$
 
-其中 $b_{\text{tok}}$ 为单个 token 在全部层上的 KV 字节数（见 §16.2 精确展开式）。相比整段 Prefill（$k=1$），分成 $k = 16$ 块会让该请求在 Prefill 阶段因跨步重启内核而产生的历史 KV 访存放大 **$8.5\times$**。对 32K–128K 超长上下文而言，过小的分块不仅显著拉长 TTFT，还会使 Attention 落入 HBM 带宽瓶颈、拉低全局吞吐。
+其中 $b_{\text{tok}}$ 为单个 token 在全部层上的 KV 字节数（见 §16.2 精确展开式）。在这一模型中，分为 16 块时的累计逻辑访问量是整段 Prefill 的 8.5 倍。实际 HBM 读取量还取决于 Attention 内核的分块方式和缓存命中情况。对于长上下文，过小的分块可能增加访存开销，降低吞吐量。
 
 [![图 16.5　Chunked Prefill 的前缀 KV 跨步重读示意（4096 token 均分为 4 块）。4 步逐步访问历史 KV 累计 1+2+3+4 = 10 块，对照整段一次算完的 4 块得到 2.5× 逻辑访问量。](../figures/inf-chunked-kv-reread.svg)](../figures/inf-chunked-kv-reread.svg)
 
-此外还需看清分块预填充的**能力边界**：如果线上流量持续涌入大量长 Prompt，几乎每一个混合步都会被填满 Prefill 分块，活跃 Decode 的每步耗时虽不会出现 $160\text{ ms}$ 的尖峰，却会从 $15\text{ ms}$ **长期抬升至 $30\text{ ms}$**（稳态 TPOT 翻倍）。这种无法在单池内完全解耦的耦合代价，正是 §16.3 引入 P/D 分离部署的根本动因。
+分块预填充可以缩短单次停顿，但持续的混合计算仍会影响平均输出间隔。例如，若每步都处理一个 512-token 的 Prefill 分块，按表中假设，Decode 的单步耗时将从 15 ms 增至 30 ms，TPOT 也随之翻倍。§16.3 将讨论如何通过 P/D 分离部署减少这种干扰。
 
 ---
 
-### 预算、准入与抢占
+### 计算与显存约束下的请求调度
 
-把连续批处理与分块预填充落到真实的推理引擎（如 vLLM V1、SGLang）里，调度器在**每一个迭代步**都要同时守住两道物理红线：
+连续批处理允许调度器在每轮迭代中引入新的请求，分块预填充则允许调度器调整每轮处理的输入长度。那么，每轮可以接纳多少条新请求，又可以处理多少个 token？
 
-1. **计算步预算（$N_{\text{budget}}$ 与 $N_{\text{seqs}}$）**：每步送入 GPU 的总 token 数（全部活跃 Decode token $B_D$ 加上本步切出的 Prefill 分块 token 之和）不得超过 `max_num_batched_tokens`（即 $B_D + \sum C_j \le N_{\text{budget}}$），以此把单步工作量与前向激活临时显存锁在可控范围内；并发活跃请求数不超过 `max_num_seqs`（普通解码每条走一步时，解码序列和本步预填充序列合计不得超限）。
+这取决于两类资源约束。一方面，单轮处理的 token 数过多会延长迭代时间，影响正在解码的请求。另一方面，每个新处理的 token 都可能增加 KV Cache 的显存占用，而 GPU 的显存容量有限。
+
+因此，在 vLLM V1、SGLang 等推理引擎中，调度器需要在每轮迭代开始前检查**计算步预算**与 **KV 显存池容量**，据此决定哪些请求可以继续执行，哪些新请求可以加入批次，以及何时需要暂停部分正在执行的请求。
+
+1. **计算步预算（$N_{\text{budget}}$ 与 $N_{\text{seqs}}$）**：每步送入 GPU 的总 token 数（全部活跃 Decode token $B_D$ 加上本步切出的 Prefill 分块 token 之和）不得超过 `max_num_batched_tokens`（即 $B_D + \sum C_j \le N_{\text{budget}}$），以限制单步计算量和前向激活的显存占用；并发活跃请求数不超过 `max_num_seqs`（普通解码每条走一步时，解码序列和本步预填充序列合计不得超限）。
 2. **KV 显存池容量（$M_{\text{KV}}$ 与物理页块上限 $N_{\text{blocks}}$）**：单卡总显存 $M_{\text{GPU}}$ 乘以显存利用率上限 $u_{\text{mem}}$（`gpu_memory_utilization`），扣除单卡模型权重 $M_{\text{weight}}$、前向激活工作区与 **CUDA Graph**（预捕获静态算子图以降低小批量 CPU 发射开销的显存占位）合计 $M_{\text{act+graph}}$，剩余显存即预切为定长物理 KV 页块（每块存 $S_{\text{blk}}$ 个 token，如 $16$ tokens）：
 
 $$M_{\text{KV,gpu}} = u_{\text{mem}} \cdot M_{\text{GPU}} - M_{\text{weight,gpu}} - M_{\text{act+graph}}, \qquad N_{\text{blocks}} = \left\lfloor \frac{M_{\text{KV,gpu}}}{S_{\text{blk}} \cdot b_{\text{tok,gpu}}} \right\rfloor,$$
@@ -205,11 +242,11 @@ $$M_{\text{KV,gpu}} = u_{\text{mem}} \cdot M_{\text{GPU}} - M_{\text{weight,gpu}
 
 $$\Delta N_{\text{need}} = \sum_{i \in \mathcal{R}} \mathbb{I}\!\big[L_i \bmod S_{\text{blk}} = 0\big].$$
 
-一旦出现 **$\Delta N_{\text{need}} > N_{\text{free}}$**，即发生**显存水位耗尽**。以一个具体数字追踪缺块与抢占全过程：设实例 KV 池共有 $N_{\text{blocks}} = 1{,}000$ 个物理页块（$S_{\text{blk}} = 16$ tokens，总容积 $16{,}000$ tokens）。当前 $10$ 条活跃 Decode 请求合计占用了 $995$ 块（$N_{\text{free}} = 5$）。进入下一步前，其中恰好有 $7$ 条跨入新页块，即 $\Delta N_{\text{need}} = 7 > N_{\text{free}} = 5$。
+当 $\Delta N_{\text{need}}>N_{\text{free}}$ 时，空闲页块不足以满足本轮所有请求的需求。假设实例 KV 池共有 $N_{\text{blocks}} = 1{,}000$ 个物理页块（$S_{\text{blk}} = 16$ tokens，总容积 $16{,}000$ tokens）。当前 $10$ 条活跃 Decode 请求合计占用了 $995$ 块（$N_{\text{free}} = 5$）。进入下一步前，其中恰好有 $7$ 条跨入新页块，即 $\Delta N_{\text{need}} = 7 > N_{\text{free}} = 5$。
 
-[![图 16.6　单步调度的双红线与 KV 页块不足时的抢占流程。计算 token 预算仍有富余时，10 条 Decode 中 7 条同步跨块超过仅剩的 5 个空闲页块，触发 LIFO 驱逐末尾请求退回等待重算，并约束 Waiting 队列的显存准入。](../figures/inf-kv-admission-preemption.svg)](../figures/inf-kv-admission-preemption.svg)
+[![图 16.6　单步调度的计算与显存约束与 KV 页块不足时的抢占流程。计算 token 预算仍有富余时，10 条 Decode 中 7 条同步跨块超过仅剩的 5 个空闲页块，触发 LIFO 驱逐末尾请求退回等待重算，并约束 Waiting 队列的显存准入。](../figures/inf-kv-admission-preemption.svg)](../figures/inf-kv-admission-preemption.svg)
 
-如果不做干预，全批请求都会因无法分配新块而阻塞。在单步调度循环中，调度器按序为活跃请求逐条分配新块：前 $5$ 条跨块请求耗尽空闲池后，第 $6$ 条遇到 `free_blocks == 0` 时即触发**抢占（Preemption）**：
+在本例中，调度器按顺序为活跃请求逐条分配新块：前 $5$ 条跨块请求耗尽空闲池后，第 $6$ 条遇到 `free_blocks == 0` 时即触发**抢占（Preemption）**：
 
 ```python
 # 伪代码：带 Token 预算、Chunked Prefill 与抢占的单步调度循环
@@ -253,39 +290,39 @@ def schedule_step(running, waiting, kv_pool,
     return scheduled
 ```
 
-被选中的受害请求（通常采用**后进先出，Last-In, First-Out / LIFO** 策略，即优先牺牲最晚入队、已投入解码成本最少的那条请求），设其原始输入长 $L_{\text{in}}$、已生成 $L_{\text{gen}}$ 个 token（总计 $L_{\text{cur}} = L_{\text{in}} + L_{\text{gen}}$），其历史 KV 释放后有两种恢复路径，对应不同的耗时账本：
+上述伪代码采用**后进先出**（Last-In, First-Out，LIFO）策略，优先抢占最晚入队的请求。设被抢占请求的原始输入长度为 $L_{\text{in}}$、已生成 $L_{\text{gen}}$ 个 token（总计 $L_{\text{cur}} = L_{\text{in}} + L_{\text{gen}}$）。释放 GPU 上的 KV 页块后，恢复请求有两种方式。
 
-- **KV 重算（Recomputation）开销**：将已生成 token 拼回原 Prompt 重新走 Prefill；若前缀缓存保留了其中 $L_{\text{hit}}$ 个 token，则仅重算剩余部分：$T_{\text{recomp}} \approx T_{\text{prefill}}(L_{\text{cur}} - L_{\text{hit}})$。
-- **KV 换出（Swapping）开销**：经 PCIe 将受害请求的全部 KV 页块写至主机内存，显存充裕后再读回 GPU，往返传输耗时约为：
+- **KV 重算（Recomputation）开销**：将已生成的 token 追加到原始输入，重新执行 Prefill；若前缀缓存保留了其中 $L_{\text{hit}}$ 个 token，则仅重算剩余部分：$T_{\text{recomp}} \approx T_{\text{prefill}}(L_{\text{cur}} - L_{\text{hit}})$。
+- **KV 换出（Swapping）开销**：经 PCIe 将被抢占的请求的全部 KV 页块写至主机内存，显存充裕后再读回 GPU，往返传输耗时约为：
   $$T_{\text{swap}} \approx \frac{2 \cdot L_{\text{cur}} \cdot b_{\text{tok,gpu}}}{\text{BW}_{\text{PCIe,eff}}} + \alpha_{\text{swap}}.$$
-  例如单卡上某受害请求占 $200\text{ MiB} \approx 209.7\text{ MB}$ 的 KV，在 $\text{BW}_{\text{PCIe,eff}} = 25\text{ GB/s}$ 下仅纯往返数据搬运就需 $2 \times 209.7 / 25{,}000 \approx \mathbf{16.8\text{ ms}}$（尚未计入同步与主机内存管理开销）。
+  例如单卡上某被抢占的请求占 $200\text{ MiB} \approx 209.7\text{ MB}$ 的 KV，在 $\text{BW}_{\text{PCIe,eff}} = 25\text{ GB/s}$ 下仅纯往返数据搬运就需 $2 \times 209.7 / 25{,}000 \approx \mathbf{16.8\text{ ms}}$（尚未计入同步与主机内存管理开销）。
 
 | 恢复机制 | 原理与动作 | 代价与适用边界 | 框架实现演进 |
 | --- | --- | --- | --- |
-| **KV 重算（Recomputation）** | 直接丢弃受害请求的 KV 页块；将其已生成的输出 token 拼回原始 Prompt，等显存腾出后重新走一次 Prefill 恢复 KV | 消耗额外 Prefill 算力；受害请求在被抢占期间暂停吐字，触发极高的 **ITL 尖峰** 与 E2EL 拉长，但能无缝复用前缀缓存且零 PCIe 拷贝复杂度 | **vLLM V1 默认且标准化的抢占路径**（因 V1 默认启用 Chunked Prefill，重算可拆块平滑消化，开销低于换页同步）[vLLM 调优](https://docs.vllm.ai/en/latest/configuration/optimization/#preemption) |
-| **KV 换出（Swapping）** | 通过 PCIe 将受害请求的 KV 页块经**直接内存访问**（DMA）拷贝至主机内存（CPU DRAM），空闲后再拷贝回 GPU 显存 | 省去重算算力，但受限于 PCIe 有效带宽（如前算 $200\text{ MiB}$ 在 $25\text{ GB/s}$ 下纯往返约 $16.8\text{ ms}$），占用大量主机内存与异步管理开销 | 早期 vLLM V0 支持作为可选模式；**vLLM V1 标准调度已弃用常规抢占换页** |
+| **KV 重算（Recomputation）** | 释放 KV 页块。恢复时，将已生成的 token 追加到原始输入，重新执行 Prefill | 重算需要额外的计算时间，可能增加 ITL 和 E2EL。若前缀缓存仍然有效，可减少重算量 | vLLM V1 默认采用重算，可将重算任务拆成多个 Prefill 分块。参见[vLLM 调优](https://docs.vllm.ai/en/latest/configuration/optimization/#preemption) |
+| **KV 换出（Swapping）** | 通过 PCIe 将被抢占请求的 KV 页块经**直接内存访问**（DMA）拷贝至主机内存（CPU DRAM），待显存可用后再复制回 GPU 显存 | 避免重复计算，但受限于 PCIe 有效带宽（例如 $200\text{ MiB}$ 在 $25\text{ GB/s}$ 下纯往返约 $16.8\text{ ms}$），还需占用主机内存并管理异步传输 | 早期 vLLM V0 支持作为可选模式；**vLLM V1 标准调度已弃用常规抢占换页** |
 
-:::flow 线上排查：发现 num_preemptions 持续上升时的四步治理
-确认抢占信号｜监控引擎指标 `num_preemptions`（或日志中 `Sequence group ... is preempted by Recomputation`）；只要非零就意味着正在用重算算力换显存，P95 ITL 与有效吞吐会同步恶化 > 扩大 KV 显存水位｜在不触发**显存溢出**（Out of Memory，OOM）的前提下适度提高 `gpu_memory_utilization`（如 0.90 → 0.93），或启用 FP8 KV Cache 将每 token 显存减半 > 收紧并发准入｜调低 `max_num_seqs` 或适当收紧 `max_num_batched_tokens`，宁可让超量请求在队外多排几十毫秒（可控 TTFT），也避免放行后引发在途请求反复被抢占与重算 > 架构级扩容｜开启**前缀缓存**（Prefix Caching）压缩重复系统提示占用，或增大 TP / 增加副本数由 §16.2 的路由层分流显存负荷
+:::flow 抢占次数持续增加时的排查步骤
+检查抢占频率｜观察 `num_preemptions` 在统计窗口内的增量，并对照同一时段的 P95 ITL 和达标吞吐，判断抢占是否影响服务质量 > 增加可用 KV 容量｜在显存仍有余量时，可适当提高 `gpu_memory_utilization`（如 0.90 → 0.93），或评估 FP8 KV Cache 的显存收益和精度影响 > 限制并发数｜调低 `max_num_seqs` 或 `max_num_batched_tokens` 后，比较抢占次数与 TTFT 的变化。减少抢占可能延长新请求的排队时间 > 调整部署方式｜共享前缀较多时可启用前缀缓存。若单实例容量仍不足，可评估提高 TP 或增加副本数的效果
 :::
 
 ---
 
 ## 16.2 多实例路由
 
-§16.1 的调度优化能让同一个实例处理更多请求。当请求再多、单个实例已经无法维持延迟目标时，可以把同一模型部署为 $R$ 个独立接单的实例（数据并行副本，DP Replicas）。**请求路由器**（Request Router / Gateway）在服务入口为每条新请求挑一个副本。
+当单个服务实例无法在目标负载下满足延迟要求时，可以部署同一模型的 $R$ 个独立副本（Data Parallel Replicas）。**请求路由器**（Request Router）负责为每条新请求选择副本。
 
-### 轮询与负载感知路由
+### 负载感知路由
 
-在传统无状态微服务（如 Web API）中，单次请求的计算耗时方差较小，**轮询**（Round-Robin）或**最短队列**（Least-In-Flight / 最少活跃请求数）足以均衡集群负载。但在大模型推理中，这两项策略经常同时导致高尾延迟与高抢占率：
+轮询（Round-Robin）将请求依次分配给各个副本。另一种常见策略是选择当前未完成请求数最少的副本（Least-In-Flight）。当不同请求的计算量相近时，请求数可以反映负载。不过，大模型推理请求的输入和输出长度往往相差很大。
 
-1. **轮询均分请求数，却无法均分工作量**：一条 $16{,}384$-token 的长文档总结请求与一条 $64$-token 的简短闲聊，输入长度相差 **$256$ 倍**；一条生成 $2{,}000$ token 的复杂推理请求与一条生成 $20$ token 的分类回复，输出长度相差 **$100$ 倍**。长度比不能直接当成时间比，注意力还要读取已有上下文。轮询将多条长请求分配到同一副本时，该副本很快出现队列积压与频繁抢占，而相邻副本的 GPU 却处于半闲置状态。
-2. **仅看「活跃请求数」的最短队列仍无法反映真实负载**：假设副本 A 上有 $4$ 条待处理 $8{,}192$-token Prompt 的请求（合计 $32\text{K}$ 待算 Prefill tokens），副本 B 上有 $12$ 条每条上下文仅 $300$ token 的短 Decode 请求。按「活跃请求数」选最小，路由器会把新请求继续分配给只有 4 条请求的 A——结果新请求在 A 后面遭遇严重排队，而 B 的计算与显存余量反而更充足。
+1. **轮询可均分请求数，但未必能均衡工作量**。一条长文档摘要请求包含 16,384 个输入 token，一条简短对话请求只有 64 个，输入长度相差 256 倍。类似地，生成 2,000 个 token 的推理请求与生成 20 个 token 的分类请求，输出长度相差 100 倍。由于注意力计算还要访问已有上下文，长度之比不能直接换算成处理时间之比。若多条长请求恰好分配到同一副本，该副本可能出现队列积压，其他副本却仍有空闲容量。
+2. **未完成请求较少的副本，剩余工作量可能更大**。假设副本 A 有 4 条请求等待 Prefill，每条输入长度为 8,192 个 token，合计 32,768 个 token。副本 B 正在为 12 条请求执行 Decode，每条上下文仅有 300 个 token。若只比较请求数，路由器会选择 A。但 A 仍需处理大量输入，分配给 A 的新请求可能比在 B 上等待更久。
 
-因此，即便尚未引入前缀缓存，面向 LLM 的**负载感知路由**（Load-Aware Routing）也必须同时追踪两个异构状态量：
+因此，**负载感知路由**（Load-Aware Routing）通常还会考虑两类信息。
 
-- **待处理 Prefill Token 数**（含排队及分块未完成部分）：直接决定新请求进入该副本后的排队等待时长（影响 **TTFT**）。
-- **活跃 Decode 负荷与 KV 显存占用**（活跃 Decode 请求数及其已占/预计占用的 KV 页块数）：直接决定该副本的单步解码时间与抢占风险（影响 **TPOT / ITL**）。
+- **待处理的 Prefill token 数**包括等待队列中的输入和已开始预填充但尚未处理的分块。它可以帮助估算新请求的排队时间及 TTFT。
+- **活跃的 Decode 请求数与 KV 显存占用**有助于估算单步解码耗时和抢占风险，进而评估 TPOT 与 ITL。
 
 ---
 
@@ -293,20 +330,24 @@ def schedule_step(running, waiting, kv_pool,
 
 真实生产流量（多轮对话、带长 System Prompt 与工具定义的 Agent、公共知识库**检索增强生成 / RAG**）往往具有极高的**前缀重合度**。[第 15 章](generation.md#152-kv-cache-的生成复用与交接)已经说明：只要从序列开头连续匹配相同的 token 前缀（且模型权重、低秩微调适配器 LoRA adapter、位置编码、KV 精度/布局及租户隔离策略全部一致），副本就可以直接复用显存中已算好的 KV 块，跳过对应的 Prefill 计算。
 
-然而，如果路由器仅按最短队列把共享同一段 8K 系统提示的请求均匀分散到 $R = 8$ 个副本上，不仅每个副本都要在 HBM 中重复缓存一份相同的 8K KV（总显存占用扩大 $8\times$），在多轮对话或长文档连续追问场景下，前缀命中率也会降至 $1 / R$。
+假设 8 个副本中只有一个缓存了某段 8K 的系统提示。若路由器等概率随机选择副本，前缀命中概率为 $1/8$。若所有副本都保留了这段前缀，每个副本都可以命中，但这段前缀占用的总显存也增至原来的 8 倍。缓存副本的数量会同时影响命中概率、显存占用和可分担请求的实例数。
 
-为了在复用前缀缓存的同时避免热点副本过载，路由器需要升级为**缓存感知路由**（KV Cache-Aware Routing）：不再把缓存命中当作绝对的亲和绑定，而是将排队等待、未命中重算与 KV 搬运统一折算为预计 TTFT，再择优分发。
+对于一条给定的请求，本节将本地有可复用前缀 KV 的副本称为**热副本**，将本地没有可复用前缀 KV 的副本称为**冷副本**。同一个副本对某条请求可能是热副本，对另一条前缀不同的请求则可能是冷副本。
 
-设一条新请求的 Prompt 切分为 $N_{\text{blk}}$ 个定长 KV 块，副本 $r$ 上从开头连续命中的块数为 $H_r \in [0, N_{\text{blk}}]$。针对这条请求，路由决策最多存在三条候选路径，它们的预计 TTFT 分别写作：
+回到只有一个副本缓存了这段系统提示的情形。如果路由器把所有使用这段提示的请求都发给这个热副本，后续请求就可能需要排队。此时，冷副本即使要重新计算整段前缀，也可能更早返回首个 token。**缓存感知路由**（KV Cache-Aware Routing）需要权衡前缀复用节省的计算时间和额外的排队时间。若目标是尽早返回首个 token，可以将排队、未命中部分的计算和 KV 传输耗时统一折算为预计 TTFT。
 
-- **路径 ①（送往有命中的热点副本 $r$ 就地复用）**：
+设一条新请求的 Prompt 切分为 $N_{\text{blk}}$ 个定长 KV 块，副本 $r$ 上从开头连续命中的块数为 $H_r \in [0, N_{\text{blk}}]$。为便于比较，先假设排队、KV 传输和 Prefill 依次执行，并按未命中块数近似估算 Prefill 耗时。下面分别估算三种路由方式的 TTFT。
+
+- **路径 ①（送往热副本 $r$ 就地复用）**：
   $$\widehat{\text{TTFT}}_r^{\text{local}} = W_{\text{queue}, r} + T_{\text{prefill}}\big(N_{\text{blk}} - H_r\big).$$
-- **路径 ②（送往空闲冷副本 $r'$ 全量重算）**：
+- **路径 ②（送往冷副本 $r'$ 全量重算）**：
   $$\widehat{\text{TTFT}}_{r'}^{\text{recompute}} = W_{\text{queue}, r'} + T_{\text{prefill}}\big(N_{\text{blk}}\big).$$
-- **路径 ③（送往空闲冷副本 $r'$，并跨副本/分层存储拉取远端已缓存的 $H_{\text{remote}}$ 块 KV，再本地补算剩余未命中块）**：
+- **路径 ③（送往冷副本 $r'$，并跨副本/分层存储拉取远端已缓存的 $H_{\text{remote}}$ 块 KV，再本地补算剩余未命中块）**：
   $$\widehat{\text{TTFT}}_{r'}^{\text{fetch}} = W_{\text{queue}, r'} + T_{\text{lookup+xfer+load}}\big(H_{\text{remote}}\big) + T_{\text{prefill}}\big(N_{\text{blk}} - H_{\text{remote}}\big).$$
 
-记命中 $H$ 块可省下的 Prefill 计算时间为 $\Delta T_{\text{saved}}(H) = T_{\text{prefill}}(N_{\text{blk}}) - T_{\text{prefill}}(N_{\text{blk}} - H)$。由上述三式立刻得出三条**路由切换的临界判据**：
+记命中 $H$ 块可省下的 Prefill 计算时间为 $\Delta T_{\text{saved}}(H) = T_{\text{prefill}}(N_{\text{blk}}) - T_{\text{prefill}}(N_{\text{blk}} - H)$。
+
+下面从排队、传输和计算这三项耗时入手，两两比较三条路径的预估 TTFT。
 
 1. **热副本就地复用 ① 优于冷副本全量重算 ②** 当且仅当热副本多出的排队时间小于缓存省下的重算时间：
    $$W_{\text{queue}, r} - W_{\text{queue}, r'} < \Delta T_{\text{saved}}(H_r).$$
@@ -315,7 +356,7 @@ def schedule_step(running, waiting, kv_pool,
 3. **当远端可拉取块数与热副本命中数相同（$H_{\text{remote}} = H_r$）时，③ 优于 ①** 当且仅当：
    $$W_{\text{queue}, r'} + T_{\text{lookup+xfer+load}}(H_{\text{remote}}) < W_{\text{queue}, r}.$$
 
-#### TTFT 三路比价
+#### 三种路由方式的 TTFT 对比
 
 固定一台贯穿本节与 §16.3 的参照机器：**Llama-3 70B 规格（BF16，$N_{\text{layer}} = 80$ 层，分组查询注意力 GQA $h_{kv} = 8$ 个 KV 头，单头 K/V 维度 $d_k = d_v = 128$，单元素字节数 $b_{\text{kv}} = 2\text{ B}$）部署在 4×H100 SXM（`TP=4`）** 上作为单个副本。承接[第 15 章逻辑 KV 公式](generation.md#一条请求如何生成并使用-kv)，全层单 token 的逻辑 KV 体积通用表达式与本机数值分别为：
 
@@ -325,22 +366,22 @@ $$b_{\text{tok}} = N_{\text{layer}} \cdot h_{kv} \cdot (d_k + d_v) \cdot b_{\tex
 
 现有一条 $L_{\text{in}} = 4096$ token 的请求到达（按每块 $S_{\text{blk}} = 64$ token 切分为 $N_{\text{blk}} = 64$ 块），其中前 $3072$ token（$48$ 块，KV 体积 $3072 \times 320\text{ KiB} = 960\text{ MiB} \approx 1.007\text{ GB}$）是共享文档前缀，已驻留在副本 A 显存中；副本 B 命中 $0$ 块。该 `TP=4` 副本全量计算 $4096$ token 的 Prefill 需 $250\text{ ms}$，仅补算未命中的 $16$ 块（$1024$ token）约需 $62.5\text{ ms}$（故 $\Delta T_{\text{saved}}(48) = 250 - 62.5 = 187.5\text{ ms}$）。此时副本 A 因热点堆积排队 $W_A = 140\text{ ms}$，副本 B 较为清闲、排队 $W_B = 10\text{ ms}$；若从副本 A 跨网拉取这 $1.007\text{ GB}$ 前缀，在 4 路 RDMA $120\text{ GB/s}$ 下纯传输耗时约 $8.4\text{ ms}$，叠加索引检索、握手与目标端装载约 $4.6\text{ ms}$ 后合计 $13.0\text{ ms}$（单链路有效 $32\text{ GB/s}$ 下纯传输约 $31.5\text{ ms}$，叠加同类控制面与装载开销约 $5.5\text{ ms}$ 后合计 $37.0\text{ ms}$）：
 
-[![图 16.7　缓存感知路由架构与三路 TTFT 比价。路由器结合全局前缀索引树与本地乐观负载表，实时比较热点就地命中、冷副本全量重算与冷副本跨网拉取 KV 的端到端耗时。](../figures/inf-kv-routing.svg)](../figures/inf-kv-routing.svg)
+[![图 16.7　缓存感知路由架构与三种路由方式的 TTFT 对比。路由器结合全局前缀索引树与本地乐观负载表，实时比较热点就地命中、冷副本全量重算与冷副本跨网拉取 KV 的端到端耗时。](../figures/inf-kv-routing.svg)](../figures/inf-kv-routing.svg)
 
-将数值代入前述三条判据，逐项核对三条路径的 TTFT 总账：
+将排队、传输和计算耗时相加，即可比较各条路径的预计 TTFT。
 
-| 候选路径 | 排队 | KV 搬运 | 未命中重算 | 预计 TTFT | 胜出与临界判据 |
+| 候选路径 | 排队 | KV 搬运 | 未命中重算 | 预计 TTFT | 适用条件 |
 | --- | ---: | ---: | ---: | ---: | --- |
-| **① 热副本 A 就地复用** | $140.0\text{ ms}$ | $0\text{ ms}$ | $62.5\text{ ms}$ | $202.5\text{ ms}$ | 临界值 $W_A = \mathbf{197.5\text{ ms}}$，超过即输给 ② |
-| **② 冷副本 B 全量重算** | $10.0\text{ ms}$ | $0\text{ ms}$ | $250.0\text{ ms}$ | $260.0\text{ ms}$ | 零跨机依赖，热副本排队失控时的保底路径 |
+| **① 热副本 A 就地复用** | $140.0\text{ ms}$ | $0\text{ ms}$ | $62.5\text{ ms}$ | $202.5\text{ ms}$ | 临界值 $W_A = \mathbf{197.5\text{ ms}}$，超过该值时路径 ② 更快 |
+| **② 冷副本 B 全量重算** | $10.0\text{ ms}$ | $0\text{ ms}$ | $250.0\text{ ms}$ | $260.0\text{ ms}$ | 无需跨机传输，适合热副本排队时间较长的情况 |
 | **③ B 拉取 A 的 KV**（4 路 RDMA $120\text{ GB/s}$） | $10.0\text{ ms}$ | $13.0\text{ ms}$ | $62.5\text{ ms}$ | **$85.5\text{ ms}$** | $13.0 < 187.5$ 且 $10+13 < 140$，三路最优 |
 | **③' 同上，单链路**（有效 $32\text{ GB/s}$） | $10.0\text{ ms}$ | $37.0\text{ ms}$ | $62.5\text{ ms}$ | $109.5\text{ ms}$ | 若拥塞使总搬运 $> 187.5\text{ ms}$ 则不如本地重算 |
 
-这个算例清晰揭示了两条工程规律：第一，**前缀命中不能写成无条件粘性路由**，只要热点副本的排队增量超过 $\Delta T_{\text{saved}}(H_r)$，送往冷副本重算反而更快；第二，**跨实例或分级存储的 KV 搬运是否有净收益，取决于端到端搬运耗时与省下的重算时间之差**——只有当「全局索引检索 + 网络/PCIe 传输 + 目标端分片装载 + 传输排队」的总耗时严格低于 $\Delta T_{\text{saved}}$ 时，搬运才划算，否则还会额外占用源副本的网卡与 HBM 带宽。
+在本例中，前缀复用可节省 187.5 ms 的 Prefill 时间。若 A 比 B 多出的排队时间超过这一数值，在 B 上重新计算更快。若选择在 B 上复用 A 的缓存，还需计入索引查询、传输排队、数据传输和目标端装载的总耗时。只有当总耗时低于节省的计算时间时，跨副本传输才比在 B 上重算更快。
 
 #### Dynamo 路由代价函数
 
-上面的教学式只算了 TTFT；真实生产集群中，把一条长输出请求送进一个虽然命中了前缀、但活跃 Decode 显存已达 95% 的副本，很快会触发 §16.1 的抢占重算，抬高整机 TPOT。因此，以 **NVIDIA Dynamo KV-Aware Router** 为代表的现代分布式路由器，会将 Prefill 未命中计算与 Decode 显存/并发负荷放进同一套综合代价函数中打分：[Dynamo 路由概念](https://docs.nvidia.com/dynamo/knowledge-base/modular-components/router/routing-concepts)
+前面的估算只考虑了 TTFT。即使某个副本能最快返回首个 token，若其 KV 显存已使用 95%，继续接收长输出请求也可能触发抢占，延长其他请求的输出间隔。**NVIDIA Dynamo KV-Aware Router** 在选择副本时还会考虑 Decode 阶段的负载。下面给出简化的代价函数，具体定义见[Dynamo 路由概念](https://docs.nvidia.com/dynamo/knowledge-base/modular-components/router/routing-concepts)。
 
 $$\text{cost}_r = w_{\text{prefill}} \cdot \underbrace{\big(Q_{\text{prefill}, r} + N_{\text{blk}} - c_{\text{hit}} H_r\big)}_{\text{adjusted\_prefill\_blocks}_r} + \underbrace{\big(Q_{\text{decode}, r} + \hat{N}_{\text{req}}\big)}_{\text{potential\_decode\_blocks}_r} + \text{active\_request\_blocks}_r.$$
 
@@ -354,47 +395,53 @@ $$\text{cost}_r = w_{\text{prefill}} \cdot \underbrace{\big(Q_{\text{prefill}, r
 
 #### 同时到达的两条请求
 
-暂时关掉跨副本传输。第一条发给 A，预计等 $140+62.5=202.5$ ms，比 B 的 260 ms 短。第二条在负载统计更新前到来。如果两次都查同一张表，就会做出同一个选择。
+计算路由代价时，路由器既要查询全局 KV 索引，确定各副本能复用多少前缀块，也要估算各副本当前的负载。两条请求接连到达时，路由器可能已经分配了第一条请求，却还没收到副本更新后的队列状态。
 
-假设 A 串行处理两个不同的后缀，第二条只能复用原来的公共前缀。分出第一条的同时，先把 62.5 ms 记到 A 的未完成工作里。第二条在 A 上要等 $140+62.5+62.5=265$ ms，已经比 B 多 5 ms。这里多记的一笔就是下文的乐观记账。等真实队列上报时，要按请求标识消掉已经入队的估计值，否则同一笔工作会算两遍。若引擎能把两条后缀合批，则应改用合批带来的增量时间。
+这段时间差会影响第二条请求的去向吗？我们沿用前面 A、B 两个副本的算例。假设不支持跨副本 KV 传输，只按预计 TTFT 选择副本。两条请求同时到达，路由器依次为它们选择副本。它们共享同一段前缀，后缀长度相同、内容不同，A 需要串行处理这两个后缀。
+
+对于第一条请求，A 的预计 TTFT 为 $140 + 62.5 = 202.5$ ms，低于 B 的 260 ms，路由器因此选择 A。如果只依据副本最近一次上报的队列状态，路由器为第二条请求算出的结果完全相同，仍会选择 A。
+
+路由器也可以在分配第一条请求时，直接把这条请求的 62.5 ms 预填充时间计入 A 的预计负载。如果第二条请求也发往 A，它就要等第一条请求的后缀计算完成，才能开始自己的预填充。因此，它在 A 上的预计排队时间增至 $140 + 62.5 = 202.5$ ms，加上自身的 62.5 ms 预填充时间，预计 TTFT 为 265 ms。此时选择 B 反而能早 5 ms 返回首个 token。
+
+这种在副本上报队列状态前就计入预计负载的方法称为**乐观记账**。收到队列更新后，路由器按请求标识扣除已入队请求的估计值，避免重复计数。若引擎支持后缀合批，应按合批带来的增量耗时估算负载。
 
 ### 线上多实例常见问题
 
-缓存感知路由上线后，线上最常遭遇的不是“命中率太低”，而是三类与**状态同步延迟**和**流量偏斜**相关的动态失稳：
+缓存感知路由依赖各副本的负载和缓存状态。请求集中访问同一前缀，或副本上报的状态滞后，都可能导致分配不均。
 
-1. **热点前缀累积（Hot Prefix Accumulation）**：业务中 80% 的请求共享同一份 10K 系统提示时，第一条请求在副本 A 建立缓存后，后续请求在打分时都会因 A 的高命中抵扣持续涌向 A。除了在代价函数中提高排队与 Decode 显存项权重外，生产系统还会配合**热点信用衰减**（Hotspot Credit Decay）或主动将超高频前缀**多副本复制**（Prefix Replication）到 2–4 个副本上，用有限的显存冗余换取多副本并发吞吐。
-2. **周期性遥测滞后引发的「惊群效应」（Thundering Herd）**：如果路由器只依赖各副本每 $50\text{–}100\text{ ms}$ 上报一次的队列长度快照，当一波 $20$ 条共享同一前缀的突发请求在 $5\text{ ms}$ 内连续抵达网关时，路由器读到的始终是「副本 A 排队为 0」的同一份陈旧快照，于是将 $20$ 条请求全部派发至 A，迅速造成单点过载。
-   - **工程解法：本地乐观记账（Optimistic In-Flight Accounting）+ 异步校偏**。路由器每次将请求 $i$ 派发至副本 $r$ 的瞬间，不等副本回报，立刻在本地状态表中累加估计负荷：
+1. **热点前缀**。假设 80% 的请求共享一段长度为 10K token 的系统提示，而只有副本 A 缓存了这段前缀。若路由器过于重视缓存命中，后续请求可能集中到 A。可以提高排队时间和 Decode 负载在评分中的权重，或随负载增加逐步降低命中抵扣（Hotspot Credit Decay）。另一种方法是将高频前缀复制到多个副本（Prefix Replication），以额外的显存占用换取更高的并发处理能力。
+2. **周期性遥测滞后引发的「惊群效应」（Thundering Herd）**：如果路由器只依赖各副本每 $50\text{–}100\text{ ms}$ 上报一次的队列长度快照，当 $20$ 条共享同一前缀的突发请求在 $5\text{ ms}$ 内连续抵达网关时，路由器读到的始终是「副本 A 排队为 0」的同一份陈旧快照，于是将 $20$ 条请求全部派发至 A，迅速造成单点过载。
+   - **本地乐观记账（Optimistic In-Flight Accounting）与异步校正**。路由器将请求 $i$ 分配给副本 $r$ 时，先更新本地负载估计，随后根据副本的实际反馈进行校正。
      $$\hat{Q}_{\text{prefill}, r} \leftarrow \hat{Q}_{\text{prefill}, r} + (N_{\text{blk}, i} - H_{r, i}), \qquad \hat{Q}_{\text{decode}, r} \leftarrow \hat{Q}_{\text{decode}, r} + \hat{N}_{\text{req}, i}.$$
-     待收到该请求的首 token 回执时扣除其 Prefill 记账、收到 `EOS` 或定时遥测心跳时消账并校准真实值。这样即使 $20$ 条请求在 $5\text{ ms}$ 内连续到达，第 1 条记账后第 2 条就能立刻看到 A 的负荷上升，将流量平滑摊开。
+     收到首个 token 的回执后，路由器扣除该请求的预计 Prefill 负载。收到 `EOS` 或定期上报的状态后，再校正剩余负载。即使 20 条请求在 5 ms 内连续到达，路由器在分配第二条请求时也能考虑第一条请求给 A 增加的负载。
 
    [![图 16.8　突发流量下的状态同步对照：仅靠周期性遥测快照会把 5 ms 内抵达的 20 条同前缀请求全部派往热点副本 A；启用本地乐观记账后，路由器派发即更新本地估计负荷并按首 token 与 EOS 回执校准，将流量平滑分摊。](../figures/inf-optimistic-accounting.svg)](../figures/inf-optimistic-accounting.svg)
-3. **驱逐事件滞后导致的「假命中」（Stale Cache Hit）**：当高负载副本按**最近最少使用策略**（Least Recently Used，LRU）陆续淘汰了某些前缀块，而驱逐事件尚未到达路由器时，路由器仍会误以为该副本保有热缓存而持续导流，导致新请求既排了长队又被迫全量重算。除了压缩事件发布延迟外，路由器也应对副本的预测命中率与实际回执命中率做滑动偏差监控，发现持续假命中时自动降权或触发索引刷新。
+3. **驱逐事件滞后导致的假命中（Stale Cache Hit）**。副本按最近最少使用策略（Least Recently Used，LRU）淘汰前缀块后，路由器可能尚未收到驱逐通知。此时路由器会高估缓存命中率，低估该副本处理新请求所需的时间。可以缩短事件上报延迟，并在滑动窗口内比较预计命中率与实际命中率。若偏差持续存在，可降低该副本的命中抵扣或刷新索引。
 
 ---
 
 ## 16.3 P/D 分离部署
 
-§16.1 与 §16.2 的所有优化，仍然建立在一个共同前提上：**每一个推理副本既跑 Prefill，又跑 Decode（同部署 / Colocated）**。但 §16.1 末尾已经指出一个无法在单池内完全消解的结构性矛盾：Prefill 是算力密集型、追求高计算密度与低 TTFT；Decode 是显存带宽密集型、追求大并发批大小与稳定的低 TPOT/ITL。当长输入流量持续涌入、且业务同时给出严格的 TTFT 与 TPOT 双目标 SLO 时，即便开启 Chunked Prefill，两阶段仍会在同一组 GPU 上相互制约。
+§16.1 和 §16.2 都假设每个实例同时承担 Prefill 和 Decode，这种部署方式称为**同部署**（Colocation）。Prefill 通常需要较高的计算吞吐量，而小批量 Decode 往往受显存带宽限制。分块预填充可以缩短每次 Prefill 占用 GPU 的时间，但若长输入请求持续到达，频繁的混合计算仍可能使 TPOT 超过目标值。
 
 **DistServe** 由此提出了**P/D 分离部署**（Prefill/Decode Disaggregation）：把集群划分为物理隔离的 **Prefill 实例池**（P 池）与 **Decode 实例池**（D 池），各自分配独立的 GPU 与并行策略，在两阶段之间经高速网络交接 KV Cache。[DistServe](https://www.usenix.org/conference/osdi24/presentation/zhong-yinmin)
 
-### 同部署与 P/D 分离
+### 比较同部署与 P/D 分离
 
 在进入容量核算之前，从调度干扰、并行拓扑、KV 交接开销与队列形态四个维度，对照分块同部署与 P/D 分离部署的差异：
 
 | 对比维度 | 分块同部署（含 Chunked Prefill） | P/D 分离部署（Disaggregated） |
 | --- | --- | --- |
-| **P→D 调度干扰** | **显著削弱但未根除**：无百毫秒尖峰，但持续混批会把稳态步长整体抬升，并带来 $(k+1)/2$ 倍前缀 KV 重读 | **彻底消除**：P 池与 D 池物理隔离，D 池只跑纯 Decode，ITL/TPOT 更平稳 |
-| **并行方式自由度** | 耦合：P/D 被迫共用同一套 TP/PP/EP | **解耦**：P 端可按 TTFT 选最优并行度，D 端可按大 Batch 与 KV 容量独立选并行度（MoE 架构下收益尤大） |
+| **阶段间的调度干扰** | 分块可以缩短单次 Prefill 对 Decode 的影响，持续混批仍可能增加平均输出间隔 | 两个阶段使用独立的 GPU，Prefill 不再直接占用 Decode 的计算时间，但 KV 交接仍可能影响延迟 |
+| **并行方式自由度** | 耦合：P/D 通常共用同一套 TP/PP/EP | **解耦**：P 端可按 TTFT 选最优并行度，D 端可按大 Batch 与 KV 容量独立选并行度（MoE 架构下收益尤大） |
 | **KV 交接开销** | 零跨实例传输（KV 原地驻留） | **新增核心成本**：每条请求须将未命中 KV 从 P 池搬运至 D 池，消耗网络带宽与交接延迟 |
-| **队列与池化弹性** | 单一共享池，无静态配比碎片，流量输入/输出比漂移时自动弹性分摊 | **双端独立排队 + 离散配比风险**：P 池与 D 池各自排队，小规模集群或流量长短比突变时易出现「一端排队积压、另一端闲置」 |
+| **队列与资源分配** | 两个阶段共享资源，调度器可随负载变化调整每步的计算量 | 两个实例池分别排队。若实例配比与实际负载不匹配，一个池可能出现积压，另一个池仍有空闲容量 |
 
-[![图 16.9　相同 16-GPU 预算下的分块同部署与 P/D 分离部署对比。同部署零跨机 KV 传输且无资源池碎片，但步长与并行拓扑受耦合制约；P/D 分离彻底切断干扰，同时引入 KV 交接通道与双端独立队列。](../figures/inf-pd-disagg.svg)](../figures/inf-pd-disagg.svg)
+[![图 16.9　相同 16-GPU 预算下的分块同部署与 P/D 分离部署对比。同部署零跨机 KV 传输且无资源池碎片，但步长与并行拓扑受耦合制约；P/D 分离消除两个阶段对同一组 GPU 的调度竞争，同时引入 KV 交接通道与双端独立队列。](../figures/inf-pd-disagg.svg)](../figures/inf-pd-disagg.svg)
 
 ---
 
-### KV 交接账本
+### KV 交接的传输量
 
 P/D 分离能否带来净收益，首先取决于 KV 交接本身是否会成为新的性能瓶颈。估算单条请求的 KV 交接耗时，不能仅按「理论字节数 ÷ 网卡标称速率」粗算，需要依次核对以下四项：
 
@@ -419,9 +466,9 @@ $$B_{\text{KV,actual}} = \kappa_{\text{rep}} \cdot \left(\left\lceil \frac{L_{\t
 
 | 物理互联路径 | 单卡单向有效带宽（实例 4 卡聚合） | 单请求空载纯传输耗时 | 叠加握手/排队后估计 | 相对 800 ms TTFT 占比 |
 | --- | ---: | ---: | ---: | ---: |
-| **同机 NVLink / NVSwitch**（如 8×H100 内 4P+4D） | $300\text{ GB/s}$（$1{,}200\text{ GB/s}$） | **$1.12\text{ ms}$** | $\sim 2.1\text{ ms}$ | $< 0.3\%$（几乎不可见） |
-| **跨机每卡 400 Gbps RDMA**（4 条 Rail 并行直传） | $40\text{ GB/s}$（$160\text{ GB/s}$） | **$8.39\text{ ms}$** | $\sim 10.4\text{ ms}$ | $\sim 1.3\%$（完全可接受） |
-| **跨机单条共享 100 Gbps NIC**（无多轨并行） | 共享共 $10\text{ GB/s}$ | **$134.2\text{ ms}$** | $> 150\text{ ms}$ | $> 18\%$（极易成为瓶颈） |
+| **同机 NVLink / NVSwitch**（如 8×H100 内 4P+4D） | $300\text{ GB/s}$（$1{,}200\text{ GB/s}$） | **$1.12\text{ ms}$** | $\sim 2.1\text{ ms}$ | $< 0.3\%$（占比较低） |
+| **跨机每卡 400 Gbps RDMA**（4 条 Rail 并行直传） | $40\text{ GB/s}$（$160\text{ GB/s}$） | **$8.39\text{ ms}$** | $\sim 10.4\text{ ms}$ | $\sim 1.3\%$（占比较低） |
+| **跨机单条共享 100 Gbps NIC**（无多轨并行） | 共享共 $10\text{ GB/s}$ | **$134.2\text{ ms}$** | $> 150\text{ ms}$ | $> 18\%$（占比较高） |
 
 不同物理拓扑的传输延迟相差可达 **两个数量级**。在大规模多机架集群中，如果路由器把机架 1 的 P 实例配给跨**脊交换机（Spine Switch，叶脊数据中心网络的上层汇聚交换机）**甚至跨可用区的 D 实例，拥塞与多跳延迟会显著抵消分离部署的收益。为此，**[NVIDIA Dynamo 拓扑感知 KV 传输](https://docs.nvidia.com/dynamo/v1.7.1/knowledge-base/modular-components/router/topology-aware-kv-transfer)** 提供了显式的拓扑约束机制：
 
@@ -430,19 +477,19 @@ $$B_{\text{KV,actual}} = \kappa_{\text{rep}} \cdot \left(\left\lceil \frac{L_{\t
 
 #### 传输排队与逐层流水
 
-上表给出的 $8.39\text{ ms}$ 是**空载直达**时间。一旦多条长请求同时完成 Prefill 并涌向同一对网卡，真实交接耗时还要叠加启动注册开销 $\alpha_{\text{xfer}}$ 与链路排队等待 $W_{\text{link}}$：
+上表给出的 $8.39\text{ ms}$ 是**空载直达**时间。一旦多条长请求同时完成 Prefill 并通过同一对网卡传输 KV，真实交接耗时还要叠加启动注册开销 $\alpha_{\text{xfer}}$ 与链路排队等待 $W_{\text{link}}$：
 
 $$T_{\text{xfer}} = \alpha_{\text{xfer}} + W_{\text{link}} + \frac{B_{\text{KV,actual}}}{\text{BW}_{\text{eff}}}.$$
 
 工程上普遍采用**逐层异步流水交接**（Layer-wise Pipelined KV Transfer）来隐藏单条请求的传输延迟：P 实例每算完第 $\ell$ 层注意力，就立刻借助 **NIXL**（NVIDIA Inference Xfer Library，面向推理 KV 搬运的高性能点对点传输库）与 **GPUDirect RDMA**（绕过 CPU 主机内存、由网卡直接读写 GPU HBM 的远程直接内存访问技术），异步将该层 KV 推送至目标 D 实例预分配的页块中，与第 $\ell+1$ 层的 GPU 计算重叠。
 
-[![图 16.10　整段算完再传与逐层异步流水交接的时间线对照。当链路快于计算时，前 N-1 层传输完全藏在计算背后、仅暴露末层尾传输；当链路慢于计算时，后层 KV 在网卡持续积压并退化为带宽暴露。](../figures/inf-layerwise-kv-pipeline.svg)](../figures/inf-layerwise-kv-pipeline.svg)
+[![图 16.10　整段算完再传与逐层异步流水交接的时间线对照。当链路快于计算时，前 N-1 层的传输与后续计算重叠，只有最后一层的传输增加总耗时；当链路慢于计算时，后层 KV 在网卡持续积压并退化为带宽暴露。](../figures/inf-layerwise-kv-pipeline.svg)](../figures/inf-layerwise-kv-pipeline.svg)
 
-记单层 Prefill 计算时间为 $t_{P,\ell}$，单层 KV 传输时间为 $t_{\text{xfer},\ell} = B_{\text{KV,actual}} / (N_{\text{layer}} \cdot \text{BW}_{\text{eff}})$，则逐层流水后真正暴露在外的交接耗时为：
+记单层 Prefill 计算时间为 $t_{P,\ell}$，单层 KV 传输时间为 $t_{\text{xfer},\ell} = B_{\text{KV,actual}} / (N_{\text{layer}} \cdot \text{BW}_{\text{eff}})$，则逐层流水后未被计算覆盖的交接耗时为：
 
 $$T_{\text{xfer,exposed}} \approx \alpha_{\text{xfer}} + W_{\text{link}} + \begin{cases} t_{\text{xfer},\ell}, & t_{\text{xfer},\ell} \le t_{P,\ell}\;\text{（前 } N_{\text{layer}}-1 \text{ 层完全隐藏）}, \\[4pt] N_{\text{layer}}\,t_{\text{xfer},\ell} - (N_{\text{layer}}-1)\,t_{P,\ell}, & t_{\text{xfer},\ell} > t_{P,\ell}\;\text{（网络传输慢于计算，退化为带宽暴露）}. \end{cases}$$
 
-代入上例（80 层、$250\text{ ms}$ Prefill、$160\text{ GB/s}$ 跨机 4 路 RDMA）：单层计算 $t_{P,\ell} = 250 / 80 = 3.125\text{ ms}$，远大于单层传输 $t_{\text{xfer},\ell} = 8.39 / 80 = 0.105\text{ ms}$，因此前 79 层均可藏在计算背后，仅暴露最后一层的 $0.105\text{ ms}$ 尾传输。需要注意，逐层流水只能隐藏单条请求的传输延迟，并不会减少集群总带宽需求——每秒总交接流量 $\lambda \cdot \bar{B}_{\text{KV,actual}}$ 仍须低于网卡有效带宽，否则链路排队 $W_{\text{link}}$ 会迅速累积并反压上游。
+代入上例（80 层、$250\text{ ms}$ Prefill、$160\text{ GB/s}$ 跨机 4 路 RDMA）：单层计算 $t_{P,\ell} = 250 / 80 = 3.125\text{ ms}$，远大于单层传输 $t_{\text{xfer},\ell} = 8.39 / 80 = 0.105\text{ ms}$，因此前 79 层的传输可与后续计算重叠，仅暴露最后一层的 $0.105\text{ ms}$ 尾传输。需要注意，逐层流水只能隐藏单条请求的传输延迟，并不会减少集群总带宽需求——每秒总交接流量 $\lambda \cdot \bar{B}_{\text{KV,actual}}$ 仍须低于网卡有效带宽，否则链路排队 $W_{\text{link}}$ 会迅速累积并反压上游。
 
 #### 异构分片重排
 
@@ -462,10 +509,10 @@ $$T_{\text{xfer,exposed}} \approx \alpha_{\text{xfer}} + W_{\text{link}} + \begi
 
 #### 实测 P/D 服务率
 
-先根据模型权重显存、单请求延迟门禁（空载 Prefill 耗时留足余量小于 $\tau_{\text{TTFT}}$、目标批大小下 Decode 单步耗时小于 $\tau_{\text{TPOT}}$）敲定候选的 P 实例拓扑（每实例 $g_P$ 卡）与 D 实例拓扑（每实例 $g_D$ 卡）。然后**在目标硬件上用与线上分布一致的长度轨迹跑微基准，直接实测两项基础服务率**：
+选择 P 实例和 D 实例的 GPU 数量（分别记为 $g_P$ 和 $g_D$）时，先确认模型权重能放入显存，再检查延迟预算。空载 Prefill 耗时应低于 $\tau_{\text{TTFT}}$，为排队和传输预留时间。目标批大小下的 Decode 单步耗时也应低于 $\tau_{\text{TPOT}}$。然后在目标硬件上，按线上请求的长度分布测量以下两项服务率。
 
 - **单 P 实例稳态服务率 $\mu_P$**（单位：req/s，对应目标平均未命中输入长度 $\bar{L}_{\text{in}}$）；
-- **单 D 实例稳态服务率 $\mu_D$**（单位：输出 decode-steps/s；除以每请求平均解码步数 $\bar{L}_{\text{out}} - 1$ 即可折算为请求级服务率 $\mu_{D,\text{req}} = \mu_D / (\bar{L}_{\text{out}} - 1)$）。
+- **单 D 实例稳态服务率 $\mu_D$**（每秒生成的 Decode token 数，单位为 token/s；除以每请求平均解码步数 $\bar{L}_{\text{out}} - 1$ 即可折算为请求级服务率 $\mu_{D,\text{req}} = \mu_D / (\bar{L}_{\text{out}} - 1)$）。
 
 > **测量约束**：每更换一次卡数、TP/PP/EP 拓扑、量化精度或上下文分布，都应重新实测 $\mu_P$、$\mu_D$ 与单位 KV 字节数 $b_{\text{tok}}$，不宜沿用旧拓扑的数值做线性外推。
 
@@ -485,7 +532,7 @@ $$N_P \ge \left\lceil \frac{\lambda}{\rho_{P,\max} \cdot \mu_P} \right\rceil, \q
 
 一条请求在 D 池停留多久，就要为它保留多久的 KV。设请求 $i$ 占用页块的时间为 $T_i$，从分配到释放计时。稳态下由利特尔法则，单台 D 的平均在途数为 $\bar B_D=(\lambda/N_D)\mathbb E[T_i]$。在忽略交接和回收延迟的简化模型中，$T_i=(L_{\text{out},i}-1)\,\text{TPOT}_i$。先逐条相乘再平均，才会保留长输出往往也更慢的影响。
 
-再想一想应给每条在途请求留多少空间。假设短请求占 1 页、停留 1 秒，长请求占 9 页、停留 3 秒，二者各来一条。按请求平均得到 5 页。按占用时间平均却是 $(1\times1+9\times3)/(1+3)=7$ 页。随机拍一张显存快照，更容易遇到长请求。
+估算每条在途请求的平均显存占用时，需要考虑不同请求的停留时间。假设短请求占 1 页、停留 1 秒，长请求占 9 页、停留 3 秒，两类请求各有一条。按请求平均得到 5 页。按占用时间平均却是 $(1\times1+9\times3)/(1+3)=7$ 页。长请求占用页块的时间更长，因此在随机采样时更容易被观测到。
 
 一般地，若 $m_i(t)$ 是请求在时刻 $t$ 占用的字节数，每条请求先累计字节秒，再乘每秒到达数，就得到平均占用。离散采样时把每次占用乘采样间隔再相加。共享前缀页只算一次，还要单列空闲时保留的缓存。真实准入需要检查峰值和空闲页的时间序列。
 
@@ -501,18 +548,18 @@ $$\gamma \cdot \bar{B}_D \cdot \bar{L}_{\text{active}} \cdot b_{\text{tok}} \le 
 
 $$\frac{\lambda}{N_P} \cdot \bar{B}_{\text{KV,actual}} \le 0.70 \cdot \text{BW}_{\text{out}}^{(P)}, \qquad \frac{\lambda}{N_D} \cdot \bar{B}_{\text{KV,actual}} \le 0.70 \cdot \text{BW}_{\text{in}}^{(D)}.$$
 
-[![图 16.12　P/D 分离四步容量规划流程与三道核验门禁。从实测服务率出发，依次完成安全利用率配比、利特尔法则 KV 显存核验与出入链路带宽核验；下方标出 M/G/c 队列的利用率拐点及各门禁受限时的调整手段。](../figures/inf-pd-capacity-pipeline.svg)](../figures/inf-pd-capacity-pipeline.svg)
+[![图 16.12　P/D 分离四步容量规划流程与三项容量约束。从实测服务率出发，依次完成安全利用率配比、利特尔法则 KV 显存核验与出入链路带宽核验；下方标出 M/G/c 队列的利用率拐点及各项约束未满足时的调整手段。](../figures/inf-pd-capacity-pipeline.svg)](../figures/inf-pd-capacity-pipeline.svg)
 
 ---
 
 ### 两组负载对照
 
-固定 16 张卡，先估算每种分工能处理多少请求，再决定从多大流量开始压测。下面的时间是教学假设。保留两个有效的限制条件，读入端要读得完，生成端也要写得完。
+在 16 张 GPU 的固定预算下，分别估算两组负载的 Prefill 和 Decode 处理能力。两个阶段中服务率较低的一方决定了系统的吞吐上限。以下耗时均为教学假设，估算结果用于确定压测的初始到达率。
 
 - **统一硬件预算与模型**：**16 张 80 GiB H100 SXM**（2 节点 × 8 卡，单卡有效 HBM 带宽 $\text{BW}_{\text{HBM,eff}} \approx 2.4\text{ TB/s}$，机内 NVLink，跨机每卡 400 Gbps RDMA）；部署 Llama-3 70B BF16，单实例固定 `TP=4`（每卡权重 $M_{\text{weight,gpu}} = 32.6\text{ GiB} \approx 35.0\text{ GB}$，单卡可用 KV 池 $34.0\text{ GiB}$——代入 §16.1 页块式在 $S_{\text{blk}}=16$、$b_{\text{tok,gpu}} = 80\text{ KiB}$ 下可存 $27{,}852$ 块，单实例总 KV 池 $M_{\text{KV,avail}} = \mathbf{136\text{ GiB}}$；整集群共 **4 个 4-卡实例**；单实例 4 路并行 RDMA 聚合有效带宽 $160\text{ GB/s}$）。
-- **参照基准能力与一阶 Decode 步长模型**（同硬件单 `TP=4` 实例微基准推演口径，非特定版本榜单跑分）：纯 Prefill(4096) $= 250\text{ ms}$（$\mu_P = 4.00\text{ req/s}$）；纯 Prefill(512) $= 32\text{ ms}$（$\mu_P = 31.25\text{ req/s}$）。纯 Decode 单步耗时由「权重读取 + 全批 KV 读取 + TP4 AllReduce 与内核开销」构成：
+- **单实例性能假设**。对于同一硬件上的 `TP=4` 实例，纯 Prefill(4096) $= 250\text{ ms}$（$\mu_P = 4.00\text{ req/s}$）；纯 Prefill(512) $= 32\text{ ms}$（$\mu_P = 31.25\text{ req/s}$）。纯 Decode 单步耗时由「权重读取 + 全批 KV 读取 + TP4 AllReduce 与内核开销」构成：
   $$t_{\text{decode}}(B_D, \bar{L}_{\text{active}}) \approx \frac{M_{\text{weight,gpu}} + B_D \cdot \bar{L}_{\text{active}} \cdot b_{\text{tok,gpu}}}{\text{BW}_{\text{HBM,eff}}} + t_{\text{comm+overhead}}.$$
-  这里的 $B_D$ 是每一步真正推进的序列数。假定每条推进一个 token，批内所有请求都能持续补齐。
+  这里的 $B_D$ 表示每次迭代实际参与解码的序列数。假设每条序列每步生成一个 token，已完成的请求由新请求及时替补，使批大小保持不变。
 
 #### 长输入短输出
 
@@ -520,13 +567,13 @@ $$\frac{\lambda}{N_P} \cdot \bar{B}_{\text{KV,actual}} \le 0.70 \cdot \text{BW}_
 - **统一 SLO 目标**：$\text{TTFT} \le 800\text{ ms}$ 且 $\text{TPOT} \le 35\text{ ms}$，要求**达标率 $\ge 90\%$**。
 - **P/D 容量核算**：
   - 单 P 服务率：$\mu_P^{(A)} = 4.00\text{ req/s}$；
-  - 单 D 服务率：纯 Decode 在 $B_D = 48$、$\bar{L}_{\text{active}} = 4160$ 下，代入步长模型得权重读 $35.0 / 2400 = 14.6\text{ ms}$、KV 读 $48 \times 4160 \times 80\text{ KiB} / 2400\text{ GB/s} \approx 6.8\text{ ms}$、加通信与内核开销 $\sim 6.6\text{ ms}$，合计步长 **$28.0\text{ ms}$**（低于 35 ms 红线），故 $\mu_D^{(A)} = 48 / 0.028 = 1{,}714\text{ out-tok/s}$，折合请求率 $\mu_{D,\text{req}}^{(A)} = 1{,}714 / 127 = \mathbf{13.50\text{ req/s}}$；
+  - 单 D 服务率：纯 Decode 在 $B_D = 48$、$\bar{L}_{\text{active}} = 4160$ 下，代入步长模型得权重读 $35.0 / 2400 = 14.6\text{ ms}$、KV 读 $48 \times 4160 \times 80\text{ KiB} / 2400\text{ GB/s} \approx 6.8\text{ ms}$、加通信与内核开销 $\sim 6.6\text{ ms}$，合计步长 **$28.0\text{ ms}$**（低于 35 ms 的 TPOT 上限），故 $\mu_D^{(A)} = 48 / 0.028 = 1{,}714\text{ out-tok/s}$，折合请求率 $\mu_{D,\text{req}}^{(A)} = 1{,}714 / 127 = \mathbf{13.50\text{ req/s}}$；
   - **最优 P:D 比**：$13.50 / 4.00 = 3.38 : 1$ → 在 4 个实例预算下配为 **3P : 1D**（P 池上限 $12.00\text{ req/s}$，D 池上限 $13.50\text{ req/s}$，两池容量较为均衡；按 $\rho_{\max} = 0.80$ 利用率试压约 $9.6\text{ req/s}$）；
   - **KV 显存核验**：由利特尔法则，单台 D 满载时平均在途数 $\bar{B}_D = 13.50 \times 127 \times 0.028 = 48$ 条，单条平均占 $4160 \times 320\text{ KiB} = 1.27\text{ GiB/req}$，合计 $60.9\text{ GiB}$（叠加 $\gamma = 1.3$ 安全系数为 $79.2\text{ GiB} \le 136\text{ GiB}$，显存充足）；
   - **链路容量核验**：1 台 D 满载接收 $13.50 \times 1.342 = 18.1\text{ GB/s}$，占 4 路并行 RDMA 入口带宽 $160\text{ GB/s}$ 的 **$11.3\%$**（带宽余量充足）。
-  - **分块同部署上限推演**：为把混合步长压在 $t_{\text{step}} \approx 30\text{ ms} < 35\text{ ms}$ TPOT 红线内，假设每步处理一个分块，大小为 $C = 256$（需 $k = 16$ 步、零排队 TTFT 已占 $480\text{ ms}$），由此得出单实例的 Prefill 吞吐上限为：
+  - **分块同部署的容量估算**。假设每步处理一个大小为 $C=256$ 的 Prefill 分块，混合迭代耗时为 $t_{\text{step}}=30\text{ ms}$，低于 35 ms 的 TPOT 上限。处理 4096 个输入 token 需要 $k=16$ 步，即使无需排队，TTFT 也达到 480 ms。单实例的 Prefill 吞吐上限为
     $$\mu_{P,\text{coloc}}^{\max} = \frac{1}{t_{\text{step}}} \cdot \frac{C}{L_{\text{in}}} = \frac{1}{0.030\text{ s}} \cdot \frac{256}{4096} = \mathbf{2.08\text{ req/s}},$$
-    四台合计每秒最多读完 $4/(16\times0.030)=8.33$ 条。每台还需在每个混合步平均推进 $127/16\approx7.94$ 条解码序列。假定这 8 条能与输入块一起在 30 ms 内完成，才可以用 $8.33\times0.8\approx6.67$ 条/秒开始试压。
+    四个实例的 Prefill 总服务率为 $4/(16\times0.030)\approx8.33$ 条/秒。每完成一次 Prefill，还需执行 127 步 Decode。因此，每个实例在一次混合迭代中平均需要为 $127/16\approx7.94$ 条序列各生成一个 token。若处理一个输入分块和约 8 条解码序列的总耗时仍为 30 ms，则可将初始压测到达率设为 $8.33\times0.8\approx6.67$ 条/秒。
 
 #### 短输入长输出
 
@@ -534,29 +581,35 @@ $$\frac{\lambda}{N_P} \cdot \bar{B}_{\text{KV,actual}} \le 0.70 \cdot \text{BW}_
 - **统一 SLO 目标**：$\text{TTFT} \le 300\text{ ms}$ 且 $\text{TPOT} \le 25\text{ ms}$，要求**达标率 $\ge 90\%$**。
 - **P/D 容量核算**：
   - 单 P 服务率：$\mu_P^{(B)} = 31.25\text{ req/s}$；
-  - 单 D 服务率：上下文较短（$\bar{L}_{\text{active}} = 1024$ token），纯 Decode 在 $B_D = 64$ 并发下权重读 $14.6\text{ ms}$、KV 读仅 $2.2\text{ ms}$、加通信与内核开销 $\sim 4.2\text{ ms}$，步长仅 **$21.0\text{ ms}$**（低于 25 ms 红线），故 $\mu_D^{(B)} = 64 / 0.021 = 3{,}048\text{ out-tok/s}$，折合请求率 $\mu_{D,\text{req}}^{(B)} = 3{,}048 / 1023 = \mathbf{2.98\text{ req/s}}$；
+  - 单 D 服务率：上下文较短（$\bar{L}_{\text{active}} = 1024$ token），纯 Decode 在 $B_D = 64$ 并发下权重读 $14.6\text{ ms}$、KV 读仅 $2.2\text{ ms}$、加通信与内核开销 $\sim 4.2\text{ ms}$，步长仅 **$21.0\text{ ms}$**（低于 25 ms 的 TPOT 上限），故 $\mu_D^{(B)} = 64 / 0.021 = 3{,}048\text{ out-tok/s}$，折合请求率 $\mu_{D,\text{req}}^{(B)} = 3{,}048 / 1023 = \mathbf{2.98\text{ req/s}}$；
   - **最优 P:D 比**：$2.98 / 31.25 = \mathbf{0.095 : 1}$（理论约 **1P : 10.5D**）；
   - **KV 显存与链路核验**：64 条并发仅占 $20.0\text{ GiB} \ll 136\text{ GiB}$；单条 512-token KV 仅 $160\text{ MiB} \approx 0.168\text{ GB}$，传输约 $1\text{–}2\text{ ms}$，显存与带宽均留有充足余量。
-四个实例中，哪怕只给读入端留一个，它也能每秒读完 31.25 条。三个生成实例合起来每秒只能写完 $3\times64/(0.021\times1023)\approx8.94$ 条。于是有请求一直等着写，读入端却只有 $8.94/31.25\approx28.6\%$ 的时间在忙。再多给读入端一个实例会怎样？
 
-把所有分法列出来就能回答。运行本章脚本，最后六行给出两池中较小的服务率，以及按其 80% 选取的试压起点。所有列均以请求/秒计。
+采用 1P:3D 时，单个 P 实例每秒可完成 31.25 条请求的预填充，三个 D 实例合计每秒只能完成 $3\times64/(0.021\times1023)\approx8.94$ 条请求的解码。系统吞吐量受 D 池限制。当 D 池满载时，P 池利用率仅为 $8.94/31.25\approx28.6\%$。若再将一个 D 实例改为 P 实例，解码能力将进一步下降。
 
-| 分法 | A 上限 | A 试压 | B 上限 | B 试压 |
+下表列出四个实例的三种分配方案。运行本章实验脚本，输出的最后六行分别给出各方案的吞吐上限和按上限的 80% 选取的初始压测到达率。单位均为请求/秒。
+
+| 实例配比 | A 吞吐上限 | A 初始到达率 | B 吞吐上限 | B 初始到达率 |
 | --- | ---: | ---: | ---: | ---: |
 | 1P:3D | 4.00 | 3.20 | 8.94 | 7.15 |
 | 2P:2D | 8.00 | 6.40 | 5.96 | 4.77 |
 | 3P:1D | 12.00 | 9.60 | 2.98 | 2.38 |
 
-现在让四个实例都参与生成。每个混合步推进 64 条序列，另读入一个 128-token 块，假设一步用 22.5 ms。每条新请求需要 4 块，因此每台每秒能读完 $1/(4\times0.0225)=11.11$ 条，却只能写完 $64/(1023\times0.0225)=2.78$ 条。稳定时平均约每四步搭载一个块就够了。把每步都按较慢的混合步计，四台共约 11.12 条/秒，按八成试压约 8.90 条/秒。
+再考虑四个实例均采用分块同部署的情况。假设一次混合迭代耗时 22.5 ms，可同时为 64 条序列各生成一个 token，并处理一个 128-token 的输入分块。每条请求需要 4 个输入分块和 1023 步解码。由此可得单个实例在两个阶段的处理能力。
 
-[![图 16.13　固定 16 卡（4 实例）下两类负载的 P/D 池服务率匹配对照。长输入短输出下 3P:1D 两池接近平衡；短输入长输出下 1P:3D 受限于 3D 较慢池（8.94 req/s），导致 1 台 P 实例超 71% 算力永久闲余。](../figures/inf-pd-two-workloads.svg)](../figures/inf-pd-two-workloads.svg)
+- Prefill 每秒最多处理 $1/(4\times0.0225)\approx11.11$ 条请求。
+- Decode 每秒最多处理 $64/(1023\times0.0225)\approx2.78$ 条请求。
+
+在这一负载下，平均每四步处理一个输入分块即可满足解码所需的输入速率。若保守地按每步 22.5 ms 估算，四个实例合计每秒可处理约 11.12 条请求，初始压测到达率取 8.90 条/秒。
+
+[![图 16.13　固定 16 卡（4 实例）下两类负载的 P/D 池服务率匹配对照。长输入短输出下 3P:1D 两池接近平衡；短输入长输出下 1P:3D 受限于 3D 较慢池（8.94 req/s），此时 P 实例的利用率约为 28.6%。](../figures/inf-pd-two-workloads.svg)](../figures/inf-pd-two-workloads.svg)
 
 #### 从估算到上线容量
 
-A 组值得先试分离，B 组值得先试分块同部署。到这里还不知道谁能让九成用户满意。回到 §16.1 的十条请求，只要把到达时刻挪一挪，机器的服务率不变，达标数就从十变成了一。
+根据上述估算，A 组可优先测试 P/D 分离，B 组可优先测试分块同部署。两种方案能否达到 90% 的达标率，还需要通过请求回放验证。§16.1 的实验表明，即使服务率和平均到达率相同，仅改变请求的到达间隔，10 条请求中的达标数就可能从 10 降至 1。
 
-1. **保留到达规律。** 从原始记录取到达间隔、输入输出长度和共享前缀，按同一顺序发给两个方案。分别测冷缓存和预热后的表现。按计划时刻发出下一条，等上一条结束再发会让慢系统自动少接请求。
-2. **逐条判定。** 从试压点向两边扫到达率，记录提交、首字、每次输出、失败与结束时间。对每条请求同时检查两道门槛，再数通过条数。分别看两列 P95 会丢掉配对关系。若 100 条中首字和间隔各有 6 条超标，两组完全重合就有 94 条达标，完全错开只剩 88 条。
+1. **保留请求的到达规律**。在两个方案中按相同顺序回放请求，保持到达间隔、输入输出长度和共享前缀一致。分别测试冷缓存和缓存预热后的表现。每条请求都应按计划时刻发出。如果等待上一条完成后再发送，响应较慢的系统实际承受的负载会更低。
+2. **逐条判断是否达标**。在初始到达率的基础上，分别提高和降低请求到达率，记录每条请求的提交时间、各 token 的到达时间和最终状态。分别统计 TTFT 和 TPOT 的 P95，无法判断同一条请求是否同时满足两个目标。例如，100 条已完成的请求中，若 TTFT 和 TPOT 各有 6 条超标，且两组超标请求完全重合，则有 94 条达标。若两组没有重合，则只有 88 条达标。
 3. **检查能否持续。** 假如 100 秒提交 960 条，有 870 条按时完成，达标率为 90.625%，达标吞吐为 8.7 条/秒。若每次延长窗口，队列和排空时间都在增长，9.6 条/秒仍不可持续。重复回放，报告稳定通过的最高测试点和相邻失败点，同时记录 KV 峰值、抢占次数和链路流量。
 
 ---
@@ -565,7 +618,7 @@ A 组值得先试分离，B 组值得先试分块同部署。到这里还不知�
 
 ## 16.4 MoE 推理通信
 
-前面三节把稠密（Dense）模型的推理调度、路由、KV 交接与容量配比算清了。在**混合专家架构**（Mixture-of-Experts，MoE，如 DeepSeek-V3/R1、Qwen3-MoE）中，每个 token 只交给选中的几个专家计算。专家分布在不同 GPU 上时，每个 MoE 层都可能需要跨卡派发和收回结果。这段通信会影响 §16.3 的 P/D 拓扑选择与配比。
+前面三节讨论了稠密模型的请求调度、路由、KV 交接与容量规划。混合专家模型（Mixture of Experts，MoE）还需要在每个 MoE 层为 token 选择专家。当选中的专家分布在不同 GPU 上时，系统需要跨卡传输输入向量和专家计算结果。这部分通信会影响 Prefill 和 Decode 的服务率，进而影响实例配比。
 
 ### KV 交接与 MoE 激活通信
 
@@ -584,24 +637,26 @@ A 组值得先试分离，B 组值得先试分块同部署。到这里还不知�
 
 承接[第 3 章的专家派发与合并](moe.md#把输入按专家排好再合回原位)与[第 9 章专家并行（EP）](expert-parallel.md#91-ep-与-etp-的切分逻辑)，假设模型在推理集群中开启专家并行（例如 $256$ 个路由专家均分到 $\text{EP} = 32$ 张 GPU 上，每卡托管 $8$ 个专家）。在单个 MoE 层的一次前向步中，某张卡本地持有 $N_{\text{tok}}$ 个待算 token 的隐藏向量 $X \in \mathbb{R}^{N_{\text{tok}} \times H}$，专家路由器为每个 token $t$ 选出 Top-$k$ 个目标专家集合 $\mathcal{E}(t)$ 及其归一化门控权重 $\{g_{t,j}\}_{j \in \mathcal{E}(t)}$，数据按以下三个步骤流转：
 
-1. **Dispatch（派发）**：将每个 token 的隐藏向量 $x_t \in \mathbb{R}^{H}$ 连同目标专家编号与源位置索引，经全互连/点对点通信发往对应专家所在的 EP rank。为了压低带宽开销，前沿 MoE 推理普遍在 Dispatch 前将激活量化为 **FP8**（$b_{\text{disp}} = 1\text{ B/元素}$）并随包携带分块缩放因子。
-   - **去重不等于少算**：如果某条 token 选中的 $2$ 位专家恰好落在**同一个远端目标 rank**上，传输层可以识别重复目的地，**跨卡/跨节点只传 $1$ 份隐藏向量 $x_t$**（外加 $2$ 条轻量路由索引），到达目标卡后再展开为形状 $[2, H]$ 的输入分别送给这 $2$ 位专家。跨网络少传了 1 份字节，**绝不等于目标卡少做一次专家 GEMM**。
-2. **专家计算（Grouped GEMM）**：每张卡把从所有对端收到的变长 token 集合按本地专家 ID 重排（permute），调用 **Grouped GEMM**（分组矩阵乘，在单个 GPU 内核中一次性并行执行多个不同批大小的专家矩阵乘，避免逐专家循环发射小核）算完本地各专家的前馈网络（SwiGLU）。如果路由分布极度不均（某几个「热点专家」在当前步集中收到远超均值的 token），托管热点专家的那张卡就会成为整层的**木桶短板**（Straggler），拖慢所有其他卡在下一步的汇聚等待。
+1. **Dispatch（派发）**：将每个 token 的隐藏向量 $x_t \in \mathbb{R}^{H}$ 连同目标专家编号与源位置索引，经全互连/点对点通信发往对应专家所在的 EP rank。为减少传输量，部分 MoE 推理系统在 Dispatch 前将激活量化为 **FP8**（$b_{\text{disp}} = 1\text{ B/元素}$）并随包携带分块缩放因子。
+   - **按目标 rank 去重**。若一个 token 选中的两个专家位于同一远端 rank，发送端只需传输一份隐藏向量 $x_t$ 和两条路由索引。接收端将向量展开为形状 $[2,H]$ 的输入，分别交给两个专家。去重减少了传输量，两个专家仍需各自执行计算。
+2. **专家计算（Grouped GEMM）**。每张 GPU 按本地专家 ID 对收到的 token 重排（permute）。不同专家收到的 token 数可能不同。分组矩阵乘（Grouped GEMM）可以在一次内核调用中处理多个不同批大小的矩阵乘法，减少逐个启动内核的开销。若某个专家收到的 token 远多于其他专家，其所在的 GPU 可能最晚完成计算（Straggler），其他 GPU 便需等待它返回结果。
 3. **Combine（回传与加权合并）**：各专家算出的输出向量 $E_j(x_t)$ 沿反向路径传回原 token 所属的源卡，源卡按路由器门控权重加权求和还原出输出行 $y_t \in \mathbb{R}^H$：
    $$y_t = \sum_{j \in \mathcal{E}(t)} g_{t,j} \cdot E_j(x_t).$$
    为避免低精度累加引入数值漂移，Combine 阶段通常以 **BF16**（$b_{\text{comb}} = 2\text{ B/元素}$）回传并在寄存器/累加器中以 FP32 累加。
 
-用四个 token 检验一下直觉。它们都在源卡上，每个选择两个远端专家。R1 放专家 A、B，R2 放专家 C、D。先忽略索引和尺度，假定同一 token 发往同一卡时只传一份。
+考虑同一张源 GPU 上的 4 个 token，每个 token 选择两个远端专家。专家 A、B 部署在 R1 上，专家 C、D 部署在 R2 上。假设发送端按目标 GPU 去重，暂不计路由索引和量化尺度的传输开销。
 
-| 四次选择 | 发给 R1、R2 的向量数 | R1、R2 各处理多少个专家输入 | 最忙卡的工作量 |
+| 四次选择 | 发给 R1、R2 的向量数 | R1、R2 各处理多少个专家输入 | 单卡最大专家输入数 |
 | --- | --- | --- | ---: |
 | 每次都选 A、C | 4，4 | 4，4 | 4 |
 | 每次都选 A、B | 4，0 | 8，0 | 8 |
 | 前两次选 A、B，后两次选 C、D | 2，2 | 4，4 | 4 |
 
-从第一行到第二行，派发字节减半，最忙卡的工作量却翻倍。第三行和第二行传得一样少，但计算分得更匀。三行代表三种可能的路由结果，不能为了均衡就随意更改模型选中的专家。可以先统计每个专家收到的输入，再考虑调整专家放置。若每个向量有 4096 个 FP8 元素，第一行的派发净载荷为 32 KiB，后两行各为 16 KiB。回程还要看目标卡是否先做局部加权。
+与第一种情况相比，第二种情况的派发字节数减半，但负载最高的 GPU 需要处理的专家输入数翻倍。第三种情况的派发量与第二种相同，两张 GPU 的计算负载却更均衡。
 
-为了估计一层耗时，先假设三个阶段串行，把最慢卡的计算时间加进来。如果有流水并行，再减去实际重叠掉的部分。各项要用相同的时间边界，等待时间只计一次。
+这三种情况对应模型产生的不同路由结果。若要改善负载均衡，可以根据各专家收到的 token 数调整专家在 GPU 上的分布，同时保留模型为每个 token 选定的专家。若每个向量包含 4096 个 FP8 元素，第一种情况的派发净载荷为 32 KiB，后两种各为 16 KiB。回传量还取决于目标 GPU 是否先进行局部加权合并。
+
+若派发、专家计算与回传依次执行，专家计算阶段的耗时取决于最晚完成的 GPU。若三个阶段部分重叠，估算整层耗时时还需扣除重叠时间。测量各阶段应采用一致的起止边界，避免重复计入同步等待。
 
 $$T_{\text{MoE,layer}} = T_{\text{dispatch}} + \max_{r \in \text{EP}} T_{\text{GEMM}, r} + T_{\text{combine}} - T_{\text{overlap}}.$$
 
@@ -643,10 +698,10 @@ $$T_{\text{comm}} \approx \alpha_{\text{launch+sync}} + \frac{B_{\text{payload}}
 | 对比维度 | DeepEP V1 · Normal（高吞吐路径） | DeepEP V1 · Low-Latency（低延迟路径） |
 | --- | --- | --- |
 | **典型适用阶段** | 大批量 **Prefill** 推理（及大规模 MoE 训练） | 小批量 **Decode** 推理 |
-| **核心物理着力点** | 降低跨机重复字节、提高 RDMA/NVLink 聚合带宽利用率 | 压低固定启动、元数据握手与多跳转发延迟 $\alpha$ |
+| **主要优化目标** | 降低跨机重复字节、提高 RDMA/NVLink 聚合带宽利用率 | 压低固定启动、元数据握手与多跳转发延迟 $\alpha$ |
 | **跨节点传输拓扑** | **非对称域分级转发（RDMA → NVLink）**：跨机按目标节点去重只发 1 份，落地后由机内高带宽 NVLink 扇出（Combine 反向先机内归约再跨机回传） | **纯 RDMA 单跳直达 + IBGDA（InfiniBand GPUDirect Async）**：GPU 线程束（warp）直接写远端网卡门铃（doorbell）发起单边 RDMA，绕过 CPU 代理与机内二跳转发 |
 | **缓冲与元数据机制** | 两步式动态布局：先经 `notify` 交换路由计数，按实际接收量紧凑分配与搬运，显存开销小 | **静态预分配固定接收槽位**：按最大可能接收量预先留足缓冲区，用显存空间彻底换掉每层发射前的元数据握手同步 |
-| **通信-计算重叠** | 依赖通信**流式多处理器**（SM）与计算 SM 的配额切分及异步流流水 | 返回接收 **Hook**，在**网络在途等待阶段**不占用计算 SM，便于配合双微批（Two-Batch Overlap）把一个微批的专家通信藏在另一微批的 Attention/共享专家计算背后 |
+| **通信-计算重叠** | 依赖通信**流式多处理器**（SM）与计算 SM 的配额切分及异步流流水 | 返回接收 **Hook**，在**网络在途等待阶段**不占用计算 SM，便于配合双微批（Two-Batch Overlap）让一个微批的专家通信与另一微批的 Attention 或共享专家计算重叠 |
 | **主要代价与边界** | 两段同步与多跳转发导致固定延迟高，小批量下效率骤降 | 静态预留缓冲显存显著更大；大批量下放弃跨机节点去重，跨节点带宽消耗反而高于 Normal，**必须按实际批量与拓扑实测切换点** |
 
 > **边界提示与版本演进（V1 → V2.x）**
@@ -657,7 +712,7 @@ $$T_{\text{comm}} \approx \alpha_{\text{launch+sync}} + \frac{B_{\text{payload}}
 
 ### 专家通信对服务率与指标的影响
 
-最后，把本节的 MoE 专家通信放回 §16.3 的 P/D 分离容量框架中。设模型共有 $N_{\text{MoE}}$ 个 MoE 层，每层暴露在关键路径上的专家通信与同步耗时在 P 端和 D 端分别为 $\Delta t_{P,\text{ep}}$ 和 $\Delta t_{D,\text{ep}}$，则两端单次执行时间与实测服务率的修正关系为：
+在 §16.3 的容量估算中，还需考虑专家通信占用的时间。设模型共有 $N_{\text{MoE}}$ 个 MoE 层，每层暴露在关键路径上的专家通信与同步耗时在 P 端和 D 端分别为 $\Delta t_{P,\text{ep}}$ 和 $\Delta t_{D,\text{ep}}$，若每次 Prefill 完成一条请求，且 Decode 批大小固定，两端的执行时间与服务率可估算为：
 
 $$T_{P}^{\text{MoE}} = T_{P}^{\text{base}} + N_{\text{MoE}} \cdot \Delta t_{P,\text{ep}}, \qquad \mu_P^{\text{MoE}} = \frac{1}{T_{P}^{\text{MoE}}} = \frac{\mu_P^{\text{base}}}{1 + N_{\text{MoE}}\,\Delta t_{P,\text{ep}} / T_{P}^{\text{base}}},$$
 
@@ -666,44 +721,44 @@ $$t_{\text{decode}}^{\text{MoE}} = t_{\text{decode}}^{\text{base}} + N_{\text{Mo
 以一个 **$N_{\text{MoE}} = 60$ 层 MoE 模型**（`EP=32`）为例代入核算：
 
 1. **对 Prefill 实例（$\mu_P$ 与 TTFT）的影响**：
-   - 假设 32 卡上单次每卡 4096-token 块的计算基线 $T_{P}^{\text{base}} = 160\text{ ms}$。启用 DeepEP Normal 路径并叠加部分流水重叠后，每层仍有 $\Delta t_{P,\text{ep}} = 0.6\text{ ms}$ 的通信与热点木桶等待暴露在外，60 层累计暴露 **$+36\text{ ms}$**。
-   - 代入上式，单次 Prefill 耗时从 $160\text{ ms}$ 抬升至 $T_{P}^{\text{MoE}} = \mathbf{196\text{ ms}}$（$+22.5\%$）：不仅拉长空载 TTFT，更使实测服务率 $\mu_P^{\text{MoE}} / \mu_P^{\text{base}} = 160 / 196 = 0.816$（同比收缩 **$18.4\%$**）。代回 §16.3 第二步配比公式，要守住相同到达率 $\lambda$，所需 P 池实例数 $N_P$ 必须相应上浮。
+   - 假设 32 卡上单次每卡 4096-token 块的计算基线 $T_{P}^{\text{base}} = 160\text{ ms}$。启用 DeepEP Normal 路径并叠加部分流水重叠后，每层仍有 $\Delta t_{P,\text{ep}} = 0.6\text{ ms}$ 的通信与负载不均引起的等待未被计算覆盖，60 层累计增加 **$+36\text{ ms}$**。
+   - 单次 Prefill 耗时由 160 ms 增至 196 ms，增幅为 22.5%。在每批处理相同数量请求的条件下，服务率降至原来的 $160/196\approx81.6\%$，即下降约 18.4%。若目标到达率 $\lambda$ 不变，应按 §16.3 的配比公式重新计算所需的 P 实例数。
 2. **对 Decode 实例（$\mu_D$、TPOT 与 ITL）的影响**：
    - 假设 60 层 MoE 单步 Decode 的非 EP 通信基线 $t_{\text{decode}}^{\text{base}} = 16\text{ ms}$，业务目标 **$\text{TPOT} \le 25\text{ ms}$**。
-   - **反例（Decode 误用普通 Normal 路径）**：每层暴露 $\Delta t_{D,\text{ep}} = 0.35\text{ ms}$（$350\;\mu\text{s}$），60 层累计 **$21.0\text{ ms/step}$**，通信开销已超过算力基线本身。单步总耗时升至 $16 + 21 = \mathbf{37.0\text{ ms}}$，超出 $25\text{ ms}$ TPOT 目标（若所有间隔都如此则多输出请求均超标），热点变化还可能拉长部分间隔。
-   - **正例（切换 Low-Latency IBGDA 路径 + 双微批重叠）**：每层暴露压缩至 $\Delta t_{D,\text{ep}} \le 0.10\text{ ms}$（$100\;\mu\text{s}$），60 层累计暴露仅 **$6.0\text{ ms/step}$**，单步总耗时回落至 $16 + 6 = \mathbf{22.0\text{ ms}}$（单步提速 **$1.68\times$**）——若每步都如此则满足平均间隔要求。扩大批量后须重测单步时间和 P95 ITL。
+   - **使用 Normal 路径**：每层暴露 $\Delta t_{D,\text{ep}} = 0.35\text{ ms}$（$350\;\mu\text{s}$），60 层累计 **$21.0\text{ ms/step}$**，通信开销已超过算力基线本身。单步总耗时升至 $16 + 21 = \mathbf{37.0\text{ ms}}$，超出 $25\text{ ms}$ TPOT 目标（若所有间隔都如此则多输出请求均超标），热点变化还可能拉长部分间隔。
+   - **使用 Low-Latency 路径并启用双微批重叠**：假设每层未被计算覆盖的通信时间为 $\Delta t_{D,\text{ep}} = 0.10\text{ ms}$（$100\;\mu\text{s}$），60 层累计耗时为 **$6.0\text{ ms/step}$**，单步总耗时回落至 $16 + 6 = \mathbf{22.0\text{ ms}}$（单步提速 **$1.68\times$**）。若每步耗时相同，则 TPOT 满足目标。扩大批量后须重测单步时间和 P95 ITL。
 
    [![图 16.15　60 层 MoE 单步 Decode 耗时拆解与 25 ms TPOT 目标对照。在相同的 16 ms 非 EP 基线之上，Normal 路径每层 0.35 ms 的暴露通信经 60 层放大至 21 ms、总步长 37 ms 超出目标；Low-Latency 路径将累计通信压至 6 ms、总步长 22 ms 回到目标线内。](../figures/inf-moe-decode-breakdown.svg)](../figures/inf-moe-decode-breakdown.svg)
 3. **为什么超大 MoE 架构通常采用「P/D 分离 + 异构 EP」**：
    - 在 §16.3 的 70B 稠密模型里，P 和 D 至少还能共用同一套 `TP=4` 与同一种通信原语。但在 256 专家的大规模 MoE 集群中，两端的并行与通信诉求存在显著差异：
-     - **P 端**单步本就有数千 token，容易饱和专家 GEMM，更受跨机 RDMA 拥塞与热点长尾制约——因此倾向选用**较小 EP 域（如机内 `EP=8` 或较小多机域）+ Normal 高吞吐路径**，把大量专家通信留在机内 NVLink 中完成；
-     - **D 端**为把全部 256 个专家权重装入显存、并同时聚合足够大的全局并发 batch（让每个被路由的稀疏专家都能凑够几十个 token 一起做矩阵乘，避免读一整份专家权重只算 1 个 token），往往需要扩大到**跨机 EP 域（如 `EP=32 / 64 / 128`）+ 节点内 DP Attention（数据并行注意力，各卡独立处理不同请求的注意力与本地 KV，进入 MoE 层再全局 EP 聚合 token）+ Low-Latency IBGDA 路径 + 动态冗余专家负载均衡（Expert Parallelism Load Balancer，EPLB，为高频热专家部署多份副本以摊平木桶短板）**。
+     - **Prefill 阶段**每步通常处理数千个 token，单个专家可以获得较大的计算批量。若跨节点通信已成为主要瓶颈，可以采用较小的 EP 域（如机内 `EP=8` 或少量节点组成的 EP 组），结合 Normal 路径，尽量通过机内 NVLink 传输专家输入和输出。
+     - **Decode 阶段**每条活跃序列每步通常只产生一个新 token。若单个专家收到的 token 过少，每次读取权重后只能完成少量计算。扩大 EP 域（如 `EP=32 / 64 / 128`）可以分散专家权重的显存占用，并汇集更多 GPU 上的请求。采用 DP Attention 时，各卡独立计算本地请求的注意力并维护 KV，进入 MoE 层后再跨卡派发 token。对于小批量通信，可评估 Low-Latency 路径。若少数专家持续过载，还可通过专家并行负载均衡器（Expert Parallelism Load Balancer，EPLB）为这些专家增加副本。
    - 把两套异构拓扑下各自**实测**得到的 $\mu_P^{\text{MoE}}$、$\mu_D^{\text{MoE}}$，连同 MLA/GQA 下的真实 KV 字节数 $b_{\text{tok}}$ 重新代回 §16.3 的四步容量规划流程（配比计算 → D 端 KV 显存核验 → P→D 链路核验），即可完成大规模推理集群的端到端容量核算。
 
-[![图 16.16　超大规模 MoE 推理的 P/D 分离与异构 EP 部署架构。P 端采用较小 EP 域与 Normal 高吞吐路径控制跨机拥塞，D 端采用跨机大 EP 域、节点内 DP Attention、Low-Latency IBGDA 与 EPLB 摊平稀疏计算瓶颈，两端实测服务率统一回代 §16.3 四步容量规划。](../figures/inf-moe-hetero-pd-ep.svg)](../figures/inf-moe-hetero-pd-ep.svg)
+[![图 16.16　超大规模 MoE 推理的 P/D 分离与异构 EP 部署架构。P 端采用较小 EP 域与 Normal 高吞吐路径控制跨机拥塞，D 端采用跨机大 EP 域、节点内 DP Attention、Low-Latency IBGDA 与 EPLB 减少专家负载不均造成的等待，两端实测服务率统一回代 §16.3 四步容量规划。](../figures/inf-moe-hetero-pd-ep.svg)](../figures/inf-moe-hetero-pd-ep.svg)
 
 ---
 
 ### 全章小结与诊断对照
 
-整章四节共同服务于同一个目标：**在固定 GPU 预算下，最大化满足 TTFT 与 TPOT 双目标 SLO 的有效吞吐（Goodput）。** 任何单个算子或通信库的局部提速，只有真正进入请求的端到端关键路径、抬高实测 $\mu_P$ 或 $\mu_D$ 并通过显存与链路核验，才能转化为线上达标率的提升。
+在固定 GPU 预算下，容量规划的目标是提高满足 TTFT 与 TPOT 要求的达标吞吐量。实例内调度决定每轮处理哪些请求，多实例路由决定请求分配给哪个副本，P/D 配比决定两个阶段各自的处理能力。对于 MoE 模型，还需计入专家通信与负载不均带来的等待时间。评估优化效果时，应在相同请求轨迹下比较端到端延迟和达标吞吐量。
 
-线上压测或生产巡检出现指标异常时，可按以下诊断总表快速定位回查入口：
+当压测或线上监控发现延迟和吞吐量异常时，可根据下表确定优先检查的指标。
 
-| 线上观测症状 | 首要核查指标与信号 | 最常见根因 | 回查章节与优先治理动作 |
+| 线上观测症状 | 首要核查指标与信号 | 最常见根因 | 相关章节与排查建议 |
 | --- | --- | --- | --- |
-| **TPOT 看似达标，但用户体感频繁卡顿** | **P95 / P99 ITL** 出现百毫秒尖峰 | 长 Prefill 整段插入打断在途 Decode，或触发了 KV 显存抢占重算 | [§16.1](16-inference-systems.md#161-实例内调度)：开启/收紧 Chunked Prefill 预算 `max_num_batched_tokens`；排查 `num_preemptions` |
-| **集群整体 GPU 利用率不高，但 P95 TTFT 飙升** | 单实例队列深度极度不均、部分副本高命中却排长队 | 轮询分配长短请求失衡，或缓存路由缺少负载惩罚/乐观记账导致热点惊群 | [§16.2](16-inference-systems.md#162-多实例路由)：按待处理 Prefill token + 活跃 Decode KV 联合打分；引入本地乐观记账与热点前缀复制 |
-| **开启 P/D 分离后，长输入场景 TTFT 或首 ITL 反常偏高** | KV 交接耗时占比、网卡利用率与跨机架流量 | P→D 跨机架/弱网卡拥塞，或异构 TP 分片导致小包重排与 KV 头复制放大 | [§16.3](16-inference-systems.md#163-pd-分离部署)：核对 KV 交接账本；启用拓扑感知路由约束（同 NVLink/同机架域）；开启逐层异步流水与 FP8 KV |
+| **TPOT 达标，但输出频繁停顿** | **P95 / P99 ITL** 出现百毫秒尖峰 | 长 Prefill 整段插入打断在途 Decode，或触发了 KV 显存抢占重算 | [§16.1](16-inference-systems.md#161-实例内调度)：开启/收紧 Chunked Prefill 预算 `max_num_batched_tokens`；排查 `num_preemptions` |
+| **集群整体 GPU 利用率不高，但 P95 TTFT 显著增加** | 单实例队列深度极度不均、部分副本前缀命中率高但排队时间长 | 轮询分配长短请求失衡，或缓存路由缺少负载惩罚/乐观记账导致热点惊群 | [§16.2](16-inference-systems.md#162-多实例路由)：按待处理 Prefill token + 活跃 Decode KV 联合打分；引入本地乐观记账与热点前缀复制 |
+| **开启 P/D 分离后，长输入场景 TTFT 或首 ITL 反常偏高** | KV 交接耗时占比、网卡利用率与跨机架流量 | P→D 跨机架/弱网卡拥塞，或异构 TP 分片导致小包重排与 KV 头复制放大 | [§16.3](16-inference-systems.md#163-pd-分离部署)：核对 KV 传输量和交接耗时；启用拓扑感知路由约束（同 NVLink/同机架域）；开启逐层异步流水与 FP8 KV |
 | **小规模集群切 P/D 分离后，达标吞吐反不如分块同部署** | P 池或 D 池一端利用率长期 $< 35\%$、另一端满载 | 短输入长输出等极端比例下的**离散实例配比碎片** | [§16.3](16-inference-systems.md#163-pd-分离部署)：按实测 $\mu_P, \mu_D$ 重算最优比；缩小富裕端单实例卡数或退回分块同部署 |
-| **MoE 模型部署后，Decode 步长远高于理论访存估算** | Profiler 中单层 `dispatch/combine` 暴露耗时与各卡等待差 | Decode 小批量误用高吞吐多跳路径，或路由偏斜引发热点专家木桶效应 | [§16.4](16-inference-systems.md#164-moe-推理通信)：Decode 切至低延迟直发路径（IBGDA + 双微批重叠）；分离 P/D 的 EP 规模并配置冗余热专家 |
+| **MoE 模型部署后，Decode 步长远高于理论访存估算** | Profiler 中单层 `dispatch/combine` 暴露耗时与各卡等待差 | Decode 小批量使用高吞吐多跳路径时固定开销较大，或路由偏斜引发部分专家负载过高 | [§16.4](16-inference-systems.md#164-moe-推理通信)：Decode 切至低延迟直发路径（IBGDA + 双微批重叠）；分离 P/D 的 EP 规模并配置冗余热专家 |
 
 #### 自检练习
 
 1. 某条请求的 TTFT 为 $100\text{ ms}$，共输出 $21$ 个 token（含 $20$ 个相邻间隔），其中 $18$ 个间隔为 $20\text{ ms}$、$2$ 个间隔因长 Prefill 卡顿为 $220\text{ ms}$。它的 TPOT、P95 ITL 与 E2EL 各是多少？若业务 SLO 为 $\text{TPOT} \le 45\text{ ms}$，为何仅靠 TPOT 会漏报这次卡顿？
 
 :::fold 查看参考答案
-$\text{TPOT} = (18 \times 20 + 2 \times 220) / 20 = 40.0\text{ ms}$，P95 ITL（第 $\lceil 0.95 \times 20 \rceil = 19$ 个排序间隔）为 $220\text{ ms}$，$\text{E2EL} = 100 + 20 \times 40 = 900\text{ ms}$；因 TPOT 按整条请求做算术平均，被 18 个流畅间隔摊薄。
+$\text{TPOT} = (18 \times 20 + 2 \times 220) / 20 = 40.0\text{ ms}$，P95 ITL（第 $\lceil 0.95 \times 20 \rceil = 19$ 个排序间隔）为 $220\text{ ms}$，$\text{E2EL} = 100 + 20 \times 40 = 900\text{ ms}$；因 TPOT 按整条请求做算术平均，18 个较短的间隔降低了平均值。
 :::
 
 2. 在 §16.2 的 70B 路由算例中，若热点副本 A 的排队等待 $W_A$ 从 $140\text{ ms}$ 涨到 $210\text{ ms}$，且系统不支持跨副本拉取 KV，路由器应选 A 还是 B？
@@ -712,10 +767,10 @@ $\text{TPOT} = (18 \times 20 + 2 \times 220) / 20 = 40.0\text{ ms}$，P95 ITL（
 选 B（$W_A - W_B = 200 > \Delta T_{\text{saved}} = 187.5\text{ ms}$，即 A 需 $210 + 62.5 = 272.5\text{ ms} >$ B 的 $10 + 250 = 260\text{ ms}$）。
 :::
 
-3. 在 §16.3 的 16 卡对照组 B（512→1024）中，为何 1P:3D 的试压起点低于 4 实例分块同部署？将集群总卡数扩大到 64 卡后结论会怎样变化？
+3. 在 §16.3 的 16 卡对照组 B（512→1024）中，为何 1P:3D 的初始压测到达率低于 4 实例分块同部署？将集群总卡数扩大到 64 卡后结论会怎样变化？
 
 :::fold 查看参考答案
-16 卡时读入端至少占四分之一的卡，而工作量只需约 $1/(1+10.5)$。64 卡有 16 个实例。1P:15D 受 P 限制，每秒最多 31.25 条。2P:14D 受 D 限制，每秒约 $14\times2.98=41.72$ 条。继续增加 P 只会减少 D。因此选 2P:14D 进入回放。能否超过同部署，还要测量。
+16 张 GPU 只能组成 4 个实例，P 池至少占总资源的 25%，高于连续配比下的需求比例 $1/(1+10.5)\approx8.7\%$。64 张 GPU 可以组成 16 个实例。采用 1P:15D 时，吞吐量受 P 池限制，上限为 31.25 条/秒。采用 2P:14D 时，吞吐量受 D 池限制，上限约为 $14\times2.98=41.72$ 条/秒。继续增加 P 实例会降低解码能力，因此优先回放验证 2P:14D。与同部署的性能差异仍需实测。
 
 :::
 
