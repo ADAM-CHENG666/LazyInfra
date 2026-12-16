@@ -17,7 +17,7 @@
   },
   {
     "section": "2.2",
-    "heading": "RoPE 在一个 head 内怎样编码位置",
+    "heading": "位置编码的配对布局与缓存核对",
     "file": "rope-channel-pairs.webp",
     "file_aliases": [
       "model-detail-rope-pairs.webp"

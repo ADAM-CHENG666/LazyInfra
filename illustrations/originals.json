@@ -86,7 +86,7 @@
   },
   {
     "section": "2.1",
-    "heading": "一条序列如何生成一次损失",
+    "heading": "Llama 3.1 8B 的结构对照",
     "file": "d2l-gpt-decoder-only.svg",
     "caption": "左边的监督位置与输入错开一个 token，右边的可见性只沿合法前缀展开。把左图的一个标签同右图的一行配对，可以分别检验预测目标和因果掩码。",
     "source": "https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/img/gpt-decoder-only.svg",

@@ -2,21 +2,21 @@
   {
     "section": "2.1",
     "heading": "",
-    "file": "model-000.webp",
-    "caption": "一行隐藏状态对应一个前缀；末行经过词表投影后，给出下一个 token 的候选分数。",
-    "alt": "一行隐藏状态对应一个前缀；末行经过词表投影后，给出下一个 token 的候选分数。",
+    "file": "prefix-prediction.svg",
+    "caption": "以「小猫、趴在、窗边」为前缀，「窗边」所在行的隐藏向量经过词表投影，为六个候选 token 打分。四个圆点示意四个特征，右侧分数仅为示意，尚未转换为概率。",
+    "alt": "中文前缀「小猫、趴在、窗边」对应末行隐藏向量，经词表投影得到 PAD、小猫、小狗、趴在、窗边、EOS 六个候选的分数。",
     "source": "",
-    "method": "imagegen",
+    "method": "svg",
     "author": "AI Infra 知识全解",
     "license": "本书原创示意图",
     "license_url": "",
-    "reference": "https://ai-infra-atlas.scse1082.chatgpt.site/architectures#topic-4-1",
-    "anchor_text": "Llama 把一串 token ID 变成每个位置上的词表分数。沿「我、爱、猫」看一次训练：词嵌入把三个 ID",
+    "reference": "",
+    "anchor_text": "Llama 根据已经输入的 token 预测下一个 token。",
     "anchor_id": "fig-4-1-1"
   },
   {
     "section": "2.1",
-    "heading": "一条序列如何生成一次损失",
+    "heading": "Llama 3.1 8B 的结构对照",
     "file": "model-001.webp",
     "caption": "沿 Transformer 块的主路径从左向右看，注意力子层的输出先与该子层的输入相加，所得结果进入 FFN 子层。FFN 的输出再与它自己的输入相加。",
     "alt": "沿 Transformer 块的主路径从左向右看，注意力子层的输出先与该子层的输入相加，所得结果进入 FFN 子层。FFN 的输出再与它自己的输入相加。",
@@ -31,7 +31,7 @@
   },
   {
     "section": "2.2",
-    "heading": "RoPE 在一个 head 内怎样编码位置",
+    "heading": "RoPE 的频率与反向补充",
     "file": "r1-mo-rope-heads-architecture.svg",
     "caption": "RoPE 的一对坐标来自同一个 Q 头或 K 头内部。Q 与 K 分别旋转，随后才计算两者的点积；V 不参加位置旋转。",
     "alt": "RoPE 的一对坐标来自同一个 Q 头或 K 头内部。Q 与 K 分别旋转，随后才计算两者的点积；V 不参加位置旋转。",
@@ -41,7 +41,7 @@
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://github.com/meta-llama/llama3/blob/main/llama/model.py",
-    "anchor_text": "旋转在每个头自己的最后一个维度里进行",
+    "anchor_text": "RoPE 在每个 Q/K 头内部配对特征，不会把不同头的通道配成一对。",
     "anchor_id": "fig-4-1-6"
   },
   {
@@ -1190,7 +1190,7 @@
   },
   {
     "section": "2.1",
-    "heading": "一条序列如何生成一次损失",
+    "heading": "Llama 3.1 8B 的结构对照",
     "file": "d2l-multi-head-attention.webp",
     "file_aliases": [
       "model-d2l-multi-head-attention.webp"
@@ -1203,7 +1203,7 @@
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
     "reference": "https://classic.d2l.ai/chapter_attention-mechanisms/multihead-attention.html",
-    "anchor_text": "随后把各个头的输出拼接起来",
+    "anchor_text": "把各个头的输出拼接起来",
     "anchor_id": "fig-4-1-3",
     "adaptation": "使用同一出处的原始 SVG，补充纯白背景后无损导出为 WebP；保留原作者与许可。"
   },

@@ -83,6 +83,9 @@
       "license_url": "https://github.com/pytorch/tutorials/blob/5277794075fd393cf24f139ac978f96bc06b5aa3/LICENSE"
     },
     {
+      "file": "model-000.webp"
+    },
+    {
       "file": "rl-7-5-01.webp"
     },
     {
@@ -210,6 +213,9 @@
     "labs.md#a4-lazymind-工具与工作流验收": "topic-a-1-实验五-异步工具回执对齐与重复计票去重",
     "labs.md#工具在线失败的逐跳定位": "topic-a-1-实验五-异步工具回执对齐与重复计票去重",
     "labs.md#重试产物如何做到幂等": "topic-25-3-候选槽位与重复回执",
+    "architectures.md#rope-在一个-head-内怎样编码位置": "topic-2-2-rope-的头内位置编码",
+    "architectures.md#同一行查询如何访问-kv": "topic-2-2-单行查询的-kv-读取与汇总",
+    "architectures.md#softmax": "topic-2-2-softmax-的归一化与反向计算",
     "labs.md#lazymind-实现注记": "topic-a-1-实验五-异步工具回执对齐与重复计票去重",
     "labs.md#问返回-tool_calls-就能证明外部-agent-有工具闭环吗": "topic-a-1-实验五-异步工具回执对齐与重复计票去重",
     "labs.md#fig-A-4-3": "topic-25-3-候选槽位与重复回执",
@@ -510,6 +516,7 @@
     ]
   },
   "anchors": {
+    "topic-2-1-前馈支路-swiglu-swiglu": "topic-2-1-前馈支路-swiglu",
     "topic-5-1-在同一条序列里标出坐标和可见性": "topic-5-1-图文序列的三轴位置编号",
     "topic-5-1-三轴-rope-怎样作用于-q-k": "topic-5-1-三轴-rope-对-q-k-的位置旋转",
     "topic-24-3-沿优化器状态追到第二步": "topic-24-3-优化器状态与多步数值一致性",
