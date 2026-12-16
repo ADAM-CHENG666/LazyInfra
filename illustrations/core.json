@@ -328,19 +328,6 @@
   },
   {
     "section": "21.1",
-    "heading": "建立可复现的训练基准",
-    "file": "core-gen-6-1-1.webp",
-    "caption": "固定输入、并行设置和计时窗口，穿插基线与候选多次测量，才能把配置变化和稳态波动区分开。",
-    "source": "",
-    "author": "AI Infra 知识全解",
-    "license": "本书原创插图",
-    "license_url": "",
-    "method": "imagegen",
-    "anchor_text": "用同配置 A/A 估计测量波动",
-    "anchor_id": "fig-6-1-2"
-  },
-  {
-    "section": "21.1",
     "heading": "从 trace 还原一条关键路径",
     "file": "r3-performance-critical-predecessors.svg",
     "caption": "R0/R1 梯度在 5/7 ms 就绪，归约从 7 到 10 ms；R0 其他依赖在 9 ms 齐备，因此消费者在 10 ms 启动并多等 1 ms。箭头表示依赖，盒宽不表示耗时；这是同段教学假设。",

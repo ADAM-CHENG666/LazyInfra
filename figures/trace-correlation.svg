@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="464" viewBox="0 0 860 464" aria-labelledby="title desc" role="img">
+<title id="title">优化器末尾的提交与执行</title><desc id="desc">由五条事件重建。上图测量 GPU 空档，下图对齐相同关联号的 CPU 和 GPU 事件。</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#465d6c"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="20" y="32" text-anchor="start" font-size="22" font-weight="650" fill="#1e3448">(a)  事件全景</text>
+<text x="831" y="32" text-anchor="end" font-size="18" font-weight="400" fill="#465d6c">距第 8 步起点 / ms</text>
+<line x1="170.000" y1="51.000" x2="170.000" y2="180.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="170" y="203" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">297.5</text>
+<line x1="297.000" y1="51.000" x2="297.000" y2="180.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="297" y="203" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">298.5</text>
+<line x1="424.000" y1="51.000" x2="424.000" y2="180.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="424" y="203" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">299.5</text>
+<line x1="551.000" y1="51.000" x2="551.000" y2="180.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="551" y="203" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">300.5</text>
+<line x1="678.000" y1="51.000" x2="678.000" y2="180.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="678" y="203" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">301.5</text>
+<line x1="805.000" y1="51.000" x2="805.000" y2="180.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="805" y="203" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">302.5</text>
+<line x1="170.000" y1="180.000" x2="805.000" y2="180.000" stroke="#465d6c" stroke-width="1.4"/>
+<text x="20" y="81" text-anchor="start" font-size="18" font-weight="400" fill="#1e3448">CPU · AdamW</text>
+<text x="20" y="155" text-anchor="start" font-size="18" font-weight="400" fill="#1e3448">GPU · kernel</text>
+<rect x="631.012" y="64.000" width="159.424" height="22" fill="#2c5784" stroke="none"/>
+<rect x="196.147" y="138.000" width="0.427" height="22" fill="#14766e" stroke="none"/>
+<rect x="769.822" y="138.000" width="0.236" height="22" fill="#14766e" stroke="none"/>
+<line x1="196.573" y1="105.000" x2="196.573" y2="166.000" stroke="#14766e" stroke-width="1.7"/>
+<line x1="769.822" y1="105.000" x2="769.822" y2="166.000" stroke="#14766e" stroke-width="1.7"/>
+<line x1="196.573" y1="117.000" x2="769.822" y2="117.000" stroke="#465d6c" stroke-width="1.4"/>
+<text x="483.198" y="106" text-anchor="middle" font-size="20" font-weight="600" fill="#1e3448">两次 kernel 之间  4.514 ms</text>
+<line x1="20.000" y1="226.000" x2="840.000" y2="226.000" stroke="#ccd5dc" stroke-width="1.4"/>
+<text x="20" y="261" text-anchor="start" font-size="21" font-weight="650" fill="#1e3448">(b)  局部放大   ·   correlation = 213018</text>
+<text x="833" y="261" text-anchor="end" font-size="18" font-weight="400" fill="#465d6c">相对 302.200 ms / μs</text>
+<line x1="170.000" y1="282.000" x2="170.000" y2="419.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="170" y="442" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">0</text>
+<line x1="275.833" y1="282.000" x2="275.833" y2="419.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="275.833" y="442" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">5</text>
+<line x1="381.667" y1="282.000" x2="381.667" y2="419.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="381.667" y="442" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">10</text>
+<line x1="487.500" y1="282.000" x2="487.500" y2="419.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="487.5" y="442" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">15</text>
+<line x1="593.333" y1="282.000" x2="593.333" y2="419.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="593.333" y="442" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">20</text>
+<line x1="699.167" y1="282.000" x2="699.167" y2="419.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="699.167" y="442" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">25</text>
+<line x1="805.000" y1="282.000" x2="805.000" y2="419.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="805" y="442" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">30</text>
+<line x1="170.000" y1="419.000" x2="805.000" y2="419.000" stroke="#465d6c" stroke-width="1.4"/>
+<text x="20" y="325" text-anchor="start" font-size="18" font-weight="400" fill="#1e3448">CPU · launch</text>
+<text x="20" y="394" text-anchor="start" font-size="18" font-weight="400" fill="#1e3448">GPU · kernel</text>
+<rect x="218.239" y="308.000" width="472.546" height="22" fill="#2c5784" stroke="none"/>
+<rect x="657.045" y="377.000" width="39.285" height="22" fill="#14766e" stroke="none"/>
+<line x1="218.239" y1="330.000" x2="218.239" y2="371.000" stroke="#465d6c" stroke-width="1.4" stroke-dasharray="5 4"/>
+<line x1="657.045" y1="310.000" x2="657.045" y2="399.000" stroke="#a04a27" stroke-width="1.4" stroke-dasharray="5 4"/>
+<line x1="218.239" y1="365.000" x2="657.045" y2="365.000" stroke="#465d6c" stroke-width="1.4"/>
+<text x="437.642" y="356" text-anchor="middle" font-size="18" font-weight="400" fill="#1e3448">提交开始 → 执行开始   20.731 μs</text>
+<text x="454.512" y="302" text-anchor="middle" font-size="17" font-weight="400" fill="#2c5784">cudaLaunchKernel</text>
+<text x="648.045" y="394" text-anchor="end" font-size="18" font-weight="400" fill="#14766e">multi_tensor_apply_kernel</text>
+</g>
+</svg>

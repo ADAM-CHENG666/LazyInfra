@@ -1,0 +1,54 @@
+.step-trace {
+  margin:1.4em 0;
+  padding:16px 0;
+  border-block:1px solid var(--line);
+  font:14px/1.6 var(--sans);
+  font-variant-numeric:tabular-nums;
+  accent-color:#14766d;
+}
+.trace-menu { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.trace-menu strong { margin-right:auto }
+.trace-menu button {
+  font:inherit; color:inherit; background:var(--paper);
+  border:1px solid var(--line); padding:4px 8px; cursor:pointer;
+}
+.trace-menu button[aria-pressed=true] { background:#28567b; color:white; border-color:#28567b }
+.trace-control { display:grid; grid-template-columns:auto minmax(0,1fr) 4.6em; align-items:center; gap:10px; margin:14px 0 }
+#trace-duration { width:100%; margin:0; cursor:ew-resize }
+.trace-grid {
+  display:grid;
+  grid-template-columns:3em minmax(0,1fr);
+  align-items:center;
+  gap:6px 0;
+  margin:16px 8px 12px 0;
+}
+.trace-scale,.trace-lane { position:relative; height:26px }
+.trace-scale span { position:absolute; transform:translateX(-50%) }
+.trace-lane {
+  height:32px;
+  background:repeating-linear-gradient(90deg,#8997aa30 0 1px,transparent 1px calc(100% / 12)),#8997aa12;
+}
+.trace-lane span {
+  position:absolute;
+  color:white;
+  text-align:center;
+  font:600 12px/32px var(--sans);
+  white-space:nowrap;
+  height:32px;
+}
+.trace-lane::after {
+  content:"";
+  position:absolute;
+  inset:-3px auto -3px var(--cursor);
+  width:2px;
+  background:#ef4949;
+  box-shadow:0 0 0 1px #ffffff80;
+  pointer-events:none;
+}
+#trace-time { width:calc(100% + 16px); margin:0 -8px; cursor:ew-resize }
+.step-trace output { display:block }
+.trace-result { margin-top:8px; padding:10px; background:#48849512; white-space:pre-line }
+@media (max-width:650px) {
+  .trace-menu strong { width:100% }
+  .trace-menu button { font-size:13px; padding:4px 6px }
+}

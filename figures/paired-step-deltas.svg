@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="374" viewBox="0 0 860 374" aria-labelledby="title desc" role="img">
+<title id="title">逐步配对的用时差</title><desc id="desc">向上代表候选节省时间。第 8、9 步采样，不计入配对。</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#465d6c"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="20" y="30" text-anchor="start" font-size="20" font-weight="600" fill="#1e3448">原版步时 − 候选步时 / s</text>
+<text x="837" y="30" text-anchor="end" font-size="18" font-weight="400" fill="#465d6c">8K-s2011   ·   16 对</text>
+<line x1="56.000" y1="276.000" x2="831.000" y2="276.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="43" y="282" text-anchor="end" font-size="18" font-weight="400" fill="#465d6c">-8</text>
+<line x1="56.000" y1="220.000" x2="831.000" y2="220.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="43" y="226" text-anchor="end" font-size="18" font-weight="400" fill="#465d6c">-4</text>
+<line x1="56.000" y1="164.000" x2="831.000" y2="164.000" stroke="#465d6c" stroke-width="1.4"/>
+<text x="43" y="170" text-anchor="end" font-size="18" font-weight="400" fill="#465d6c">0</text>
+<line x1="56.000" y1="108.000" x2="831.000" y2="108.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="43" y="114" text-anchor="end" font-size="18" font-weight="400" fill="#465d6c">4</text>
+<line x1="56.000" y1="52.000" x2="831.000" y2="52.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="43" y="58" text-anchor="end" font-size="18" font-weight="400" fill="#465d6c">8</text>
+<rect x="65.000" y="146.421" width="24.000" height="17.5785" fill="#14766e" stroke="none"/>
+<text x="77" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">3</text>
+<rect x="108.000" y="147.482" width="24.000" height="16.5178" fill="#14766e" stroke="none"/>
+<text x="120" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">4</text>
+<rect x="151.000" y="145.994" width="24.000" height="18.0056" fill="#14766e" stroke="none"/>
+<text x="163" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">5</text>
+<rect x="194.000" y="144.767" width="24.000" height="19.2331" fill="#14766e" stroke="none"/>
+<text x="206" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">6</text>
+<rect x="237.000" y="156.514" width="24.000" height="7.48581" fill="#14766e" stroke="none"/>
+<text x="249" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">7</text>
+<rect x="274.000" y="51.000" width="79.000" height="226" fill="#eef1f3" stroke="none"/>
+<text x="314" y="166" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">采样</text>
+<text x="292" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">8</text>
+<text x="335" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">9</text>
+<rect x="366.000" y="164.000" width="24.000" height="40.1853" fill="#a04a27" stroke="none"/>
+<text x="378" y="226.185" text-anchor="middle" font-size="18" font-weight="600" fill="#a04a27">-2.870</text>
+<text x="378" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">10</text>
+<rect x="409.000" y="159.230" width="24.000" height="4.7702" fill="#14766e" stroke="none"/>
+<text x="421" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">11</text>
+<rect x="452.000" y="163.161" width="24.000" height="0.838684" fill="#14766e" stroke="none"/>
+<text x="464" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">12</text>
+<rect x="495.000" y="161.904" width="24.000" height="2.09583" fill="#14766e" stroke="none"/>
+<text x="507" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">13</text>
+<rect x="538.000" y="80.740" width="24.000" height="83.2605" fill="#14766e" stroke="none"/>
+<text x="550" y="70.7395" text-anchor="middle" font-size="18" font-weight="600" fill="#14766e">+5.947</text>
+<text x="550" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">14</text>
+<rect x="581.000" y="162.244" width="24.000" height="1.75644" fill="#14766e" stroke="none"/>
+<text x="593" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">15</text>
+<rect x="624.000" y="163.247" width="24.000" height="0.752888" fill="#14766e" stroke="none"/>
+<text x="636" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">16</text>
+<rect x="667.000" y="156.947" width="24.000" height="7.05258" fill="#14766e" stroke="none"/>
+<text x="679" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">17</text>
+<rect x="710.000" y="164.000" width="24.000" height="108.42" fill="#a04a27" stroke="none"/>
+<text x="722" y="294.42" text-anchor="middle" font-size="18" font-weight="600" fill="#a04a27">-7.744</text>
+<text x="722" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">18</text>
+<rect x="753.000" y="155.774" width="24.000" height="8.2263" fill="#14766e" stroke="none"/>
+<text x="765" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">19</text>
+<rect x="796.000" y="153.882" width="24.000" height="10.1181" fill="#14766e" stroke="none"/>
+<text x="808" y="316" text-anchor="middle" font-size="17" font-weight="400" fill="#1e3448">20</text>
+<text x="20" y="316" text-anchor="start" font-size="17" font-weight="400" fill="#1e3448">步</text>
+<text x="63" y="355" text-anchor="start" font-size="19" font-weight="600" fill="#14766e">14 个快步  +14.121 s</text>
+<text x="350" y="355" text-anchor="start" font-size="19" font-weight="600" fill="#a04a27">2 个慢步  −10.615 s</text>
+<text x="827" y="355" text-anchor="end" font-size="19" font-weight="600" fill="#1e3448">合计  +3.506 s</text>
+</g>
+</svg>
