@@ -113,6 +113,7 @@
     "training-onboarding.html#topic-24-3": "topic-24-4"
   },
   "source_links": {
+    "communication.md#在时间线上量通信暴露": "topic-6-4-梯度同步与更新前的等待",
     "finetuning.md#181-sft-数据构造与-loss-masking": "topic-18-1",
     "agent-rollout.md#一次-agent-rollout-是怎么跑完的": "topic-20-1-月报任务的两次模型调用",
     "agent-rollout.md#交互过程怎样变成一条训练样本": "topic-20-1-从一次尝试到训练行",
