@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 402" role="img" aria-labelledby="title desc">
   <title id="title">固定 16 卡（4 实例）下两类负载的 P/D 池服务率匹配对照</title>
-  <desc id="desc">左右两栏采用相同的 req/s 比例尺。左栏长输入短输出 3P:1D：P 池 3 实例合计 12.00 req/s 为瓶颈池，D 池 1 实例 13.50 req/s，两池高度匹配，80% 余量 Goodput 约 9.6 req/s。右栏短输入长输出 1P:3D：1 台 P 实例高达 31.25 req/s，而 3 台 D 实例合计仅 8.94 req/s 为瓶颈池，导致 P 池 71.4% 算力永久闲余，80% 余量 Goodput 仅 7.2 req/s。</desc>
+  <desc id="desc">左右两栏采用相同的 req/s 比例尺。左栏长输入短输出 3P:1D：P 池 3 实例合计 12.00 req/s 为瓶颈池，D 池 1 实例 13.50 req/s，两池高度匹配，80% 利用率试压 约 9.6 req/s。右栏短输入长输出 1P:3D：1 台 P 实例高达 31.25 req/s，而 3 台 D 实例合计仅 8.94 req/s 为瓶颈池，导致 P 池 71.4% 算力永久闲余，80% 利用率试压 仅 7.15 req/s。</desc>
   <style>
     text { font: 13px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #17372f; }
     .title { font-size: 16px; font-weight: 700; }
@@ -70,7 +70,7 @@
   <!-- Left Summary Box -->
   <rect x="36" y="266" width="380" height="80" rx="6" fill="#edf6f1" stroke="#8ab7a2"/>
   <text class="code green" x="48" y="286">双池高度均衡：min(12.00, 13.50) = 12.00 req/s</text>
-  <text class="small" x="48" y="308">• 按 80% 突发余量，90% 达标 Goodput ≈ 9.6 req/s</text>
+  <text class="small" x="48" y="308">• 按 80% 利用率试压 ≈ 9.6 req/s</text>
   <text class="small" x="48" y="328">• 对比 4 实例分块同部署（6.7 req/s）：胜出 +43%</text>
 
   <!-- Right Panel: Group B (512 -> 1024, 1P : 3D) -->
@@ -108,7 +108,7 @@
   <!-- Right Summary Box -->
   <rect x="464" y="266" width="380" height="80" rx="6" fill="#fbece8" stroke="#c9897b"/>
   <text class="code accent" x="476" y="286">离散配比碎片：min(31.25, 8.94) = 8.94 req/s</text>
-  <text class="small" x="476" y="308">• 按 80% 余量，90% 达标 Goodput 仅 ≈ 7.2 req/s</text>
+  <text class="small" x="476" y="308">• 按 80% 利用率试压 仅 ≈ 7.15 req/s</text>
   <text class="small" x="476" y="328">• 4 实例分块同部署全员做 Decode 达 8.9 req/s（+24%）</text>
 
   <!-- Footer Note -->

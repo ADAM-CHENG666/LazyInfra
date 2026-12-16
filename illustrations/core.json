@@ -1,57 +1,57 @@
 [
   {
     "section": "1.1",
-    "heading": "更新参数，再对同一输入算一次",
+    "heading": "优化器与权重更新",
     "file": "foundations-first-update.svg",
-    "caption": "固定前缀“天气”和标签“很”。第一次前向得到概率 0.5、损失约 0.6931；反向给出梯度 −0.5；学习率 0.2 的 SGD 把 w 从 0 改为 0.1。重新前向后，目标概率约为 0.5250，损失约为 0.6444。",
+    "caption": "沿着箭头对比两次前向。反向得到梯度，SGD 把新权重写回。",
     "source": "",
     "author": "AI Infra 知识全解",
     "license": "本书原创插图",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "下图把这一次更新中的数值放在同一条计算路径上",
+    "anchor_text": "要知道概率变了多少",
     "anchor_id": "fig-0-1-3",
     "alt": "同一输入的一次更新：w=0，分数(0,0)，目标概率0.5，损失0.6931；梯度−0.5，经学习率0.2更新至w=0.1；新分数(0.1,0)，目标概率0.5250，损失0.6444。",
     "adaptation": "确定性 SVG，所有数值由本节二候选模型计算。原图保留在原资源 URL。"
   },
   {
     "section": "1.2",
-    "heading": "两 rank、两 microbatch 的全局 token mean",
+    "heading": "按有效标签计算平均损失",
     "anchor_id": "fig-0-1-7",
     "source": "",
     "author": "",
     "license": "",
     "license_url": "",
     "method": "diagram",
-    "anchor_text": "图里把两种算法并排放",
+    "anchor_text": "把 1 和 3 直接平均",
     "file": "foundation-token-mean.webp",
-    "caption": "先算两张卡的本地均值再平均，结果是 2。两个副本贡献的标签数不同，按全部 2560 个标签求平均得到 1.8。"
+    "caption": "按卡平均时第二张卡占 50%，按标签平均时它占 40%。"
   },
   {
     "section": "1.2",
-    "heading": "从模型计算量推到 MFU 和 HFU",
+    "heading": "从三次矩阵乘推导 6P",
     "file": "systems-r1-three-gemms.svg",
-    "caption": "同一线性层的前向、输入梯度和权重梯度各做一次矩阵乘。M=3、K=4、N=2 时，每次按乘加两次运算记 48 FLOP，合计 144。形状中的转置决定归约轴，参数项的 6 来自这三次乘法。",
+    "caption": "同一个线性层。前向做一次矩阵乘，求输入梯度和权重梯度各做一次。",
     "source": "",
     "author": "AI Infra 知识全解",
     "license": "本书原创插图",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "全部加起来是 144",
+    "anchor_text": "算一个分数",
     "anchor_id": "fig-0-2-6",
     "adaptation": "确定性 SVG：按正文数据重绘"
   },
   {
     "section": "1.2",
-    "heading": "比较重算与稀疏训练的吞吐和利用率",
+    "heading": "激活重算与注意力的计算开销",
     "file": "core-cyber-checkpoint.webp",
-    "caption": "上排从左向右是前向计算，双圈节点保留激活。下排从右往左做反向，缺少的中间值需要从检查点重新执行前向算出。额外执行的工作计入实际 FLOP，计算 MFU 的模型工作量仍按同一口径估计。",
+    "caption": "前向留下双圈处的激活，反向需要其他中间值时再从这里往后计算。",
     "source": "https://github.com/cybertronai/gradient-checkpointing/blob/master/img/checkpoint.png",
     "author": "Tim Salimans、Yaroslav Bulatov 等，Gradient Checkpointing",
     "license": "MIT",
     "license_url": "https://github.com/cybertronai/gradient-checkpointing/blob/master/LICENSE",
     "method": "source",
-    "anchor_text": "图中的双圈是前向留下的位置",
+    "anchor_text": "只保留几个关键位置的中间结果",
     "anchor_id": "fig-0-2-8"
   },
   {
@@ -302,14 +302,17 @@
   {
     "section": "4.2",
     "heading": "从窗口、索引和递推状态看历史信息",
-    "file": "r2-operators-history-paths.svg",
-    "caption": "三个面板独立比较位置 11 的历史来源：滑窗读取 8–11，索引稀疏的本例读取 1、4、10，递推方案读取逐位置更新的状态。三者的保留对象和归一化范围由各自模型定义。",
+    "file": "context-history-paths.svg",
+    "file_aliases": [
+      "r2-operators-history-paths.svg"
+    ],
+    "caption": "查询位置 11 时，滑窗读取位置 8–11 的 KV，索引稀疏在本例中读取位置 1、4、10 的 KV，历史压缩读取 2 条摘要和 4 条原始 KV，线性递推读取固定大小的状态。",
     "source": "",
     "author": "AI Infra 知识全解",
     "license": "本书原创插图",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "下图把同一查询位置 11 的滑窗、索引与递推三种方案并排画出",
+    "anchor_text": "下图以查询位置 11 为例，对比滑窗、索引稀疏、历史压缩和线性递推四种方案",
     "anchor_id": "fig-2-2-6"
   },
   {
@@ -509,29 +512,29 @@
   },
   {
     "section": "1.2",
-    "heading": "问：MBS、number_mbs 和 GBS 各数什么？2×16K 等于 1×32K 吗？",
+    "heading": "序列长度与注意力配对数",
     "anchor_id": "fig-0-1-8",
     "source": "",
     "author": "",
     "license": "",
     "license_url": "",
     "method": "diagram",
-    "anchor_text": "图里能看的位置组成三角形",
+    "anchor_text": "下面把问题缩小到 8 个位置",
     "file": "foundation-causal-pairs.webp",
-    "caption": "两条短序列各自只看同一段里的历史，长序列可以读取前半段。图用八格示意位置关系，实际数量按正文公式计算。"
+    "caption": "两段短序列与一段长序列的可见范围。右图左下角多出的深色格子跨过了原来的分段边界。"
   },
   {
     "section": "1.3",
-    "heading": "从张量的存活时间算显存峰值",
+    "heading": "减少临时空间后的显存峰值",
     "anchor_id": "fig-0-2-3",
     "source": "",
     "author": "",
     "license": "",
     "license_url": "",
     "method": "diagram",
-    "anchor_text": "看堆叠图最高的一根柱子",
+    "anchor_text": "把减少量调到 0.75 GiB",
     "file": "foundation-memory-peak.webp",
-    "caption": "每根柱子对应账本的一列。第二个小批的反向阶段，常驻状态、梯度、激活和临时空间合计 19.40 GiB。"
+    "caption": "调整前的六个时刻。最高的一列出现在第二个小批反向时，合计 19.40 GiB。"
   },
   {
     "section": "7.2",
@@ -674,80 +677,80 @@
   },
   {
     "section": "1.1",
-    "heading": "接回完整模型和一句话中的多个位置",
+    "heading": "从两个选项到整张词表",
     "anchor_id": "fig-0-1-1",
     "source": "",
     "author": "",
     "license": "",
     "license_url": "",
     "method": "diagram",
-    "anchor_text": "这张流程图同时标出反向还要读哪些前向结果",
+    "anchor_text": "沿着图的上排",
     "file": "foundation-step-tensors.webp",
-    "caption": "上排从 token ID 走到标量损失。下排从损失开始反传，读回部分前向保留的激活。优化器读梯度，写入新权重。"
+    "caption": "从左上角的输入出发，到右侧算出损失。下排沿反方向把梯度传回各层。"
   },
   {
     "section": "1.2",
-    "heading": "用批量单位核对一次更新",
+    "heading": "数据并行下的批大小",
     "anchor_id": "fig-0-1-9",
     "source": "",
     "author": "",
     "license": "",
     "license_url": "",
     "method": "diagram",
-    "anchor_text": "两边合起来更新一次",
+    "anchor_text": "沿着图中卡 0 这一行往右看",
     "file": "foundation-two-gpu-step.webp",
-    "caption": "两张卡各管四条序列，每次前向送两条。两轮之间保留梯度，整个 Step 对应一次逻辑参数更新。"
+    "caption": "每张卡各处理两批，两个副本在同一个更新点合并梯度。"
   },
   {
     "section": "1.3",
-    "heading": "从张量的存活时间算显存峰值",
+    "heading": "单份激活的显存估算",
     "anchor_id": "fig-0-2-1",
     "source": "",
     "author": "",
     "license": "",
     "license_url": "",
     "method": "diagram",
-    "anchor_text": "图里只把序列长度翻倍",
+    "anchor_text": "只把每条的长度从 1024 改成 2048",
     "file": "foundation-activation-size.webp",
-    "caption": "保持批量、隐藏宽度和 BF16 精度，序列长度从 1024 变到 2048，单份激活从 16 MiB 变到 32 MiB。"
+    "caption": "只改变序列长度，单份激活也随之从 16 MiB 增大到 32 MiB。"
   },
   {
     "section": "1.3",
-    "heading": "计算每张卡的常驻显存",
+    "heading": "ZeRO 分片与单卡显存占用",
     "file": "core-hf-zero_memory.svg",
-    "caption": "Ψ 是参数个数；两个 2Ψ 分别是每参数 2 字节的权重与梯度，kΨ 是优化器相关状态的字节数。本节把 FP32 主权重和两个矩状态一起计入，故 k=12；图中 N_d 等于正文数据并行度 d。ZeRO-1/2/3 依次把优化器状态、梯度、参数均分给这些 rank。",
+    "caption": "ZeRO 各阶段按类别切分训练状态。图中只比较模型状态的存储。",
     "source": "https://huggingface.co/spaces/nanotron/ultrascale-playbook/blob/c93890dd4b22356ee18ed9b863e6f2d0909729bc/assets/images/zero_memory.svg",
     "author": "Nouamane Tazi 等，《The Ultra-Scale Playbook》",
     "license": "Apache-2.0",
     "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
     "method": "source",
-    "anchor_text": "可以对照下方的分片图",
+    "anchor_text": "减少重复存储",
     "anchor_id": "fig-0-2-2"
   },
   {
     "section": "1.3",
-    "heading": "用 PyTorch 量一次整步峰值",
+    "heading": "用 PyTorch 测量整步显存峰值",
     "file": "core-hf-memory_profile.webp",
-    "caption": "Nanotron 公开示例中的 Llama 1B 前四个训练步。粉色优化器状态在首次更新时分配，紫色激活随前向和反向起落。纵轴沿用原图的 GB。",
+    "caption": "Llama 1B 前四个训练步。横轴是运行时间，纵轴沿用原图的 GB。",
     "source": "https://huggingface.co/spaces/nanotron/ultrascale-playbook/blob/c93890dd4b22356ee18ed9b863e6f2d0909729bc/assets/images/memory_profile.svg",
     "author": "Nouamane Tazi 等，《The Ultra-Scale Playbook》",
     "license": "Apache-2.0",
     "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
     "method": "source",
-    "anchor_text": "看下面 Llama 1B 的实测曲线",
+    "anchor_text": "又高又窄的尖峰",
     "anchor_id": "fig-0-2-4"
   },
   {
     "section": "1.2",
-    "heading": "用有效 token 和墙钟时间算吞吐",
+    "heading": "吞吐量的三种统计口径",
     "file": "core-hf-dp_scaling.svg",
-    "caption": "原书 DP 扩展示例：左图纵轴是每卡吞吐（tokens/sec/GPU），集群总吞吐需再乘实际卡数。只有每卡一份副本的纯 DP 配置，才能直接用横轴 DP 作为卡数。单卡吞吐下降时，总吞吐仍可能增加。右图表示该组实验的每卡显存基本不变；这些曲线不能直接外推另一种模型或拓扑。",
+    "caption": "数据并行扩展示例。左图看平均每卡吞吐，右图看单卡显存。",
     "source": "https://huggingface.co/spaces/nanotron/ultrascale-playbook/blob/c93890dd4b22356ee18ed9b863e6f2d0909729bc/assets/images/dp_scaling.svg",
     "author": "Nouamane Tazi 等，《The Ultra-Scale Playbook》",
     "license": "Apache-2.0",
     "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
     "method": "source",
-    "anchor_text": "下图左侧给的是每卡吞吐",
+    "anchor_text": "左边的吞吐曲线反倒往下走",
     "anchor_id": "fig-0-2-5"
   },
   {
@@ -1472,15 +1475,15 @@
   },
   {
     "section": "1.2",
-    "heading": "从模型计算量推到 MFU 和 HFU",
+    "heading": "双卡训练的 MFU 与 HFU 算例",
     "anchor_id": "fig-0-2-9",
     "source": "",
     "author": "",
     "license": "",
     "license_url": "",
     "method": "diagram",
-    "anchor_text": "把它们标到一条 0 到 100 的刻度上",
+    "anchor_text": "模型要回答问题",
     "file": "foundation-mfu-hfu.webp",
-    "caption": "绿色表示 36.864 TFLOP 的模型有效计算，橙色表示本例稠密实现给填充位置多做的计算。两种利用率共用 100 TFLOP 的理论上限。"
+    "caption": "两个比例共用相同的理论上限。橙色表示填充位置额外占用的计算量。"
   }
 ]

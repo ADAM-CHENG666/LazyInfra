@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="279" viewBox="0 0 640 279" role="img" aria-labelledby="title desc">
 <title id="title">同一套十六卡配置的两种放置</title>
-<desc id="desc">两台主机各有两个四卡岛。甲按流水阶段放置，两个副本都在机内拼权重，跨机发激活；乙按数据副本放置，流水边界留机内，跨机拼参数并同步梯度。按主机编号时乙图 A 上两个岛分别是 R0–R3 和 R4–R7。</desc>
+<desc id="desc">两台主机各有两个四卡岛。一次更新共四轮，两个副本每轮各处理一个微批。流水边界上，每条样本每路传 1,024 行激活。甲按流水阶段放置，跨机传激活，在机内拼权重。乙按数据副本放置，在机内传激活，跨机拼权重并同步梯度。按主机编号时乙图 A 上两个岛分别是 R0–R3 和 R4–R7。</desc>
 <rect width="640" height="279" fill="#fcfcf9"/>
 <path d="M328 9V239 M56 187H625" fill="none" stroke="#b4c0c4"/>
 <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
@@ -34,10 +34,10 @@
 <text x="534" y="141" font-size="13" font-weight="450" fill="#485c68" text-anchor="middle">副本 1 · R12–15</text>
 <text x="174" y="112" font-size="17" font-weight="650" fill="#15695e" text-anchor="middle">↓　分行发送激活　↓</text>
 <text x="475" y="112" font-size="17" font-weight="650" fill="#285888" text-anchor="middle">↕　分片交换权重　↕</text>
-<text x="174" y="207" font-size="15" font-weight="450" fill="#243746" text-anchor="middle">八路 × 32 MiB × 四个微批</text>
-<text x="475" y="207" font-size="15" font-weight="450" fill="#243746" text-anchor="middle">四路 × 56 MiB × 80 层 × 四个微批</text>
+<text x="174" y="207" font-size="15" font-weight="450" fill="#243746" text-anchor="middle">八路 × 32 MiB × 四轮</text>
+<text x="475" y="207" font-size="15" font-weight="450" fill="#243746" text-anchor="middle">四路 × 56 MiB × 80 层 × 四轮</text>
 <text x="174" y="233" font-size="18" font-weight="650" fill="#15695e" text-anchor="middle">A → B　1 GiB</text>
 <text x="475" y="233" font-size="17" font-weight="650" fill="#285888" text-anchor="middle">A → B　70 GiB（仅上投影）</text>
-<text x="320" y="261" font-size="15" font-weight="450" fill="#485c68" text-anchor="middle">CP1、TP4 分行后，每条样本每路仍发送 1,024 行</text>
+<text x="320" y="261" font-size="15" font-weight="450" fill="#485c68" text-anchor="middle">流水边界上，每条样本的激活分四路传输，每路 1,024 行。甲跨机传，乙在机内传。</text>
 </g>
 </svg>
