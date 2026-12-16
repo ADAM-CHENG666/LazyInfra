@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 442" role="img" aria-labelledby="title desc">
-  <title id="title">性能取证双案例：Domyn 1T MoE 关键路径压缩与 MegaScale 跨 Rank 到达偏斜</title>
+  <title id="title">训练性能分析：Domyn 1T MoE 关键路径压缩与 MegaScale 跨 Rank 到达偏斜</title>
   <desc id="desc">上半部分复现 Domyn 1T MoE 在 JUPITER 集群上使用 PyTorch 与 TorchTitan 的图 3 优化对照：优化前 Muon 的 Newton-Schulz 正交化在 Grace CPU 上执行耗时 41.7 s，使 Hopper GPU 空等约 34 s，稳态吞吐 441 tok/s/GPU；迁移至 GPU 后优化器步降至 2.2 s，同阶段吞吐升至 597 tok/s/GPU（+35%）。下半部分复现 MegaScale §6.3 的跨 Rank 到达偏斜：Rank 3 出现硬件降频或慢算子延迟到达 AllReduce 同步点，迫使 Rank 0–2 长时间通信空等。</desc>
   <style>
     text { font: 12px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #17372f; }
@@ -23,7 +23,7 @@
   </style>
 
   <rect x="1" y="1" width="898" height="440" rx="10" fill="#f4f8f3" stroke="#c7d6cc"/>
-  <text class="title" x="24" y="29">性能取证：用 Trace 解释关键路径变化，用同窗口整步指标量化收益</text>
+  <text class="title" x="24" y="29">训练性能分析：执行时间线与稳态吞吐量</text>
 
   <!-- Top Panel: Domyn 1T MoE Fig 3 -->
   <rect class="panel" x="20" y="44" width="860" height="196" rx="8"/>
