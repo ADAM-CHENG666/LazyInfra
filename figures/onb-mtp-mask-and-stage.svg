@@ -65,7 +65,7 @@
 
   <!-- Positive Verification Callout -->
   <rect class="ok" x="36" y="256" width="414" height="120" rx="6"/>
-  <text class="code green" x="48" y="278">如何验证 MTP 目标与掩码没有写串？</text>
+  <text class="code green" x="48" y="278">MTP 预测目标与损失掩码的验证</text>
   <text class="small" x="48" y="300">1. 只改“甲3”的词表 ID：甲2 的主目标与甲1 的辅助目标同步变化，</text>
   <text class="small" x="48" y="317">   乙文档的所有目标与损失保持原样。</text>
   <text class="small" x="48" y="337">2. 单独打印每个头的有效分母（主头=3、辅助头=1），不能只看总 loss。</text>

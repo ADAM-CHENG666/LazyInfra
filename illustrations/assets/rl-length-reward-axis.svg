@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 216" width="560" height="216" role="img" aria-labelledby="title desc">
+  <title id="title">长答和短答的总奖励</title>
+  <desc id="desc">按正确性两份都得 1 分。加上长度奖励后，长答得分低于均值，短答高于均值。</desc>
+  <rect width="560" height="216" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
+    <path d="M34 100 L525.4 100" fill="none" stroke="#4e6567" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M520 106.2 L530 100 L520 93.8Z" fill="#4e6567"/>
+    <circle cx="95" cy="100" r="12" fill="#245e98"/>
+    <text x="95" y="48" font-size="23" font-weight="650" fill="#245e98">长答</text>
+    <text x="95" y="150" font-size="21" font-weight="650" fill="#245e98">低于均值</text>
+    <text x="95" y="188" font-size="20" fill="#096856">✓  答案正确</text>
+    <circle cx="280" cy="100" r="12" fill="#4e6567"/>
+    <text x="280" y="48" font-size="23" font-weight="650" fill="#4e6567">组均值</text>
+    <text x="280" y="148" font-size="19" fill="#47615e">总奖励 →</text>
+    <circle cx="465" cy="100" r="12" fill="#905209"/>
+    <text x="465" y="48" font-size="23" font-weight="650" fill="#905209">短答</text>
+    <text x="465" y="150" font-size="21" font-weight="650" fill="#905209">高于均值</text>
+    <text x="465" y="188" font-size="20" fill="#096856">✓  答案正确</text>
+  </g>
+</svg>

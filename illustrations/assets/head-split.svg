@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="490" viewBox="0 0 900 490" role="img" aria-labelledby="title desc">
+  <title id="title">将每个位置的四个特征拆成两个注意力头</title>
+  <desc id="desc">Q 投影结果有四个位置，每个位置四个特征。头 0 取每行前两个特征，头 1 取每行后两个特征。两个头各自保留小猫、趴在、窗边、EOS 四个位置。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#557c85"/>
+    </marker>
+    <style>
+      text { font-family: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #243e50; text-anchor: middle; }
+      .heading { font-size: 23px; font-weight: 500; }
+      .label { font-size: 19px; fill: #526d7a; }
+      .cell { font-size: 24px; dominant-baseline: middle; font-variant-numeric: tabular-nums; }
+      .row { font-size: 21px; dominant-baseline: middle; }
+      .edge { fill: none; stroke: #557c85; stroke-width: 2; stroke-linejoin: round; marker-end: url(#arrow); }
+      .line { stroke: #dce4e9; stroke-width: 1; }
+    </style>
+  </defs>
+  <rect width="900" height="490" fill="#ffffff"/>
+
+  <text x="200" y="88" class="heading">Q 投影结果</text>
+  <text x="200" y="117" class="label">形状 [1,4,4]</text>
+  <rect x="18" y="140" width="370" height="216" rx="12" fill="#ffffff" stroke="#91a5b4" stroke-width="1.5"/>
+  <rect x="126" y="141" width="124" height="214" fill="#eaf2fb"/>
+  <rect x="250" y="141" width="124" height="214" fill="#e4f3ef"/>
+  <text x="69" y="163" class="label">位置</text>
+  <text x="157" y="163" class="label">特征 0</text>
+  <text x="219" y="163" class="label">1</text>
+  <text x="281" y="163" class="label">2</text>
+  <text x="343" y="163" class="label">3</text>
+  <path d="M19 181 H387" class="line"/>
+  <text x="69" y="204" class="row">小猫</text>
+  <text x="157" y="204" class="cell">1</text><text x="219" y="204" class="cell">2</text><text x="281" y="204" class="cell">3</text><text x="343" y="204" class="cell">4</text>
+  <text x="69" y="246" class="row">趴在</text>
+  <text x="157" y="246" class="cell">5</text><text x="219" y="246" class="cell">6</text><text x="281" y="246" class="cell">7</text><text x="343" y="246" class="cell">8</text>
+  <text x="69" y="288" class="row">窗边</text>
+  <text x="157" y="288" class="cell">9</text><text x="219" y="288" class="cell">10</text><text x="281" y="288" class="cell">11</text><text x="343" y="288" class="cell">12</text>
+  <text x="69" y="330" class="row">EOS</text>
+  <text x="157" y="330" class="cell">13</text><text x="219" y="330" class="cell">14</text><text x="281" y="330" class="cell">15</text><text x="343" y="330" class="cell">16</text>
+
+  <path d="M402 215 H456 V135 H506" class="edge"/>
+  <path d="M402 295 H456 V369 H506" class="edge"/>
+
+  <text x="695" y="28" class="heading">头 0：取特征 0、1</text>
+  <rect x="520" y="44" width="350" height="188" rx="12" fill="#eaf2fb" stroke="#7397bc" stroke-width="1.5"/>
+  <text x="579" y="67" class="label">位置</text><text x="692" y="67" class="label">特征 0</text><text x="806" y="67" class="label">特征 1</text>
+  <path d="M521 82 H869" class="line"/>
+  <text x="579" y="104" class="row">小猫</text><text x="692" y="104" class="cell">1</text><text x="806" y="104" class="cell">2</text>
+  <text x="579" y="140" class="row">趴在</text><text x="692" y="140" class="cell">5</text><text x="806" y="140" class="cell">6</text>
+  <text x="579" y="176" class="row">窗边</text><text x="692" y="176" class="cell">9</text><text x="806" y="176" class="cell">10</text>
+  <text x="579" y="212" class="row">EOS</text><text x="692" y="212" class="cell">13</text><text x="806" y="212" class="cell">14</text>
+
+  <text x="695" y="262" class="heading">头 1：取特征 2、3</text>
+  <rect x="520" y="278" width="350" height="188" rx="12" fill="#e4f3ef" stroke="#6d9d92" stroke-width="1.5"/>
+  <text x="579" y="301" class="label">位置</text><text x="692" y="301" class="label">特征 2</text><text x="806" y="301" class="label">特征 3</text>
+  <path d="M521 316 H869" class="line"/>
+  <text x="579" y="338" class="row">小猫</text><text x="692" y="338" class="cell">3</text><text x="806" y="338" class="cell">4</text>
+  <text x="579" y="374" class="row">趴在</text><text x="692" y="374" class="cell">7</text><text x="806" y="374" class="cell">8</text>
+  <text x="579" y="410" class="row">窗边</text><text x="692" y="410" class="cell">11</text><text x="806" y="410" class="cell">12</text>
+  <text x="579" y="446" class="row">EOS</text><text x="692" y="446" class="cell">15</text><text x="806" y="446" class="cell">16</text>
+</svg>

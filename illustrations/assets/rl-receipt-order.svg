@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 479" width="560" height="479" role="img" aria-labelledby="title desc">
+  <title id="title">评分回执的筛选与去重</title>
+  <desc id="desc">选择记录已确定 A2 与 B1。四次到达中只接纳第一次返回的 A2 和 B1，迟到的 A1 以及内容相同的 A2 重复回执均不增加样本。</desc>
+  <rect width="560" height="479" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
+    <rect x="18" y="17" width="524" height="65" rx="9" fill="#dfecfa"/>
+    <text x="35" y="57" font-size="21" font-weight="650" text-anchor="start" fill="#245e98">已保存的选择</text>
+    <text x="303" y="57" font-size="21" font-weight="650" fill="#245e98">槽位 A → A2</text>
+    <text x="460" y="57" font-size="21" font-weight="650" fill="#245e98">槽位 B → B1</text>
+    <text x="18" y="121" font-size="20" text-anchor="start" fill="#47615e">回执顺序</text>
+    <text x="162" y="121" font-size="20" text-anchor="start" fill="#47615e">接收端处理</text>
+    <text x="538" y="121" font-size="20" text-anchor="end" fill="#47615e">组内奖励</text>
+    <path d="M18 137 L542 137" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M38 168 L38 363" fill="none" stroke="#cbdbd6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="38" cy="172" r="16" fill="#096856"/>
+    <text x="38" y="179" font-size="19" font-weight="650" fill="#ffffff">1</text>
+    <rect x="71" y="149" width="66" height="44" rx="7" fill="#d9efe5"/>
+    <text x="104" y="178.35" font-size="21" font-weight="650" fill="#096856">A2</text>
+    <text x="162" y="179" font-size="20" font-weight="600" text-anchor="start" fill="#096856">选中，写入 1 分</text>
+    <text x="489" y="179" font-size="22" font-weight="650" fill="#47615e">[1, —]</text>
+    <circle cx="38" cy="235" r="16" fill="#096856"/>
+    <text x="38" y="242" font-size="19" font-weight="650" fill="#ffffff">2</text>
+    <rect x="71" y="212" width="66" height="44" rx="7" fill="#d9efe5"/>
+    <text x="104" y="241.35" font-size="21" font-weight="650" fill="#096856">B1</text>
+    <text x="162" y="242" font-size="20" font-weight="600" text-anchor="start" fill="#096856">选中，写入 0 分</text>
+    <text x="489" y="242" font-size="22" font-weight="650" fill="#096856">[1, 0]</text>
+    <circle cx="38" cy="298" r="16" fill="#4e6567"/>
+    <text x="38" y="305" font-size="19" font-weight="650" fill="#ffffff">3</text>
+    <rect x="71" y="275" width="66" height="44" rx="7" fill="#e6eeed"/>
+    <text x="104" y="304.35" font-size="21" font-weight="650" fill="#4e6567">A1</text>
+    <text x="162" y="305" font-size="20" font-weight="600" text-anchor="start" fill="#4e6567">未选中，保留记录</text>
+    <text x="489" y="305" font-size="22" font-weight="650" fill="#096856">[1, 0]</text>
+    <circle cx="38" cy="361" r="16" fill="#4e6567"/>
+    <text x="38" y="368" font-size="19" font-weight="650" fill="#ffffff">4</text>
+    <rect x="71" y="338" width="66" height="44" rx="7" fill="#e6eeed"/>
+    <text x="104" y="367.35" font-size="21" font-weight="650" fill="#4e6567">A2</text>
+    <text x="162" y="368" font-size="20" font-weight="600" text-anchor="start" fill="#4e6567">相同回执，去重</text>
+    <text x="489" y="368" font-size="22" font-weight="650" fill="#096856">[1, 0]</text>
+    <path d="M18 403 L542 403" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="280" y="449" font-size="22" font-weight="650" fill="#096856">四次到达，两个槽位，各计一次</text>
+  </g>
+</svg>

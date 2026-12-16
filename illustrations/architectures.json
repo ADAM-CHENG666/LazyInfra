@@ -1,5 +1,19 @@
 [
   {
+    "section": "2.2",
+    "heading": "注意力支路：Q/K/V、RoPE 与逐行 Softmax",
+    "file": "head-split.svg",
+    "caption": "Q 投影的每行四个特征拆为两组，分别交给两个头。每个头都保留四个位置，拆头后的整体形状为 [1,4,2,2]；后续的掩码决定各查询能读取哪些 K/V。",
+    "alt": "四个位置各有四个 Q 特征，头 0 取每行前两个，头 1 取每行后两个，两个头都保留全部四个位置。",
+    "source": "",
+    "author": "AI Infra 知识全解",
+    "license": "本书原创插图",
+    "license_url": "",
+    "method": "svg",
+    "anchor_text": "下图使用示意数值，两个头都保留四个位置，后续读取哪些 K/V 仍由掩码决定。",
+    "anchor_id": "fig-ch2-2-4"
+  },
+  {
     "section": "2.3",
     "heading": "预测行与标签对齐",
     "file": "label-shift.svg",
@@ -9,14 +23,14 @@
     "license": "本书原创插图",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "避免移动两次。",
+    "anchor_text": "允许读取当前位置不会泄露答案，因为目标在下一位置。",
     "anchor_id": "fig-ch2-3-3"
   },
   {
     "section": "2.3",
     "heading": "单卡交叉熵与 logits 梯度",
     "file": "cross-entropy-gradients.svg",
-    "caption": "三个候选的概率为 [1/6,1/3,1/2]，正确类别是 ID 2。该位置的损失为 ln2，对其 logits 求导得到 [1/6,1/3,-1/2]。多个位置的平均损失等于有效位置损失之和除以有效位置数；求导时，各位置的 logits 梯度也除以同一数量。",
+    "caption": "独立的三类别算例：全部三个候选的概率为 [1/6,1/3,1/2]，正确类别是 ID 2。该位置的损失为 ln2，对其 logits 求导得到 [1/6,1/3,-1/2]。多个位置取平均损失时，各位置的 logits 梯度也除以有效位置数。",
     "source": "",
     "author": "AI Infra 知识全解",
     "license": "本书原创插图",
