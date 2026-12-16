@@ -17,6 +17,22 @@
   },
   {
     "section": "17.1",
+    "heading": "训练预算与训练计划",
+    "file": "training-plan.svg",
+    "caption": "按非填充输入 token 计数，1 亿 token、每次更新 2 万 token，对应 5000 次更新。色带表示学习率阶段，圆点表示每 500 次更新保存并验证。预热长度、保存与验证间隔仅为算例设置，实际训练应按任务与资源确定。",
+    "alt": "token 总预算换算为参数更新次数，并在统一进度上安排预热、保存与验证。",
+    "source": "",
+    "author": "陈哲",
+    "license": "本书原创示意图",
+    "license_url": "",
+    "method": "svg",
+    "anchor_id": "fig-17-1-5",
+    "reference": "",
+    "placement": "markdown",
+    "directory": "figures"
+  },
+  {
+    "section": "17.1",
     "heading": "变长序列的切块与负载分配",
     "file": "packing-layout.svg",
     "caption": "A、B 分别含 2、6 个 token，a0、b0 等为 token 代号，PAD 表示填充。打包将位置数从 12 减至 8；下方的 0、2、8 是累计边界，注意力仍按文档隔离。",
@@ -65,7 +81,7 @@
   },
   {
     "section": "17.2",
-    "heading": "更新边界上的一致快照",
+    "heading": "训练状态快照与异步保存",
     "file": "async-checkpoint.svg",
     "caption": "k 为已完成的参数更新次数。暂存完成后继续训练，后台写入版本 k 的稳定副本；全部写入并提交后，该版本才可恢复。时间线不代表固定耗时。",
     "alt": "训练、快照复制、存储写入和可恢复版本的四条时间线。",
@@ -81,7 +97,7 @@
   },
   {
     "section": "17.2",
-    "heading": "更新边界上的一致快照",
+    "heading": "训练状态快照与异步保存",
     "file": "checkpoint-commit.svg",
     "caption": "k、k+1 是相邻保存版本，rank 0、1、2 是训练进程编号。上排分片与元数据均完成，版本已提交；下排仍有分片未写完，不能作为恢复起点。",
     "alt": "三个训练进程的完整保存版本与未完成版本对照。",
@@ -155,6 +171,22 @@
     "license_url": "",
     "method": "svg",
     "anchor_id": "fig-17-3-1",
+    "reference": "",
+    "placement": "markdown",
+    "directory": "figures"
+  },
+  {
+    "section": "17.3",
+    "heading": "训练过程的监控与评估",
+    "file": "training-monitoring.svg",
+    "caption": "曲线为教学示意，不是实测结果。横轴为已完成更新次数，纵轴为每个有效目标的平均交叉熵损失。训练损失来自变化的训练批次，验证损失来自固定且与训练数据去重的领域、通用文本；后期通用损失回升提示需要检查能力取舍，不能仅凭曲线判断原因。",
+    "alt": "教学示意：训练批次损失波动下降，领域验证损失下降，通用验证损失在后期回升。",
+    "source": "",
+    "author": "陈哲",
+    "license": "本书原创示意图",
+    "license_url": "",
+    "method": "svg",
+    "anchor_id": "fig-17-3-4",
     "reference": "",
     "placement": "markdown",
     "directory": "figures"
