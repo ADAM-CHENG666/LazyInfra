@@ -204,7 +204,7 @@ RMSNorm 用本行均方根缩放；LayerNorm 还先减均值。两者共享行�
 
 > 混合精度 | mixed precision | 量化 | quantization
 
-[阅读正文](../chapters/precision.md#量化尺度怎样决定码值)
+[阅读正文](../chapters/precision.md#量化尺度对码值的影响)
 
 低精度改变表示范围、舍入误差与传输量。核对量化尺度、累积精度、矩阵布局和多步参数更新。
 

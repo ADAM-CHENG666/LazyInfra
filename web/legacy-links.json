@@ -256,6 +256,14 @@
       "cuda-precision.html",
       "topic-14-1"
     ],
+    "topic-14-1": [
+      "precision.html",
+      "topic-14-1"
+    ],
+    "topic-14-2": [
+      "precision.html",
+      "topic-14-2"
+    ],
     "topic-2-5": [
       "cuda-precision.html",
       "topic-12-4"
@@ -617,6 +625,11 @@
     "topic-2-4-从一个点积理解-fp8-的缩放与误差": "topic-14-2-从一个点积理解-fp8-的缩放与误差",
     "topic-2-4-量化尺度和矩阵乘路径": "topic-14-1-量化尺度怎样决定码值",
     "topic-2-4-问-transformer-engine-如何支持-fp8-xlm-三仓这次实际用上了吗": "topic-14-2-问-transformer-engine-如何支持-fp8-xlm-三仓这次实际用上了吗",
+    "topic-14-1-bf16-如何表示权重-为什么更新还需要更高精度": "topic-14-1-bf16-权重表示与-fp32-主权重更新",
+    "topic-14-1-量化尺度怎样决定码值": "topic-14-1-量化尺度对码值的影响",
+    "topic-14-1-nvfp4-怎样从原值打包到字节-再读回数值": "topic-14-1-nvfp4-的量化-打包与还原",
+    "topic-14-1-一组多少个数共用尺度-乘法怎样找到它": "topic-14-1-矩阵乘法中的尺度分组与读取",
+    "topic-14-2-fp16-的-loss-scaling-怎样保住小梯度": "topic-14-2-用损失缩放保留-fp16-小梯度",
     "topic-2-5-手写-softmax-一行留在寄存器里": "topic-12-4-练习-检查-35-列-softmax-的尾部",
     "topic-2-6-cache-aware-路由怎样避免热点实例越忙越热": "topic-16-2-缓存感知路由",
     "topic-2-6-cache-aware-路由怎样避免热点实例越忙越热-进阶-真实系统的成本与版本": "topic-16-2-缓存感知路由-dynamo-路由代价函数",
