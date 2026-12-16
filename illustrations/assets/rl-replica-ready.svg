@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 317" width="560" height="317" role="img" aria-labelledby="title desc">
+  <title id="title">同一推理副本内的分片切换</title>
+  <desc id="desc">左侧 GPU 0 已加载 v1，GPU 1 仍为 v0，副本要等待。右侧分片版本一致，缓存已隔离，可以接收 v1 请求。</desc>
+  <rect width="560" height="317" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
+    <text x="280" y="37" font-size="23" font-weight="650">同一副本切换到 v1</text>
+    <rect x="19" y="59" width="242" height="239" rx="9" fill="#ffffff" stroke="#cbdbd6" stroke-width="1.5"/>
+    <rect x="37" y="75" width="206" height="41" rx="7" fill="#aa3d2d"/>
+    <text x="140" y="102.5" font-size="20" font-weight="650" fill="#ffffff">等待分片</text>
+    <text x="38" y="162" font-size="20" font-weight="550" text-anchor="start" fill="#47615e">GPU 0</text>
+    <rect x="122" y="135" width="123" height="40" rx="7" fill="#d9efe5"/>
+    <text x="183.5" y="162" font-size="20" font-weight="650" fill="#096856">分片 · v1</text>
+    <text x="38" y="216" font-size="20" font-weight="550" text-anchor="start" fill="#47615e">GPU 1</text>
+    <rect x="122" y="189" width="123" height="40" rx="7" fill="#fbe4de"/>
+    <text x="183.5" y="216" font-size="20" font-weight="650" fill="#aa3d2d">分片 · v0</text>
+    <path d="M37 246 L243 246" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="140" y="280" font-size="20" font-weight="650" fill="#aa3d2d">仍有旧版分片</text>
+    <rect x="299" y="59" width="242" height="239" rx="9" fill="#ffffff" stroke="#cbdbd6" stroke-width="1.5"/>
+    <rect x="317" y="75" width="206" height="41" rx="7" fill="#096856"/>
+    <text x="420" y="102.5" font-size="20" font-weight="650" fill="#ffffff">可接收 v1 请求</text>
+    <text x="318" y="162" font-size="20" font-weight="550" text-anchor="start" fill="#47615e">GPU 0</text>
+    <rect x="402" y="135" width="123" height="40" rx="7" fill="#d9efe5"/>
+    <text x="463.5" y="162" font-size="20" font-weight="650" fill="#096856">分片 · v1</text>
+    <text x="318" y="216" font-size="20" font-weight="550" text-anchor="start" fill="#47615e">GPU 1</text>
+    <rect x="402" y="189" width="123" height="40" rx="7" fill="#d9efe5"/>
+    <text x="463.5" y="216" font-size="20" font-weight="650" fill="#096856">分片 · v1</text>
+    <path d="M317 246 L523 246" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="420" y="280" font-size="20" font-weight="650" fill="#096856">分片齐，缓存已隔离</text>
+  </g>
+</svg>

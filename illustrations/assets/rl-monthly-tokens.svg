@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 361" width="560" height="361" role="img" aria-labelledby="title desc">
+  <title id="title">月报任务中的预测位置与目标位置</title>
+  <desc id="desc">输入下标 0 预测调用 A₁，下标 2 预测答案 A₂，下标 3 预测 EOS。工具返回 O 只提供上下文。</desc>
+  <rect width="560" height="361" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
+    <text x="19" y="36" font-size="23" font-weight="650" text-anchor="start">在输入位置读分数，在目标位置查掩码</text>
+    <text x="17" y="75" font-size="20" font-weight="600" text-anchor="start" fill="#47615e">下标</text>
+    <text x="17" y="171" font-size="20" font-weight="600" text-anchor="start" fill="#47615e">内容</text>
+    <text x="17" y="226" font-size="20" font-weight="600" text-anchor="start" fill="#47615e">Token ID</text>
+    <text x="17" y="274" font-size="20" font-weight="600" text-anchor="start" fill="#47615e">动作掩码</text>
+    <text x="153" y="75" font-size="20" fill="#47615e">0</text>
+    <rect x="121" y="139" width="64" height="151" rx="6" fill="#e9f0ee"/>
+    <text x="153" y="172" font-size="21" font-weight="650" fill="#4e6567">U</text>
+    <text x="153" y="225" font-size="21">101</text>
+    <text x="153" y="274" font-size="22" font-weight="650" fill="#4e6567">0</text>
+    <text x="224" y="75" font-size="20" fill="#47615e">1</text>
+    <rect x="192" y="139" width="64" height="151" rx="6" fill="#d9efe5"/>
+    <text x="224" y="172" font-size="21" font-weight="650" fill="#096856">A₁</text>
+    <text x="224" y="225" font-size="21">205</text>
+    <text x="224" y="274" font-size="22" font-weight="650" fill="#096856">1</text>
+    <text x="295" y="75" font-size="20" fill="#47615e">2</text>
+    <rect x="263" y="139" width="64" height="151" rx="6" fill="#e9f0ee"/>
+    <text x="295" y="172" font-size="21" font-weight="650" fill="#4e6567">O</text>
+    <text x="295" y="225" font-size="21">309</text>
+    <text x="295" y="274" font-size="22" font-weight="650" fill="#4e6567">0</text>
+    <text x="366" y="75" font-size="20" fill="#47615e">3</text>
+    <rect x="334" y="139" width="64" height="151" rx="6" fill="#d9efe5"/>
+    <text x="366" y="172" font-size="21" font-weight="650" fill="#096856">A₂</text>
+    <text x="366" y="225" font-size="21">412</text>
+    <text x="366" y="274" font-size="22" font-weight="650" fill="#096856">1</text>
+    <text x="437" y="75" font-size="20" fill="#47615e">4</text>
+    <rect x="405" y="139" width="64" height="151" rx="6" fill="#d9efe5"/>
+    <text x="437" y="172" font-size="21" font-weight="650" fill="#096856">EOS</text>
+    <text x="437" y="225" font-size="21">2</text>
+    <text x="437" y="274" font-size="22" font-weight="650" fill="#096856">1</text>
+    <text x="508" y="75" font-size="20" fill="#47615e">5</text>
+    <rect x="476" y="139" width="64" height="151" rx="6" fill="#e9f0ee"/>
+    <text x="508" y="172" font-size="21" font-weight="650" fill="#4e6567">PAD</text>
+    <text x="508" y="225" font-size="21">0</text>
+    <text x="508" y="274" font-size="22" font-weight="650" fill="#4e6567">0</text>
+    <path d="M153 130 V110 Q153 99 164 99 H213 Q224 99 224 110" fill="none" stroke="#096856" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M224 110 L224 128.9" fill="none" stroke="#096856" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M218.4 124 L224 133 L229.6 124Z" fill="#096856"/>
+    <path d="M295 130 V110 Q295 99 306 99 H346 Q357 99 357 110" fill="none" stroke="#096856" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M357 110 L357 128.9" fill="none" stroke="#096856" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M351.4 124 L357 133 L362.6 124Z" fill="#096856"/>
+    <path d="M375 130 V110 Q375 99 386 99 H426 Q437 99 437 110" fill="none" stroke="#096856" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M437 110 L437 128.9" fill="none" stroke="#096856" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M431.4 124 L437 133 L442.6 124Z" fill="#096856"/>
+    <path d="M19 304 L541 304" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="280" y="339" font-size="21" font-weight="650" fill="#096856">下标 2 的输出预测下标 3 的答案 A₂</text>
+  </g>
+</svg>

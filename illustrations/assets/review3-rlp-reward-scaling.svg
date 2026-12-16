@@ -1,1 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="795" viewBox="0 0 1400 795" role="img" aria-labelledby="title desc"><title id="title">奖励放大十倍：先看中心化，再看是否除以标准差</title><desc id="desc">固定同一题的两个回答与分组；总体标准差和样本标准差分开计算。</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#217e72"/></marker></defs><rect width="1400" height="795" fill="#f5f9f7"/><g font-family="PingFang SC, Noto Sans CJK SC, Arial, sans-serif"><text x="48" y="58" font-size="32" fill="#203c3c" text-anchor="start" font-weight="600">奖励放大十倍：先看中心化，再看是否除以标准差</text><text x="48" y="100" font-size="22" fill="#506969" text-anchor="start" font-weight="400">固定同一题的两个回答与分组；总体标准差和样本标准差分开计算。</text><text x="735" y="164" font-size="27" fill="#203c3c" text-anchor="middle" font-weight="600">原奖励</text><text x="1150" y="164" font-size="27" fill="#203c3c" text-anchor="middle" font-weight="600">全部乘 10</text><path d="M45,250 L1353,250" stroke="#d8e3df" stroke-width="2" fill="none"/><text x="65" y="229" font-size="24" fill="#203c3c" text-anchor="start" font-weight="400">奖励（长答，短答）</text><text x="735" y="229" font-size="25" fill="#203c3c" text-anchor="middle" font-weight="400">[1.00, 1.02]</text><text x="1150" y="229" font-size="25" fill="#203c3c" text-anchor="middle" font-weight="400">[10.0, 10.2]</text><path d="M45,318 L1353,318" stroke="#d8e3df" stroke-width="2" fill="none"/><text x="65" y="297" font-size="24" fill="#203c3c" text-anchor="start" font-weight="400">组均值</text><text x="735" y="297" font-size="25" fill="#203c3c" text-anchor="middle" font-weight="400">1.01</text><text x="1150" y="297" font-size="25" fill="#203c3c" text-anchor="middle" font-weight="400">10.1</text><path d="M45,386 L1353,386" stroke="#d8e3df" stroke-width="2" fill="none"/><text x="65" y="365" font-size="24" fill="#203c3c" text-anchor="start" font-weight="400">中心化偏差</text><text x="735" y="365" font-size="25" fill="#203c3c" text-anchor="middle" font-weight="400">[−0.01, +0.01]</text><text x="1150" y="365" font-size="25" fill="#203c3c" text-anchor="middle" font-weight="400">[−0.10, +0.10]</text><path d="M45,454 L1353,454" stroke="#d8e3df" stroke-width="2" fill="none"/><text x="65" y="433" font-size="24" fill="#203c3c" text-anchor="start" font-weight="400">总体标准差</text><text x="735" y="433" font-size="25" fill="#203c3c" text-anchor="middle" font-weight="400">0.01</text><text x="1150" y="433" font-size="25" fill="#203c3c" text-anchor="middle" font-weight="400">0.10</text><rect x="45" y="460" width="1308" height="62" rx="4" fill="#e0f1e6" stroke="#d1e5d9" stroke-width="2"/><text x="65" y="501" font-size="24" fill="#203c3c" text-anchor="start" font-weight="600">除以总体标准差后的优势</text><text x="735" y="501" font-size="25" fill="#203c3c" text-anchor="middle" font-weight="400">[−1, +1]</text><text x="1150" y="501" font-size="25" fill="#203c3c" text-anchor="middle" font-weight="400">[−1, +1]</text><path d="M45,590 L1353,590" stroke="#d8e3df" stroke-width="2" fill="none"/><text x="65" y="569" font-size="24" fill="#203c3c" text-anchor="start" font-weight="400">样本标准差</text><text x="735" y="569" font-size="25" fill="#203c3c" text-anchor="middle" font-weight="400">0.01 × √2</text><text x="1150" y="569" font-size="25" fill="#203c3c" text-anchor="middle" font-weight="400">0.10 × √2</text><rect x="45" y="596" width="1308" height="62" rx="4" fill="#e0f1e6" stroke="#d1e5d9" stroke-width="2"/><text x="65" y="637" font-size="24" fill="#203c3c" text-anchor="start" font-weight="600">除以样本标准差后的优势</text><text x="735" y="637" font-size="25" fill="#203c3c" text-anchor="middle" font-weight="400">[−1/√2, +1/√2]</text><text x="1150" y="637" font-size="25" fill="#203c3c" text-anchor="middle" font-weight="400">[−1/√2, +1/√2]</text><text x="55" y="716" font-size="23" fill="#203c3c" text-anchor="start" font-weight="400">中心化偏差与标准差都乘 10，所以标准化优势不变；只中心化时，优势才乘 10。</text><text x="55" y="756" font-size="22" fill="#506969" text-anchor="start" font-weight="400">表中忽略 ε，按精确算术计算。ε、舍入、附加损失及优化器状态仍需另查。</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 451" width="560" height="451" role="img" aria-labelledby="title desc">
+  <title id="title">同组奖励乘十后的优势</title>
+  <desc id="desc">奖励乘十后，中心化偏差、总体标准差和样本标准差都乘十。忽略稳定项时，用同一标准差口径计算的优势不变。</desc>
+  <rect width="560" height="451" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
+    <text x="17" y="36" font-size="22" font-weight="650" text-anchor="start">两份回答按长答、短答排列</text>
+    <text x="102" y="87" font-size="21" font-weight="650">同一组</text>
+    <text x="286" y="87" font-size="21" font-weight="650">原奖励</text>
+    <text x="464" y="87" font-size="21" font-weight="650">全部乘 10</text>
+    <path d="M14 104 L546 104" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M17 151 L543 151" fill="none" stroke="#cbdbd6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="21" y="135" font-size="19" text-anchor="start" fill="#47615e">奖励</text>
+    <text x="286" y="135" font-size="20">[1.00, 1.02]</text>
+    <text x="464" y="135" font-size="20">[10.0, 10.2]</text>
+    <path d="M17 197 L543 197" fill="none" stroke="#cbdbd6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="21" y="181" font-size="19" text-anchor="start" fill="#47615e">均值</text>
+    <text x="286" y="181" font-size="20">1.01</text>
+    <text x="464" y="181" font-size="20">10.1</text>
+    <path d="M17 243 L543 243" fill="none" stroke="#cbdbd6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="21" y="227" font-size="19" text-anchor="start" fill="#47615e">中心化偏差</text>
+    <text x="286" y="227" font-size="20">[−0.01, +0.01]</text>
+    <text x="464" y="227" font-size="20">[−0.10, +0.10]</text>
+    <path d="M17 289 L543 289" fill="none" stroke="#cbdbd6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="21" y="273" font-size="19" text-anchor="start" fill="#47615e">总体标准差</text>
+    <text x="286" y="273" font-size="20">0.01</text>
+    <text x="464" y="273" font-size="20">0.10</text>
+    <rect x="12" y="290" width="536" height="44" rx="6" fill="#d9efe5"/>
+    <text x="21" y="319" font-size="19" font-weight="650" text-anchor="start" fill="#096856">总体标准化优势</text>
+    <text x="286" y="319" font-size="20" font-weight="600" fill="#096856">[−1, +1]</text>
+    <text x="464" y="319" font-size="20" font-weight="600" fill="#096856">[−1, +1]</text>
+    <path d="M17 381 L543 381" fill="none" stroke="#cbdbd6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="21" y="365" font-size="19" text-anchor="start" fill="#47615e">样本标准差</text>
+    <text x="286" y="365" font-size="20">0.01 × √2</text>
+    <text x="464" y="365" font-size="20">0.10 × √2</text>
+    <rect x="12" y="382" width="536" height="44" rx="6" fill="#d9efe5"/>
+    <text x="21" y="411" font-size="19" font-weight="650" text-anchor="start" fill="#096856">样本标准化优势</text>
+    <text x="286" y="411" font-size="20" font-weight="600" fill="#096856">[−1/√2, +1/√2]</text>
+    <text x="464" y="411" font-size="20" font-weight="600" fill="#096856">[−1/√2, +1/√2]</text>
+  </g>
+</svg>

@@ -81,6 +81,44 @@
       "author": "PyTorch Tutorials 贡献者",
       "license": "BSD 3-Clause",
       "license_url": "https://github.com/pytorch/tutorials/blob/5277794075fd393cf24f139ac978f96bc06b5aa3/LICENSE"
+    },
+    {
+      "file": "rl-7-5-01.webp"
+    },
+    {
+      "file": "rl-7-5-02.webp"
+    },
+    {
+      "file": "rl-7-5-03.webp"
+    },
+    {
+      "file": "rl-7-5-04.webp"
+    },
+    {
+      "file": "rl-7-5-opening.webp"
+    },
+    {
+      "file": "rl-9-1-01-extra.webp",
+      "section": "25.2",
+      "source": "https://github.com/natolambert/rlhf-book/blob/b0926fd5f57c64295a086ebabcd8a04e4c71cce7/book/images/reinforce_tikz.png",
+      "author": "Nathan Lambert",
+      "license": "MIT",
+      "license_url": "https://github.com/natolambert/rlhf-book/blob/b0926fd5f57c64295a086ebabcd8a04e4c71cce7/LICENSE-CODE"
+    },
+    {
+      "file": "rl-9-2-01.webp"
+    },
+    {
+      "file": "rl-9-2-02-case.webp"
+    },
+    {
+      "file": "rl-9-2-03-case.webp"
+    },
+    {
+      "file": "rl-9-3-01.webp"
+    },
+    {
+      "file": "rl-9-4-opening.webp"
     }
   ],
   "parts": {

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 193" width="560" height="193" role="img" aria-labelledby="title desc">
+  <title id="title">副本独立加载权重</title>
+  <desc id="desc">同一时刻，训练端和副本 A 已到 v2，副本 B 仍用 v1。</desc>
+  <rect width="560" height="193" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
+    <rect x="19" y="19" width="156" height="111" rx="9" fill="#dfecfa"/>
+    <text x="97" y="56" font-size="22" font-weight="650" fill="#245e98">训练端</text>
+    <text x="97" y="105" font-size="36" font-weight="650" fill="#245e98">v2</text>
+    <rect x="202" y="19" width="156" height="111" rx="9" fill="#d9efe5"/>
+    <text x="280" y="56" font-size="22" font-weight="650" fill="#096856">副本 A</text>
+    <text x="280" y="105" font-size="36" font-weight="650" fill="#096856">v2</text>
+    <rect x="385" y="19" width="156" height="111" rx="9" fill="#fbe4de"/>
+    <text x="463" y="56" font-size="22" font-weight="650" fill="#aa3d2d">副本 B</text>
+    <text x="463" y="105" font-size="36" font-weight="650" fill="#aa3d2d">v1</text>
+    <text x="280" y="170" font-size="20" fill="#47615e">向 A 和 B 分别发送同一条固定请求</text>
+  </g>
+</svg>

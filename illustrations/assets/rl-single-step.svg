@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 341" width="560" height="341" role="img" aria-labelledby="title desc">
+  <title id="title">固定甲动作的一步更新</title>
+  <desc id="desc">固定旧概率 0.5、甲的优势 1 和乙的 logit 0。起点损失梯度为 −0.5，学习率 0.2，一步更新使甲的 logit 到达 0.1。</desc>
+  <rect width="560" height="341" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
+    <text x="280" y="36" font-size="24" font-weight="650">只更新甲的 logit</text>
+    <rect x="18" y="60" width="234" height="151" rx="9" fill="#d9efe5"/>
+    <text x="135" y="94" font-size="21" font-weight="650" fill="#096856">更新前 · v0</text>
+    <text x="135" y="132" font-size="21">甲的 logit = 0</text>
+    <text x="135" y="183" font-size="30" font-weight="650" fill="#096856">0.5000</text>
+    <rect x="308" y="60" width="234" height="151" rx="9" fill="#d9efe5"/>
+    <text x="425" y="94" font-size="21" font-weight="650" fill="#096856">更新后 · v1</text>
+    <text x="425" y="132" font-size="21">甲的 logit = 0.1</text>
+    <text x="425" y="183" font-size="30" font-weight="650" fill="#096856">0.5250</text>
+    <path d="M256 137 L298.9 137" fill="none" stroke="#245e98" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M293 143.8 L304 137 L293 130.2Z" fill="#245e98"/>
+    <text x="280" y="242" font-size="20" fill="#47615e">同一前缀下选中甲的概率</text>
+    <rect x="18" y="263" width="524" height="57" rx="9" fill="#dfecfa"/>
+    <text x="280" y="299" font-size="21" font-weight="650" fill="#245e98">一步 SGD　0 − 0.2 × (−0.5) = 0.1</text>
+  </g>
+</svg>

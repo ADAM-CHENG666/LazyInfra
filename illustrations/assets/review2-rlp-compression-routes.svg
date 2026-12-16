@@ -1,40 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="510" viewBox="0 0 1200 510" role="img" aria-labelledby="title desc">
-  <title id="title">主会话在等摘要，时间花在哪一步？</title>
-  <desc id="desc">沿同一个压缩请求跟踪调用方发出、服务端接收与处理、调用方收到摘要，以及主会话带摘要继续生成的四个阶段。</desc>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-      <path d="M0 0 L10 5 L0 10 Z" fill="#527875"/>
-    </marker>
-  </defs>
-  <rect width="1200" height="510" fill="#f5faf8"/>
-  <g font-family="PingFang SC, Noto Sans CJK SC, sans-serif" fill="#183b39">
-    <text x="44" y="58" font-size="32" font-weight="600">主会话在等摘要，时间花在哪一步？</text>
-    <text x="44" y="105" font-size="22">用请求 ID 关联压缩调用两端的记录，并找到消费这份摘要的下一次生成请求。</text>
-    <g fill="#e3efec" stroke="#99b4ad" stroke-width="1.5">
-      <rect x="44" y="154" width="230" height="128" rx="12"/>
-      <rect x="310" y="154" width="280" height="128" rx="12" fill="#fff0db"/>
-      <rect x="626" y="154" width="230" height="128" rx="12"/>
-      <rect x="892" y="154" width="264" height="128" rx="12"/>
-    </g>
-    <g stroke="#527875" stroke-width="2.5" marker-end="url(#arrow)">
-      <path d="M276 218 H307"/><path d="M592 218 H623"/><path d="M858 218 H889"/>
-    </g>
-    <g text-anchor="middle" font-size="25" font-weight="600">
-      <text x="159" y="208">调用方发出请求</text>
-      <text x="450" y="208">服务端处理压缩</text>
-      <text x="741" y="208">调用方收到摘要</text>
-      <text x="1024" y="208">主会话继续生成</text>
-    </g>
-    <g text-anchor="middle" font-size="20">
-      <text x="159" y="247">记录请求 ID 和时刻</text>
-      <text x="450" y="247">接收 → 开始处理 → 结束</text>
-      <text x="741" y="247">记录返回或超时</text>
-      <text x="1024" y="247">核对新请求中的摘要</text>
-    </g>
-    <path d="M44 324 H1156" stroke="#b8cfc9"/>
-    <text x="44" y="378" font-size="23" font-weight="600">服务端耗时</text>
-    <text x="220" y="378" font-size="22">开始时刻 − 接收时刻 = 排队时间；结束时刻 − 开始时刻 = 处理时间。</text>
-    <text x="44" y="441" font-size="23" font-weight="600">调用方超时</text>
-    <text x="220" y="441" font-size="22">若服务端已完成，查摘要的响应交付和调用方的等待期限。</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 346" width="560" height="346" role="img" aria-labelledby="title desc">
+  <title id="title">一次摘要请求的等待时间</title>
+  <desc id="desc">调用方发出请求，服务端接收后排队并执行压缩。响应交回调用方之后，主会话才可以用这份摘要继续生成。</desc>
+  <rect width="560" height="346" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
+    <text x="20" y="37" font-size="22" font-weight="650" text-anchor="start">按请求 ID 串起两端记录</text>
+    <rect x="18" y="63" width="157" height="56" rx="7" fill="#d9efe5"/>
+    <text x="96.5" y="98" font-size="20" font-weight="650" fill="#096856">调用方发出</text>
+    <path d="M185 91 L217.3 91" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M213 96 L221 91 L213 86Z" fill="#47615e"/>
+    <rect x="229" y="63" width="313" height="56" rx="7" fill="#efe9fa"/>
+    <text x="385.5" y="98" font-size="20" font-weight="650" fill="#684990">压缩服务端收到请求</text>
+    <path d="M385 121 V136 H72" fill="none" stroke="#684990" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M72 136 L72 147.3" fill="none" stroke="#684990" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M67 143 L72 151 L77 143Z" fill="#684990"/>
+    <rect x="18" y="153" width="524" height="83" rx="9" fill="#efe9fa"/>
+    <circle cx="72" cy="183" r="5" fill="#684990"/>
+    <text x="72" y="217" font-size="20" font-weight="650" fill="#684990">接收</text>
+    <circle cx="280" cy="183" r="5" fill="#684990"/>
+    <text x="280" y="217" font-size="20" font-weight="650" fill="#684990">开始</text>
+    <circle cx="488" cy="183" r="5" fill="#684990"/>
+    <text x="488" y="217" font-size="20" font-weight="650" fill="#684990">结束</text>
+    <path d="M82 183 L260.3 183" fill="none" stroke="#684990" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M256 188 L264 183 L256 178Z" fill="#684990"/>
+    <path d="M291 183 L468.3 183" fill="none" stroke="#684990" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M464 188 L472 183 L464 178Z" fill="#684990"/>
+    <rect x="140" y="161" width="68" height="38" rx="9" fill="#efe9fa"/>
+    <text x="174" y="190" font-size="20" font-weight="650" fill="#684990">排队</text>
+    <rect x="348" y="161" width="68" height="38" rx="9" fill="#efe9fa"/>
+    <text x="382" y="190" font-size="20" font-weight="650" fill="#684990">处理</text>
+    <path d="M488 237 V251 H96" fill="none" stroke="#47615e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M96 251 L96 267.3" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M91 263 L96 271 L101 263Z" fill="#47615e"/>
+    <rect x="18" y="274" width="208" height="53" rx="7" fill="#d9efe5"/>
+    <text x="122" y="307.5" font-size="20" font-weight="650" fill="#096856">调用方收到摘要</text>
+    <path d="M235 301 L273.3 301" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M269 306 L277 301 L269 296Z" fill="#47615e"/>
+    <rect x="284" y="274" width="258" height="53" rx="7" fill="#d9efe5"/>
+    <text x="413" y="307.5" font-size="20" font-weight="650" fill="#096856">主会话用摘要继续生成</text>
   </g>
 </svg>

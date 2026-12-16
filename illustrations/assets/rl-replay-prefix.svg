@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 399" width="560" height="399" role="img" aria-labelledby="title desc">
+  <title id="title">重算同一个读取动作 A₁</title>
+  <desc id="desc">真实生成 A₁ 时只见原题 U，当前概率 0.50。事后加入含销售额的摘要 C 时当前概率变为 0.80。两次使用同一条记录的分母 0.40，得到 1.25 与 2。</desc>
+  <rect width="560" height="399" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
+    <text x="280" y="37" font-size="23" font-weight="650">重算同一动作 A₁，行为概率固定为 0.40</text>
+    <rect x="17" y="60" width="526" height="150" rx="9" fill="#ffffff" stroke="#cbdbd6" stroke-width="1.5"/>
+    <rect x="32" y="73" width="126" height="37" rx="7" fill="#d9efe5"/>
+    <text x="95" y="98.5" font-size="20" font-weight="650" fill="#096856">真实前缀</text>
+    <rect x="33" y="124" width="118" height="59" rx="7" fill="#e6eeed"/>
+    <text x="92" y="160.5" font-size="20" font-weight="650" fill="#4e6567">原题 U</text>
+    <path d="M159 154 L345.4 154" fill="none" stroke="#096856" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M340 160.2 L350 154 L340 147.8Z" fill="#096856"/>
+    <rect x="362" y="124" width="164" height="59" rx="7" fill="#096856"/>
+    <text x="444" y="160.5" font-size="20" font-weight="650" fill="#ffffff">读取月报 A₁</text>
+    <text x="522" y="100" font-size="22" font-weight="650" text-anchor="end" fill="#096856">0.50 / 0.40 = 1.25</text>
+    <rect x="17" y="226" width="526" height="150" rx="9" fill="#ffffff" stroke="#cbdbd6" stroke-width="1.5"/>
+    <rect x="32" y="239" width="126" height="37" rx="7" fill="#fbe4de"/>
+    <text x="95" y="264.5" font-size="20" font-weight="650" fill="#aa3d2d">误用摘要</text>
+    <rect x="33" y="290" width="118" height="59" rx="7" fill="#e6eeed"/>
+    <text x="92" y="326.5" font-size="20" font-weight="650" fill="#4e6567">原题 U</text>
+    <text x="168" y="328" font-size="22" font-weight="650" fill="#aa3d2d">+</text>
+    <rect x="185" y="290" width="118" height="59" rx="7" fill="#efe9fa"/>
+    <text x="244" y="326.5" font-size="20" font-weight="650" fill="#684990">摘要 C</text>
+    <path d="M312 320 L345.4 320" fill="none" stroke="#aa3d2d" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M340 326.2 L350 320 L340 313.8Z" fill="#aa3d2d"/>
+    <rect x="362" y="290" width="164" height="59" rx="7" fill="#aa3d2d"/>
+    <text x="444" y="326.5" font-size="20" font-weight="650" fill="#ffffff">读取月报 A₁</text>
+    <text x="522" y="266" font-size="22" font-weight="650" text-anchor="end" fill="#aa3d2d">0.80 / 0.40 = 2</text>
+  </g>
+</svg>

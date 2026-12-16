@@ -1,1 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img"><title>四个正确回答：长度与奖励须在题内比较</title><defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#527875"/></marker></defs><rect width="1200" height="680" fill="#f5faf8"/><g font-family="PingFang SC, Noto Sans CJK SC, sans-serif" fill="#183b39"><text x="44" y="50" font-size="29" fill="#183b39" text-anchor="start" font-weight="600">四个正确回答：长度与奖励须在题内比较</text><text x="44" y="91" font-size="21" fill="#183b39" text-anchor="start" font-weight="400">第 1 步每题各有两个回答，L 取 CSV 的 response_chars 列。</text><path d="M170.0,146 L170.0,530" fill="none" stroke="#d3e1db" stroke-width="2.5"/><text x="170.0" y="564" font-size="20" fill="#183b39" text-anchor="middle" font-weight="400">0</text><path d="M332.5,146 L332.5,530" fill="none" stroke="#d3e1db" stroke-width="2.5"/><text x="332.5" y="564" font-size="20" fill="#183b39" text-anchor="middle" font-weight="400">250</text><path d="M495.0,146 L495.0,530" fill="none" stroke="#d3e1db" stroke-width="2.5"/><text x="495.0" y="564" font-size="20" fill="#183b39" text-anchor="middle" font-weight="400">500</text><path d="M657.5,146 L657.5,530" fill="none" stroke="#d3e1db" stroke-width="2.5"/><text x="657.5" y="564" font-size="20" fill="#183b39" text-anchor="middle" font-weight="400">750</text><path d="M820.0,146 L820.0,530" fill="none" stroke="#d3e1db" stroke-width="2.5"/><text x="820.0" y="564" font-size="20" fill="#183b39" text-anchor="middle" font-weight="400">1000</text><text x="495" y="599" font-size="22" fill="#183b39" text-anchor="middle" font-weight="400">回答字符数 L</text><text x="940" y="143" font-size="19" fill="#183b39" text-anchor="middle" font-weight="400">奖励 1 + 0.1 / (1 + L/100)</text><text x="54" y="214" font-size="23" fill="#183b39" text-anchor="start" font-weight="400">A 回答 1</text><rect x="170" y="185" width="417.3" height="42" rx="3" fill="#73aaa1" stroke="none" stroke-width="1.5"/><text x="599.3" y="214" font-size="22" fill="#183b39" text-anchor="start" font-weight="400">642</text><text x="1000" y="214" font-size="24" fill="#183b39" text-anchor="middle" font-weight="400">1.013477</text><text x="54" y="297" font-size="23" fill="#183b39" text-anchor="start" font-weight="400">A 回答 2</text><rect x="170" y="268" width="640.25" height="42" rx="3" fill="#73aaa1" stroke="none" stroke-width="1.5"/><text x="822.25" y="297" font-size="22" fill="#183b39" text-anchor="start" font-weight="400">985</text><text x="1000" y="297" font-size="24" fill="#183b39" text-anchor="middle" font-weight="400">1.009217</text><text x="54" y="380" font-size="23" fill="#183b39" text-anchor="start" font-weight="400">B 回答 1</text><rect x="170" y="351" width="273.65000000000003" height="42" rx="3" fill="#8ab1d4" stroke="none" stroke-width="1.5"/><text x="455.65000000000003" y="380" font-size="22" fill="#183b39" text-anchor="start" font-weight="400">421</text><text x="1000" y="380" font-size="24" fill="#183b39" text-anchor="middle" font-weight="400">1.019194</text><text x="54" y="463" font-size="23" fill="#183b39" text-anchor="start" font-weight="400">B 回答 2</text><rect x="170" y="434" width="322.40000000000003" height="42" rx="3" fill="#8ab1d4" stroke="none" stroke-width="1.5"/><text x="504.40000000000003" y="463" font-size="22" fill="#183b39" text-anchor="start" font-weight="400">496</text><text x="1000" y="463" font-size="24" fill="#183b39" text-anchor="middle" font-weight="400">1.016779</text><text x="50" y="647" font-size="22" fill="#183b39" text-anchor="start" font-weight="400">A 组与 B 组分别求均值和标准差；四条都正确不意味着四个总奖励相同。</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 369" width="560" height="369" role="img" aria-labelledby="title desc">
+  <title id="title">第一步两道题的字符数与记录总分</title>
+  <desc id="desc">A 题两条回答为 642 和 985 个字符，B 题为 421 和 496 个字符。右侧总分均直接取自 CSV 的 recorded_score 列，保留六位小数。</desc>
+  <rect width="560" height="369" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
+    <text x="19" y="38" font-size="22" font-weight="650" text-anchor="start">第 1 步</text>
+    <text x="235" y="38" font-size="21" font-weight="650">回答字符数</text>
+    <text x="541" y="38" font-size="21" font-weight="650" text-anchor="end">记录总分</text>
+    <path d="M105 60 L105 292" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="105" y="332" font-size="19" fill="#47615e">0</text>
+    <path d="M162 60 L162 292" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="162" y="332" font-size="19" fill="#47615e">250</text>
+    <path d="M219 60 L219 292" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="219" y="332" font-size="19" fill="#47615e">500</text>
+    <path d="M276 60 L276 292" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="276" y="332" font-size="19" fill="#47615e">750</text>
+    <path d="M333 60 L333 292" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="333" y="332" font-size="19" fill="#47615e">1000</text>
+    <text x="18" y="96" font-size="20" font-weight="600" text-anchor="start" fill="#096856">A 题 ①</text>
+    <rect x="105" y="74" width="146.38" height="30" rx="3" fill="#388673"/>
+    <text x="261.38" y="96" font-size="20" font-weight="600" text-anchor="start" fill="#096856">642</text>
+    <text x="541" y="96" font-size="21" font-weight="600" text-anchor="end">1.013477</text>
+    <text x="18" y="153" font-size="20" font-weight="600" text-anchor="start" fill="#096856">A 题 ②</text>
+    <rect x="105" y="131" width="224.58" height="30" rx="3" fill="#388673"/>
+    <text x="339.58000000000004" y="153" font-size="20" font-weight="600" text-anchor="start" fill="#096856">985</text>
+    <text x="541" y="153" font-size="21" font-weight="600" text-anchor="end">1.009217</text>
+    <text x="18" y="220" font-size="20" font-weight="600" text-anchor="start" fill="#245e98">B 题 ①</text>
+    <rect x="105" y="198" width="95.99" height="30" rx="3" fill="#4b7dae"/>
+    <text x="210.99" y="220" font-size="20" font-weight="600" text-anchor="start" fill="#245e98">421</text>
+    <text x="541" y="220" font-size="21" font-weight="600" text-anchor="end">1.019194</text>
+    <text x="18" y="277" font-size="20" font-weight="600" text-anchor="start" fill="#245e98">B 题 ②</text>
+    <rect x="105" y="255" width="113.09" height="30" rx="3" fill="#4b7dae"/>
+    <text x="228.09" y="277" font-size="20" font-weight="600" text-anchor="start" fill="#245e98">496</text>
+    <text x="541" y="277" font-size="21" font-weight="600" text-anchor="end">1.016778</text>
+    <path d="M16 180 L543 180" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M407 57 L407 292" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
