@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 232" role="img" aria-labelledby="t d">
+<title id="t">数据并行单步流程与两种梯度归约对比</title>
+<desc id="d">两张卡持有同一份模型 w=0，卡 0 分到 1 个有效样本 [2] 算出梯度 -2，卡 1 分到 3 个有效样本 [0,0,0] 算出梯度 0,0,0。两卡梯度汇合后进入两种归约方案对照：上路按全局有效总数归约得 -0.5，两卡同步更新为 w=0.05；下路按卡平均得 -1.0，两卡更新为 w=0.10（是正确值的 2 倍）。</desc>
+<style>
+  text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}
+  text.muted{fill:#47665e}
+  text.green{fill:#266859}
+  text.red{fill:#b03a2e}
+</style>
+<defs>
+  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+    <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#266859" stroke-width="1.7"/>
+  </marker>
+  <marker id="arrow-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+    <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#b03a2e" stroke-width="1.7"/>
+  </marker>
+</defs>
+<rect width="760" height="232" rx="8" fill="#f7faf6"/>
+
+<!-- Left Column: Two GPUs with identical model w=0 -->
+<text x="112" y="28" font-size="12.5" font-weight="700">① 分卡算梯度（同模型 w = 0）</text>
+
+<rect x="20" y="42" width="184" height="68" rx="7" fill="#fff" stroke="#266859" stroke-width="1.5"/>
+<text class="green" x="112" y="64" font-size="13" font-weight="700">卡 0（1 个有效样本）</text>
+<text class="muted" x="112" y="83" font-size="11.5">标签 [2] → 梯度 -2</text>
+<text class="muted" x="112" y="100" font-size="10.5">局部均值 = -2.0</text>
+
+<rect x="20" y="132" width="184" height="68" rx="7" fill="#fff" stroke="#266859" stroke-width="1.5"/>
+<text class="green" x="112" y="154" font-size="13" font-weight="700">卡 1（3 个有效样本）</text>
+<text class="muted" x="112" y="173" font-size="11.5">标签 [0,0,0] → 梯度 0,0,0</text>
+<text class="muted" x="112" y="190" font-size="10.5">局部均值 = 0.0</text>
+
+<!-- Both cards merge into a single center junction (232, 121), then fork cleanly into 2 alternative strategies -->
+<path d="M204 76 H220 V121 H234" fill="none" stroke="#266859" stroke-width="1.6"/>
+<path d="M204 166 H220 V121 H234" fill="none" stroke="#266859" stroke-width="1.6"/>
+<circle cx="236" cy="121" r="4.5" fill="#266859"/>
+
+<path d="M240 121 H252 V76 H274" fill="none" stroke="#266859" stroke-width="1.8" marker-end="url(#arrow)"/>
+<path d="M240 121 H252 V166 H274" fill="none" stroke="#b03a2e" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+
+<!-- Middle Column: AllReduce (Two alternative strategies) -->
+<text x="404" y="28" font-size="12.5" font-weight="700">② 多卡梯度归约（两种方案对照）</text>
+
+<!-- Top: Correct global average -->
+<rect x="280" y="42" width="248" height="68" rx="7" fill="#e2f0d6" stroke="#266859" stroke-width="1.6"/>
+<text class="green" x="404" y="64" font-size="13" font-weight="700">正确：按全局有效总数平均</text>
+<text x="404" y="84" font-size="12">(-2 + 0 + 0 + 0) ÷ 4 = -0.5</text>
+<text class="green" x="404" y="101" font-size="10.5">4 个有效样本等权（各占 1/4）</text>
+
+<!-- Bottom: Wrong per-rank average -->
+<rect x="280" y="132" width="248" height="68" rx="7" fill="#fce8e6" stroke="#b03a2e" stroke-width="1.6"/>
+<text class="red" x="404" y="154" font-size="13" font-weight="700">错误：按卡先平均再汇总</text>
+<text x="404" y="174" font-size="12">(-2.0 + 0.0) ÷ 2 = -1.0</text>
+<text class="red" x="404" y="191" font-size="10.5">卡 0 单样本占 1/2，卡 1 每样本仅 1/6</text>
+
+<!-- Arrows to Step 3 -->
+<line x1="528" y1="76" x2="562" y2="76" stroke="#266859" stroke-width="1.8" marker-end="url(#arrow)"/>
+<line x1="528" y1="166" x2="562" y2="166" stroke="#b03a2e" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+
+<!-- Right Column: Synced parameter update -->
+<text x="654" y="28" font-size="12.5" font-weight="700">③ 同步更新（步长 0.1）</text>
+
+<rect x="568" y="42" width="172" height="68" rx="7" fill="#fff" stroke="#266859" stroke-width="1.6"/>
+<text class="green" x="654" y="72" font-size="15" font-weight="750">w = 0.05 ✓</text>
+<text class="muted" x="654" y="94" font-size="11">换分卡方式结果不变</text>
+
+<rect x="568" y="132" width="172" height="68" rx="7" fill="#fff" stroke="#b03a2e" stroke-width="1.6"/>
+<text class="red" x="654" y="162" font-size="15" font-weight="750">w = 0.10 ✗</text>
+<text class="red" x="654" y="184" font-size="11">是正确值的 2 倍</text>
+</svg>
