@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="254" viewBox="0 0 640 254" role="img" aria-labelledby="title desc">
 <title id="title">R0 的四个通信对象和各自的载荷</title>
-<desc id="desc">R2 给 R0 补权重，R0 给 R4 传 K/V，与 R1 归并 TP 输出，再把分行激活送给跨机的 R8。CP2、TP2 下每条样本每路有 1,024 行。</desc>
+<desc id="desc">R0 和 R2 通过 AllGather 互换上投影权重分片，每个方向各传 112 MiB。R0 给 R4 传 K/V，与 R1 归并 TP 输出，再把分行激活送给跨机的 R8。CP2、TP2 下每条样本每路有 1,024 行。</desc>
 <defs><marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L7 3.5L0 7Z" fill="#455c69"/></marker></defs>
 <rect width="640" height="254" fill="#fcfcf9"/>
 <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
 <text x="320" y="25" fill="#243746" font-size="17" font-weight="650" text-anchor="middle">一台八卡机上的 R0 · 第 40 层</text>
 <rect x="24" y="45" width="176" height="57" rx="5" fill="#f9eacb" stroke="none"/>
 <text x="112" y="68" fill="#81520d" font-size="16" font-weight="650" text-anchor="middle">R2 · DP</text>
-<text x="112" y="90" fill="#81520d" font-size="15" font-weight="450" text-anchor="middle">补入权重 112 MiB</text>
+<text x="112" y="90" fill="#81520d" font-size="15" font-weight="450" text-anchor="middle">收发权重各 112 MiB</text>
 <rect x="440" y="45" width="176" height="57" rx="5" fill="#e2edf9" stroke="none"/>
 <text x="528" y="68" fill="#285888" font-size="16" font-weight="650" text-anchor="middle">R4 · CP</text>
 <text x="528" y="90" fill="#285888" font-size="15" font-weight="450" text-anchor="middle">接收前段 K/V</text>
@@ -21,6 +21,7 @@
 <text x="320" y="123" fill="#243746" font-size="22" font-weight="650" text-anchor="middle">R0</text>
 <text x="320" y="145" fill="#455c69" font-size="14" font-weight="450" text-anchor="middle">前 40 层</text>
 <path d="M201 78 H233 L263 107" stroke="#455c69" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
+<path d="M263 120 L233 92 H202" stroke="#455c69" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
 <path d="M377 107 L407 78 H438" stroke="#455c69" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
 <path d="M202 183 H231 L263 150" stroke="#455c69" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>
 <path d="M263 136 L226 169 H202" stroke="#455c69" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip)"/>

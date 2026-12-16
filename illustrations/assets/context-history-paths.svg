@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 478" role="img" aria-labelledby="title desc">
+<title id="title">在位置 11 比较四种历史读取方式</title><desc id="desc">滑窗读 8 到 11。索引稀疏的例子选择 1、4、10。历史压缩把 0 至 3 和 4 至 7 各压成一条摘要，再读取 8 至 11 的原始 KV。递推方案从左到右更新同一份固定形状的状态。</desc>
+<g font-family="Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+<rect x="0" y="0" width="800" height="478" rx="14" fill="#F4F9F6" stroke="none" stroke-width="1" />
+<text x="23" y="38" text-anchor="start" font-size="23" font-weight="700" fill="#173C35" >查询位置 11 时，四种方案各读什么？</text>
+<rect x="547" y="23" width="18" height="14" rx="3" fill="#FBE4BF" stroke="#D8953B" stroke-width="1" />
+<text x="573" y="36" text-anchor="start" font-size="13.5" font-weight="500" fill="#173C35" >读取原始 KV</text>
+<rect x="687" y="23" width="18" height="14" rx="3" fill="#DDF1E8" stroke="#99C7B5" stroke-width="1" />
+<text x="713" y="36" text-anchor="start" font-size="13.5" font-weight="500" fill="#173C35" >读取摘要</text>
+<rect x="20" y="58" width="760" height="400" rx="10" fill="#FFFFFF" stroke="#C9DDD5" stroke-width="1" />
+<path d="M34 127L766 127" stroke="#DCE9E3" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M34 196L766 196" stroke="#DCE9E3" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M34 327L766 327" stroke="#DCE9E3" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M660 70L660 446" stroke="#DCE9E3" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text x="36" y="88" text-anchor="start" font-size="16.5" font-weight="700" fill="#173C35" >滑窗</text>
+<text x="36" y="110" text-anchor="start" font-size="13.5" font-weight="500" fill="#496A61" >W = 4</text>
+<rect x="141.5" y="75.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="159" y="97.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >0</text>
+<rect x="184.5" y="75.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="202" y="97.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >1</text>
+<rect x="227.5" y="75.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="245" y="97.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >2</text>
+<rect x="270.5" y="75.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="288" y="97.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >3</text>
+<rect x="313.5" y="75.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="331" y="97.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >4</text>
+<rect x="356.5" y="75.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="374" y="97.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >5</text>
+<rect x="399.5" y="75.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="417" y="97.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >6</text>
+<rect x="442.5" y="75.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="460" y="97.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >7</text>
+<rect x="485.5" y="75.5" width="35" height="33" rx="5" fill="#FBE4BF" stroke="#D8953B" stroke-width="1.1" />
+<text x="503" y="97.1" text-anchor="middle" font-size="15" font-weight="700" fill="#844710" >8</text>
+<rect x="528.5" y="75.5" width="35" height="33" rx="5" fill="#FBE4BF" stroke="#D8953B" stroke-width="1.1" />
+<text x="546" y="97.1" text-anchor="middle" font-size="15" font-weight="700" fill="#844710" >9</text>
+<rect x="571.5" y="75.5" width="35" height="33" rx="5" fill="#FBE4BF" stroke="#D8953B" stroke-width="1.1" />
+<text x="589" y="97.1" text-anchor="middle" font-size="15" font-weight="700" fill="#844710" >10</text>
+<rect x="614.5" y="75.5" width="35" height="33" rx="5" fill="#FBE4BF" stroke="#D8953B" stroke-width="1.1" />
+<text x="632" y="97.1" text-anchor="middle" font-size="15" font-weight="700" fill="#844710" >11</text>
+<text x="720" y="92.39" text-anchor="middle" font-size="18" font-weight="700" fill="#146A54" >4 条</text>
+<text x="720" y="113.438" text-anchor="middle" font-size="12.5" font-weight="500" fill="#496A61" >最近的 KV</text>
+<text x="36" y="157" text-anchor="start" font-size="16.5" font-weight="700" fill="#173C35" >索引稀疏</text>
+<text x="36" y="179" text-anchor="start" font-size="13.5" font-weight="500" fill="#496A61" >k = 3</text>
+<rect x="141.5" y="144.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="159" y="166.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >0</text>
+<rect x="184.5" y="144.5" width="35" height="33" rx="5" fill="#FBE4BF" stroke="#D8953B" stroke-width="1.1" />
+<text x="202" y="166.1" text-anchor="middle" font-size="15" font-weight="700" fill="#844710" >1</text>
+<rect x="227.5" y="144.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="245" y="166.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >2</text>
+<rect x="270.5" y="144.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="288" y="166.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >3</text>
+<rect x="313.5" y="144.5" width="35" height="33" rx="5" fill="#FBE4BF" stroke="#D8953B" stroke-width="1.1" />
+<text x="331" y="166.1" text-anchor="middle" font-size="15" font-weight="700" fill="#844710" >4</text>
+<rect x="356.5" y="144.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="374" y="166.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >5</text>
+<rect x="399.5" y="144.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="417" y="166.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >6</text>
+<rect x="442.5" y="144.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="460" y="166.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >7</text>
+<rect x="485.5" y="144.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="503" y="166.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >8</text>
+<rect x="528.5" y="144.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="546" y="166.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >9</text>
+<rect x="571.5" y="144.5" width="35" height="33" rx="5" fill="#FBE4BF" stroke="#D8953B" stroke-width="1.1" />
+<text x="589" y="166.1" text-anchor="middle" font-size="15" font-weight="700" fill="#844710" >10</text>
+<rect x="614.5" y="144.5" width="35" height="33" rx="5" fill="#F1F5F3" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="632" y="166.1" text-anchor="middle" font-size="15" font-weight="500" fill="#647B73" >11</text>
+<text x="720" y="161.39" text-anchor="middle" font-size="18" font-weight="700" fill="#146A54" >3 条</text>
+<text x="720" y="182.438" text-anchor="middle" font-size="12.5" font-weight="500" fill="#496A61" >选中的 KV</text>
+<text x="36" y="257" text-anchor="start" font-size="16.5" font-weight="700" fill="#173C35" >历史压缩</text>
+<text x="36" y="279" text-anchor="start" font-size="13.5" font-weight="500" fill="#496A61" >近 4 条不压缩</text>
+<rect x="141.5" y="214" width="35" height="30" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="159" y="234.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >0</text>
+<rect x="184.5" y="214" width="35" height="30" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="202" y="234.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >1</text>
+<rect x="227.5" y="214" width="35" height="30" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="245" y="234.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >2</text>
+<rect x="270.5" y="214" width="35" height="30" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="288" y="234.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >3</text>
+<rect x="313.5" y="214" width="35" height="30" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="331" y="234.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >4</text>
+<rect x="356.5" y="214" width="35" height="30" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="374" y="234.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >5</text>
+<rect x="399.5" y="214" width="35" height="30" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="417" y="234.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >6</text>
+<rect x="442.5" y="214" width="35" height="30" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="460" y="234.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >7</text>
+<rect x="485.5" y="214" width="35" height="30" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="503" y="234.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >8</text>
+<rect x="528.5" y="214" width="35" height="30" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="546" y="234.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >9</text>
+<rect x="571.5" y="214" width="35" height="30" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="589" y="234.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >10</text>
+<rect x="614.5" y="214" width="35" height="30" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="632" y="234.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >11</text>
+<path d="M143 250V254Q143 258 147 258H300Q304 258 304 254V250" stroke="#146A54" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M223.5 258L223.5 269.155" stroke="#146A54" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(223.5 274) rotate(90)" d="M0 0 L-5.7 -3.4 V3.4 Z" fill="#146A54"/>
+<rect x="148" y="276" width="151" height="34" rx="6" fill="#DDF1E8" stroke="#99C7B5" stroke-width="1.1" />
+<text x="223.5" y="297.97" text-anchor="middle" font-size="14" font-weight="600" fill="#115240" >摘要 A（0–3）</text>
+<path d="M315 250V254Q315 258 319 258H472Q476 258 476 254V250" stroke="#146A54" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M395.5 258L395.5 269.155" stroke="#146A54" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(395.5 274) rotate(90)" d="M0 0 L-5.7 -3.4 V3.4 Z" fill="#146A54"/>
+<rect x="320" y="276" width="151" height="34" rx="6" fill="#DDF1E8" stroke="#99C7B5" stroke-width="1.1" />
+<text x="395.5" y="297.97" text-anchor="middle" font-size="14" font-weight="600" fill="#115240" >摘要 B（4–7）</text>
+<path d="M503 249L503 268.9" stroke="#648A7B" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(503 274) rotate(90)" d="M0 0 L-6 -3.4 V3.4 Z" fill="#648A7B"/>
+<rect x="485.5" y="276" width="35" height="34" rx="5" fill="#FBE4BF" stroke="#D8953B" stroke-width="1.1" />
+<text x="503" y="298.1" text-anchor="middle" font-size="15" font-weight="700" fill="#844710" >8</text>
+<path d="M546 249L546 268.9" stroke="#648A7B" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(546 274) rotate(90)" d="M0 0 L-6 -3.4 V3.4 Z" fill="#648A7B"/>
+<rect x="528.5" y="276" width="35" height="34" rx="5" fill="#FBE4BF" stroke="#D8953B" stroke-width="1.1" />
+<text x="546" y="298.1" text-anchor="middle" font-size="15" font-weight="700" fill="#844710" >9</text>
+<path d="M589 249L589 268.9" stroke="#648A7B" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(589 274) rotate(90)" d="M0 0 L-6 -3.4 V3.4 Z" fill="#648A7B"/>
+<rect x="571.5" y="276" width="35" height="34" rx="5" fill="#FBE4BF" stroke="#D8953B" stroke-width="1.1" />
+<text x="589" y="298.1" text-anchor="middle" font-size="15" font-weight="700" fill="#844710" >10</text>
+<path d="M632 249L632 268.9" stroke="#648A7B" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(632 274) rotate(90)" d="M0 0 L-6 -3.4 V3.4 Z" fill="#648A7B"/>
+<rect x="614.5" y="276" width="35" height="34" rx="5" fill="#FBE4BF" stroke="#D8953B" stroke-width="1.1" />
+<text x="632" y="298.1" text-anchor="middle" font-size="15" font-weight="700" fill="#844710" >11</text>
+<text x="720" y="261.39" text-anchor="middle" font-size="18" font-weight="700" fill="#146A54" >6 条</text>
+<text x="720" y="282.26" text-anchor="middle" font-size="12" font-weight="500" fill="#496A61" >2 条摘要 + 4 条 KV</text>
+<text x="36" y="384" text-anchor="start" font-size="16.5" font-weight="700" fill="#173C35" >线性 / 递推</text>
+<text x="36" y="406" text-anchor="start" font-size="13.5" font-weight="500" fill="#496A61" >逐个更新状态</text>
+<rect x="141.5" y="344.5" width="35" height="27" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="159" y="363.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >0</text>
+<rect x="184.5" y="344.5" width="35" height="27" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="202" y="363.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >1</text>
+<rect x="227.5" y="344.5" width="35" height="27" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="245" y="363.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >2</text>
+<rect x="270.5" y="344.5" width="35" height="27" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="288" y="363.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >3</text>
+<rect x="313.5" y="344.5" width="35" height="27" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="331" y="363.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >4</text>
+<rect x="356.5" y="344.5" width="35" height="27" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="374" y="363.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >5</text>
+<rect x="399.5" y="344.5" width="35" height="27" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="417" y="363.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >6</text>
+<rect x="442.5" y="344.5" width="35" height="27" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="460" y="363.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >7</text>
+<rect x="485.5" y="344.5" width="35" height="27" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="503" y="363.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >8</text>
+<rect x="528.5" y="344.5" width="35" height="27" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="546" y="363.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >9</text>
+<rect x="571.5" y="344.5" width="35" height="27" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="589" y="363.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >10</text>
+<rect x="614.5" y="344.5" width="35" height="27" rx="5" fill="#F9FBFA" stroke="#DCE9E3" stroke-width="1.1" />
+<text x="632" y="363.1" text-anchor="middle" font-size="15" font-weight="500" fill="#173C35" >11</text>
+<path d="M159 375L159 386.75" stroke="#648A7B" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(159 391) rotate(90)" d="M0 0 L-5 -3.2 V3.2 Z" fill="#648A7B"/>
+<path d="M173 410LNaN NaN" stroke="1.35" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(188 #648A7B) rotate(NaN)" d="M0 0 L-3.1 -3.6 V3.6 Z" fill="1.35"/>
+<rect x="145" y="395.5" width="28" height="29" rx="5" fill="#EFF7F3" stroke="#BAD7CA" stroke-width="1.1" />
+<text x="159" y="414.93" text-anchor="middle" font-size="14.5" font-weight="600" fill="#115240" >s₀</text>
+<path d="M202 375L202 386.75" stroke="#648A7B" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(202 391) rotate(90)" d="M0 0 L-5 -3.2 V3.2 Z" fill="#648A7B"/>
+<path d="M216 410LNaN NaN" stroke="1.35" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(231 #648A7B) rotate(NaN)" d="M0 0 L-3.1 -3.6 V3.6 Z" fill="1.35"/>
+<rect x="188" y="395.5" width="28" height="29" rx="5" fill="#EFF7F3" stroke="#BAD7CA" stroke-width="1.1" />
+<text x="202" y="414.93" text-anchor="middle" font-size="14.5" font-weight="600" fill="#115240" >s₁</text>
+<path d="M245 375L245 386.75" stroke="#648A7B" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(245 391) rotate(90)" d="M0 0 L-5 -3.2 V3.2 Z" fill="#648A7B"/>
+<path d="M259 410LNaN NaN" stroke="1.35" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(274 #648A7B) rotate(NaN)" d="M0 0 L-3.1 -3.6 V3.6 Z" fill="1.35"/>
+<rect x="231" y="395.5" width="28" height="29" rx="5" fill="#EFF7F3" stroke="#BAD7CA" stroke-width="1.1" />
+<text x="245" y="414.93" text-anchor="middle" font-size="14.5" font-weight="600" fill="#115240" >s₂</text>
+<path d="M288 375L288 386.75" stroke="#648A7B" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(288 391) rotate(90)" d="M0 0 L-5 -3.2 V3.2 Z" fill="#648A7B"/>
+<path d="M302 410LNaN NaN" stroke="1.35" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(317 #648A7B) rotate(NaN)" d="M0 0 L-3.1 -3.6 V3.6 Z" fill="1.35"/>
+<rect x="274" y="395.5" width="28" height="29" rx="5" fill="#EFF7F3" stroke="#BAD7CA" stroke-width="1.1" />
+<text x="288" y="414.93" text-anchor="middle" font-size="14.5" font-weight="600" fill="#115240" >s₃</text>
+<path d="M331 375L331 386.75" stroke="#648A7B" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(331 391) rotate(90)" d="M0 0 L-5 -3.2 V3.2 Z" fill="#648A7B"/>
+<path d="M345 410LNaN NaN" stroke="1.35" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(360 #648A7B) rotate(NaN)" d="M0 0 L-3.1 -3.6 V3.6 Z" fill="1.35"/>
+<rect x="317" y="395.5" width="28" height="29" rx="5" fill="#EFF7F3" stroke="#BAD7CA" stroke-width="1.1" />
+<text x="331" y="414.93" text-anchor="middle" font-size="14.5" font-weight="600" fill="#115240" >s₄</text>
+<path d="M374 375L374 386.75" stroke="#648A7B" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(374 391) rotate(90)" d="M0 0 L-5 -3.2 V3.2 Z" fill="#648A7B"/>
+<path d="M388 410LNaN NaN" stroke="1.35" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(403 #648A7B) rotate(NaN)" d="M0 0 L-3.1 -3.6 V3.6 Z" fill="1.35"/>
+<rect x="360" y="395.5" width="28" height="29" rx="5" fill="#EFF7F3" stroke="#BAD7CA" stroke-width="1.1" />
+<text x="374" y="414.93" text-anchor="middle" font-size="14.5" font-weight="600" fill="#115240" >s₅</text>
+<path d="M417 375L417 386.75" stroke="#648A7B" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(417 391) rotate(90)" d="M0 0 L-5 -3.2 V3.2 Z" fill="#648A7B"/>
+<path d="M431 410LNaN NaN" stroke="1.35" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(446 #648A7B) rotate(NaN)" d="M0 0 L-3.1 -3.6 V3.6 Z" fill="1.35"/>
+<rect x="403" y="395.5" width="28" height="29" rx="5" fill="#EFF7F3" stroke="#BAD7CA" stroke-width="1.1" />
+<text x="417" y="414.93" text-anchor="middle" font-size="14.5" font-weight="600" fill="#115240" >s₆</text>
+<path d="M460 375L460 386.75" stroke="#648A7B" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(460 391) rotate(90)" d="M0 0 L-5 -3.2 V3.2 Z" fill="#648A7B"/>
+<path d="M474 410LNaN NaN" stroke="1.35" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(489 #648A7B) rotate(NaN)" d="M0 0 L-3.1 -3.6 V3.6 Z" fill="1.35"/>
+<rect x="446" y="395.5" width="28" height="29" rx="5" fill="#EFF7F3" stroke="#BAD7CA" stroke-width="1.1" />
+<text x="460" y="414.93" text-anchor="middle" font-size="14.5" font-weight="600" fill="#115240" >s₇</text>
+<path d="M503 375L503 386.75" stroke="#648A7B" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(503 391) rotate(90)" d="M0 0 L-5 -3.2 V3.2 Z" fill="#648A7B"/>
+<path d="M517 410LNaN NaN" stroke="1.35" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(532 #648A7B) rotate(NaN)" d="M0 0 L-3.1 -3.6 V3.6 Z" fill="1.35"/>
+<rect x="489" y="395.5" width="28" height="29" rx="5" fill="#EFF7F3" stroke="#BAD7CA" stroke-width="1.1" />
+<text x="503" y="414.93" text-anchor="middle" font-size="14.5" font-weight="600" fill="#115240" >s₈</text>
+<path d="M546 375L546 386.75" stroke="#648A7B" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(546 391) rotate(90)" d="M0 0 L-5 -3.2 V3.2 Z" fill="#648A7B"/>
+<path d="M560 410LNaN NaN" stroke="1.35" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(575 #648A7B) rotate(NaN)" d="M0 0 L-3.1 -3.6 V3.6 Z" fill="1.35"/>
+<rect x="532" y="395.5" width="28" height="29" rx="5" fill="#EFF7F3" stroke="#BAD7CA" stroke-width="1.1" />
+<text x="546" y="414.93" text-anchor="middle" font-size="14.5" font-weight="600" fill="#115240" >s₉</text>
+<path d="M589 375L589 386.75" stroke="#648A7B" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(589 391) rotate(90)" d="M0 0 L-5 -3.2 V3.2 Z" fill="#648A7B"/>
+<path d="M603 410LNaN NaN" stroke="1.35" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(618 #648A7B) rotate(NaN)" d="M0 0 L-3.1 -3.6 V3.6 Z" fill="1.35"/>
+<rect x="575" y="395.5" width="28" height="29" rx="5" fill="#EFF7F3" stroke="#BAD7CA" stroke-width="1.1" />
+<text x="589" y="414.93" text-anchor="middle" font-size="14.5" font-weight="600" fill="#115240" >s₁₀</text>
+<path d="M632 375L632 386.75" stroke="#648A7B" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path transform="translate(632 391) rotate(90)" d="M0 0 L-5 -3.2 V3.2 Z" fill="#648A7B"/>
+<rect x="616" y="395.5" width="32" height="29" rx="5" fill="#146A54" stroke="#146A54" stroke-width="1.1" />
+<text x="632" y="414.93" text-anchor="middle" font-size="14.5" font-weight="600" fill="#FFFFFF" >s₁₁</text>
+<text x="720" y="388.858" text-anchor="middle" font-size="16.5" font-weight="700" fill="#146A54" >读取 s₁₁</text>
+<text x="720" y="409.438" text-anchor="middle" font-size="12.5" font-weight="500" fill="#496A61" >状态大小固定</text>
+<text x="395" y="445.438" text-anchor="middle" font-size="12.5" font-weight="400" fill="#496A61" >s<tspan font-size="8.75" dy="3">i</tspan><tspan dy="-3">​</tspan> 表示处理完位置 i 后的状态，每一步只需保留最新的状态。</text>
+</g></svg>

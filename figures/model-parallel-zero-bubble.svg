@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="330" viewBox="0 0 540 330" role="img" aria-labelledby="title desc">
+  <title id="title">两级流水线中，发送输入梯度的时机决定上一级何时开始反向计算</title>
+  <desc id="desc">按时间从左到右看。卡 1 为微批 1 算出输入梯度 8 和权重梯度 12。上图两项算完才传回 8，卡 0 第 3 格开工。下图第 1 格结束就传回 8，卡 0 第 2 格开工。卡 1 先算微批 2 的输入梯度，第 3 格再算微批 1 的权重梯度。两种排程都完成了两个微批的反向计算，斜线表示空闲。</desc>
+  <style>
+    text { font: 16px system-ui, "PingFang SC", sans-serif; fill: #233b32; text-anchor: middle }
+    .heading { text-anchor: start; font-size: 18px; font-weight: 660 }
+    .axis { fill: #52675e; font-size: 15px }
+    .number { font-weight: 680; font-variant-numeric: tabular-nums }
+    .first { fill: #c4e5d5 }
+    .second { fill: #f6dfb3 }
+    .idle { fill: url(#hatch) }
+    .arrow { fill: none; stroke: #216954; stroke-width: 2.2; marker-end: url(#tip) }
+    .send { font-weight: 640; fill: #216954; text-anchor: end }
+  </style>
+  <defs>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse">
+      <rect width="7" height="7" fill="#f1f2ed"/>
+      <path d="M0 7L7 0" stroke="#d9dfd7"/>
+    </pattern>
+    <marker id="tip" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto">
+      <path d="M0 0L5 2.5L0 5Z" fill="#216954"/>
+    </marker>
+    <g id="ticks" class="axis">
+      <text x="31" y="0">时间格</text>
+      <text x="103" y="0">1</text>
+      <text x="181" y="0">2</text>
+      <text x="259" y="0">3</text>
+      <text x="337" y="0">4</text>
+      <text x="415" y="0">5</text>
+    </g>
+    <g id="input-one">
+      <rect class="first" width="74" height="44" rx="4"/>
+      <text x="37" y="18">输入梯度</text>
+      <text x="37" y="37" class="number">8</text>
+    </g>
+    <g id="weight-one">
+      <rect class="first" width="74" height="44" rx="4"/>
+      <text x="37" y="18">权重梯度</text>
+      <text x="37" y="37" class="number">12</text>
+    </g>
+    <g id="input-two">
+      <rect class="second" width="74" height="44" rx="4"/>
+      <text x="37" y="28">输入梯度</text>
+    </g>
+    <g id="weight-two">
+      <rect class="second" width="74" height="44" rx="4"/>
+      <text x="37" y="28">权重梯度</text>
+    </g>
+    <g id="send-eight">
+      <text x="-7" y="19" class="send">传回 8</text>
+      <path d="M0 0L20 24" class="arrow"/>
+    </g>
+    <g id="upstream">
+      <rect class="first" width="152" height="32" rx="4"/>
+      <text x="76" y="22">微批 1 反向</text>
+      <rect class="second" x="156" width="152" height="32" rx="4"/>
+      <text x="232" y="22">微批 2 反向</text>
+    </g>
+  </defs>
+
+  <text x="8" y="22" class="heading">两项梯度算完再传</text>
+  <rect x="270" y="9" width="14" height="14" rx="2" class="first"/>
+  <text x="316" y="22">微批 1</text>
+  <rect x="367" y="9" width="14" height="14" rx="2" class="second"/>
+  <text x="413" y="22">微批 2</text>
+  <rect x="463" y="9" width="14" height="14" rx="2" class="idle"/>
+  <text x="503" y="22">空闲</text>
+  <use href="#ticks" y="48"/>
+  <text x="493" y="48" class="axis">6</text>
+  <text x="31" y="83">卡 1</text>
+  <use href="#input-one" x="66" y="55"/>
+  <use href="#weight-one" x="144" y="55"/>
+  <use href="#input-two" x="222" y="55"/>
+  <use href="#weight-two" x="300" y="55"/>
+  <rect x="378" y="55" width="152" height="44" rx="4" class="idle"/>
+  <use href="#send-eight" x="210" y="100"/>
+  <text x="31" y="148">卡 0</text>
+  <rect x="66" y="126" width="152" height="32" rx="4" class="idle"/>
+  <text x="142" y="148">等待</text>
+  <use href="#upstream" x="222" y="126"/>
+
+  <path d="M8 171H530" stroke="#bdccc2"/>
+  <text x="8" y="195" class="heading">先传输入梯度，稍后算权重梯度</text>
+  <use href="#ticks" y="218"/>
+  <text x="31" y="253">卡 1</text>
+  <use href="#input-one" x="66" y="225"/>
+  <use href="#input-two" x="144" y="225"/>
+  <use href="#weight-one" x="222" y="225"/>
+  <use href="#weight-two" x="300" y="225"/>
+  <rect x="378" y="225" width="74" height="44" rx="4" class="idle"/>
+  <use href="#send-eight" x="132" y="270"/>
+  <text x="31" y="318">卡 0</text>
+  <rect x="66" y="296" width="74" height="32" rx="4" class="idle"/>
+  <text x="103" y="318">等待</text>
+  <use href="#upstream" x="144" y="296"/>
+</svg>
