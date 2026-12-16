@@ -84,6 +84,21 @@
   },
   {
     "section": "4.1",
+    "heading": "问：MLA 压缩后的单 token 缓存可以和 MQA 一样小，为什么表达能力比 MQA 更强？代价是什么？",
+    "file": "context-mqa-vs-mla-heads.svg",
+    "caption": "以 8 个查询头中的头 0 与头 1 观察同一历史 token j 为例，对比 MQA 与 MLA 的共享落点。左图 MQA 直接共享显存中展开好的同一份 k_j、v_j（总计 64 B），头 0 与头 1 看到完全相同的低维特征；右图 MLA 缓存同为 64 B，但只共享更宽的低秩潜向量 c_j（d_c = 24）与共用 RoPE 位置项（d_r = 8），计算时经各头独立的升维矩阵 W_K^(0), W_V^(0) 与 W_K^(1), W_V^(1) 投影出两组互不相同的 K、V。",
+    "alt": "以 8 个查询头中的头 0 与头 1 观察同一历史 token j 为例，对比 MQA 与 MLA 的共享落点。左图 MQA 直接共享显存中展开好的同一份 k_j、v_j（总计 64 B），头 0 与头 1 看到完全相同的低维特征；右图 MLA 缓存同为 64 B，但只共享更宽的低秩潜向量 c_j（d_c = 24）与共用 RoPE 位置项（d_r = 8），计算时经各头独立的升维矩阵 W_K^(0), W_V^(0) 与 W_K^(1), W_V^(1) 投影出两组互不相同的 K、V。",
+    "method": "svg",
+    "source": "",
+    "reference": "https://arxiv.org/abs/2405.04434",
+    "author": "AI Infra 知识全解",
+    "license": "本书原创插图",
+    "license_url": "",
+    "anchor_text": "投影出两组互不相同的等效 K、V",
+    "anchor_id": "fig-4-1-14"
+  },
+  {
+    "section": "4.1",
     "heading": "问：四个 Q heads 共用一份 KV，计算和梯度怎样处理？",
     "file": "context-gqa-fwd-bwd.svg",
     "caption": "GQA 单组（4 个 Q 头共用 1 份 KV）的前向读取与反向梯度求和对照。左图前向将 1 份共享 K₀、V₀ 按组索引（或复制）提供给 Q₀–Q₃，算出 4 个独立输出（头维 2 → 8）；右图反向先逐头求导（dQ 不求和），再将 4 份 dK、dV 直接相加汇聚回 1 份共享梯度（头维 8 → 2，非取平均）。",
