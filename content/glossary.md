@@ -180,7 +180,7 @@ RMSNorm 用本行均方根缩放；LayerNorm 还先减均值。两者共享行�
 
 > CTA | thread block | program | 线程块
 
-[阅读正文](../chapters/operators.md#线程块与-triton-program-怎样覆盖数据)
+[阅读正文](../chapters/operators.md#cuda-线程块与-triton-program-的数据分工)
 
 把张量工作分给线程块或 Triton program，再检查线程、warp、寄存器、共享内存和访存布局。
 
