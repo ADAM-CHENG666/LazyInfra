@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 510" width="560" height="510" role="img" aria-labelledby="title desc">
+  <title id="title">从第二次请求的第 0 步找到训练行里的答案 412</title>
+  <desc id="desc">第一次输入 101，生成 205。工具补入 309。第二次输入 101、205、309，第 0 步生成 412，第 1 步生成 2。训练行下标 2 的输出预测下标 3 的答案 412。工具返回的动作掩码是 0，答案的是 1。</desc>
+  <rect width="560" height="510" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="500" text-anchor="middle" fill="#153c39">
+    <text x="19" y="35" text-anchor="start" font-size="23" font-weight="650">生成记录 · 每次请求都从第 0 步开始</text>
+    <g fill="#47615e" font-size="19">
+      <text x="54" y="72">请求</text>
+      <text x="191" y="72">输入 ID</text>
+      <text x="366" y="72" fill="#a04c10" font-weight="650">第 0 步</text>
+      <text x="486" y="72">第 1 步</text>
+    </g>
+    <rect x="98" y="84" width="186" height="42" rx="7" fill="#e9f0ee"/>
+    <rect x="314" y="84" width="104" height="42" rx="7" fill="#e9f0ee"/>
+    <rect x="98" y="168" width="186" height="44" rx="7" fill="#e9f0ee"/>
+    <rect x="314" y="168" width="104" height="44" rx="7" fill="#fff0da" stroke="#c26b28" stroke-width="2"/>
+    <rect x="434" y="168" width="104" height="44" rx="7" fill="#e9f0ee"/>
+    <text x="54" y="112">第一次</text>
+    <text x="191" y="112">101</text>
+    <text x="366" y="112">205</text>
+    <text x="486" y="112" fill="#657d79">—</text>
+    <path d="M54 127 V155 H83 M291 105 H305 M291 190 H305" fill="none" stroke="#63837c" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M79 150 L88 155 L79 160 Z M301 100 L310 105 L301 110 Z M301 185 L310 190 L301 195 Z" fill="#63837c"/>
+    <text x="101" y="154" text-anchor="start" font-size="19" fill="#245e98">工具返回 309，加入下次输入</text>
+    <text x="54" y="197">第二次</text>
+    <text x="191" y="197">101　205　<tspan fill="#245e98" font-weight="650">309</tspan></text>
+    <text x="366" y="198" font-size="24" font-weight="700" fill="#a04c10">412</text>
+    <text x="486" y="197">2</text>
+    <path d="M19 231 H541" stroke="#cbdbd6" stroke-width="1.6"/>
+    <text x="19" y="266" text-anchor="start" font-size="23" font-weight="650">训练行 · 用<tspan fill="#245e98">第 2 行</tspan>的分数预测<tspan fill="#096856">位置 3</tspan></text>
+    <g fill="#47615e" font-size="20" text-anchor="start">
+      <text x="19" y="305">下标</text>
+      <text x="19" y="383">内容</text>
+      <text x="19" y="429">Token ID</text>
+      <text x="19" y="475">动作掩码</text>
+    </g>
+    <g fill="#47615e" font-weight="650">
+      <text x="153" y="305">0</text>
+      <text x="224" y="305">1</text>
+      <text x="295" y="305" fill="#245e98">2</text>
+      <text x="366" y="305" fill="#096856">3</text>
+      <text x="437" y="305">4</text>
+      <text x="508" y="305">5</text>
+    </g>
+    <g fill="none" stroke="#63837c" stroke-width="2.5" stroke-linecap="round">
+      <path d="M153 342 V332 Q153 322 163 322 H214 Q224 322 224 332 V339"/>
+      <path d="M375 342 V332 Q375 322 385 322 H427 Q437 322 437 332 V339"/>
+      <path d="M295 342 V332 Q295 322 305 322 H347 Q357 322 357 332 V339" stroke="#245e98" stroke-width="3.4"/>
+    </g>
+    <path d="M218 336 L224 346 L230 336 Z M431 336 L437 346 L443 336 Z" fill="#63837c"/>
+    <path d="M350 336 L357 347 L364 336 Z" fill="#245e98"/>
+    <g fill="#e9f0ee">
+      <rect x="121" y="352" width="64" height="139" rx="6"/>
+      <rect x="192" y="352" width="64" height="139" rx="6"/>
+      <rect x="263" y="352" width="64" height="139" rx="6" fill="#dfecfa"/>
+      <rect x="334" y="352" width="64" height="139" rx="6" fill="#d9efe5" stroke="#328b74" stroke-width="2"/>
+      <rect x="405" y="352" width="64" height="139" rx="6"/>
+      <rect x="476" y="352" width="64" height="139" rx="6"/>
+    </g>
+    <text x="153" y="383">U</text>
+    <text x="224" y="383">A₁</text>
+    <text x="295" y="383" fill="#245e98" font-weight="650">O</text>
+    <text x="366" y="383" fill="#096856" font-weight="650">A₂</text>
+    <text x="437" y="383">EOS</text>
+    <text x="508" y="383">PAD</text>
+    <text x="153" y="429">101</text>
+    <text x="224" y="429">205</text>
+    <text x="295" y="429" fill="#245e98" font-weight="650">309</text>
+    <text x="366" y="429" fill="#096856" font-weight="700" font-size="24">412</text>
+    <text x="437" y="429">2</text>
+    <text x="508" y="429">0</text>
+    <g font-weight="650" fill="#096856">
+      <text x="153" y="475" fill="#526865">0</text>
+      <text x="224" y="475">1</text>
+      <text x="295" y="475" fill="#245e98">0</text>
+      <text x="366" y="475">1</text>
+      <text x="437" y="475">1</text>
+      <text x="508" y="475" fill="#526865">0</text>
+    </g>
+  </g>
+</svg>

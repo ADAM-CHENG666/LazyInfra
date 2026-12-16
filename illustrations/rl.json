@@ -206,15 +206,31 @@
     "section": "25.1",
     "heading": "固定轨迹与对齐基准",
     "file": "rl-monthly-tokens.svg",
-    "caption": "箭头从预测位置指向目标。O 提供上下文，A₂ 才是这一步计入损失的动作。",
+    "caption": "上半图按请求给输出编号，下半图按训练行给位置编号。沿蓝色箭头看，读完工具返回 309，下一步才预测答案 412。",
     "source": "",
     "author": "AI Infra 知识全解",
     "license": "本书原创确定性 SVG",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "编号为 412 的答案",
     "anchor_id": "fig-7-5-3",
-    "alt": "输入下标 0 预测调用 A₁，下标 2 预测答案 A₂，下标 3 预测 EOS。工具返回 O 只提供上下文。"
+    "alt": "第二次请求的第 0 步生成 412。训练端从下标 2 的工具返回处取分数，按下标 3 的答案查动作掩码。",
+    "placement": "markdown",
+    "directory": "figures"
+  },
+  {
+    "section": "25.1",
+    "heading": "原始概率与行为概率的复算",
+    "file": "rl-sampling-top-k.svg",
+    "caption": "绿色两格属于答案 412。去掉最右侧的一格后，分子不变，参与归一化的总权重从 11 降到 10。",
+    "source": "",
+    "author": "AI Infra 知识全解",
+    "license": "本书原创确定性 SVG",
+    "license_url": "",
+    "method": "svg",
+    "anchor_id": "fig-25-1-2",
+    "alt": "500、412、600 分别占八格、两格、一格。只保留前两名，选中 412 的概率从 2/11 升到 2/10。",
+    "placement": "markdown",
+    "directory": "figures"
   },
   {
     "section": "25.2",
@@ -246,7 +262,7 @@
   },
   {
     "section": "25.1",
-    "heading": "固定轨迹与对齐基准",
+    "heading": "数值偏差的定位",
     "file": "rl-worker-versions.svg",
     "caption": "A 已与训练端同步，B 仍在用旧版。只抽查 A 就会漏掉 B。",
     "source": "",
