@@ -130,6 +130,7 @@
     "foundations.md#计算每张卡的常驻显存": "topic-1-3-权重与优化器状态的常驻显存",
     "foundations.md#从张量的存活时间算显存峰值": "topic-1-3-梯度累积期间的显存变化",
     "foundations.md#用-pytorch-量一次整步峰值": "topic-1-3-用-pytorch-测量整步显存峰值",
+    "communication.md#在时间线上量通信暴露": "topic-6-4-梯度同步与更新前的等待",
     "finetuning.md#181-sft-数据构造与-loss-masking": "topic-18-1",
     "training-onboarding.md#241-三仓接入清单权重归属与分片契约": "topic-24-2",
     "training-onboarding.md#242-从-cpu单卡到多机对齐失败案例与恢复": "topic-24-3",

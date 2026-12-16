@@ -101,7 +101,6 @@ class Reader:
         quick_bodies = {"": lead}
         reading = [lead]
         questions = []
-        question_toc = []
         toc = []
         details_open = False
         for level, label, target, subsection, in_question in subsections(body, anchor):
@@ -116,24 +115,22 @@ class Reader:
             quick_bodies[label] = content
             if section == "16.3" and label == "P:D 容量规划":
                 content += self.output.render("pd-capacity")
-            if level == 3 and in_question:
-                question_toc.append((3, f'<a href="#{quote(target)}">{escape(label)}</a>'))
-                questions.append([f'<summary><h3 id="{escape(target)}">{escape(label)}</h3></summary>',
-                                  content])
-                continue
             heading = f'<h{level} id="{escape(target)}">{escape(label)}</h{level}>'
             if in_question:
-                question_toc.append((level, f'<a href="#{quote(target)}">{escape(label)}</a>'))
-                questions[-1].append(heading + content)
-            else:
-                entry = (level, f'<a href="#{quote(target)}">{escape(label)}</a>')
-                toc.append(entry)
-                if level == 3 and (folded or section.startswith("R.")):
-                    details_class = "reading-aside" if folded else "worked-example"
-                    reading.append(f'<details class="{details_class}"><summary>{heading}</summary>{content}')
-                    details_open = True
+                if level == 3:
+                    questions.append([f'<summary>{heading}</summary>', content])
                 else:
-                    reading.append(heading + content)
+                    questions[-1].append(heading + content)
+                continue
+            # A fourth-level question can also sit under an ordinary heading.
+            if not is_question(label):
+                toc.append((level, f'<a href="#{quote(target)}">{escape(label)}</a>'))
+            if level == 3 and (folded or section.startswith("R.")):
+                details_class = "reading-aside" if folded else "worked-example"
+                reading.append(f'<details class="{details_class}"><summary>{heading}</summary>{content}')
+                details_open = True
+            else:
+                reading.append(heading + content)
         if details_open:
             reading.append("</details>")
         if questions:
@@ -160,7 +157,7 @@ class Reader:
 
         for label, content in quick_bodies.items():
             self.quick_bodies[section, label] = number_figures(content)
-        return number_figures(rendered), toc + question_toc
+        return number_figures(rendered), toc
 
     def article(self, slug):
         raw = self.catalog.sources[slug]
@@ -169,8 +166,9 @@ class Reader:
         sections = []
         for number, label, anchor, body in self.catalog.sections[slug]:
             rendered, children = self.topic_contents(body, anchor, number)
-            toc.append(f'<li><a href="#{anchor}"><span>§{number}</span> {escape(label)}</a>'
-                       f'{toc_subtree(children)}</li>')
+            if not is_question(label):
+                toc.append(f'<li><a href="#{anchor}"><span>§{number}</span> {escape(label)}</a>'
+                           f'{toc_subtree(children)}</li>')
             sections.append(f'<section class="topic" id="{anchor}"><h2><span>§{number}</span> '
                             f'{escape(label)}</h2>{rendered}</section>')
         intro = self.markdown.render(raw[raw.index("\n") + 1:SECTIONS.search(raw).start()])
@@ -216,19 +214,37 @@ class Reader:
         for url, title, group, _, _ in self.catalog.index:
             if is_question(title):
                 groups[group].append((url, title[2:].strip()))
-        toc = []
-        sections = []
-        for slug in self.catalog.reading_order:
-            group = self.catalog.titles[slug]
-            entries = groups[group]
+
+        def question_list(slug):
+            entries = groups[self.catalog.titles[slug]]
             if not entries:
-                continue
-            anchor = f"faq-{slug}"
-            toc.append(f'<li><a href="#{anchor}">{escape(group)}</a></li>')
+                return ""
             links = "".join(f'<li><a href="{escape(url)}">{escape(title)}</a></li>'
                             for url, title in entries)
+            return f'<ul class="faq-list">{links}</ul>'
+
+        toc = []
+        sections = []
+        chapters = (chapter for part in self.catalog.parts for chapter in part.chapters)
+        for chapter in chapters:
+            questions = question_list(chapter.slug)
+            case_toc = []
+            case_sections = []
+            for case in chapter.cases:
+                answers = question_list(case)
+                if not answers:
+                    continue
+                title = escape(self.catalog.titles[case])
+                case_toc.append((3, f'<a href="#faq-{case}">{title}</a>'))
+                case_sections.append(f'<section class="faq-case"><h3 id="faq-{case}">{title}</h3>'
+                                     f'{answers}</section>')
+            if not questions and not case_sections:
+                continue
+            anchor = f"faq-{chapter.slug}"
+            title = escape(self.catalog.titles[chapter.slug])
+            toc.append(f'<li><a href="#{anchor}">{title}</a>{toc_subtree(case_toc)}</li>')
             sections.append(f'<section class="topic faq-section" id="{anchor}">'
-                            f'<h2>{escape(group)}</h2><ul class="faq-list">{links}</ul></section>')
+                            f'<h2>{title}</h2>{questions}{"".join(case_sections)}</section>')
         body = (
             '<article class="reader"><header class="article-head"><a href="contents.html">全书目录</a>'
             '<h1>关键知识问答</h1>'
