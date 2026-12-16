@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 366" role="img" aria-labelledby="title desc">
+  <title id="title">同一历史 token 下头 0 与头 1 的共享落点：MQA 与 MLA 对照</title>
+  <desc id="desc">沿用 8 个查询头的例子，固定观察同一个历史位置 j 的头 0 与头 1。左侧 MQA 直接共享显存中展开好的同一份键与值向量 k_j、v_j（长度各 d_h = 16，总计 64 B），头 0 与头 1 拿到完全相同的特征。右侧 MLA 显存同样占 64 B，但只共享压缩态的共用潜向量 c_j（长度 d_c = 24）外加共用 RoPE 位置项（长度 d_r = 8）；计算时同一条 c_j 分别经过头 0 的 W_K^(0)、W_V^(0) 与头 1 的 W_K^(1)、W_V^(1)，展开成两组互不相同的 K、V。</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, sans-serif; fill: #173c35; text-anchor: middle }
+    .title { font-size: 18.5px; font-weight: 700; text-anchor: start }
+    .head-g { font-size: 14px; font-weight: 700; fill: #1d725b }
+    .head-a { font-size: 14px; font-weight: 700; fill: #884d14 }
+    .pill-g { font-size: 10.5px; font-weight: 700; fill: #1d725b }
+    .pill-a { font-size: 10.5px; font-weight: 700; fill: #884d14 }
+    .hdr-w { font-size: 11px; font-weight: 700; fill: #ffffff }
+    .val-g { font-size: 11.5px; font-weight: 700; fill: #173c35 }
+    .val-a { font-size: 11px; font-weight: 700; fill: #5e3208 }
+    .sub-tiny { font-size: 9.8px; fill: #4d6b62 }
+    .proj-lbl { font-size: 10.4px; font-weight: 700; fill: #7c4410 }
+    .mid-lbl { font-size: 10px; font-weight: 700; fill: #1d725b }
+    .cache-note { font-size: 9.8px; font-weight: 600; fill: #4d6b62 }
+    .cache-note-a { font-size: 9.8px; font-weight: 600; fill: #7c4410 }
+    .kv-txt { font-size: 11px; font-weight: 700; fill: #12332c }
+    .lat-txt { font-size: 11px; font-weight: 700; fill: #4d2b08 }
+    .rope-txt { font-size: 10.2px; font-weight: 700; fill: #ffffff }
+    .foot { font-size: 10.5px; fill: #4d6b62 }
+    .cmp-eq { font-size: 13px; font-weight: 700; fill: #1d725b }
+    .cmp-neq { font-size: 13px; font-weight: 700; fill: #9e331c }
+    .strip { font-size: 10.6px; font-weight: 600; fill: #173c35 }
+    .cache-box { fill: #f5f9f7; stroke: #8cb3a2; stroke-width: 1.3; stroke-dasharray: 4 2.5 }
+    .cache-mla { fill: #fdf8f0; stroke: #d49e54; stroke-width: 1.3; stroke-dasharray: 4 2.5 }
+    .arr-g { fill: none; stroke: #1d725b; stroke-width: 1.75; marker-end: url(#tip-g) }
+    .arr-a { fill: none; stroke: #ad6419; stroke-width: 1.75; marker-end: url(#tip-a) }
+  </style>
+  <defs>
+    <marker id="tip-g" viewBox="0 0 10 10" markerWidth="4.6" markerHeight="4.6" refX="8.2" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#1d725b"/>
+    </marker>
+    <marker id="tip-a" viewBox="0 0 10 10" markerWidth="4.6" markerHeight="4.6" refX="8.2" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10z" fill="#ad6419"/>
+    </marker>
+  </defs>
+
+  <!-- Outer canvas -->
+  <rect width="760" height="366" rx="16" fill="#f5f9f7"/>
+  <text class="title" x="22" y="34">看同一历史 token j（取头 0 与头 1）：MQA 与 MLA 共享在哪一步？</text>
+
+  <!-- Panel A: MQA -->
+  <g transform="translate(22 50)">
+    <rect width="350" height="262" rx="12" fill="#fff" stroke="#d6e4df"/>
+    <text class="head-g" x="175" y="25">A. MQA：直接共享展开后的 K、V</text>
+    <rect x="75" y="34" width="200" height="19" rx="9.5" fill="#deede7"/>
+    <text class="pill-g" x="175" y="47">缓存 64 B · 无各头独立升维投影</text>
+
+    <!-- Head 0 & Head 1 received KV cards -->
+    <g>
+      <rect x="16" y="63" width="140" height="56" rx="7" fill="#f5f9f7" stroke="#9ec0b1" stroke-width="1.2"/>
+      <path d="M23 63h126a7 7 0 0 1 7 7v12H16V70a7 7 0 0 1 7-7z" fill="#1d725b"/>
+      <text class="hdr-w" x="86" y="76">头 0（Q<tspan dy="2" font-size="8.2">0</tspan><tspan dy="-2">）拿到</tspan></text>
+      <text class="val-g" x="86" y="98">k<tspan dy="2.5" font-size="8.5">j</tspan><tspan dy="-2.5">, v</tspan><tspan dy="2.5" font-size="8.5">j</tspan></text>
+      <text class="sub-tiny" x="86" y="112">与头 1 完全同一份</text>
+    </g>
+    <g>
+      <rect x="194" y="63" width="140" height="56" rx="7" fill="#f5f9f7" stroke="#9ec0b1" stroke-width="1.2"/>
+      <path d="M201 63h126a7 7 0 0 1 7 7v12H194V70a7 7 0 0 1 7-7z" fill="#1d725b"/>
+      <text class="hdr-w" x="264" y="76">头 1（Q<tspan dy="2" font-size="8.2">1</tspan><tspan dy="-2">）拿到</tspan></text>
+      <text class="val-g" x="264" y="98">k<tspan dy="2.5" font-size="8.5">j</tspan><tspan dy="-2.5">, v</tspan><tspan dy="2.5" font-size="8.5">j</tspan></text>
+      <text class="sub-tiny" x="264" y="112">与头 0 完全同一份</text>
+    </g>
+
+    <!-- Equal badge -->
+    <circle cx="175" cy="95" r="12" fill="#deede7" stroke="#7ab392" stroke-width="1.2"/>
+    <text class="cmp-eq" x="175" y="100">=</text>
+
+    <!-- Fan arrows directly from shared cache -->
+    <path class="arr-g" d="M175 181L86 122"/>
+    <path class="arr-g" d="M175 181L264 122"/>
+
+    <!-- Center pill -->
+    <rect x="85" y="141" width="180" height="19" rx="9.5" fill="#ffffff" stroke="#c3dad0"/>
+    <text class="mid-lbl" x="175" y="154">原样广播同一份，无差异化投影</text>
+
+    <!-- Shared cache box -->
+    <rect class="cache-box" x="16" y="182" width="318" height="55" rx="8"/>
+    <rect x="34" y="190" width="134" height="24" rx="4.5" fill="#82b09c"/>
+    <text class="kv-txt" x="101" y="206">k<tspan dy="2.5" font-size="8.2">j</tspan><tspan dy="-2.5">（d</tspan><tspan dy="2.5" font-size="8.2">h</tspan><tspan dy="-2.5"> = 16）</tspan></text>
+    <rect x="182" y="190" width="134" height="24" rx="4.5" fill="#c1ddd0"/>
+    <text class="kv-txt" x="249" y="206">v<tspan dy="2.5" font-size="8.2">j</tspan><tspan dy="-2.5">（d</tspan><tspan dy="2.5" font-size="8.2">h</tspan><tspan dy="-2.5"> = 16）</tspan></text>
+    <text class="cache-note" x="175" y="230">虚线框 = 显存缓存（存 1 份展开的 K、V，共 64 B）</text>
+
+    <text class="foot" x="175" y="253">共享落在最终 K、V 处 → 各头特征瓶颈窄</text>
+  </g>
+
+  <!-- Panel B: MLA -->
+  <g transform="translate(388 50)">
+    <rect width="350" height="262" rx="12" fill="#fff" stroke="#d6e4df"/>
+    <text class="head-a" x="175" y="25">B. MLA：只共享 c<tspan dy="2.5" font-size="10">j</tspan><tspan dy="-2.5">，各头独立投影</tspan></text>
+    <rect x="61" y="34" width="228" height="19" rx="9.5" fill="#fae6ca"/>
+    <text class="pill-a" x="175" y="47">缓存同为 64 B · 各头自带独立 W<tspan dy="2" font-size="8">K</tspan><tspan dy="-2">, W</tspan><tspan dy="2" font-size="8">V</tspan></text>
+
+    <!-- Head 0 & Head 1 projected KV cards -->
+    <g>
+      <rect x="16" y="63" width="140" height="56" rx="7" fill="#fdf8f0" stroke="#d9b27c" stroke-width="1.2"/>
+      <path d="M23 63h126a7 7 0 0 1 7 7v12H16V70a7 7 0 0 1 7-7z" fill="#ad6419"/>
+      <text class="hdr-w" x="86" y="76">头 0（Q<tspan dy="2" font-size="8.2">0</tspan><tspan dy="-2">）得到</tspan></text>
+      <text class="val-a" x="86" y="96">k<tspan dy="2.2" font-size="7.8">j</tspan><tspan dy="-5.2" font-size="7.8">(0)</tspan><tspan dy="3"> = W</tspan><tspan dy="2.2" font-size="7.8">K</tspan><tspan dy="-5.2" font-size="7.8">(0)</tspan><tspan dy="3"> c</tspan><tspan dy="2.2" font-size="7.8">j</tspan></text>
+      <text class="val-a" x="86" y="112">v<tspan dy="2.2" font-size="7.8">j</tspan><tspan dy="-5.2" font-size="7.8">(0)</tspan><tspan dy="3"> = W</tspan><tspan dy="2.2" font-size="7.8">V</tspan><tspan dy="-5.2" font-size="7.8">(0)</tspan><tspan dy="3"> c</tspan><tspan dy="2.2" font-size="7.8">j</tspan></text>
+    </g>
+    <g>
+      <rect x="194" y="63" width="140" height="56" rx="7" fill="#fdf8f0" stroke="#d9b27c" stroke-width="1.2"/>
+      <path d="M201 63h126a7 7 0 0 1 7 7v12H194V70a7 7 0 0 1 7-7z" fill="#ad6419"/>
+      <text class="hdr-w" x="264" y="76">头 1（Q<tspan dy="2" font-size="8.2">1</tspan><tspan dy="-2">）得到</tspan></text>
+      <text class="val-a" x="264" y="96">k<tspan dy="2.2" font-size="7.8">j</tspan><tspan dy="-5.2" font-size="7.8">(1)</tspan><tspan dy="3"> = W</tspan><tspan dy="2.2" font-size="7.8">K</tspan><tspan dy="-5.2" font-size="7.8">(1)</tspan><tspan dy="3"> c</tspan><tspan dy="2.2" font-size="7.8">j</tspan></text>
+      <text class="val-a" x="264" y="112">v<tspan dy="2.2" font-size="7.8">j</tspan><tspan dy="-5.2" font-size="7.8">(1)</tspan><tspan dy="3"> = W</tspan><tspan dy="2.2" font-size="7.8">V</tspan><tspan dy="-5.2" font-size="7.8">(1)</tspan><tspan dy="3"> c</tspan><tspan dy="2.2" font-size="7.8">j</tspan></text>
+    </g>
+
+    <!-- Not-equal badge -->
+    <circle cx="175" cy="95" r="12" fill="#fde9e4" stroke="#c86b52" stroke-width="1.2"/>
+    <text class="cmp-neq" x="175" y="100">≠</text>
+
+    <!-- Up arrows from projection boxes to Head 0 & Head 1 -->
+    <path class="arr-a" d="M86 135v-13"/>
+    <path class="arr-a" d="M264 135v-13"/>
+
+    <!-- Two independent per-head projection matrices -->
+    <rect x="16" y="136" width="140" height="27" rx="5.5" fill="#fae6ca" stroke="#d49e54" stroke-width="1.2"/>
+    <text class="proj-lbl" x="86" y="153">头 0 矩阵：W<tspan dy="2" font-size="7.8">K</tspan><tspan dy="-4.8" font-size="7.8">(0)</tspan><tspan dy="2.8">, W</tspan><tspan dy="2" font-size="7.8">V</tspan><tspan dy="-4.8" font-size="7.8">(0)</tspan></text>
+
+    <rect x="194" y="136" width="140" height="27" rx="5.5" fill="#fae6ca" stroke="#d49e54" stroke-width="1.2"/>
+    <text class="proj-lbl" x="264" y="153">头 1 矩阵：W<tspan dy="2" font-size="7.8">K</tspan><tspan dy="-4.8" font-size="7.8">(1)</tspan><tspan dy="2.8">, W</tspan><tspan dy="2" font-size="7.8">V</tspan><tspan dy="-4.8" font-size="7.8">(1)</tspan></text>
+
+    <!-- Shared cache box -->
+    <rect class="cache-mla" x="16" y="182" width="318" height="55" rx="8"/>
+    <rect x="28" y="190" width="194" height="24" rx="4.5" fill="#e2ae6b"/>
+    <text class="lat-txt" x="125" y="206">共用潜向量 c<tspan dy="2.5" font-size="8.2">j</tspan><tspan dy="-2.5">（d</tspan><tspan dy="2.5" font-size="8.2">c</tspan><tspan dy="-2.5"> = 24）</tspan></text>
+    <text x="231" y="206" font-size="11.5" font-weight="700" fill="#6d5638">+</text>
+    <rect x="240" y="190" width="82" height="24" rx="4.5" fill="#2e7d67"/>
+    <text class="rope-txt" x="281" y="206">RoPE d<tspan dy="2.2" font-size="8">r</tspan><tspan dy="-2.2">=8</tspan></text>
+    <text class="cache-note-a" x="175" y="230">虚线框 = 显存缓存（只存 1 条更宽潜向量 + 位置项，共 64 B）</text>
+
+    <!-- Fan arrows UP from c_j (center x=125) to the two independent projection matrices -->
+    <path class="arr-a" d="M125 190L86 166"/>
+    <path class="arr-a" d="M125 190L264 166"/>
+
+    <text class="foot" x="175" y="253">只共享压缩态 c<tspan dy="2" font-size="8">j</tspan><tspan dy="-2"> → 展开为两组不同 K、V</tspan></text>
+  </g>
+
+  <!-- Bottom summary strip -->
+  <rect x="22" y="324" width="716" height="29" rx="8" fill="#deede7" stroke="#aecabd"/>
+  <text class="strip" x="380" y="342.5">关键差异：MQA 在「最终 K、V」处共享，头 0 与头 1 视图相同；MLA 仅共享「潜向量 c<tspan dy="2" font-size="8">j</tspan><tspan dy="-2">」，经各头独立矩阵投影出差异化 K、V</tspan></text>
+</svg>

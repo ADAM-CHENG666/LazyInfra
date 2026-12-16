@@ -9,7 +9,7 @@
     "license": "PyTorch BSD 许可",
     "license_url": "https://github.com/pytorch/pytorch/blob/main/LICENSE",
     "method": "source",
-    "anchor_text": "SiLU 是 SwiGLU 门分支里的标量函数",
+    "anchor_text": "SiLU 对门分支中的每个特征值分别计算。",
     "anchor_id": "fig-2-1-6"
   }
 ]

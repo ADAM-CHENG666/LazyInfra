@@ -1,22 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="520" height="140" viewBox="0 0 520 140" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="166" viewBox="0 0 520 166" role="img" aria-labelledby="title desc">
   <title id="title">两卡的一次平均梯度更新</title>
-  <desc id="desc">两卡从 W=[1,2,3,4] 出发。样本 0 和 1 的梯度分别是 [1,2,3,4] 和 [5,6,7,8]。归约后的均值为 [3,4,5,6]，两卡以学习率 0.1 更新到相同的 [0.7,1.6,2.5,3.4]。</desc>
+  <desc id="desc">两卡的初始权重均为 [1,2,3,4]。卡 0 和卡 1 的本地梯度分别是 [1,2,3,4] 和 [5,6,7,8]。平均梯度为 [3,4,5,6]，两卡用学习率 0.1 做 SGD 更新，都得到 [0.7,1.6,2.5,3.4]。</desc>
   <style>
     text { font: 16px "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif; fill: #25433f; }
-    .label { font-size: 14px; fill: #526e69; }
+    .label { fill: #526e69; }
     .strong { font-weight: 600; }
     .mid { text-anchor: middle; }
     .wire { fill: none; stroke: #73968a; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
     .rule { fill: none; stroke: #d1ded7; }
   </style>
-  <rect width="520" height="140" fill="#fcfdfb"/>
-  <g class="mid label"><text x="84" y="23">本地反向</text><text x="258" y="23">AllReduce 求平均</text><text x="426" y="23">各卡更新 · SGD</text></g>
-  <path d="M12 34h496" class="rule"/>
-  <g fill="#e7eff3"><rect x="12" y="45" width="144" height="32" rx="5"/><rect x="12" y="85" width="144" height="32" rx="5"/></g>
-  <g class="mid"><text x="84" y="67">卡 0　[1, 2, 3, 4]</text><text x="84" y="107">卡 1　[5, 6, 7, 8]</text></g>
-  <path d="M156 61h14v40h-14 M170 81h22m-5-4 5 4-5 4" class="wire"/>
-  <rect x="197" y="63" width="122" height="36" rx="5" fill="#deece4"/>
-  <text x="258" y="87" class="mid strong">[3, 4, 5, 6]</text>
-  <path d="M323 81h19m-5-4 5 4-5 4" class="wire"/>
-  <g class="mid"><text x="426" y="55" class="label">学习率 0.1</text><text x="426" y="87" class="strong">[0.7, 1.6, 2.5, 3.4]</text></g>
+  <rect width="520" height="166" fill="#fcfdfb"/>
+  <rect x="12" y="6" width="496" height="32" rx="5" fill="#edf0eb"/>
+  <text x="260" y="28" class="mid strong">两卡的初始权重均为 [1, 2, 3, 4]</text>
+  <g class="mid">
+    <text x="84" y="59">各卡的本地梯度</text>
+    <text x="258" y="59">AllReduce 求平均</text>
+    <text x="426" y="59">SGD 更新后的权重</text>
+  </g>
+  <path d="M12 70h496" class="rule"/>
+  <g fill="#e7eff3">
+    <rect x="12" y="81" width="144" height="32" rx="5"/>
+    <rect x="12" y="121" width="144" height="32" rx="5"/>
+  </g>
+  <g class="mid">
+    <text x="84" y="103">卡 0　[1, 2, 3, 4]</text>
+    <text x="84" y="143">卡 1　[5, 6, 7, 8]</text>
+  </g>
+  <path d="M156 97h14v40h-14 M170 117h22m-5-4 5 4-5 4" class="wire"/>
+  <rect x="197" y="99" width="122" height="36" rx="5" fill="#deece4"/>
+  <text x="258" y="123" class="mid strong">[3, 4, 5, 6]</text>
+  <path d="M323 117h19m-5-4 5 4-5 4" class="wire"/>
+  <g class="mid">
+    <text x="426" y="91" class="label">学习率 0.1</text>
+    <text x="426" y="123" class="strong">[0.7, 1.6, 2.5, 3.4]</text>
+  </g>
 </svg>
