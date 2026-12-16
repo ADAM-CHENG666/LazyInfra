@@ -1,8 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="440" viewBox="0 0 1160 440" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="460" viewBox="0 0 1160 460" role="img">
   <title>V3 路由偏置：选路与加权两条支路分离</title>
   <defs>
-    <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#163e3b"/>
+    </marker>
+    <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9a5b13"/>
     </marker>
     <style>
       .t-title { font-family: 'PingFang SC','Noto Sans CJK SC','Helvetica Neue',Arial,sans-serif; fill: #163e3b; font-size: 24px; font-weight: 700; }
@@ -11,62 +14,77 @@
       .t-b { font-family: 'PingFang SC','Noto Sans CJK SC','Helvetica Neue',Arial,sans-serif; fill: #234742; font-size: 13.5px; }
       .t-code { font-family: 'SFMono-Regular',Menlo,Consolas,monospace; fill: #163e3b; font-size: 13.5px; font-weight: 600; }
       .t-warn { font-family: 'PingFang SC','Noto Sans CJK SC','Helvetica Neue',Arial,sans-serif; fill: #8a4b08; font-size: 13.5px; font-weight: 600; }
+      .t-note { font-family: 'PingFang SC','Noto Sans CJK SC','Helvetica Neue',Arial,sans-serif; fill: #3b5e59; font-size: 12.5px; }
     </style>
   </defs>
 
-  <rect width="1160" height="440" rx="18" fill="#f4f8f7"/>
+  <rect width="1160" height="460" rx="18" fill="#f4f8f7"/>
   <text x="36" y="44" class="t-title">V3 无辅助 Loss 均衡：选路加偏置，合成用原分</text>
-  <text x="36" y="68" class="t-sub">3 个候选专家 (E0, E1, E2) 取 Top-2；路由偏置 b 只用来把过载专家往后压，绝不污染最终的输出加权。</text>
+  <text x="36" y="68" class="t-sub">动态偏置 b 仅参与 Top-k 选路决策，不进入输出加权；负载反馈闭环无梯度，不干扰主语言建模目标。</text>
 
-  <!-- Input Card -->
-  <rect x="36" y="102" width="248" height="236" rx="12" fill="#ffffff" stroke="#b8d4cc" stroke-width="1.5"/>
-  <text x="56" y="132" class="t-h">1. 门控输出与负载偏置</text>
-  <rect x="56" y="148" width="208" height="72" rx="8" fill="#e3f1ed"/>
-  <text x="68" y="172" class="t-b">原始亲和分 s (语义匹配):</text>
-  <text x="68" y="198" class="t-code">[0.8,  0.7,  0.4]</text>
-  <text x="68" y="213" class="t-sub" style="font-size:12px"> E0    E1    E2</text>
+  <!-- 1. Input Card -->
+  <rect x="36" y="98" width="256" height="238" rx="12" fill="#ffffff" stroke="#b8d4cc" stroke-width="1.5"/>
+  <text x="56" y="128" class="t-h">1. 门控亲和分与动态偏置</text>
 
-  <rect x="56" y="236" width="208" height="72" rx="8" fill="#fff0d9"/>
-  <text x="68" y="260" class="t-b">负载偏置 b (动态防过载):</text>
-  <text x="68" y="286" class="t-code">[0.0, -0.4, +0.1]</text>
-  <text x="68" y="301" class="t-sub" style="font-size:12px"> E1 过载被压低</text>
+  <rect x="56" y="144" width="216" height="78" rx="8" fill="#e3f1ed" stroke="#8eb9ad"/>
+  <text x="70" y="169" class="t-h" style="font-size:14px">原始亲和分 s_i</text>
+  <text x="70" y="191" class="t-b">由当前 token 与专家中心计算</text>
+  <text x="70" y="211" class="t-note">反映语义匹配度（正常反传梯度）</text>
 
-  <!-- Top Branch: Selection -->
-  <line x1="284" y1="168" x2="340" y2="148" stroke="#163e3b" stroke-width="2" marker-end="url(#arr2)"/>
-  <line x1="284" y1="268" x2="340" y2="168" stroke="#163e3b" stroke-width="2" marker-end="url(#arr2)"/>
+  <rect x="56" y="238" width="216" height="78" rx="8" fill="#fff0d9" stroke="#d9a86c"/>
+  <text x="70" y="263" class="t-warn" style="font-size:14px">动态负载偏置 b_i</text>
+  <text x="70" y="285" class="t-b">每个专家维护一个标量偏置</text>
+  <text x="70" y="305" class="t-note">反映近期负载状态（无梯度更新）</text>
 
-  <rect x="346" y="102" width="340" height="120" rx="12" fill="#fff0d9" stroke="#d9a86c" stroke-width="1.5"/>
-  <text x="366" y="130" class="t-h">2A. 选路支路：用修正分 s + b 取 Top-2</text>
-  <text x="366" y="158" class="t-code">s + b = [0.8, 0.3, 0.5]</text>
-  <text x="366" y="184" class="t-b">排序后入选：<tspan font-weight="700">E0 (0.8)</tspan> 与 <tspan font-weight="700">E2 (0.5)</tspan></text>
-  <text x="366" y="206" class="t-sub" style="font-size:12.5px">E1 虽然原分 0.7 更高，但因过载偏置被暂时让出</text>
+  <!-- Arrows from Input to Branches -->
+  <line x1="292" y1="168" x2="348" y2="146" stroke="#163e3b" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="292" y1="274" x2="348" y2="176" stroke="#9a5b13" stroke-width="2" marker-end="url(#arr-warn)"/>
+  <line x1="292" y1="196" x2="348" y2="276" stroke="#163e3b" stroke-width="2" marker-end="url(#arr)"/>
 
-  <!-- Bottom Branch: Combine Weights -->
-  <line x1="284" y1="196" x2="340" y2="286" stroke="#163e3b" stroke-width="2" marker-end="url(#arr2)"/>
+  <!-- 2A. Selection Branch -->
+  <rect x="354" y="98" width="356" height="114" rx="12" fill="#fff0d9" stroke="#d9a86c" stroke-width="1.5"/>
+  <text x="374" y="126" class="t-h">2A. 选路支路：修正分 s_i + b_i 取 Top-k</text>
+  <text x="374" y="152" class="t-code">S_top = TopK( s_i + b_i )</text>
+  <text x="374" y="176" class="t-b">过载专家因 b_i 调低而让出名额，欠载专家更易入选</text>
+  <text x="374" y="198" class="t-note">输出：入选专家编号集合 S_top（只管“选谁”）</text>
 
-  <rect x="346" y="242" width="340" height="120" rx="12" fill="#e3f1ed" stroke="#8eb9ad" stroke-width="1.5"/>
-  <text x="366" y="270" class="t-h">2B. 赋权支路：只取入选者的原始分 s</text>
-  <text x="366" y="298" class="t-code">s(E0)=0.8,  s(E2)=0.4</text>
-  <text x="366" y="324" class="t-b">归一权重：<tspan font-weight="700">w0 = 0.8/1.2 = 2/3</tspan>，<tspan font-weight="700">w2 = 1/3</tspan></text>
-  <text x="366" y="346" class="t-sub" style="font-size:12.5px">偏置 b 不进入权重计算，避免扭曲语义表达</text>
+  <!-- Selection Mask arrow down to 2B -->
+  <line x1="532" y1="212" x2="532" y2="234" stroke="#163e3b" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+  <text x="544" y="227" class="t-note">传入入选集合 S_top</text>
 
-  <!-- Arrows to Output -->
-  <line x1="686" y1="162" x2="742" y2="200" stroke="#163e3b" stroke-width="2" marker-end="url(#arr2)"/>
-  <line x1="686" y1="302" x2="742" y2="256" stroke="#163e3b" stroke-width="2" marker-end="url(#arr2)"/>
+  <!-- 2B. Weighting Branch -->
+  <rect x="354" y="240" width="356" height="114" rx="12" fill="#e3f1ed" stroke="#8eb9ad" stroke-width="1.5"/>
+  <text x="374" y="268" class="t-h">2B. 赋权支路：剥离 b_i，仅用原始分归一</text>
+  <text x="374" y="294" class="t-code">g_i = s_i / Σ_{j ∈ S_top} s_j  (i ∈ S_top)</text>
+  <text x="374" y="318" class="t-b">扔掉偏置 b_i，仅对入选专家的原始亲和分归一化</text>
+  <text x="374" y="340" class="t-note">输出：语义加权系数 g_i（按配置乘以路由缩放因子）</text>
 
-  <!-- Output Card -->
-  <rect x="748" y="102" width="376" height="260" rx="12" fill="#ffffff" stroke="#163e3b" stroke-width="1.6"/>
-  <text x="768" y="132" class="t-h">3. 专家计算与加权合成 (Combine)</text>
-  <text x="768" y="160" class="t-b">假设两专家输出分别为：E0 → 3，E2 → 9</text>
+  <!-- Arrows to Output Card -->
+  <line x1="710" y1="155" x2="764" y2="182" stroke="#163e3b" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="710" y1="297" x2="764" y2="262" stroke="#163e3b" stroke-width="2" marker-end="url(#arr)"/>
 
-  <rect x="768" y="178" width="336" height="72" rx="8" fill="#e3f1ed" stroke="#8eb9ad"/>
-  <text x="782" y="204" class="t-h">正确输出（按原分权重）</text>
-  <text x="782" y="232" class="t-code">(2/3)*3 + (1/3)*9 = 2 + 3 = 5.0</text>
+  <!-- 3. Output Card -->
+  <rect x="770" y="98" width="354" height="256" rx="12" fill="#ffffff" stroke="#163e3b" stroke-width="1.6"/>
+  <text x="790" y="128" class="t-h">3. 专家计算与加权合成（Combine）</text>
 
-  <rect x="768" y="266" width="336" height="76" rx="8" fill="#fff0d9" stroke="#d9a86c"/>
-  <text x="782" y="292" class="t-warn">常见 Bug（误用修正分 0.8 与 0.5 归一）</text>
-  <text x="782" y="318" class="t-code">(8/13)*3 + (5/13)*9 = 69/13 ≈ 5.31</text>
+  <rect x="790" y="146" width="314" height="62" rx="8" fill="#f4f8f7" stroke="#b8d4cc"/>
+  <text x="804" y="170" class="t-b" style="font-weight:600">仅激活入选专家 i ∈ S_top</text>
+  <text x="804" y="192" class="t-code">y_route = Σ_{i ∈ S_top} g_i · FFN_i(u_t)</text>
 
-  <!-- Bottom note -->
-  <text x="36" y="408" class="t-sub">训练反馈闭环：每步统计各专家命中次数，过载则 b 减步长 gamma，欠载则加 gamma，不产生额外辅助 Loss 梯度干扰主任务。</text>
+  <rect x="790" y="220" width="314" height="58" rx="8" fill="#e3f1ed" stroke="#8eb9ad"/>
+  <text x="804" y="244" class="t-b" style="font-weight:600">叠加共享专家支路</text>
+  <text x="804" y="264" class="t-code">y_out = y_route + FFN_shared(u_t)</text>
+
+  <rect x="790" y="290" width="314" height="48" rx="8" fill="#fff0d9" stroke="#d9a86c"/>
+  <text x="804" y="311" class="t-warn" style="font-size:12.5px">关键边界：b_i 绝不进入 g_i 计算</text>
+  <text x="804" y="329" class="t-note" style="font-size:12px">解耦“负载均衡”与“语义权重”，避免质量受损</text>
+
+  <!-- 4. Feedback Loop Bar -->
+  <rect x="354" y="378" width="770" height="56" rx="10" fill="#ffffff" stroke="#d9a86c" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="374" y="402" class="t-warn" style="font-size:14px">4. 批级无梯度反馈闭环（每步训练后更新偏置）</text>
+  <text x="374" y="422" class="t-b">统计本批各专家命中次数：过载则 b_i ← b_i − γ，欠载则 b_i ← b_i + γ，达标不变（另配极小权重序列级均衡项兜底）</text>
+
+  <!-- Feedback Arrows -->
+  <path d="M 354 406 L 164 406 L 164 322" fill="none" stroke="#9a5b13" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#arr-warn)"/>
+  <text x="174" y="396" class="t-warn" style="font-size:12.5px">更新下一步 b_i</text>
 </svg>

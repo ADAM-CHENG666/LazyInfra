@@ -15,7 +15,7 @@
     .edge { fill: none; stroke: #30675d; stroke-width: 2.3; marker-end: url(#arrow); }
   </style>
   <rect width="640" height="548" rx="18" fill="#f4f8f3"/>
-  <text class="title" x="30" y="47">同一块权重走哪条路？</text>
+  <text class="title" x="30" y="47">冻结权重的两种反量化路径</text>
   <text class="small" x="30" y="77">4096 × 4096 的冻结权重，计算使用 BF16</text>
 
   <rect x="30" y="105" width="580" height="165" rx="12" fill="#fff" stroke="#b5cbc0"/>
