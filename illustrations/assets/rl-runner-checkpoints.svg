@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 180" width="560" height="180" role="img" aria-labelledby="title desc">
+  <title id="title">最后有记录的节点</title>
+  <desc id="desc">沙箱与运行进程已有成功记录，网关和首 token 均未见记录。先排查运行进程到网关的请求。</desc>
+  <rect width="560" height="180" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
+    <path d="M65 60 L208 60" fill="none" stroke="#096856" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M208 60 L351 60" fill="none" stroke="#aa3d2d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 6"/>
+    <path d="M351 60 L494 60" fill="none" stroke="#cbdbd6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="65" cy="60" r="13" fill="#096856" stroke="#096856" stroke-width="3"/>
+    <text x="65" y="114" font-size="21" font-weight="650" fill="#096856">沙箱</text>
+    <text x="65" y="150" font-size="19" fill="#47615e">已记录</text>
+    <circle cx="208" cy="60" r="13" fill="#096856" stroke="#096856" stroke-width="3"/>
+    <text x="208" y="114" font-size="21" font-weight="650" fill="#096856">runner</text>
+    <text x="208" y="150" font-size="19" fill="#47615e">已记录</text>
+    <circle cx="351" cy="60" r="13" fill="#ffffff" stroke="#4e6567" stroke-width="3"/>
+    <text x="351" y="114" font-size="21" font-weight="650" fill="#47615e">网关</text>
+    <text x="351" y="150" font-size="19" fill="#47615e">无记录</text>
+    <circle cx="494" cy="60" r="13" fill="#ffffff" stroke="#4e6567" stroke-width="3"/>
+    <text x="494" y="114" font-size="21" font-weight="650" fill="#47615e">首 token</text>
+    <text x="494" y="150" font-size="19" fill="#47615e">无记录</text>
+    <text x="280" y="36" font-size="20" font-weight="650" fill="#aa3d2d">先查这一段</text>
+  </g>
+</svg>

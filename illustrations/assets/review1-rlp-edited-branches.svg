@@ -1,34 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="780" viewBox="0 0 1200 780" role="img" aria-labelledby="title desc">
-<title id="title">第八轮被编辑后：两个后缀必须各用自己的真实前缀</title>
-<desc id="desc">第八轮被编辑后：两个后缀必须各用自己的真实前缀。本书根据正文数据绘制的确定性示意图。</desc>
-<rect width="1200" height="780" fill="#f7faf7"/>
-<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#346e60"/></marker></defs>
-<g font-family="PingFang SC, Noto Sans CJK SC, sans-serif" fill="#183e36">
-<text x="46" y="60" font-size="30" text-anchor="start" fill="#183e36" font-weight="600">第八轮被编辑后：两个后缀必须各用自己的真实前缀</text>
-<text x="46" y="111" font-size="22" text-anchor="start" fill="#4b6861" font-weight="400">下图比较后缀训练行；原 A₈ 的训练记录单独保存，不随前缀复制而重复计权。</text>
-<rect x="45" y="302" width="215" height="125" rx="12" fill="#edf0f1" stroke="#91aaa3" stroke-width="1.5"/>
-<text x="152.5" y="354.875" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">共同历史</text>
-<text x="152.5" y="391.125" font-size="25" text-anchor="middle" fill="#183e36" font-weight="400">至第七轮</text>
-<path d="M 270 363 L 300 363 L 300 220 L 327 220" fill="none" stroke="#346e60" stroke-width="3" marker-end="url(#arrow)"/>
-<path d="M 270 363 L 300 363 L 300 513 L 327 513" fill="none" stroke="#346e60" stroke-width="3" marker-end="url(#arrow)"/>
-<rect x="337" y="150" width="300" height="140" rx="12" fill="#deebf8" stroke="#91aaa3" stroke-width="1.5"/>
-<text x="487.0" y="194.47" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">原答案 A₈</text>
-<text x="487.0" y="227.82" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">原采样动作</text>
-<text x="487.0" y="261.17" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">在后缀行中只作前缀</text>
-<line x1="652" y1="220" x2="725" y2="220" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="740" y="150" width="400" height="140" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
-<text x="940.0" y="194.47" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">原 A₉、A₁₀</text>
-<text x="940.0" y="227.82" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">以原 A₈ 为条件生成</text>
-<text x="940.0" y="261.17" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">本行新动作 mask = 1</text>
-<rect x="337" y="443" width="300" height="140" rx="12" fill="#f8e6ce" stroke="#91aaa3" stroke-width="1.5"/>
-<text x="487.0" y="487.46999999999997" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">人工编辑 A′₈</text>
-<text x="487.0" y="520.8199999999999" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">人工输入</text>
-<text x="487.0" y="554.17" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">action mask = 0</text>
-<line x1="652" y1="513" x2="725" y2="513" stroke="#91aaa3" stroke-width="2" marker-end="url(#arrow)"/>
-<rect x="740" y="443" width="400" height="140" rx="12" fill="#dceee5" stroke="#91aaa3" stroke-width="1.5"/>
-<text x="940.0" y="487.46999999999997" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">新采样 A′₉、A′₁₀</text>
-<text x="940.0" y="520.8199999999999" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">以 A′₈ 为条件重新生成</text>
-<text x="940.0" y="554.17" font-size="23" text-anchor="middle" fill="#183e36" font-weight="400">本行新动作 mask = 1</text>
-<text x="46" y="665" font-size="25" text-anchor="start" fill="#183e36" font-weight="400">原 A₉、A₁₀ 的行为概率不能配到编辑后的 A′₈ 前缀上。</text>
-<text x="46" y="717" font-size="23" text-anchor="start" fill="#4b6861" font-weight="400">每条新记录保存父路径、实际请求 token、动作 ID、行为概率和模型版本。</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 388" width="560" height="388" role="img" aria-labelledby="title desc">
+  <title id="title">人工编辑后的轨迹分支</title>
+  <desc id="desc">保留原文与人工改写分别生成第九、第十轮动作。A₈ 单独计权，A′₈ 是人工输入。后续训练行只监督各自新增的动作。</desc>
+  <rect width="560" height="388" fill="#f6faf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
+    <text x="280" y="37" font-size="23" font-weight="650">共同历史到第七轮</text>
+    <path d="M280 52 V66 H144 V74 M280 66 H416 V74" fill="none" stroke="#47615e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M144 74 L144 84.3" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M139 80 L144 88 L149 80Z" fill="#47615e"/>
+    <rect x="18" y="91" width="252" height="80" rx="9" fill="#d9efe5"/>
+    <text x="144" y="123" font-size="22" font-weight="650" fill="#096856">模型原答 A₈</text>
+    <text x="144" y="154" font-size="20" fill="#096856">原动作单独保存</text>
+    <path d="M144 176 L144 209.4" fill="none" stroke="#096856" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M137.8 204 L144 214 L150.2 204Z" fill="#096856"/>
+    <rect x="18" y="219" width="252" height="94" rx="9" fill="#ffffff" stroke="#cbdbd6" stroke-width="1.5"/>
+    <text x="144" y="258" font-size="25" font-weight="650" fill="#096856">A₉、A₁₀</text>
+    <text x="144" y="292" font-size="20">沿用原有生成记录</text>
+    <path d="M416 74 L416 84.3" fill="none" stroke="#47615e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M411 80 L416 88 L421 80Z" fill="#47615e"/>
+    <rect x="290" y="91" width="252" height="80" rx="9" fill="#efe9fa"/>
+    <text x="416" y="123" font-size="22" font-weight="650" fill="#684990">人工改写 A′₈</text>
+    <text x="416" y="154" font-size="20" fill="#684990">人工输入不计损失</text>
+    <path d="M416 176 L416 209.4" fill="none" stroke="#684990" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M409.8 204 L416 214 L422.2 204Z" fill="#684990"/>
+    <rect x="290" y="219" width="252" height="94" rx="9" fill="#ffffff" stroke="#cbdbd6" stroke-width="1.5"/>
+    <text x="416" y="258" font-size="25" font-weight="650" fill="#096856">A′₉、A′₁₀</text>
+    <text x="416" y="292" font-size="20">在新前缀下重新采样</text>
+    <text x="280" y="360" font-size="21" font-weight="650" fill="#245e98">两个分支的后续动作各用自己的前缀</text>
+  </g>
+</svg>
