@@ -158,5 +158,21 @@
     "adaptation": "基于作者草稿中的 SVG 插图，沿用网格、序列与坐标算例。",
     "placement": "markdown",
     "alt": "行 Q 查询列 K：蓝色允许读取，灰色屏蔽。左侧图内双向，右侧按因果顺序读取；橙框标出四个视觉位置。"
+  },
+  {
+    "section": "5.1",
+    "heading": "问：训练输入已经包含“小猫”，模型会不会直接抄答案？",
+    "file": "answer-visibility.svg",
+    "caption": "蓝色路径用于计算预测，绿色虚线只提取监督标签；未来输入仍受因果掩码屏蔽。",
+    "alt": "位置 7 只读取位置 0—7；位置 8 的“小猫”用于监督这次预测，不属于它能读取的输入。",
+    "source": "",
+    "author": "Infra宝典",
+    "license": "本书原创示意图",
+    "license_url": "",
+    "method": "svg",
+    "reference": "",
+    "anchor_id": "fig-ch5-1-11",
+    "placement": "markdown",
+    "adaptation": "沿用十位置图文训练序列，以位置 7 的预测为例，区分因果掩码允许读取的输入与向后移位的监督标签。"
   }
 ]
