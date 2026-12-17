@@ -1,0 +1,39 @@
+#collective-trace {
+  --prior: #8a96a2;
+  --transfer: #a44a29;
+  margin:1.25rem 0;
+  padding:1rem 0 0;
+  font: 14px/1.55 var(--sans);
+  font-variant-numeric: tabular-nums;
+  border-block:1px solid var(--line);
+}
+.ct-controls,.ct-key { display:flex; flex-wrap:wrap; gap:.5rem 1.3rem }
+.ct-controls label { display:flex; align-items:center; gap:8px }
+.ct-controls select {
+  font:inherit;
+  padding:4px;
+  color:var(--ink);
+  background:var(--paper);
+  border:1px solid var(--line);
+}
+.ct-chart { display:grid; grid-template-columns:5.4em 1fr; align-items:center; gap:5px 0; margin:18px 12px 16px 0 }
+.ct-axis,.ct-track { position:relative; height:22px }
+.ct-axis span { position:absolute; transform:translateX(-50%) }
+.ct-track {
+  height:35px;
+  border-right:1px solid var(--line);
+  background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100% / 7)),#8594a514;
+}
+.ct-track span { position:absolute; height:13px }
+.ct-compute { background:#34618b }
+.ct-update { background:#157369 }
+.ct-key { font-size:13px; color:var(--muted) }
+.ct-key .ct-previous::before,.ct-key .ct-current::before {
+  content:""; display:inline-block; width:1.25em; height:.75em; margin-right:6px;
+}
+.ct-track .ct-previous,.ct-key .ct-previous::before {
+  background:repeating-linear-gradient(135deg,var(--prior) 0 3px,transparent 3px 5px);
+}
+.ct-track .ct-current,.ct-key .ct-current::before { background:var(--transfer) }
+#collective-trace output { display:block; margin-top:12px; white-space:pre-line; padding:.6rem; background:#8594a514 }
+#collective-trace figcaption { font:13px/1.6 var(--sans); color:var(--muted); padding:.7rem 0 }

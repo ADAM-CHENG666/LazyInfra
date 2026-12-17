@@ -1,0 +1,31 @@
+<link rel="stylesheet" href="collective-trace.css">
+<script src="collective-trace.js" defer></script>
+<figure id="collective-trace" hidden>
+  <div class="ct-controls">
+    <label>现场
+      <select id="ct-scene">
+        <option value="late">A　卡 1 晚到</option>
+        <option value="queue">B　队列占用</option>
+        <option value="wire">C　传输时间长</option>
+      </select>
+    </label>
+    <label>对照实验
+      <select id="ct-change">
+        <option value="balance">卡 1 提前至 4 ms 就绪</option>
+        <option value="free">队列从 4 ms 起可用</option>
+        <option value="half">本次传输用时减半</option>
+      </select>
+    </label>
+  </div>
+  <div class="ct-chart" role="img">
+    <div>时间 / ms</div><div class="ct-axis"></div>
+    <div>卡 0 梯度</div><div class="ct-track"></div>
+    <div>卡 1 梯度</div><div class="ct-track"></div>
+    <div>通信队列</div><div class="ct-track"></div>
+    <div>独立计算</div><div class="ct-track"></div>
+    <div>更新</div><div class="ct-track"></div>
+  </div>
+  <div class="ct-key"><span>上行　原配置</span><span>下行　改动后</span><span class="ct-previous">前一桶</span><span class="ct-current">本次通信</span></div>
+  <output for="ct-scene ct-change" aria-live="polite"></output>
+  <figcaption>图 21–4　教学模拟。两卡都就绪且队列可用后开始传输，更新还要等到 9 ms。</figcaption>
+</figure>

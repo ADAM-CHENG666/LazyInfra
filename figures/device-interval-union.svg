@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="395" viewBox="0 0 860 395" aria-labelledby="title desc" role="img">
+<title id="title">并发区间的并集与通信暴露</title><desc id="desc">同一张卡的四个轨道和按时刻求得的覆盖范围。9.5 至 10 毫秒仅有通信。</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#465d6c"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="17" y="29" text-anchor="start" font-size="21" font-weight="600" fill="#1e3448">同一设备的活动区间</text>
+<text x="832" y="29" text-anchor="end" font-size="18" font-weight="400" fill="#465d6c">时间 / ms</text>
+<line x1="146.000" y1="47.000" x2="146.000" y2="313.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="146" y="338" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">0</text>
+<line x1="256.000" y1="47.000" x2="256.000" y2="313.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="256" y="338" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">2</text>
+<line x1="366.000" y1="47.000" x2="366.000" y2="313.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="366" y="338" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">4</text>
+<line x1="421.000" y1="47.000" x2="421.000" y2="313.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="421" y="338" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">5</text>
+<line x1="531.000" y1="47.000" x2="531.000" y2="313.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="531" y="338" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">7</text>
+<line x1="641.000" y1="47.000" x2="641.000" y2="313.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="641" y="338" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">9</text>
+<line x1="696.000" y1="47.000" x2="696.000" y2="313.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="696" y="338" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">10</text>
+<line x1="806.000" y1="47.000" x2="806.000" y2="313.000" stroke="#ccd5dc" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="806" y="338" text-anchor="middle" font-size="17" font-weight="400" fill="#465d6c">12</text>
+<line x1="146.000" y1="313.000" x2="806.000" y2="313.000" stroke="#465d6c" stroke-width="1.4"/>
+<text x="18" y="78" text-anchor="start" font-size="19" font-weight="400" fill="#1e3448">计算 A</text>
+<rect x="146.000" y="57.000" width="275.000" height="27" fill="#2c5784" stroke="none"/>
+<text x="18" y="122" text-anchor="start" font-size="19" font-weight="400" fill="#1e3448">计算 B</text>
+<rect x="366.000" y="101.000" width="275.000" height="27" fill="#2c5784" stroke="none"/>
+<text x="18" y="166" text-anchor="start" font-size="19" font-weight="400" fill="#1e3448">通信</text>
+<rect x="531.000" y="145.000" width="165.000" height="27" fill="#a04a27" stroke="none"/>
+<text x="18" y="210" text-anchor="start" font-size="19" font-weight="400" fill="#1e3448">拷贝</text>
+<rect x="641.000" y="189.000" width="27.500" height="27" fill="#14766e" stroke="none"/>
+<text x="678.5" y="209" text-anchor="start" font-size="17" font-weight="400" fill="#14766e">9.0–9.5</text>
+<line x1="16.000" y1="236.000" x2="835.000" y2="236.000" stroke="#ccd5dc" stroke-width="1.4"/>
+<text x="18" y="274" text-anchor="start" font-size="19" font-weight="400" fill="#1e3448">合并后</text>
+<rect x="146.000" y="251.000" width="385.000" height="34" fill="#2c5784" stroke="none"/>
+<rect x="531.000" y="251.000" width="137.500" height="34" fill="#14766e" stroke="none"/>
+<rect x="668.500" y="251.000" width="27.500" height="34" fill="#a04a27" stroke="none"/>
+<rect x="696.000" y="251.000" width="110.000" height="34" fill="#e0e4e7" stroke="none"/>
+<text x="338.5" y="274" text-anchor="middle" font-size="17" font-weight="600" fill="white">仅计算</text>
+<text x="599.75" y="274" text-anchor="middle" font-size="17" font-weight="600" fill="white">通信重叠</text>
+<text x="751" y="274" text-anchor="middle" font-size="17" font-weight="600" fill="#1e3448">未覆盖</text>
+<line x1="668.500" y1="212.000" x2="668.500" y2="295.000" stroke="#a04a27" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="430" y="379" text-anchor="middle" font-size="19" font-weight="600" fill="#1e3448">通信 3 ms = 与其他活动重合 2.5 ms + 单独执行 0.5 ms</text>
+</g>
+</svg>

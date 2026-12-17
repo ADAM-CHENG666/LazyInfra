@@ -113,6 +113,11 @@ class Reader:
                 subsection = subsection.lstrip("\n").removeprefix(fold_marker)
             content = self.illustrations.render(section, label, subsection, self.markdown.render)
             quick_bodies[label] = content
+            if section == "21.1" and label == "从 trace 还原一条关键路径":
+                marker = '<span id="dual-gpu-trace"></span>'
+                content = content.replace(marker, marker + self.output.render("step-trace"))
+            if section == "21.3" and label == "一条长通信记录的三种成因":
+                content = self.output.render("collective-trace") + content
             if section == "16.3" and label == "P:D 容量规划":
                 content += self.output.render("pd-capacity")
             heading = f'<h{level} id="{escape(target)}">{escape(label)}</h{level}>'

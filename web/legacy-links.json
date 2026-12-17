@@ -175,6 +175,7 @@
     "foundations.md#从张量的存活时间算显存峰值": "topic-1-3-梯度累积期间的显存变化",
     "foundations.md#用-pytorch-量一次整步峰值": "topic-1-3-用-pytorch-测量整步显存峰值",
     "communication.md#在时间线上量通信暴露": "topic-6-4-梯度同步与更新前的等待",
+    "performance.md#训练一步模型到底做了什么": "topic-21-1-一次训练步中的前向-反向与参数更新",
     "finetuning.md#181-sft-数据构造与-loss-masking": "topic-18-1",
     "agent-rollout.md#一次-agent-rollout-是怎么跑完的": "topic-20-1-月报任务的两次模型调用",
     "agent-rollout.md#交互过程怎样变成一条训练样本": "topic-20-1-从一次尝试到训练行",

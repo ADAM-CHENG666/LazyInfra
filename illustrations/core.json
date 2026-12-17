@@ -331,19 +331,6 @@
   },
   {
     "section": "21.1",
-    "heading": "怎样建立能复现的训练基准",
-    "file": "core-gen-6-1-1.webp",
-    "caption": "固定输入、并行设置和计时窗口，穿插基线与候选多次测量，才能把配置变化和稳态波动区分开。",
-    "source": "",
-    "author": "AI Infra 知识全解",
-    "license": "本书原创插图",
-    "license_url": "",
-    "method": "imagegen",
-    "anchor_text": "用同配置 A/A 估计测量波动",
-    "anchor_id": "fig-6-1-2"
-  },
-  {
-    "section": "21.1",
     "heading": "从 trace 还原一条关键路径",
     "file": "r3-performance-critical-predecessors.svg",
     "caption": "R0/R1 梯度在 5/7 ms 就绪，归约从 7 到 10 ms；R0 其他依赖在 9 ms 齐备，因此消费者在 10 ms 启动并多等 1 ms。箭头表示依赖，盒宽不表示耗时；这是同段教学假设。",
@@ -360,13 +347,13 @@
     "section": "21.1",
     "heading": "问：两批各有八个 token，计算量一定相同吗？",
     "file": "r2-performance-workload-masks.svg",
-    "caption": "两边都是 8 个位置，行 q、列 k 表示查询与键。左边一个长度 8 的文档有 36 个因果可见配对；右边两个长度 4 的文档各有 10 对，共 20 对。橙色跨文档位置不可见。注意力可见性与 loss mask 的监督目标计数分别核对。",
+    "caption": "行 Q 表示查询位置，列 K 表示键位置。深色格表示允许读取，浅灰格表示不可见。框出的第 5 行从左到右分别有 5、1、2 个可见位置。中图的虚线标出文档边界。",
     "source": "",
     "author": "AI Infra 知识全解",
     "license": "本书原创插图",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "投影行数相同而合法注意力配对数不同",
+    "anchor_text": "把所有允许的查询与键的位置组合数一遍",
     "anchor_id": "fig-6-1-5"
   },
   {

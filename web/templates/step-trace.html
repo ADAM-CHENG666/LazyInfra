@@ -1,0 +1,26 @@
+<link rel="stylesheet" href="step-trace.css">
+<script src="step-trace.js" defer></script>
+<figure class="step-trace" hidden>
+  <div class="trace-menu">
+    <strong>图 21–1a　双卡教学 trace / ms</strong>
+    <button type="button" value="3">优化前 3 ms</button>
+    <button type="button" value="2">临界点 2 ms</button>
+    <button type="button" value="1">优化后 1 ms</button>
+  </div>
+  <div class="trace-control">
+    <label for="trace-duration">通信耗时</label>
+    <input id="trace-duration" type="range" min="0" max="3" step="0.1" value="3">
+    <output for="trace-duration">3.0 ms</output>
+  </div>
+  <div class="trace-grid">
+    <div>时刻</div><div class="trace-scale"></div>
+    <div>卡 0</div><div class="trace-lane"></div>
+    <div>卡 1</div><div class="trace-lane"></div>
+    <div>通信</div><div class="trace-lane"></div>
+    <div>更新</div><div class="trace-lane"></div>
+    <label for="trace-time">游标</label>
+    <input id="trace-time" type="range" min="0" max="12" step="0.1" value="9">
+  </div>
+  <output for="trace-time"></output>
+  <output class="trace-result" for="trace-duration"></output>
+</figure>
