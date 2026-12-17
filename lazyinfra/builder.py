@@ -1,4 +1,5 @@
 """Render the tutorial and write the static site directly to dist."""
+import csv
 from html import escape
 import json
 
@@ -21,6 +22,14 @@ def build_site(root, destination):
         "const atlasRedirects = " + json.dumps(catalog.redirects) + ";\n"
     )
     output.add_asset("index-data.js", index_script.encode("utf-8"))
+
+    # Embed the same measured series as the downloadable lab for offline file:// reading.
+    with (root / "labs" / "qwen8b_lora_validation.csv").open(encoding="utf-8", newline="") as source:
+        steps = [{key: float(value) for key, value in row.items()} for row in csv.DictReader(source)]
+    if [row["step"] for row in steps] != list(range(1, 101)) or any(row["grad_norm_a"] <= 0 for row in steps):
+        raise ValueError("Expected 100 ordered LoRA steps with positive reference norms")
+    validation = "const validationSteps = " + json.dumps(steps, allow_nan=False) + ";\n"
+    output.add_asset("validation-steps.js", validation.encode("utf-8"))
 
     with create_renderer(root) as parser:
         markdown = MarkdownRenderer(parser, catalog.source_links)

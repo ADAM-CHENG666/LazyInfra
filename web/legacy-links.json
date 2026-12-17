@@ -201,6 +201,7 @@
     "moe.md#容量不够时哪些调用留下": "topic-3-3-每位专家的容量与整批空位",
     "moe.md#容量补齐和不丢弃": "topic-3-3-容量-补齐与变长执行",
     "moe.md#从专家计数找到最忙的卡": "topic-3-3-专家放置与最慢的显卡",
+    "optimization.md#实测只换-gated-deltanet-的输出组装收益能跨长度吗": "topic-22-1-实测-gated-deltanet-输出组装在不同序列长度下的收益",
     "labs.md#a1-实验记录模板": "topic-a-1",
     "labs.md#a2-xlmmot-与-agent-rl-历史案例": "topic-a-2",
     "labs.md#一次局部释放怎样影响显存峰值": "topic-a-2",

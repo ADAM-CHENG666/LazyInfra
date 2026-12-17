@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" role="img" aria-labelledby="title desc">
-  <title id="title">同样关掉重算，一张 H800 放得下吗？</title>
+  <title id="title">单卡 H800 关闭重算后的峰值显存</title>
   <desc id="desc">单卡实测　·　4B、8B 分别约有 40 亿、80 亿个参数。条形标出框架记录的已分配显存峰值。。4B 取种子 8101，8B 取种子 8209。两组都使用长度 2,048 的输入，每次更新四条样本。</desc>
   <g font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
     <rect x="0" y="0" width="1000" height="420" rx="0" fill="#fbfaf5" stroke="none"/>
     <rect x="32" y="30" width="6" height="34" rx="2" fill="#9b5217" stroke="none"/>
-    <text x="53" y="57" font-size="32" fill="#173540" text-anchor="start" font-weight="700">同样关掉重算，一张 H800 放得下吗？</text>
+    <text x="53" y="57" font-size="32" fill="#173540" text-anchor="start" font-weight="700">单卡 H800 关闭重算后的峰值显存</text>
     <text x="34" y="94" font-size="20" fill="#53666c" text-anchor="start" font-weight="400">单卡实测　·　4B、8B 分别约有 40 亿、80 亿个参数。条形标出框架记录的已分配显存峰值。</text>
     <text x="34" y="175" font-size="19" fill="#173540" text-anchor="start" font-weight="600">4B　开重算</text>
     <rect x="195" y="151" width="600" height="33" rx="5" fill="#e2e8e5" stroke="none"/>

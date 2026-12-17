@@ -140,7 +140,7 @@
   },
   {
     "section": "22.2",
-    "heading": "同一份门控层输入怎样保存或重放",
+    "heading": "门控层输入的保存与重放",
     "file": "pytorch-mosaic-mosaic-categorical-memory-profiling-gpt2-without-ac.webp",
     "caption": "PyTorch GPT-2 示例关闭激活检查点时的显存轨迹。横轴为采样事件序号，纵轴为 GiB；横向距离不能直接解释为墙钟时间。各轮保存与释放造成约 4 GiB 的峰，与相邻启用检查点图比较；这是原教程配置，不是正文 112 MiB 门控层的测量。",
     "source": "https://github.com/pytorch/tutorials/blob/5277794075fd393cf24f139ac978f96bc06b5aa3/_static/img/mosaic/mosaic-categorical-memory-profiling-gpt2-without-ac.png",
@@ -153,7 +153,7 @@
   },
   {
     "section": "22.2",
-    "heading": "怎样验证重放的通信、随机性和状态",
+    "heading": "核对重算时的通信、随机性与状态变化",
     "file": "pytorch-mosaic-mosaic-categorical-memory-profiling-gpt2-with-ac.webp",
     "caption": "开启激活检查点的 GPT-2 示例。横轴为采样事件序号，纵轴为显存（GiB）。观察稳态各轮约 2.2 GiB 的峰值，再与关闭检查点的曲线比较；要识别单个张量的存活期，需在快照中按分配栈定位。",
     "source": "https://github.com/pytorch/tutorials/blob/5277794075fd393cf24f139ac978f96bc06b5aa3/_static/img/mosaic/mosaic-categorical-memory-profiling-gpt2-with-ac.png",
@@ -166,7 +166,7 @@
   },
   {
     "section": "22.2",
-    "heading": "卸载同一份激活时怎样赶上反向",
+    "heading": "按反向计算的开始时刻安排激活回传",
     "file": "pytorch-pinmem-trace_streamed1_pinned1.webp",
     "caption": "这是在独立流上搬运页锁定主机内存的 PyTorch 例子。把拷贝区和计算区沿时间对齐，可检查二者是否重叠；迁移后还要保证源缓冲在复制结束前可读。",
     "source": "https://github.com/pytorch/tutorials/blob/5277794075fd393cf24f139ac978f96bc06b5aa3/_static/img/pinmem/trace_streamed1_pinned1.png",

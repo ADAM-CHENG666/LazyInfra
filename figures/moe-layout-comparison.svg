@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="436" viewBox="0 0 860 436" aria-labelledby="title desc" role="img">
+<title id="title">四卡流水阶段中的专家权重布局</title><desc id="desc">左边每个专家按中间维切成四份，右边每个进程保存 32 个完整专家。</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#465d6c"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="249" y="31" text-anchor="middle" font-size="21" font-weight="650" fill="#1e3448">A    ETP = 4, EP = 1</text>
+<text x="249" y="65" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">每列宽 192，四列合计 768</text>
+<text x="124" y="97" text-anchor="middle" font-size="18" font-weight="600" fill="#1e3448">卡 0</text>
+<rect x="84.000" y="114.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="123" y="142.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<text x="75" y="143" text-anchor="end" font-size="16" font-weight="400" fill="#465d6c">0–31</text>
+<rect x="84.000" y="163.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="123" y="191.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<text x="75" y="192" text-anchor="end" font-size="16" font-weight="400" fill="#465d6c">32–63</text>
+<rect x="84.000" y="212.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="123" y="240.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<text x="75" y="241" text-anchor="end" font-size="16" font-weight="400" fill="#465d6c">64–95</text>
+<rect x="84.000" y="261.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="123" y="289.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<text x="75" y="290" text-anchor="end" font-size="16" font-weight="400" fill="#465d6c">96–127</text>
+<text x="206" y="97" text-anchor="middle" font-size="18" font-weight="600" fill="#1e3448">卡 1</text>
+<rect x="166.000" y="114.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="205" y="142.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<rect x="166.000" y="163.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="205" y="191.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<rect x="166.000" y="212.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="205" y="240.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<rect x="166.000" y="261.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="205" y="289.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<text x="288" y="97" text-anchor="middle" font-size="18" font-weight="600" fill="#1e3448">卡 2</text>
+<rect x="248.000" y="114.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="287" y="142.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<rect x="248.000" y="163.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="287" y="191.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<rect x="248.000" y="212.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="287" y="240.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<rect x="248.000" y="261.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="287" y="289.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<text x="370" y="97" text-anchor="middle" font-size="18" font-weight="600" fill="#1e3448">卡 3</text>
+<rect x="330.000" y="114.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="369" y="142.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<rect x="330.000" y="163.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="369" y="191.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<rect x="330.000" y="212.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="369" y="240.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<rect x="330.000" y="261.000" width="78.000" height="45" fill="#e4ecf5" stroke="#2c5784"/>
+<text x="369" y="289.5" text-anchor="middle" font-size="19" font-weight="600" fill="#2c5784">¼</text>
+<text x="246" y="344" text-anchor="middle" font-size="19" font-weight="600" fill="#1e3448">本地 128 份专家分片</text>
+<text x="246" y="380" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">同一专家由四卡协作</text>
+<text x="679" y="31" text-anchor="middle" font-size="21" font-weight="650" fill="#1e3448">B    ETP = 1, EP = 4</text>
+<text x="679" y="65" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">每行宽 768，本地专家完整</text>
+<text x="554" y="97" text-anchor="middle" font-size="18" font-weight="600" fill="#1e3448">卡 0</text>
+<rect x="514.000" y="114.000" width="78.000" height="45" fill="#e0f1ec" stroke="#14766e"/>
+<text x="553" y="142.5" text-anchor="middle" font-size="19" font-weight="600" fill="#14766e">完整</text>
+<text x="505" y="143" text-anchor="end" font-size="16" font-weight="400" fill="#465d6c">0–31</text>
+<rect x="514.000" y="163.000" width="78.000" height="45" fill="#f3f5f6" stroke="#ccd5dc"/>
+<text x="553" y="192" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">—</text>
+<text x="505" y="192" text-anchor="end" font-size="16" font-weight="400" fill="#465d6c">32–63</text>
+<rect x="514.000" y="212.000" width="78.000" height="45" fill="#f3f5f6" stroke="#ccd5dc"/>
+<text x="553" y="241" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">—</text>
+<text x="505" y="241" text-anchor="end" font-size="16" font-weight="400" fill="#465d6c">64–95</text>
+<rect x="514.000" y="261.000" width="78.000" height="45" fill="#f3f5f6" stroke="#ccd5dc"/>
+<text x="553" y="290" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">—</text>
+<text x="505" y="290" text-anchor="end" font-size="16" font-weight="400" fill="#465d6c">96–127</text>
+<text x="636" y="97" text-anchor="middle" font-size="18" font-weight="600" fill="#1e3448">卡 1</text>
+<rect x="596.000" y="114.000" width="78.000" height="45" fill="#f3f5f6" stroke="#ccd5dc"/>
+<text x="635" y="143" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">—</text>
+<rect x="596.000" y="163.000" width="78.000" height="45" fill="#e0f1ec" stroke="#14766e"/>
+<text x="635" y="191.5" text-anchor="middle" font-size="19" font-weight="600" fill="#14766e">完整</text>
+<rect x="596.000" y="212.000" width="78.000" height="45" fill="#f3f5f6" stroke="#ccd5dc"/>
+<text x="635" y="241" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">—</text>
+<rect x="596.000" y="261.000" width="78.000" height="45" fill="#f3f5f6" stroke="#ccd5dc"/>
+<text x="635" y="290" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">—</text>
+<text x="718" y="97" text-anchor="middle" font-size="18" font-weight="600" fill="#1e3448">卡 2</text>
+<rect x="678.000" y="114.000" width="78.000" height="45" fill="#f3f5f6" stroke="#ccd5dc"/>
+<text x="717" y="143" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">—</text>
+<rect x="678.000" y="163.000" width="78.000" height="45" fill="#f3f5f6" stroke="#ccd5dc"/>
+<text x="717" y="192" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">—</text>
+<rect x="678.000" y="212.000" width="78.000" height="45" fill="#e0f1ec" stroke="#14766e"/>
+<text x="717" y="240.5" text-anchor="middle" font-size="19" font-weight="600" fill="#14766e">完整</text>
+<rect x="678.000" y="261.000" width="78.000" height="45" fill="#f3f5f6" stroke="#ccd5dc"/>
+<text x="717" y="290" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">—</text>
+<text x="800" y="97" text-anchor="middle" font-size="18" font-weight="600" fill="#1e3448">卡 3</text>
+<rect x="760.000" y="114.000" width="78.000" height="45" fill="#f3f5f6" stroke="#ccd5dc"/>
+<text x="799" y="143" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">—</text>
+<rect x="760.000" y="163.000" width="78.000" height="45" fill="#f3f5f6" stroke="#ccd5dc"/>
+<text x="799" y="192" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">—</text>
+<rect x="760.000" y="212.000" width="78.000" height="45" fill="#f3f5f6" stroke="#ccd5dc"/>
+<text x="799" y="241" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">—</text>
+<rect x="760.000" y="261.000" width="78.000" height="45" fill="#e0f1ec" stroke="#14766e"/>
+<text x="799" y="289.5" text-anchor="middle" font-size="19" font-weight="600" fill="#14766e">完整</text>
+<text x="676" y="344" text-anchor="middle" font-size="19" font-weight="600" fill="#1e3448">本地 32 个完整专家</text>
+<text x="676" y="380" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">按专家归属交换 token</text>
+<line x1="425.000" y1="45.000" x2="425.000" y2="386.000" stroke="#ccd5dc" stroke-width="1.4"/>
+<text x="430" y="419" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">行标为专家编号，列标为本阶段内的设备编号</text>
+</g>
+</svg>

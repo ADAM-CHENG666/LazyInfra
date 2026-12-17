@@ -72,7 +72,7 @@
   },
   {
     "section": "22.2",
-    "heading": "反向究竟在等待哪一块显存",
+    "heading": "反向计算所需的激活与显存占用",
     "file": "r3-performance-gated-saved-values.svg",
     "caption": "沿本节的门控层求导：乘积反向分别读取 s 与 u，SiLU 反向读取 g。分别保留三份 BF16 [4096,14336] 张量共 336 MiB；也可在读取前重建。图中 dY/dU/dS/dG 对应正文带横线的梯度记号，X、权重和其他消费者另计。",
     "source": "",

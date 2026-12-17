@@ -332,7 +332,7 @@ RMSNorm 用本行均方根缩放；LayerNorm 还先减均值。两者共享行�
 
 > recompute | activation checkpointing | 激活检查点 | 卸载
 
-[阅读正文](../chapters/optimization.md#同一份门控层输入怎样保存或重放)
+[阅读正文](../chapters/optimization.md#门控层输入的保存与重放)
 
 重算用额外计算换激活存储；卸载把存储移到其他设备。选择时同时核对存活期、回取时间与整步峰值。
 

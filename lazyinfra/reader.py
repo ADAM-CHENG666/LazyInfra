@@ -100,6 +100,10 @@ class Reader:
         lead = self.illustrations.render(section, "", body[:subhead_start(body)], self.markdown.render)
         quick_bodies = {"": lead}
         reading = [lead]
+        if section == "22.5":
+            reading.append(self.output.render("parallel-lab"))
+        if section == "22.7":
+            reading.append(self.output.render("validation-lab"))
         questions = []
         toc = []
         details_open = False

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="376" viewBox="0 0 860 376" aria-labelledby="title desc" role="img">
+<title id="title">两条梯度归一化路径</title><desc id="desc">双进程 CPU 实验。左边按全局打分位置加权，右边对各微批均值等权。</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#465d6c"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text x="220" y="32" text-anchor="middle" font-size="22" font-weight="600" fill="#14766e">(a)  全局位置等权</text>
+<rect x="25.000" y="56.000" width="184.000" height="46" fill="#e4ecf5" stroke="#1e3448"/>
+<text x="117" y="85" text-anchor="middle" font-size="19" font-weight="600" fill="#1e3448">副本 0：2 × 2</text>
+<line x1="117.000" y1="103.000" x2="117.000" y2="136.000" stroke="#465d6c" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="25.000" y="138.000" width="184.000" height="44" fill="#e0f1ec" stroke="#14766e"/>
+<text x="117" y="166" text-anchor="middle" font-size="19" font-weight="600" fill="#14766e">4 × 2 / 8 = 1</text>
+<line x1="117.000" y1="182.000" x2="117.000" y2="208.000" stroke="#465d6c" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="227.000" y="56.000" width="184.000" height="46" fill="#e4ecf5" stroke="#1e3448"/>
+<text x="319" y="85" text-anchor="middle" font-size="19" font-weight="600" fill="#1e3448">副本 1：6 × 4</text>
+<line x1="319.000" y1="103.000" x2="319.000" y2="136.000" stroke="#465d6c" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="227.000" y="138.000" width="184.000" height="44" fill="#e0f1ec" stroke="#14766e"/>
+<text x="319" y="166" text-anchor="middle" font-size="19" font-weight="600" fill="#14766e">24 × 2 / 8 = 6</text>
+<line x1="319.000" y1="182.000" x2="319.000" y2="208.000" stroke="#465d6c" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="25.000" y="210.000" width="386.000" height="46" fill="#e4ecf5" stroke="#1e3448"/>
+<text x="218" y="239" text-anchor="middle" font-size="19" font-weight="600" fill="#1e3448">DDP 平均　(1 + 6) / 2 = 3.5</text>
+<line x1="218.000" y1="256.000" x2="218.000" y2="280.000" stroke="#465d6c" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="25.000" y="282.000" width="386.000" height="44" fill="#e0f1ec" stroke="#14766e"/>
+<text x="218" y="310" text-anchor="middle" font-size="19" font-weight="600" fill="#14766e">w = 1 − 0.1 × 3.5 = 0.65</text>
+<text x="639" y="32" text-anchor="middle" font-size="22" font-weight="600" fill="#a04a27">(b)  各微批均值等权</text>
+<rect x="444.000" y="56.000" width="184.000" height="46" fill="#e4ecf5" stroke="#1e3448"/>
+<text x="536" y="85" text-anchor="middle" font-size="19" font-weight="600" fill="#1e3448">副本 0：2 × 2</text>
+<line x1="536.000" y1="103.000" x2="536.000" y2="136.000" stroke="#465d6c" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="444.000" y="138.000" width="184.000" height="44" fill="#f8ebe2" stroke="#a04a27"/>
+<text x="536" y="166" text-anchor="middle" font-size="19" font-weight="600" fill="#a04a27">(2 + 2) / 2 = 2</text>
+<line x1="536.000" y1="182.000" x2="536.000" y2="208.000" stroke="#465d6c" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="646.000" y="56.000" width="184.000" height="46" fill="#e4ecf5" stroke="#1e3448"/>
+<text x="738" y="85" text-anchor="middle" font-size="19" font-weight="600" fill="#1e3448">副本 1：6 × 4</text>
+<line x1="738.000" y1="103.000" x2="738.000" y2="136.000" stroke="#465d6c" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="646.000" y="138.000" width="184.000" height="44" fill="#f8ebe2" stroke="#a04a27"/>
+<text x="738" y="166" text-anchor="middle" font-size="19" font-weight="600" fill="#a04a27">(4 + 4) / 2 = 4</text>
+<line x1="738.000" y1="182.000" x2="738.000" y2="208.000" stroke="#465d6c" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="444.000" y="210.000" width="386.000" height="46" fill="#e4ecf5" stroke="#1e3448"/>
+<text x="637" y="239" text-anchor="middle" font-size="19" font-weight="600" fill="#1e3448">DDP 平均　(2 + 4) / 2 = 3.0</text>
+<line x1="637.000" y1="256.000" x2="637.000" y2="280.000" stroke="#465d6c" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="444.000" y="282.000" width="386.000" height="44" fill="#f8ebe2" stroke="#a04a27"/>
+<text x="637" y="310" text-anchor="middle" font-size="19" font-weight="600" fill="#a04a27">w = 1 − 0.1 × 3.0 = 0.70</text>
+<text x="430" y="360" text-anchor="middle" font-size="18" font-weight="400" fill="#465d6c">第一行给出位置数 × 每个位置的梯度，第二行是归约前的本地贡献</text>
+</g>
+</svg>

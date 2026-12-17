@@ -1,0 +1,43 @@
+#parallel-lab {
+  font:14px/1.6 var(--sans);
+  font-variant-numeric:tabular-nums;
+  border-block:1px solid var(--line);
+  margin:1.1rem 0;
+  padding:1rem 0;
+}
+#parallel-lab .pl-presets,#parallel-lab .pl-head {
+  display:flex;
+  gap:.5rem;
+  flex-wrap:wrap;
+  align-items:center;
+}
+#parallel-lab strong { margin-right:auto }
+#parallel-lab button,#parallel-lab select {
+  color:inherit;
+  background:var(--paper);
+  border:1px solid var(--line);
+  font:inherit;
+  padding:4px 9px;
+  cursor:pointer;
+}
+#parallel-lab button.pl-peer { border-color:#387c93; background:#387c931a }
+#parallel-lab button[aria-pressed=true] { background:#28567b; border-color:#28567b; color:#fff }
+#parallel-lab .pl-inputs { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin:14px 0 }
+#parallel-lab .pl-inputs label { font-size:13px; font-weight:600 }
+#parallel-lab .pl-inputs select { width:100%; font-size:14px; display:block; margin-top:3px }
+#parallel-lab output { display:block; padding:.48rem; background:#48849512 }
+#parallel-lab .pl-head { margin:18px 0 8px }
+#pl-cards { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:10px 0 }
+#pl-cards button small { display:block; font:12px/1.7 monospace; color:inherit }
+#pl-schedule { display:grid; grid-template-columns:3em minmax(0,1fr); gap:4px; font-size:13px }
+#pl-schedule div {
+  display:grid; background:repeating-linear-gradient(135deg,#8797a32e 0 2px,transparent 2px 5px);
+}
+#pl-schedule div span { background:#275678; text-align:center; color:white }
+#pl-schedule div span:nth-child(even) { background:#11786f }
+#parallel-lab .pl-note,#parallel-lab figcaption { display:block; margin-top:.6rem; font:13px/1.6 var(--sans); color:var(--muted) }
+@media (max-width:600px) {
+  #parallel-lab .pl-inputs { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  #pl-cards { grid-template-columns:repeat(2,1fr) }
+  #parallel-lab .pl-presets strong { width:100% }
+}

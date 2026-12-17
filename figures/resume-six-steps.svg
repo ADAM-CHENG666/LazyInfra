@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="380" viewBox="0 0 1000 380" role="img" aria-labelledby="title desc">
-  <title id="title">训练中断后，第 4 步能接上吗？</title>
+  <title id="title">恢复训练后第 4 至 6 步的状态核对</title>
   <desc id="desc">教学演练　·　两次都从同一个训练存档开始，用相同的样本顺序。。沿虚线逐步核对：恢复后的第 4、5、6 步，应与连续运行的同一步拿到相同样本，再比较数值。</desc>
   <g font-family="system-ui, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
     <rect x="0" y="0" width="1000" height="380" rx="0" fill="#fbfaf5" stroke="none"/>
     <rect x="32" y="30" width="6" height="34" rx="2" fill="#9b5217" stroke="none"/>
-    <text x="53" y="57" font-size="32" fill="#173540" text-anchor="start" font-weight="700">训练中断后，第 4 步能接上吗？</text>
+    <text x="53" y="57" font-size="32" fill="#173540" text-anchor="start" font-weight="700">恢复训练后第 4 至 6 步的状态核对</text>
     <text x="34" y="94" font-size="20" fill="#53666c" text-anchor="start" font-weight="400">教学演练　·　两次都从同一个训练存档开始，用相同的样本顺序。</text>
     <text x="32" y="179" font-size="19" fill="#173540" text-anchor="start" font-weight="600">连续跑</text>
     <rect x="178" y="152" width="96" height="40" rx="5" fill="#146c70" stroke="none"/>
