@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-labelledby="t d">
+<title id="t">两个独立的回执例子：请求配对与评分去重</title>
+<desc id="d">左边先收到 call-B 再收到 call-A，按请求编号归位。右边的槽位 A 选中尝试 2，槽位 B 选中尝试 1，分别得 1 分和 0 分。迟到的旧尝试和重复评分都不再计入。</desc>
+<style>
+  text{font:15px system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35}
+  .head text{font-weight:700;font-size:16px}
+  .sub text{font-size:14px;fill:#47665e}
+  .a text{fill:#266859;font-weight:650}
+  .b text{fill:#385e88;font-weight:650}
+</style>
+<rect width="760" height="280" rx="8" fill="#f7faf6"/>
+<path d="M357 20V260" stroke="#bfd1c8"/>
+<g class="head">
+  <text x="24" y="35">读表 · 按 call_id 归位</text>
+  <text x="382" y="35">评分 · 每个槽位只计一次</text>
+</g>
+<g class="sub">
+  <text x="24" y="77">到达顺序</text><text x="222" y="77">请求与均值</text>
+  <text x="382" y="77">槽位</text><text x="440" y="77">尝试</text><text x="499" y="77">得分</text><text x="643" y="77">计入组内</text>
+</g>
+<path d="M93 121C155 121 150 219 207 219M199 214L207 219L199 224" fill="none" stroke="#385e88" stroke-width="2.4"/>
+<path d="M93 219C155 219 150 121 207 121" fill="none" stroke="#f7faf6" stroke-width="10"/>
+<path d="M93 219C155 219 150 121 207 121M199 116L207 121L199 126" fill="none" stroke="#266859" stroke-width="2.4"/>
+<g class="a"><text x="24" y="225">call-A</text><text x="222" y="127">call-A　3.00</text></g>
+<g class="b"><text x="24" y="127">call-B</text><text x="222" y="225">call-B　4.09</text></g>
+<g text-anchor="middle">
+  <text x="397" y="118">A</text><text x="455" y="118">2</text><text x="514" y="118">1</text>
+  <text x="397" y="160">B</text><text x="455" y="160">1</text><text x="514" y="160">0</text>
+  <text x="397" y="202">A</text><text x="455" y="202">1</text><text x="514" y="202">0</text>
+  <text x="397" y="244">A</text><text x="455" y="244">2</text><text x="514" y="244">1</text>
+</g>
+<g stroke="#266859" stroke-width="2" fill="none">
+  <path d="M541 113H625M618 108L625 113L618 118M541 155H625M618 150L625 155L618 160"/>
+</g>
+<g class="head"><text x="643" y="118">A　1 分</text><text x="643" y="160">B　0 分</text></g>
+<path d="M541 197H589M541 239H589" stroke="#b07729" stroke-dasharray="5 3" stroke-width="2"/>
+<path d="M589 190V204M589 232V246" stroke="#b07729" stroke-width="3"/>
+<text x="608" y="202" style="fill:#855019">旧尝试</text><text x="608" y="244" style="fill:#855019">重复</text>
+</svg>
