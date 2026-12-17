@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="302" viewBox="0 0 600 302" role="img" aria-labelledby="title desc">
+  <title id="title">两种 QKV 切分的逐行对照</title>
+  <desc id="desc">先按组配好 Q、K、V，两个进程都能拿到完整的一组。把全部 Q、K、V 拼起来再平分，rank 0 只拿到 Q，rank 1 只有 K 和 V。</desc>
+  <defs>
+    <g id="row" fill="#fff" stroke="#cad6d5">
+      <rect width="240" height="72" rx="7"/>
+      <path d="M60 0v72M120 0v72M180 0v72"/>
+    </g>
+  </defs>
+  <rect width="600" height="302" fill="#fff"/>
+  <rect x="82" y="8" width="252" height="283" rx="10" fill="#ebf6f2"/>
+  <rect x="342" y="8" width="252" height="283" rx="10" fill="#fff1eb"/>
+  <g font-family="system-ui, PingFang SC, sans-serif" text-anchor="middle" font-size="20" font-weight="600">
+    <text x="208" y="40" fill="#106454">正确 · 按头分组</text>
+    <text x="468" y="40" fill="#a44023">错误 · 直接平分</text>
+  </g>
+  <use href="#row" x="88" y="57"/><use href="#row" x="348" y="57"/>
+  <use href="#row" x="88" y="143"/><use href="#row" x="348" y="143"/>
+  <g fill="#263f46" font-family="ui-monospace, Menlo, monospace" font-size="18" text-anchor="middle">
+    <text x="41" y="99">rank 0</text>
+    <text x="41" y="185">rank 1</text>
+    <g font-size="21" font-weight="600">
+      <text x="118" y="85">Q0</text><text x="178" y="85">Q1</text><text x="238" y="85">K0</text><text x="298" y="85">V0</text>
+      <text x="378" y="85">Q0</text><text x="438" y="85">Q1</text><text x="498" y="85">Q2</text><text x="558" y="85">Q3</text>
+      <text x="118" y="171">Q2</text><text x="178" y="171">Q3</text><text x="238" y="171">K1</text><text x="298" y="171">V1</text>
+      <text x="378" y="171">K0</text><text x="438" y="171">K1</text><text x="498" y="171">V0</text><text x="558" y="171">V1</text>
+    </g>
+    <text x="118" y="115">10</text><text x="178" y="115">11</text><text x="238" y="115">20</text><text x="298" y="115">30</text>
+    <text x="378" y="115">10</text><text x="438" y="115">11</text><text x="498" y="115">12</text><text x="558" y="115">13</text>
+    <text x="118" y="201">12</text><text x="178" y="201">13</text><text x="238" y="201">21</text><text x="298" y="201">31</text>
+    <text x="378" y="201">20</text><text x="438" y="201">21</text><text x="498" y="201">30</text><text x="558" y="201">31</text>
+  </g>
+  <g fill="none" stroke-width="2.5" stroke-linejoin="round">
+    <rect x="268" y="57" width="60" height="72" rx="6" stroke="#117762"/>
+    <rect x="528" y="57" width="60" height="72" rx="6" stroke="#bf4e2b"/>
+  </g>
+  <g font-family="system-ui, PingFang SC, sans-serif" text-anchor="middle" font-size="18">
+    <text x="208" y="247" fill="#106454">每卡都有一组 Q、K、V</text>
+    <text x="208" y="273" fill="#106454">rank 0 末行是 V0</text>
+    <text x="468" y="247" fill="#a44023">两卡各缺一部分</text>
+    <text x="468" y="273" fill="#a44023">rank 0 末行错拿 Q3</text>
+  </g>
+</svg>
