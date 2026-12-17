@@ -46,14 +46,14 @@ MODEL_GROUPS = [
     ("Qwen", "千问 通义千问", ["Qwen3"], "5.2.2", ["Qwen2.5 与 Qwen3", "Qwen3 的", "稀疏 MoE"]),
     ("Qwen", "千问 通义千问", ["Qwen3-Next"], "5.2.2", ["Qwen3-Next"]),
     ("Qwen", "千问 通义千问", ["Qwen2-VL", "Qwen2.5-VL"], "5.2.2", ["Qwen2-VL"]),
-    ("Qwen", "千问 通义千问", ["Qwen3-VL-32B"], "5.2.2", ["问：Qwen3-VL-32B"]),
-    ("Qwen", "千问 通义千问", ["Qwen3.8-Flash-Next"], "5.2.2", ["Flash-Next：", "XLM 的三种 CP", "问：适配的 Qwen3.8", "问：三仓的 Qwen3.8"]),
+    ("Qwen", "千问 通义千问", ["Qwen3-VL-32B"], "5.2.2", ["Qwen3-VL-32B"]),
+    ("Qwen", "千问 通义千问", ["Qwen3.8-Flash-Next"], "5.2.2", ["Flash-Next：", "XLM 的三种 CP", "问：GQA 和 QSA", "问：GDN", "问：Qwen3.8"]),
     ("Llama", "Meta", ["Llama Dense"], "2.1", [""]),
     ("GLM", "智谱 Z.ai", ["GLM 初代"], "5.2.3", ["初代 GLM"]),
     ("GLM", "智谱 Z.ai", ["GLM-5.3", "GLM-5.3-Flash"], "5.2.3", ["GLM-5.3"]),
     ("MiniMax", "稀宇", ["Lightning Attention", "MSA"], "5.2.4", ["MiniMax："]),
     ("Kimi", "月之暗面 Moonshot", ["Kimi-K2", "Kimi Linear"], "5.2.5", ["Kimi："]),
-    ("SenseNova", "商汤 日日新 SenseTime", ["SenseNova-U1-8B-MoT"], "5.2.6", ["U1：", "问：U1-8B", "问：duplicate"]),
+    ("SenseNova", "商汤 日日新 SenseTime", ["SenseNova-U1-8B-MoT"], "5.2.6", ["U1：", "问："]),
 ]
 
 def purpose(title, section):

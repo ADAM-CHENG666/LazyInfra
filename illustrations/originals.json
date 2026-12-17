@@ -114,7 +114,7 @@
   },
   {
     "section": "5.2.6",
-    "heading": "问：U1-8B-MoT 的 42 层之前会切图吗，三轴 RoPE 是否操作像素？",
+    "heading": "U1：视觉编码器和主干中的位置旋转",
     "file": "d2l-vit.svg",
     "caption": "基础 ViT 的图像分块与编码",
     "source": "https://github.com/d2l-ai/d2l-en/blob/23d7a5aecceee57d1292c56e90cce307f183bb0a/img/vit.svg",
