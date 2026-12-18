@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="620" viewBox="0 0 1160 620" role="img">
+  <title>DeepSeek-V4 单层 CSA 注意力：Decode 阶段四路协同链路</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#163e3b"/>
+    </marker>
+    <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9a5b13"/>
+    </marker>
+    <style>
+      .t-title { font-family: 'PingFang SC','Noto Sans CJK SC','Helvetica Neue',Arial,sans-serif; fill: #163e3b; font-size: 23px; font-weight: 700; }
+      .t-sub { font-family: 'PingFang SC','Noto Sans CJK SC','Helvetica Neue',Arial,sans-serif; fill: #3b5e59; font-size: 14px; }
+      .t-h { font-family: 'PingFang SC','Noto Sans CJK SC','Helvetica Neue',Arial,sans-serif; fill: #163e3b; font-size: 15px; font-weight: 700; }
+      .t-b { font-family: 'PingFang SC','Noto Sans CJK SC','Helvetica Neue',Arial,sans-serif; fill: #234742; font-size: 13px; }
+      .t-code { font-family: 'SFMono-Regular',Menlo,Consolas,monospace; fill: #163e3b; font-size: 13px; font-weight: 600; }
+      .t-warn { font-family: 'PingFang SC','Noto Sans CJK SC','Helvetica Neue',Arial,sans-serif; fill: #8a4b08; font-size: 13.5px; font-weight: 700; }
+      .t-note { font-family: 'PingFang SC','Noto Sans CJK SC','Helvetica Neue',Arial,sans-serif; fill: #3b5e59; font-size: 12px; }
+    </style>
+  </defs>
+
+  <rect width="1160" height="620" rx="18" fill="#f4f8f7"/>
+  <text x="36" y="42" class="t-title">DeepSeek-V4 单层 CSA 注意力：Decode 阶段四路协同链路</text>
+  <text x="36" y="66" class="t-sub">新 token 输入 X 同时进入四条并行支路；索引器粗筛出 Top-k 摘要后，主核把局部滑窗、入选摘要与 Sink 放入同一 Softmax 分母。</text>
+
+  <!-- Top Input Node -->
+  <rect x="440" y="84" width="280" height="44" rx="10" fill="#ffffff" stroke="#163e3b" stroke-width="1.6"/>
+  <text x="580" y="111" text-anchor="middle" class="t-h">当前解码 token 输入 X</text>
+
+  <!-- Split Rail -->
+  <line x1="580" y1="128" x2="580" y2="144" stroke="#163e3b" stroke-width="1.8"/>
+  <line x1="158" y1="144" x2="996" y2="144" stroke="#163e3b" stroke-width="1.8"/>
+  <line x1="158" y1="144" x2="158" y2="162" stroke="#163e3b" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="436" y1="144" x2="436" y2="162" stroke="#163e3b" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="716" y1="144" x2="716" y2="162" stroke="#163e3b" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="996" y1="144" x2="996" y2="162" stroke="#9a5b13" stroke-width="1.8" marker-end="url(#arr-warn)"/>
+
+  <!-- Branch 1: Q Projection -->
+  <rect x="36" y="166" width="244" height="118" rx="12" fill="#ffffff" stroke="#b8d4cc" stroke-width="1.5"/>
+  <text x="158" y="192" text-anchor="middle" class="t-h">1. Q 投影支路</text>
+  <rect x="52" y="206" width="98" height="62" rx="8" fill="#e3f1ed" stroke="#8eb9ad"/>
+  <text x="101" y="232" text-anchor="middle" class="t-code">Main Q</text>
+  <text x="101" y="253" text-anchor="middle" class="t-note">主注意力打分</text>
+  <rect x="166" y="206" width="98" height="62" rx="8" fill="#fff0d9" stroke="#d9a86c"/>
+  <text x="215" y="232" text-anchor="middle" class="t-code">Index Q</text>
+  <text x="215" y="253" text-anchor="middle" class="t-note">索引器粗筛</text>
+
+  <!-- Branch 2: SWA KV -->
+  <rect x="314" y="166" width="244" height="118" rx="12" fill="#ffffff" stroke="#b8d4cc" stroke-width="1.5"/>
+  <text x="436" y="192" text-anchor="middle" class="t-h">2. SWA 局部滑窗支路</text>
+  <text x="436" y="216" text-anchor="middle" class="t-b">线性投影 → RMSNorm → RoPE</text>
+  <rect x="334" y="228" width="204" height="44" rx="8" fill="#e3f1ed" stroke="#8eb9ad"/>
+  <text x="436" y="248" text-anchor="middle" class="t-code">SWA Cache</text>
+  <text x="436" y="264" text-anchor="middle" class="t-note">固定宽 128 原粒度滑窗</text>
+
+  <!-- Branch 3: Main Compressor -->
+  <rect x="594" y="166" width="244" height="118" rx="12" fill="#ffffff" stroke="#b8d4cc" stroke-width="1.5"/>
+  <text x="716" y="192" text-anchor="middle" class="t-h">3. 主 Compressor 支路</text>
+  <text x="716" y="216" text-anchor="middle" class="t-b">步长 m=4 重叠门控压缩</text>
+  <rect x="614" y="228" width="204" height="44" rx="8" fill="#e3f1ed" stroke="#8eb9ad"/>
+  <text x="716" y="248" text-anchor="middle" class="t-code">Main KV Cache</text>
+  <text x="716" y="264" text-anchor="middle" class="t-note">远端共享摘要池（shared-KV）</text>
+
+  <!-- Branch 4: Index Compressor -->
+  <rect x="874" y="166" width="250" height="118" rx="12" fill="#ffffff" stroke="#d9a86c" stroke-width="1.5"/>
+  <text x="999" y="192" text-anchor="middle" class="t-warn">4. Index Compressor 支路</text>
+  <text x="999" y="216" text-anchor="middle" class="t-b">同步维护步长 m=4 索引状态</text>
+  <rect x="894" y="228" width="210" height="44" rx="8" fill="#fff0d9" stroke="#d9a86c"/>
+  <text x="999" y="248" text-anchor="middle" class="t-code">Index K Cache</text>
+  <text x="999" y="264" text-anchor="middle" class="t-note">轻量索引键池（按步长开放）</text>
+
+  <!-- Row 2: Indexer Scoring & Gather -->
+  <!-- Index Q routed to Indexer Scoring -->
+  <path d="M 215 268 L 215 362 L 868 362" fill="none" stroke="#9a5b13" stroke-width="1.8" marker-end="url(#arr-warn)"/>
+  <text x="230" y="354" class="t-note" fill="#8a4b08">Index Q 送入闪电索引器</text>
+
+  <!-- Index K Cache down to Indexer Scoring -->
+  <line x1="999" y1="284" x2="999" y2="322" stroke="#9a5b13" stroke-width="1.8" marker-end="url(#arr-warn)"/>
+
+  <rect x="874" y="328" width="250" height="92" rx="12" fill="#fff0d9" stroke="#d9a86c" stroke-width="1.6"/>
+  <text x="999" y="354" text-anchor="middle" class="t-warn">Lightning Indexer 粗筛</text>
+  <text x="999" y="378" text-anchor="middle" class="t-b">扫描全部合法 Index K 打分</text>
+  <text x="999" y="402" text-anchor="middle" class="t-code">输出 Top-k 摘要编号</text>
+
+  <!-- Top-k ID arrow left to Selected Main KV -->
+  <line x1="874" y1="374" x2="844" y2="374" stroke="#9a5b13" stroke-width="2" marker-end="url(#arr-warn)"/>
+
+  <!-- Main KV Cache down to Selected Main KV -->
+  <line x1="716" y1="284" x2="716" y2="322" stroke="#163e3b" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <rect x="594" y="328" width="244" height="92" rx="12" fill="#e3f1ed" stroke="#8eb9ad" stroke-width="1.6"/>
+  <text x="716" y="354" text-anchor="middle" class="t-h">按 Top-k 收集远端摘要</text>
+  <text x="716" y="378" text-anchor="middle" class="t-code">Selected Main KV</text>
+  <text x="716" y="402" text-anchor="middle" class="t-note">仅取出入选的 k 条压缩记录</text>
+
+  <!-- Row 3: Joint Softmax Output -->
+  <!-- Main Q straight down -->
+  <line x1="101" y1="268" x2="101" y2="466" stroke="#163e3b" stroke-width="2" marker-end="url(#arr)"/>
+  <!-- SWA Cache straight down -->
+  <line x1="436" y1="284" x2="436" y2="466" stroke="#163e3b" stroke-width="2" marker-end="url(#arr)"/>
+  <!-- Selected Main KV down -->
+  <line x1="716" y1="420" x2="716" y2="466" stroke="#163e3b" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Attention Sink Box -->
+  <rect x="874" y="472" width="250" height="84" rx="12" fill="#ffffff" stroke="#b8d4cc" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="999" y="502" text-anchor="middle" class="t-h">Attention Sink</text>
+  <text x="999" y="524" text-anchor="middle" class="t-b">每头可学习标量 z_sink</text>
+  <text x="999" y="544" text-anchor="middle" class="t-note">吸收多余权重（对应 V 恒为 0）</text>
+  <line x1="874" y1="514" x2="844" y2="514" stroke="#163e3b" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+
+  <!-- Main Attention Joint Softmax Box -->
+  <rect x="36" y="472" width="802" height="84" rx="12" fill="#ffffff" stroke="#163e3b" stroke-width="1.8"/>
+  <text x="437" y="500" text-anchor="middle" class="t-h">主注意力精算与联合归一化输出（Shared-KV MQA）</text>
+  <text x="437" y="524" text-anchor="middle" class="t-b">Main Q 同时与「SWA Cache（近端原粒度）」和「Selected Main KV（远端入选摘要）」算点积</text>
+  <text x="437" y="545" text-anchor="middle" class="t-code">三者与 Attention Sink 共用同一 Softmax 分母 → 输出本层注意力结果</text>
+
+  <!-- Footer Note -->
+  <text x="36" y="592" class="t-sub">注：HCA 层省去第 4 路 Index Compressor 与 Lightning Indexer，直接将全部因果可见的远端摘要与 SWA Cache、Sink 联合归一。</text>
+</svg>
