@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 384" role="img" aria-labelledby="t d">
 <title id="t">训练提交与断点恢复</title>
-<desc id="d">第 13 步和第 14 步分别领取数据、保存领取日志、计算更新。第 14 步结束后写齐存档分片，原子发布提交清单，再确认消费。若两步算完但清单尚未发布，从第 12 步存档按日志重放。若清单已发布但确认丢失，从第 14 步存档恢复，跳过已提交的行并补发确认。</desc>
+<desc id="d">本例每行只用一次。第 13、14 步分别领取数据并写入日志，再计算更新。两步算完后先写齐分片，再发布提交清单，最后确认消费。若清单尚未发布，从第 12 步存档恢复，只重放领取日志中已有的步骤。若清单已发布但确认丢失，从第 14 步存档恢复，核对使用记录，已提交的更新只补确认。</desc>
 <style>
   text{font:15px system-ui,-apple-system,"PingFang SC",sans-serif;fill:#35594f;text-anchor:middle}
   .label{font-size:17px;font-weight:650;fill:#173d35}
@@ -25,8 +25,8 @@
 <path class="arrow" d="M240 83H282"/>
 <rect class="amber" x="287" y="43" width="226" height="80" rx="10"/>
 <text class="label warm" x="400" y="67">② 保存领取日志</text>
-<text class="warm" x="400" y="90">记下步数、行键及其顺序</text>
-<text class="warm" x="400" y="111">以及数据和评分的存放位置</text>
+<text class="warm" x="400" y="90">按序记下行键与原消息编号</text>
+<text class="warm" x="400" y="111">记录步数、数据和评分位置</text>
 <path class="arrow" d="M513 83H555"/>
 <rect class="card" x="560" y="43" width="224" height="80" rx="10"/>
 <text class="label" x="672" y="67">③ 训练</text>
@@ -42,7 +42,7 @@
 <rect class="green" x="287" y="170" width="226" height="80" rx="10"/>
 <text class="label" x="400" y="194">⑤ 发布提交清单 ★</text>
 <text x="400" y="217">一次发布步数、存档位置</text>
-<text x="400" y="238">和两步的全部行键</text>
+<text x="400" y="238">和每步的使用记录</text>
 <path class="arrow" d="M513 210H555"/>
 <rect class="card" x="560" y="170" width="224" height="80" rx="10"/>
 <text class="label" x="672" y="194">⑥ 确认消费（ACK）</text>
@@ -51,11 +51,11 @@
 
 <path d="M16 268H784" stroke="#b8cec2" stroke-dasharray="5 5"/>
 <rect class="amber" x="16" y="284" width="374" height="84" rx="10"/>
-<text class="label warm" x="203" y="309">断电时清单还未发布</text>
+<text class="label warm" x="203" y="309">两步已算完，清单还未发布</text>
 <text class="warm" x="203" y="333">恢复第 12 步存档，按领取日志</text>
 <text class="warm" x="203" y="355">依次重放第 13、14 步</text>
 <rect class="green" x="410" y="284" width="374" height="84" rx="10"/>
 <text class="label" x="597" y="309">清单已发布，但确认丢失</text>
-<text x="597" y="333">恢复第 14 步存档，按行键</text>
-<text x="597" y="355">跳过已提交的行，补发确认</text>
+<text x="597" y="333">恢复第 14 步存档，核对使用记录</text>
+<text x="597" y="355">已提交的更新不重做，补发确认</text>
 </svg>
