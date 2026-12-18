@@ -159,10 +159,10 @@ for module in (swift, mcore_bridge, megatron.core):
     print(module.__name__, module.__file__)
 ```
 
-**构建模型与加载权重是两个步骤。** 打开 Swift 的 [`swift/megatron/trainers/base.py`](https://github.com/modelscope/ms-swift/blob/826c877/swift/megatron/trainers/base.py#L196-L212)。在 `prepare_model` 中，`get_mcore_model` 根据配置创建本进程负责的模型。此时即使层数和形状都正确，参数也可能仍是初始化时的值。接下来要按权重来源检查两个不同的入口。
+**构建模型与加载权重是两个步骤**。打开 Swift 的 [`swift/megatron/trainers/base.py`](https://github.com/modelscope/ms-swift/blob/826c877/swift/megatron/trainers/base.py#L196-L212)。在 `prepare_model` 中，`get_mcore_model` 根据配置创建本进程负责的模型。此时即使层数和形状都正确，参数也可能仍是初始化时的值。接下来要按权重来源检查两个不同的入口。
 
-- **从 HF 权重开始训练。** 当 `args.mcore_model is None` 时，`_prepare_peft_model` 调用 `self.bridge.load_weights(models, args.model_dir)`。在调用后抽取第一层的一个投影矩阵，按分片规则与源文件逐行比较，再核对固定样本的首层输出。
-- **从原生检查点续训。** 按[§23.3 的示例](adaptation.md#233-三种训练栈的职责划分与接入案例)用 `--mcore_model` 指定检查点，并设置 `--finetune false`。训练器在 [`_load_checkpoint`](https://github.com/modelscope/ms-swift/blob/826c877/swift/megatron/trainers/base.py#L118-L128) 中调用 `load_mcore_checkpoint`。记录恢复后的迭代号和已消费样本数 `consumed_train_samples`，供 §24.3 核对下一批数据。
+- **从 HF 权重开始训练**。当 `args.mcore_model is None` 时，`_prepare_peft_model` 调用 `self.bridge.load_weights(models, args.model_dir)`。在调用后抽取第一层的一个投影矩阵，按分片规则与源文件逐行比较，再核对固定样本的首层输出。
+- **从原生检查点续训**。按[§23.3 的示例](adaptation.md#233-三种训练栈的职责划分与接入案例)用 `--mcore_model` 指定检查点，并设置 `--finetune false`。训练器在 [`_load_checkpoint`](https://github.com/modelscope/ms-swift/blob/826c877/swift/megatron/trainers/base.py#L118-L128) 中调用 `load_mcore_checkpoint`。记录恢复后的迭代号和已消费样本数 `consumed_train_samples`，供 §24.3 核对下一批数据。
 
 [Bridge 的 GLM 对照测试](https://github.com/modelscope/mcore-bridge/blob/89633e213fdc9e03175f2c67a5b681bb880c1096/tests/test_glm5_next.py#L699-L742)用小模型分别检查权重导出和梯度。前者能发现导出时遗漏的参数，后者能发现前向结果接近时仍存在的导数偏差。两个测试都没有使用 SFT 的回答掩码，仍需单独检查真实训练样本的监督范围。
 
@@ -284,7 +284,7 @@ $$\nabla_{\mathbf y_r}\mathcal L=\mathbf g,\qquad \nabla_{\mathbf x}\mathcal L=\
 
 设一个线性层有 4 个输出通道，按顺序均分给两个张量并行（TP）进程。通道从 0 编号。对通道 3 计算 `divmod(3, 2)` 得到商 1、余数 1，说明它位于 TP 组内编号为 1 的进程，本地行号为 1。
 
-分布式进程的编号称为 **rank**。上面的商是组内 rank。若模型还使用流水线并行（PP），必须先确定该层所属的流水线阶段，才能把组内编号转换成全局 rank。
+分布式进程的编号称为 ***rank***。上面的商是组内 rank。若模型还使用流水线并行（PP），必须先确定该层所属的流水线阶段，才能把组内编号转换成全局 rank。
 
 #### 8 卡集群中稠密层与专家层的进程分组
 
@@ -389,11 +389,11 @@ broken=True roundtrip=True y[0]=4116.2451 dx[0]=8236.8485
 
 权重分片控制了每个进程读取哪些参数。有些参数还涉及动态路由、跨阶段共享或词表补齐，单独比较投影输出无法覆盖这些情况。
 
-**专家映射。** 设 `ETP=1, EP=2`。固定路由，让两个 token 都只选择全局专家 E3，检查派发后的逐专家计数。E3 应收到两行有效输入，其余专家都应为零。若通信缓冲区经过补齐，应排除填充行。再让一个 token 以 0.25 和 0.75 的权重选择 E0 和 E3。若专家输出分别为 2 和 6，加权合并后应得到 5。给定单位上游梯度，两路专家输出收到的梯度应分别为 0.25 和 0.75。
+**专家映射**。设 `ETP=1, EP=2`。固定路由，让两个 token 都只选择全局专家 E3，检查派发后的逐专家计数。E3 应收到两行有效输入，其余专家都应为零。若通信缓冲区经过补齐，应排除填充行。再让一个 token 以 0.25 和 0.75 的权重选择 E0 和 E3。若专家输出分别为 2 和 6，加权合并后应得到 5。给定单位上游梯度，两路专家输出收到的梯度应分别为 0.25 和 0.75。
 
-**共享词嵌入与输出头（Tied Embeddings）。** 两份权重在加载时相等，更新后是否仍然相等？让输入查表和输出投影产生不同的梯度贡献，比较一次更新前后的参数。同一进程内，共享参数应只在优化器中登记一次，并累加两路梯度。若参数分别保存在流水线的首尾阶段，还需核对更新前的梯度同步，以及更新后、恢复后两份权重的一致性。
+**共享词嵌入与输出头（Tied Embeddings）**。两份权重在加载时相等，更新后是否仍然相等？让输入查表和输出投影产生不同的梯度贡献，比较一次更新前后的参数。同一进程内，共享参数应只在优化器中登记一次，并累加两路梯度。若参数分别保存在流水线的首尾阶段，还需核对更新前的梯度同步，以及更新后、恢复后两份权重的一致性。
 
-**词表补齐。** 若把 5 个真实类别补齐为 6 行，且所有 logits 都为零，排除补齐行后，真实目标的交叉熵应为 $\log 5$。若得到 $\log 6$，说明补齐行进入了 softmax 的分母。还要单独检查忽略位置是否计入损失和有效目标数。
+**词表补齐**。若把 5 个真实类别补齐为 6 行，且所有 logits 都为零，排除补齐行后，真实目标的交叉熵应为 $\log 5$。若得到 $\log 6$，说明补齐行进入了 softmax 的分母。还要单独检查忽略位置是否计入损失和有效目标数。
 
 ### Qwen Flash-Next 并行约束
 
@@ -407,7 +407,7 @@ broken=True roundtrip=True y[0]=4116.2451 dx[0]=8236.8485
 | 门控 DeltaNet（GDN） | 前面位置累积的递推状态 | 用 All-to-All 将序列分片转换成头分片，各进程计算完整序列后做逆交换。无法均分头时，可汇集全序列、重复计算再切片 |
 | PLE 的 n-gram 查表与短卷积 | 相邻位置的输入。短卷积需要的历史跨度为（核宽 − 1）× 扩张率 | 关闭序列并行（SP）且所需历史不超过本地分片长度时，可交换相邻分片的边界数据（halo）和对应梯度。否则可汇集全序列 |
 
-**用同一条序列检查跨分片依赖。** 设 `CP=2`，R0 保存位置 0～3，R1 保存位置 4～7。先让两段属于同一篇文档，再将位置 4 改为新文档的起点。比较两次实验中位置 3 对位置 4 的影响。
+**用同一条序列检查跨分片依赖**。设 `CP=2`，R0 保存位置 0～3，R1 保存位置 4～7。先让两段属于同一篇文档，再将位置 4 改为新文档的起点。比较两次实验中位置 3 对位置 4 的影响。
 
 例如，给 PLE 的因果短卷积设置宽度为 3 的卷积核，只让前一位置的系数为 1。给位置 3 的输入加 1，同一文档内位置 4 的输出也应增加 1。若位置 4 是新文档的起点，输出应保持不变。
 
@@ -427,7 +427,7 @@ broken=True roundtrip=True y[0]=4116.2451 dx[0]=8236.8485
 
 本书绘制 · SVG · [查看大图](../figures/onb-mtp-mask-and-stage.svg)
 
-**各预测头的有效位置。** 将两段文档 `[甲1, 甲2, 甲3]` 和 `[乙1, 乙2]` 打包，按[图 24.5](#fig-24-5) 分别列出预测关系。
+**各预测头的有效位置**。将两段文档 `[甲1, 甲2, 甲3]` 和 `[乙1, 乙2]` 打包，按[图 24.5](#fig-24-5) 分别列出预测关系。
 
 | 预测头 | 有效预测 | 按预测行排列的掩码 | 有效目标数 |
 | --- | --- | --- | ---: |
@@ -436,11 +436,11 @@ broken=True roundtrip=True y[0]=4116.2451 dx[0]=8236.8485
 
 只改动「甲3」的 token ID，主头在「甲2」处和辅助头在「甲1」处的目标应同步变化，乙文档的所有目标保持不变。若按头分别取平均，两个损失和的分母分别为 3 和 1。此时总损失为 $\mathcal L_{\text{main}}+\lambda\mathcal L_{\text{MTP}}$，辅助头权重由 [`mtp_loss_scaling_factor`](https://github.com/NVIDIA/Megatron-LM/blob/main/docs/user-guide/features/multi_token_prediction.md#related-arguments) 控制。检查归一化时，应核对实际参与反向传播的损失及其分母。
 
-**减少层数后的源参数名。** 假设源模型有 45 个主干块，首个辅助头保存在 `layers.45`。为缩小实验规模，只保留 5 个主干块。此时目标模型将辅助头编号为 5，但原始文件中的 `layers.5` 仍是主干块。
+**减少层数后的源参数名**。假设源模型有 45 个主干块，首个辅助头保存在 `layers.45`。为缩小实验规模，只保留 5 个主干块。此时目标模型将辅助头编号为 5，但原始文件中的 `layers.5` 仍是主干块。
 
 加载时应从源文件的 `layers.45` 读取辅助头，映射到目标模型的 `layers.5`。直接按目标层号读取会误取主干权重。对照[转换器的命名规则](https://github.com/modelscope/mcore-bridge/blob/89633e213fdc9e03175f2c67a5b681bb880c1096/src/mcore_bridge/model/mm_gpts/glm5_next.py#L537-L590)，逐项核对加载后的 `eh_proj.weight` 与源张量。
 
-**只包含 MTP 的流水线阶段。** 末阶段可能没有主干层。以 [Megatron Core v0.18.0 的 `GPTModel`](https://github.com/NVIDIA/Megatron-LM/blob/core_v0.18.0/megatron/core/models/gpt/gpt_model.py#L149-L166) 为例，`pre_process` 或 `mtp_process` 为真时都会创建词嵌入。因此，即使末阶段的主干层列表为空，也要核对该阶段的嵌入权重。用微批编号对齐上一阶段传来的隐藏状态和本阶段的输入，再检查辅助损失的梯度能否传到共享权重和主干。
+**只包含 MTP 的流水线阶段**。末阶段可能没有主干层。以 [Megatron Core v0.18.0 的 `GPTModel`](https://github.com/NVIDIA/Megatron-LM/blob/core_v0.18.0/megatron/core/models/gpt/gpt_model.py#L149-L166) 为例，`pre_process` 或 `mtp_process` 为真时都会创建词嵌入。因此，即使末阶段的主干层列表为空，也要核对该阶段的嵌入权重。用微批编号对齐上一阶段传来的隐藏状态和本阶段的输入，再检查辅助损失的梯度能否传到共享权重和主干。
 
 关闭 MTP 后，确认优化器中没有辅助头的参数，损失只包含主头的贡献。
 
@@ -544,17 +544,20 @@ SFT step=2 targets=4 loss=4.085986 logits/grad/weights=OK
 下面用同一组数值连接阶段 0 和阶段 2。设线性层为 $Y=XW$，矩阵 $W$ 的每一列对应一个输出特征。取非对称权重，即使误转置后形状不变，也能从输出发现差异。
 
 $$
-X=\begin{bmatrix}1&2\\3&4\end{bmatrix},\quad
-W=\begin{bmatrix}2&0\\1&3\end{bmatrix},\quad
+\begin{gathered}
+X=\begin{bmatrix}1&2\\3&4\end{bmatrix},\quad W=\begin{bmatrix}2&0\\1&3\end{bmatrix}, \\
 Y=XW=\begin{bmatrix}4&6\\10&12\end{bmatrix}.
+\end{gathered}
 $$
 
 只对第二个 token 的两个输出求和，得到损失 $L=10+12=22$。第一行不参与损失计算，因此输出梯度的第一行为零。由矩阵乘法的求导规则可得
 
 $$
-dY=\begin{bmatrix}0&0\\1&1\end{bmatrix},\quad
-dX=dY\,W^\top=\begin{bmatrix}0&0\\2&4\end{bmatrix},\quad
+\begin{gathered}
+dY=\begin{bmatrix}0&0\\1&1\end{bmatrix}, \\
+dX=dY\,W^\top=\begin{bmatrix}0&0\\2&4\end{bmatrix}, \\
 dW=X^\top dY=\begin{bmatrix}3&3\\4&4\end{bmatrix}.
+\end{gathered}
 $$
 
 PyTorch 的 `Linear.weight` 存储的是 $W^\top$。以学习率 0.1 执行一步 SGD，两行权重的增量均为 `[-0.3, -0.4]`。可在仓库根目录运行 [`python labs/onboarding_linear_sgd.py`](../labs/onboarding_linear_sgd.py) 核对上述结果。
@@ -582,8 +585,8 @@ PyTorch 的 `Linear.weight` 存储的是 $W^\top$。以学习率 0.1 执行一�
 
 在 GLM-5.3-Flash 的 SFT 任务中开启 MTP 后，开发者发现梯度异常，而日志中的辅助损失却很小。[问题报告 #10686](https://github.com/modelscope/ms-swift/issues/10686) 和[修复记录 #10687](https://github.com/modelscope/ms-swift/pull/10687#experiment-results) 描述了两个独立问题。
 
-1. **反向传播使用了错误的监督范围。** 调用 `process_mtp_loss` 时漏传了 `loss_mask`，辅助头使用了全 1 掩码。回忆 §24.2 的词表并行交叉熵示例。对于有效目标，交叉熵对 logits 的梯度为 $p-y$，其中 $p$ 是预测概率，$y$ 是目标的独热向量。在这条实现路径中，忽略位置没有进程扣除目标项。若再缺少损失掩码，该位置就会保留整个概率向量 $p$ 作为梯度，而预期梯度应为零。提问和填充位置因而也可能影响主干更新。
-2. **日志额外缩小了损失值。** 统计代码将已按 token 平均的辅助损失又除以 `num_microbatches * n_steps`。只修复日志，仍无法纠正反向传播中的错误。
+1. **反向传播使用了错误的监督范围**。调用 `process_mtp_loss` 时漏传了 `loss_mask`，辅助头使用了全 1 掩码。回忆 §24.2 的词表并行交叉熵示例。对于有效目标，交叉熵对 logits 的梯度为 $p-y$，其中 $p$ 是预测概率，$y$ 是目标的独热向量。在这条实现路径中，忽略位置没有进程扣除目标项。若再缺少损失掩码，该位置就会保留整个概率向量 $p$ 作为梯度，而预期梯度应为零。提问和填充位置因而也可能影响主干更新。
+2. **日志额外缩小了损失值**。统计代码将已按 token 平均的辅助损失又除以 `num_microbatches * n_steps`。只修复日志，仍无法纠正反向传播中的错误。
 
 修复同时补传了掩码并移除了多余的除法。公开记录包含故障日志和修复后的单元测试。若要验证完整 GPU 训练，还需固定同一批 SFT 样本，分别开关 MTP，检查每个位置的梯度贡献和多步训练结果。
 
@@ -653,7 +656,7 @@ no momentum: batch/loss/lr=OK max_weight_error=2.546e-02
 
 [图 24.8](#fig-24-8) 将对照延长到第 4 步。一路连续训练，另一路在第 3 步后保存检查点，在新进程中重载。
 
-先核对加载后的模型权重、优化器的一阶矩、二阶矩、步数 `step`、学习率调度器、随机数生成器（RNG）状态。再检查数据游标，即下一批应从哪个样本的哪个位置开始读取。第 4 批的 token ID 和有效目标数一致后，再比较这一步的损失、梯度和参数增量。
+先核对加载后的模型权重、优化器的一阶矩、二阶矩、步数 `step`、学习率调度器、随机数生成器（RNG）状态。再检查***数据游标***，即下一批应从哪个样本的哪个位置开始读取。第 4 批的 token ID 和有效目标数一致后，再比较这一步的损失、梯度和参数增量。
 
 <span id="fig-24-8"></span>
 
@@ -774,13 +777,13 @@ run_qwen3_smoke_test sft "$SFT_DATA" ./runs/qwen3-sft
 
 本书绘制 · SVG · [查看大图](../figures/onb-rank-stage-hang.svg)
 
-**检查是否有进程提前退出。** 在[图 24.9A](#fig-24-9) 中，两个节点各运行两个进程。R0、R1 和 R3 都在等待反向传播中的 AllReduce。按模块导入、模型构建与建组、读取数据、前向计算、反向归约排列各进程的日志，可以看到 R2 在读取数据时就因文件未挂载而退出。应在 R2 所在节点用相同的解释器和环境变量读取这个样本，修复挂载后再重放。不同节点的时钟若未同步，不能仅凭时间戳判断事件先后。
+**检查是否有进程提前退出**。在[图 24.9A](#fig-24-9) 中，两个节点各运行两个进程。R0、R1 和 R3 都在等待反向传播中的 AllReduce。按模块导入、模型构建与建组、读取数据、前向计算、反向归约排列各进程的日志，可以看到 R2 在读取数据时就因文件未挂载而退出。应在 R2 所在节点用相同的解释器和环境变量读取这个样本，修复挂载后再重放。不同节点的时钟若未同步，不能仅凭时间戳判断事件先后。
 
-**检查集合通信调用顺序。** 如果所有进程都进入了反向传播，按进程组比较各次集合通信的序号、操作、组成员、张量形状、数据类型。多个 NCCL 进程组交替通信时，在切换前对前一组未完成的异步操作调用 `Work.wait()`，建立所需的 CUDA 流依赖。优先记录不改变控制流的日志，因为额外插入 `dist.barrier()` 可能改变故障发生的时序。
+**检查集合通信调用顺序**。如果所有进程都进入了反向传播，按进程组比较各次集合通信的序号、操作、组成员、张量形状、数据类型。多个 NCCL 进程组交替通信时，在切换前对前一组未完成的异步操作调用 `Work.wait()`，建立所需的 CUDA 流依赖。优先记录不改变控制流的日志，因为额外插入 `dist.barrier()` 可能改变故障发生的时序。
 
 若最后一条记录是点对点通信，按训练步、微批编号和传输方向配对，检查上一阶段是否已发出下一阶段等待的激活。
 
-**检查主机端调用栈。** [BLOOM-176B 的评估日志](https://github.com/bigscience-workshop/bigscience/blob/master/train/tr11-176B-ml/chronicles.md#2022-05-18-hanging-at-eval-redux)记录了一次挂起。开发者从调用栈定位到 `DataLoader` 多进程死锁，将验证集加载器设为 `num_workers=0` 后，评估恢复正常。
+**检查主机端调用栈**。[BLOOM-176B 的评估日志](https://github.com/bigscience-workshop/bigscience/blob/master/train/tr11-176B-ml/chronicles.md#2022-05-18-hanging-at-eval-redux)记录了一次挂起。开发者从调用栈定位到 `DataLoader` 多进程死锁，将验证集加载器设为 `num_workers=0` 后，评估恢复正常。
 
 #### 集合通信调用顺序不一致导致的挂起
 
@@ -831,11 +834,11 @@ run_qwen3_smoke_test sft "$SFT_DATA" ./runs/qwen3-sft
 
 本书绘制 · SVG · [查看大图](../figures/onb-async-buffer-lifecycle.svg)
 
-[图 24.11A](#fig-24-11) 中，多个参数的梯度累积在同一个连续缓冲区，称为梯度桶。最后一个微批的梯度就绪后，[Megatron Core](https://github.com/NVIDIA/Megatron-LM/blob/core_v0.18.0/megatron/core/distributed/param_and_grad_buffer.py#L591-L672) 可以异步发起归约。更新参数前要通过 `finish_grad_sync()` 等待完成。核对归约结果时，同时检查桶的缩放系数和通信操作，避免把已经缩放过的梯度再除一次副本数。
+[图 24.11A](#fig-24-11) 中，多个参数的梯度累积在同一个连续缓冲区，称为***梯度桶***。最后一个微批的梯度就绪后，[Megatron Core](https://github.com/NVIDIA/Megatron-LM/blob/core_v0.18.0/megatron/core/distributed/param_and_grad_buffer.py#L591-L672) 可以异步发起归约。更新参数前要通过 `finish_grad_sync()` 等待完成。核对归约结果时，同时检查桶的缩放系数和通信操作，避免把已经缩放过的梯度再除一次副本数。
 
 检查空专家或部分参数冻结的配置时，应确认所有需要通信的桶都完成了同步。使用自定义内存池时还要区分两种复用。PyTorch 的 [`Tensor.record_stream()`](https://docs.pytorch.org/docs/stable/generated/torch.Tensor.record_stream.html) 可让缓存分配器延后重用存储块，但无法阻止程序主动改写一个仍在使用的张量。手动管理的缓冲区需要通过 CUDA 事件等机制建立先后依赖。
 
-**连续两次归约。** 让两个进程分别输入 `[1, 2, 3, 4]` 和 `[10, 20, 30, 40]`，执行 ReduceScatter SUM 后，两个进程应分别得到 `[11, 22]` 和 `[33, 44]`。第二次将两组输入都放大 100 倍，期望结果分别为 `[1100, 2200]` 和 `[3300, 4400]`。先串行运行，再用不同的输入和输出缓冲区异步提交两次操作，最后换回待测的缓冲区复用策略。若只有复用缓冲区时第一次输出混入第二组数值，应核对缓冲区地址和释放事件，并用显式等待验证。
+**连续两次归约**。让两个进程分别输入 `[1, 2, 3, 4]` 和 `[10, 20, 30, 40]`，执行 ReduceScatter SUM 后，两个进程应分别得到 `[11, 22]` 和 `[33, 44]`。第二次将两组输入都放大 100 倍，期望结果分别为 `[1100, 2200]` 和 `[3300, 4400]`。先串行运行，再用不同的输入和输出缓冲区异步提交两次操作，最后换回待测的缓冲区复用策略。若只有复用缓冲区时第一次输出混入第二组数值，应核对缓冲区地址和释放事件，并用显式等待验证。
 
 :::fold Lab · 用两个进程核对同步和异步归约的结果
 在仓库根目录运行[归约实验](../labs/onboarding_rs.py)。需要支持 `reduce_scatter_tensor` 的 PyTorch Gloo 后端。
@@ -854,7 +857,7 @@ R1 sync=async first=[33.0, 44.0] second=[3300.0, 4400.0]
 这里先在 CPU 上确定分片顺序和期望值。迁移到 GPU 后，还要沿时间线检查通信流最后一次读取旧数据与计算流第一次覆写同一地址的先后关系。CPU 实验无法验证这项跨流依赖。
 :::
 
-**CPU 暂存与回传。** 将数据从固定主机内存（pinned memory）复制回 GPU（H2D）后，在拷贝流上记录完成事件。确认事件完成再复用主机槽位，并给每次写入编号。例如，槽位 3 的第 7 次写入对应当前微批，即使地址没变，读到第 8 次写入的数据也说明复用过早。反方向复制（D2H）完成后，若释放 GPU 源张量，还应移除以该地址为键的旧缓存记录，以免其他层复用同一地址时误读先前的 CPU 副本。
+**CPU 暂存与回传**。将数据从固定主机内存（pinned memory）复制回 GPU（H2D）后，在拷贝流上记录完成事件。确认事件完成再复用主机槽位，并给每次写入编号。例如，槽位 3 的第 7 次写入对应当前微批，即使地址没变，读到第 8 次写入的数据也说明复用过早。反方向复制（D2H）完成后，若释放 GPU 源张量，还应移除以该地址为键的旧缓存记录，以免其他层复用同一地址时误读先前的 CPU 副本。
 
 ### 小结
 
@@ -884,7 +887,7 @@ R1 sync=async first=[33.0, 44.0] second=[3300.0, 4400.0]
 
 完成模型加载和预热后，在固定时间窗口内统计单位时间完成的训练量，得到***稳态吞吐量***。下面用 $P$ 表示整个训练作业在窗口内读入的非 padding token 数，$S$ 表示其中参与主损失的有效目标数，$T$ 表示从窗口起点到最慢 rank 完成所有测量步的耗时。分别报告 $P/T$ 与 $S/T$。SFT 的提示增加模型工作量，回答的监督范围决定有效目标数，所以不能用同一个计数替代这两项。窗口内的每一步以一次完整优化器更新为单位，包括它的所有 microbatch。
 
-**计时范围。** 依据编译日志、显存占用和步时序列判断预热何时结束。若第 1 步耗时 10 秒，后面 9 步各耗时 1 秒，包含首次编译和优化器状态创建的整体平均步时为 1.9 秒，稳态步时则为 1 秒。这两个指标应分别报告。
+**计时范围**。依据编译日志、显存占用和步时序列判断预热何时结束。若第 1 步耗时 10 秒，后面 9 步各耗时 1 秒，包含首次编译和优化器状态创建的整体平均步时为 1.9 秒，稳态步时则为 1 秒。这两个指标应分别报告。
 
 正式计时时关闭性能分析器，让所有进程从同一起点开始，连续运行完整的稳态窗口，等待设备任务和最慢进程完成后再停止计时。各配置都应计入数据加载等待。
 
@@ -982,11 +985,11 @@ with torch.profiler.profile(
 
 本书绘制 · SVG · [查看大图](../figures/onb-perf-trace-evidence.svg)
 
-**等待主机完成计算。** 在 JUPITER 集群上训练 Domyn 1T MoE 时，[PyTorch 与 TorchTitan 的工程记录](https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/)给出了 rank 0 的单步时间线。启用 FSDP CPU 卸载后，Muon 优化器的 Newton-Schulz 正交化在 72 核 Grace CPU 上执行，优化器步骤耗时 41.7 秒，GPU 在反向结束后等待了约 34 秒。
+**等待主机完成计算**。在 JUPITER 集群上训练 Domyn 1T MoE 时，[PyTorch 与 TorchTitan 的工程记录](https://pytorch.org/blog/training-a-1t-parameter-moe-on-eu-public-infrastructure-with-pytorch-and-torchtitan/)给出了 rank 0 的单步时间线。启用 FSDP CPU 卸载后，Muon 优化器的 Newton-Schulz 正交化在 72 核 Grace CPU 上执行，优化器步骤耗时 41.7 秒，GPU 在反向结束后等待了约 34 秒。
 
 保持参数卸载策略不变，只将正交化计算移回 GPU，优化器步骤缩短到 2.2 秒，每卡吞吐从每秒 441 个 token 提升到 597 个，增幅约为 35%。优化器只是整步的一部分，其耗时降幅不能直接用于推算整步吞吐收益。
 
-**等待其他进程进入通信。** [MegaScale §6.3](https://arxiv.org/html/2402.15627#S6.SS3) 描述了大规模训练中的慢节点问题。同一通信组内，各进程到达同步点的时间可能不同，这种现象称为到达偏差（arrival skew）。较早进入 AllReduce 的进程可能需要等待较晚到达的进程，因此测到的通信耗时还包含等待。
+**等待其他进程进入通信**。[MegaScale §6.3](https://arxiv.org/html/2402.15627#S6.SS3) 描述了大规模训练中的慢节点问题。同一通信组内，各进程到达同步点的时间可能不同，这种现象称为***到达偏差***（arrival skew）。较早进入 AllReduce 的进程可能需要等待较晚到达的进程，因此测到的通信耗时还包含等待。
 
 假设对齐设备时间线后看到 R0 在 10 ms 时进入 AllReduce，R1 在 16 ms 时才进入，两者都在 18 ms 时完成。R0 记录的耗时是 8 ms，R1 只有 2 ms。两者的差值恰好等于 6 ms 的到达偏差。要判断传输是否也变慢，还需在相同消息大小和通信组下，让两端同时就绪再测一次。
 
@@ -994,7 +997,7 @@ with torch.profiler.profile(
 
 每次实验记录模型和代码版本、设备拓扑、并行度、计算精度、重算与卸载配置。保留各轮的预热步数、稳态窗口耗时、全局非填充 token 数和有效目标数，以便复算吞吐量。
 
-**显存峰值的测量。** 在各进程完成预热后，使用 [`torch.cuda.reset_peak_memory_stats()`](https://docs.pytorch.org/docs/2.15/generated/torch.cuda.memory.reset_peak_memory_stats.html) 重置峰值统计。窗口结束后，分别读取 [`torch.cuda.max_memory_allocated()` 和 `torch.cuda.max_memory_reserved()`](https://docs.pytorch.org/docs/2.15/notes/cuda.html#memory-management)。前者统计张量占用的峰值，后者统计缓存分配器管理的显存峰值。两项峰值可能出现在不同时间，不能直接相减来估计某个时刻的空闲缓存。保留各进程的记录，并标出最大值及对应的进程。
+**显存峰值的测量**。在各进程完成预热后，使用 [`torch.cuda.reset_peak_memory_stats()`](https://docs.pytorch.org/docs/2.15/generated/torch.cuda.memory.reset_peak_memory_stats.html) 重置峰值统计。窗口结束后，分别读取 [`torch.cuda.max_memory_allocated()` 和 `torch.cuda.max_memory_reserved()`](https://docs.pytorch.org/docs/2.15/notes/cuda.html#memory-management)。前者统计张量占用的峰值，后者统计缓存分配器管理的显存峰值。两项峰值可能出现在不同时间，不能直接相减来估计某个时刻的空闲缓存。保留各进程的记录，并标出最大值及对应的进程。
 
 另做一次分阶段测量，覆盖首次更新和保存检查点。若设备总占用明显高于分配器记录，还需核查其他显存分配。
 
