@@ -1,4 +1,4 @@
-"""图 24.2 与 24.4。直接运行，或用 torchrun --standalone --nproc-per-node=2。"""
+"""图 24.1 与 24.4。直接运行，或用 torchrun --standalone --nproc-per-node=2。"""
 import os
 from datetime import timedelta
 
