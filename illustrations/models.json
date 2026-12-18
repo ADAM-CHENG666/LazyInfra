@@ -624,6 +624,21 @@
   },
   {
     "section": "5.2.1",
+    "heading": "SWA 的逻辑窗口与物理槽位",
+    "file": "deepseek-v4-csa-layer-flow.svg",
+    "caption": "DeepSeek-V4 单层 CSA 注意力在 Decode 阶段的四路协同链路：输入 X 并行进入 Q 投影、SWA 滑窗、主 Compressor 与 Index Compressor；索引器粗筛出 Top-k 摘要后，主核将 SWA Cache、入选摘要与 Attention Sink 放入同一 Softmax 分母联合归一。",
+    "alt": "DeepSeek-V4 单层 CSA 注意力 Decode 阶段四路协同链路图",
+    "source": "",
+    "method": "svg",
+    "author": "AI Infra 知识全解",
+    "license": "本书原创示意图",
+    "license_url": "",
+    "reference": "https://arxiv.org/html/2606.19348v1#S2.SS3",
+    "anchor_text": "V4 单层 CSA 注意力的四路联合执行",
+    "anchor_id": "fig-521-4-1"
+  },
+  {
+    "section": "5.2.1",
     "heading": "mHC 的残差流",
     "file": "r1-mo-mhc.svg",
     "caption": "mHC 的两条输出分别由旧流混合与子层写回相加。该例旧流总和保持 2，新项增加 3，完整输出为 (3.6,1.4)，不要求总和守恒。",
