@@ -67,6 +67,8 @@ def site_links(html, source_links):
         attribute, path = match.groups()
         if path.startswith(("../labs/", "../figures/")):
             return f'{attribute}="{path.rsplit("/", 1)[1]}"'
+        if path.startswith("../illustrations/assets/"):
+            return f'{attribute}="plates/{path.rsplit("/", 1)[1]}"'
         link = unquote(unescape(path)).removeprefix("../").removeprefix("chapters/")
         chapter = link.split("#", 1)[0]
         if attribute == "href" and re.fullmatch(r"[a-z0-9-]+\.md", chapter):
