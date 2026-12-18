@@ -1,66 +1,79 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="992" viewBox="0 48 1440 992" role="img" aria-labelledby="title desc">
 <title id="title">GEN 优先分桶与掩码重排</title>
-<desc id="desc">逻辑顺序 A_text、A_gen、B_text、B_gen，物理顺序 A_gen、B_gen、A_text、B_text。取数置换 perm 为一、三、零、二，逆置换为二、零、三、一。A_gen 在物理行零，正确可见列零、二；B_gen 在行一，正确可见列一、三。错套物理因果三角会漏掉各自文字，并让 B_gen 误读 A_gen。</desc>
+<desc id="desc">逻辑顺序 A文、A₁、A₂、B文、B₁，物理顺序 A₁、A₂、B₁、A文、B文。取数置换 perm 为 1、2、4、0、3，逆置换 inv_perm 为 3、0、1、4、2。A₁ 在物理行 0，正确允许列为 0、1、3，同时检验同图双向可见、读条件和隔离 B；B₁ 在行 2，正确允许列为 2、4。错套物理因果三角会漏掉同图 A₂ 和各自文字，并让 B₁ 误读 A₁、A₂。</desc>
 <defs>
   <marker id="arrowUnd" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#296d61"/></marker>
   <marker id="arrowGen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#965c25"/></marker>
 </defs>
 <rect y="48" width="1440" height="992" fill="#f4f8f7"/>
 <g font-family="PingFang SC, Noto Sans CJK SC, sans-serif" fill="#163e3b">
-  <text x="44" y="96" font-size="24">教学例：A、B 各含一个文字位置和一个 GEN 位置；下标从 0 开始。</text>
+  <text x="44" y="96" font-size="24">教学例：样本 A 含 A文 与两个 GEN 格（A₁、A₂），样本 B 含 B文 与 B₁；下标从 0 开始。</text>
   <text x="44" y="176" font-size="27" font-weight="600">逻辑顺序</text>
   <text x="44" y="210" font-size="23">按样本排列</text>
-  <rect x="280" y="142" width="240" height="80" rx="10" fill="#d9eee6" stroke="#8bb2a4"/>
-  <rect x="550" y="142" width="240" height="80" rx="10" fill="#ffebcb" stroke="#c6a070"/>
-  <rect x="820" y="142" width="240" height="80" rx="10" fill="#d9eee6" stroke="#8bb2a4"/>
-  <rect x="1090" y="142" width="240" height="80" rx="10" fill="#ffebcb" stroke="#c6a070"/>
-  <g font-size="28" text-anchor="middle">
-    <text x="400" y="191">0 · A_text</text><text x="670" y="191">1 · A_gen</text>
-    <text x="940" y="191">2 · B_text</text><text x="1210" y="191">3 · B_gen</text>
+  <rect x="280" y="142" width="200" height="80" rx="10" fill="#d9eee6" stroke="#8bb2a4"/>
+  <rect x="505" y="142" width="200" height="80" rx="10" fill="#ffebcb" stroke="#c6a070"/>
+  <rect x="730" y="142" width="200" height="80" rx="10" fill="#ffebcb" stroke="#c6a070"/>
+  <rect x="955" y="142" width="200" height="80" rx="10" fill="#d9eee6" stroke="#8bb2a4"/>
+  <rect x="1180" y="142" width="200" height="80" rx="10" fill="#ffebcb" stroke="#c6a070"/>
+  <g font-size="27" text-anchor="middle">
+    <text x="380" y="191">0 · A文</text><text x="605" y="191">1 · A₁</text>
+    <text x="830" y="191">2 · A₂</text><text x="1055" y="191">3 · B文</text>
+    <text x="1280" y="191">4 · B₁</text>
   </g>
   <g fill="none" stroke-width="3">
-    <path d="M400 224C400 254 940 286 940 326" stroke="#296d61" marker-end="url(#arrowUnd)"/>
-    <path d="M670 224C670 254 400 286 400 326" stroke="#965c25" marker-end="url(#arrowGen)"/>
-    <path d="M940 224C940 254 1210 286 1210 326" stroke="#296d61" marker-end="url(#arrowUnd)"/>
-    <path d="M1210 224C1210 268 670 294 670 326" stroke="#965c25" marker-end="url(#arrowGen)"/>
+    <path d="M380 224C380 264 1055 274 1055 326" stroke="#296d61" marker-end="url(#arrowUnd)"/>
+    <path d="M605 224C605 258 380 284 380 326" stroke="#965c25" marker-end="url(#arrowGen)"/>
+    <path d="M830 224C830 258 605 284 605 326" stroke="#965c25" marker-end="url(#arrowGen)"/>
+    <path d="M1055 224C1055 258 1280 284 1280 326" stroke="#296d61" marker-end="url(#arrowUnd)"/>
+    <path d="M1280 224C1280 268 830 292 830 326" stroke="#965c25" marker-end="url(#arrowGen)"/>
   </g>
   <text x="44" y="358" font-size="27" font-weight="600">物理顺序</text>
   <text x="44" y="392" font-size="23">GEN 在前</text>
-  <rect x="280" y="328" width="240" height="80" rx="10" fill="#ffebcb" stroke="#c6a070"/>
-  <rect x="550" y="328" width="240" height="80" rx="10" fill="#ffebcb" stroke="#c6a070"/>
-  <rect x="820" y="328" width="240" height="80" rx="10" fill="#d9eee6" stroke="#8bb2a4"/>
-  <rect x="1090" y="328" width="240" height="80" rx="10" fill="#d9eee6" stroke="#8bb2a4"/>
-  <g font-size="28" text-anchor="middle">
-    <text x="400" y="377">0 · A_gen</text><text x="670" y="377">1 · B_gen</text>
-    <text x="940" y="377">2 · A_text</text><text x="1210" y="377">3 · B_text</text>
+  <rect x="280" y="328" width="200" height="80" rx="10" fill="#ffebcb" stroke="#c6a070"/>
+  <rect x="505" y="328" width="200" height="80" rx="10" fill="#ffebcb" stroke="#c6a070"/>
+  <rect x="730" y="328" width="200" height="80" rx="10" fill="#ffebcb" stroke="#c6a070"/>
+  <rect x="955" y="328" width="200" height="80" rx="10" fill="#d9eee6" stroke="#8bb2a4"/>
+  <rect x="1180" y="328" width="200" height="80" rx="10" fill="#d9eee6" stroke="#8bb2a4"/>
+  <g font-size="27" text-anchor="middle">
+    <text x="380" y="377">0 · A₁</text><text x="605" y="377">1 · A₂</text>
+    <text x="830" y="377">2 · B₁</text><text x="1055" y="377">3 · A文</text>
+    <text x="1280" y="377">4 · B文</text>
   </g>
-  <text x="280" y="458" font-size="25">取数：perm=[1,3,0,2]，packed=original[perm]</text>
-  <text x="280" y="498" font-size="25">归位：inv_perm=[2,0,3,1]，original=packed[inv_perm]</text>
-  <g font-size="23" text-anchor="middle">
-    <text x="590" y="560">列 0 · A_gen</text><text x="810" y="560">列 1 · B_gen</text>
-    <text x="1030" y="560">列 2 · A_text</text><text x="1250" y="560">列 3 · B_text</text>
+  <text x="280" y="458" font-size="25">取数：perm=[1,2,4,0,3]，packed=original[perm]</text>
+  <text x="280" y="498" font-size="25">归位：inv_perm=[3,0,1,4,2]，original=packed[inv_perm]</text>
+  <g font-size="22" text-anchor="middle">
+    <text x="535" y="560">列 0 · A₁</text><text x="725" y="560">列 1 · A₂</text>
+    <text x="915" y="560">列 2 · B₁</text><text x="1105" y="560">列 3 · A文</text>
+    <text x="1295" y="560">列 4 · B文</text>
   </g>
-  <text x="44" y="612" font-size="25" font-weight="600">A_gen · 行 0 · 正确掩码</text>
+  <text x="44" y="612" font-size="25" font-weight="600">A₁ · 行 0 · 正确掩码</text>
   <text x="44" y="678" font-size="24">错套物理因果三角</text>
-  <text x="44" y="786" font-size="25" font-weight="600">B_gen · 行 1 · 正确掩码</text>
+  <text x="44" y="786" font-size="25" font-weight="600">B₁ · 行 2 · 正确掩码</text>
   <text x="44" y="852" font-size="24">错套物理因果三角</text>
   <g stroke="#afc6be" stroke-width="1.5">
-    <rect x="480" y="576" width="220" height="56" fill="#d9eee6"/><rect x="700" y="576" width="220" height="56" fill="#edf0ef"/>
-    <rect x="920" y="576" width="220" height="56" fill="#d9eee6"/><rect x="1140" y="576" width="220" height="56" fill="#edf0ef"/>
-    <rect x="480" y="642" width="220" height="56" fill="#d9eee6"/><rect x="700" y="642" width="220" height="56" fill="#edf0ef"/>
-    <rect x="920" y="642" width="220" height="56" fill="#f9d9d4" stroke="#bc5748"/><rect x="1140" y="642" width="220" height="56" fill="#edf0ef"/>
-    <rect x="480" y="750" width="220" height="56" fill="#edf0ef"/><rect x="700" y="750" width="220" height="56" fill="#d9eee6"/>
-    <rect x="920" y="750" width="220" height="56" fill="#edf0ef"/><rect x="1140" y="750" width="220" height="56" fill="#d9eee6"/>
-    <rect x="480" y="816" width="220" height="56" fill="#f9d9d4" stroke="#bc5748"/><rect x="700" y="816" width="220" height="56" fill="#d9eee6"/>
-    <rect x="920" y="816" width="220" height="56" fill="#edf0ef"/><rect x="1140" y="816" width="220" height="56" fill="#f9d9d4" stroke="#bc5748"/>
+    <rect x="440" y="576" width="190" height="56" fill="#d9eee6"/><rect x="630" y="576" width="190" height="56" fill="#d9eee6"/>
+    <rect x="820" y="576" width="190" height="56" fill="#edf0ef"/><rect x="1010" y="576" width="190" height="56" fill="#d9eee6"/>
+    <rect x="1200" y="576" width="190" height="56" fill="#edf0ef"/>
+
+    <rect x="440" y="642" width="190" height="56" fill="#d9eee6"/><rect x="630" y="642" width="190" height="56" fill="#f9d9d4" stroke="#bc5748"/>
+    <rect x="820" y="642" width="190" height="56" fill="#edf0ef"/><rect x="1010" y="642" width="190" height="56" fill="#f9d9d4" stroke="#bc5748"/>
+    <rect x="1200" y="642" width="190" height="56" fill="#edf0ef"/>
+
+    <rect x="440" y="750" width="190" height="56" fill="#edf0ef"/><rect x="630" y="750" width="190" height="56" fill="#edf0ef"/>
+    <rect x="820" y="750" width="190" height="56" fill="#d9eee6"/><rect x="1010" y="750" width="190" height="56" fill="#edf0ef"/>
+    <rect x="1200" y="750" width="190" height="56" fill="#d9eee6"/>
+
+    <rect x="440" y="816" width="190" height="56" fill="#f9d9d4" stroke="#bc5748"/><rect x="630" y="816" width="190" height="56" fill="#f9d9d4" stroke="#bc5748"/>
+    <rect x="820" y="816" width="190" height="56" fill="#d9eee6"/><rect x="1010" y="816" width="190" height="56" fill="#edf0ef"/>
+    <rect x="1200" y="816" width="190" height="56" fill="#f9d9d4" stroke="#bc5748"/>
   </g>
-  <g font-size="24" text-anchor="middle">
-    <text x="590" y="612">可见</text><text x="810" y="612">屏蔽</text><text x="1030" y="612">可见</text><text x="1250" y="612">屏蔽</text>
-    <text x="590" y="678">可见</text><text x="810" y="678">屏蔽</text><text x="1030" y="678" fill="#963d32">漏读自己的文字</text><text x="1250" y="678">屏蔽</text>
-    <text x="590" y="786">屏蔽</text><text x="810" y="786">可见</text><text x="1030" y="786">屏蔽</text><text x="1250" y="786">可见</text>
-    <text x="590" y="852" fill="#963d32">误读 A 的噪声</text><text x="810" y="852">可见</text><text x="1030" y="852">屏蔽</text><text x="1250" y="852" fill="#963d32">漏读自己的文字</text>
+  <g font-size="22" text-anchor="middle">
+    <text x="535" y="612">可见</text><text x="725" y="612">可见 · 同图</text><text x="915" y="612">屏蔽</text><text x="1105" y="612">可见 · 条件</text><text x="1295" y="612">屏蔽</text>
+    <text x="535" y="678">可见</text><text x="725" y="678" fill="#963d32">漏读同图 A₂</text><text x="915" y="678">屏蔽</text><text x="1105" y="678" fill="#963d32">漏读 A文</text><text x="1295" y="678">屏蔽</text>
+    <text x="535" y="786">屏蔽</text><text x="725" y="786">屏蔽</text><text x="915" y="786">可见</text><text x="1105" y="786">屏蔽</text><text x="1295" y="786">可见 · 条件</text>
+    <text x="535" y="852" fill="#963d32">误读 A₁</text><text x="725" y="852" fill="#963d32">误读 A₂</text><text x="915" y="852">可见</text><text x="1105" y="852">屏蔽</text><text x="1295" y="852" fill="#963d32">漏读 B文</text>
   </g>
-  <text x="44" y="944" font-size="24">只改 A_gen 的 V：正确掩码下 B_gen 读出不变；错套三角时，A 的噪声会进入 B 的加权和。</text>
+  <text x="44" y="944" font-size="23">行 0（A₁）允许列为 {0, 1, 3}：同时检验同图双向（读 A₂）、读条件（读 A文）与隔离 B（屏蔽列 2、4）。</text>
   <text x="44" y="992" font-size="23">查询行、键列与元数据同步重排；计算后用逆置换恢复输出和监督位置。</text>
 </g>
 </svg>

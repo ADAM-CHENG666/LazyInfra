@@ -336,7 +336,7 @@
     "heading": "从文档顺序到分支分桶",
     "file": "r3-architectures-u1-permutation-mask.svg",
     "caption": "GEN 优先分桶与掩码重排",
-    "alt": "四位置教学例按 GEN 优先分桶：物理顺序为 A_gen、B_gen、A_text、B_text，perm=[1,3,0,2]，inv_perm=[2,0,3,1]。A_gen 在行 0，正确可见列为 0、2；B_gen 在行 1，正确可见列为 1、3。错套物理因果三角会漏掉两者自己的文字，并让 B_gen 误读 A_gen。查询行和键列须同步重排，输出按逆置换归位。",
+    "alt": "五位置教学例按 GEN 优先分桶：物理顺序为 A₁、A₂、B₁、A文、B文，perm=[1,2,4,0,3]，inv_perm=[3,0,1,4,2]。A₁ 在物理行 0，正确允许列为 {0,1,3}，同时检验同图双向可见、读条件与隔离 B；B₁ 在行 2，正确允许列为 {2,4}。错套物理因果三角会漏掉同图 A₂ 和各自文字，并让 B₁ 误读 A₁、A₂。",
     "source": "",
     "method": "svg",
     "author": "AI Infra 知识全解",
@@ -899,7 +899,7 @@
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://ai-infra-atlas.scse1082.chatgpt.site/qwen#topic-4-4",
-    "anchor_text": "通信前后逻辑位置与头的归属",
+    "anchor_text": "图中三行对应这三种推演方案",
     "anchor_id": "fig-4-4-13",
     "caption_only": true
   },
