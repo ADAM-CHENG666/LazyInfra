@@ -71,7 +71,7 @@
   <rect x="36" y="266" width="380" height="80" rx="6" fill="#edf6f1" stroke="#8ab7a2"/>
   <text class="code green" x="48" y="286">双池高度均衡：min(12.00, 13.50) = 12.00 req/s</text>
   <text class="small" x="48" y="308">• 按 80% 利用率试压 ≈ 9.6 req/s</text>
-  <text class="small" x="48" y="328">• 对比 4 实例分块同部署（6.7 req/s）：胜出 +43%</text>
+  <text class="small" x="48" y="328">• 对比 4 实例分块同部署（6.67 req/s）：估计高约 44%</text>
 
   <!-- Right Panel: Group B (512 -> 1024, 1P : 3D) -->
   <rect class="panel" x="448" y="48" width="412" height="314" rx="8"/>
@@ -107,7 +107,7 @@
 
   <!-- Right Summary Box -->
   <rect x="464" y="266" width="380" height="80" rx="6" fill="#fbece8" stroke="#c9897b"/>
-  <text class="code accent" x="476" y="286">离散配比碎片：min(31.25, 8.94) = 8.94 req/s</text>
+  <text class="code accent" x="476" y="286">整数配比限制：min(31.25, 8.94) = 8.94 req/s</text>
   <text class="small" x="476" y="308">• 按 80% 利用率试压 仅 ≈ 7.15 req/s</text>
   <text class="small" x="476" y="328">• 4 实例分块同部署全员做 Decode 达 8.9 req/s（+24%）</text>
 

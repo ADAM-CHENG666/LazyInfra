@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 416" role="img" aria-labelledby="title desc">
-  <title id="title">超大规模 MoE 推理架构：P/D 分离与异构 EP 拓扑及容量回灌</title>
+  <title id="title">超大规模 MoE 推理架构：P/D 分离与异构 EP 拓扑及容量复核</title>
   <desc id="desc">左侧展示 Prefill 实例池采用较小 EP 域（如机内 EP=8）与 DeepEP Normal 高吞吐路径，将专家通信留在机内 NVLink；中间展示阶段间 KV 交接通道，借助 MLA 或 FP8 压缩与逐层流水单向发送 KV；右侧展示 Decode 实例池采用跨机大 EP 域（如 EP=32/64/128）、节点内 DP Attention、DeepEP Low-Latency IBGDA 路径与 EPLB 动态冗余热专家；底部展示两端实测服务率统一回代 §16.3 四步容量规划流程。</desc>
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -31,7 +31,7 @@
 
   <!-- Outer Frame -->
   <rect x="1" y="1" width="878" height="414" rx="10" fill="#f4f8f3" stroke="#c7d6cc"/>
-  <text class="title" x="24" y="30">超大规模 MoE 部署：P/D 分离 + 异构 EP 拓扑与容量回灌</text>
+  <text class="title" x="24" y="30">超大规模 MoE 部署：P/D 分离 + 异构 EP 拓扑与容量复核</text>
 
   <!-- Left Column: Prefill Pool -->
   <rect class="panel" x="20" y="48" width="318" height="270" rx="8"/>

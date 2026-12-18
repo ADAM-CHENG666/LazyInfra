@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" role="img" aria-labelledby="title desc">
   <title id="title">缓存感知路由架构与 TTFT 三路成本比价</title>
-  <desc id="desc">请求到达缓存感知路由器，路由器结合全局前缀索引树与实时乐观负载表，比较三种路径的预计 TTFT：路径一送往热点副本 A 就地命中 48 块但需排队 140 ms，合计 202.5 ms；路径二送往空闲副本 B 全量重算 64 块，合计 260 ms；路径三送往空闲副本 B 并经高速网络拉取 A 上已缓存的 48 块 KV，合计 85.5 ms。</desc>
+  <desc id="desc">请求到达缓存感知路由器，路由器结合全局前缀索引树与实时乐观负载表，比较三种路径的预计 TTFT：路径一送往热副本 A 就地命中 192 块但需排队 140 ms，合计 202.5 ms；路径二送往冷副本 B 全量重算 256 块，合计 260 ms；路径三送往冷副本 B 并经高速网络拉取 A 上已缓存的 192 块 KV，合计 85.5 ms。</desc>
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0 0L10 5L0 10Z" fill="#225d4e"/>
@@ -31,14 +31,14 @@
   </style>
 
   <rect x="1" y="1" width="878" height="388" rx="10" fill="#f4f8f3" stroke="#c7d6cc"/>
-  <text class="title" x="24" y="30">缓存感知路由：在同一张 TTFT 账本上权衡排队、未命中重算与 KV 搬运</text>
+  <text class="title" x="24" y="30">缓存感知路由：排队、预填充与 KV 传输对 TTFT 的影响</text>
 
   <!-- Incoming Request -->
   <rect class="card" x="24" y="128" width="152" height="96" rx="8"/>
   <text class="head center" x="100" y="150">新到达请求</text>
   <text class="code center" x="100" y="174">L_in = 4096 tok</text>
-  <text class="small center" x="100" y="194">切为 64 个 KV 块</text>
-  <text class="small center" x="100" y="211">前 48 块为共享前缀</text>
+  <text class="small center" x="100" y="194">切为 256 个 KV 块</text>
+  <text class="small center" x="100" y="211">前 192 块为共享前缀</text>
 
   <path class="edge" d="M176 176 H214"/>
 
@@ -48,7 +48,7 @@
 
   <rect class="card" x="232" y="92" width="202" height="58" rx="6"/>
   <text class="code center" x="333" y="110">1. 全局前缀树索引</text>
-  <text class="small center" x="333" y="132">副本 A 命中 48/64｜副本 B 命中 0/64</text>
+  <text class="small center" x="333" y="132">副本 A 命中 192/256｜副本 B 命中 0/256</text>
 
   <rect class="card" x="232" y="160" width="202" height="58" rx="6"/>
   <text class="code center" x="333" y="178">2. 乐观实时负载表</text>
@@ -65,7 +65,7 @@
 
   <!-- Replica A (Hot) -->
   <rect class="hot" x="502" y="54" width="356" height="124" rx="8"/>
-  <text class="head accent" x="516" y="76">副本 A（热点副本 · 命中 48 块）</text>
+  <text class="head accent" x="516" y="76">副本 A（热副本 · 命中 192 块）</text>
   <text class="small" x="516" y="96">已缓存 3072 tok KV (960 MiB)；排队 W_A = 140 ms</text>
   <rect class="card" x="516" y="108" width="328" height="56" rx="6"/>
   <text class="code" x="528" y="128">选项 ① 就地复用：140 + 62.5 = 202.5 ms</text>
@@ -74,21 +74,21 @@
   <!-- KV Transfer arrow between A and B -->
   <path class="edge-dash" d="M680 178 V212"/>
   <rect x="690" y="182" width="166" height="24" rx="4" fill="#eef4f7" stroke="#8aa8ba"/>
-  <text class="code blue center" x="773" y="194">NIXL/RDMA 搬运 48 块</text>
+  <text class="code blue center" x="773" y="194">NIXL/RDMA 搬运 192 块</text>
 
   <!-- Replica B (Cold) -->
   <rect class="cold" x="502" y="214" width="356" height="148" rx="8"/>
-  <text class="head blue" x="516" y="236">副本 B（空闲副本 · 命中 0 块）</text>
+  <text class="head blue" x="516" y="236">副本 B（冷副本 · 命中 0 块）</text>
   <text class="small" x="516" y="256">无前缀命中；当前队列轻 W_B = 10 ms，显存宽裕</text>
   <rect class="card" x="516" y="266" width="328" height="38" rx="6"/>
   <text class="code" x="528" y="289">选项 ② 本地全算：10 + 250 = 260.0 ms</text>
   <rect x="516" y="310" width="328" height="42" rx="6" fill="#d9ece2" stroke="#5f9a81"/>
   <text class="code green" x="528" y="327">选项 ③ 拉取 KV+补算：10+13+62.5 = 85.5 ms</text>
-  <text class="small" x="528" y="343">前提：检索+传输+装载+排队 &lt; 省下的 187.5 ms</text>
+  <text class="small" x="528" y="343">前提：交接的额外等待 &lt; 省下的 187.5 ms</text>
 
   <!-- Feedback event arrow bottom -->
   <path class="edge-dash" d="M502 332 H333 V300"/>
   <text class="small blue" x="342" y="350">KV 块创建 / 驱逐事件与完成回执</text>
 
-  <text class="small" x="24" y="376">注：基于 70B BF16 TP=4 参照实例（64 块全量 Prefill 250 ms，4 路并行 RDMA 有效 120 GB/s）；真实集群还须把活跃 Decode 负荷计入路由代价。</text>
+  <text class="small" x="24" y="376">注：基于 70B BF16 TP=4 参照实例（256 块全量 Prefill 250 ms，4 路并行 RDMA 有效 100 GB/s）；真实集群还须把活跃 Decode 负荷计入路由代价。</text>
 </svg>

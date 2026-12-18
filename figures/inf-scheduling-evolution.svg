@@ -33,7 +33,7 @@
 
   <!-- Panel 1: Fixed/Static Batching -->
   <rect class="panel" x="20" y="46" width="840" height="116" rx="8"/>
-  <text class="head" x="34" y="68">① 固定组批（Static Batching）— 短请求陪跑留气泡，新请求 R5 堵在整批外</text>
+  <text class="head" x="34" y="68">① 固定组批（Static Batching）— 短请求结束后槽位空闲，R5 仍须排队</text>
   <text class="code" x="34" y="96">槽 1 (R1)</text>
   <text class="code" x="34" y="122">槽 2 (R4)</text>
   <text class="code" x="34" y="148">等待 R5</text>
@@ -71,7 +71,7 @@
 
   <rect class="p-box" x="115" y="242" width="58" height="24" rx="4"/><text class="code center" x="144" y="254">P4</text>
   <rect class="d-box" x="177" y="242" width="58" height="24" rx="4"/><text class="code center" x="206" y="254">D4</text>
-  <rect class="stall" x="241" y="242" width="230" height="24" rx="4"/><text class="accent center" x="356" y="254">R4 被迫冻结等待 160 ms（ITL 尖峰）</text>
+  <rect class="stall" x="241" y="242" width="230" height="24" rx="4"/><text class="accent center" x="356" y="254">R4 等待 160 ms（ITL 尖峰）</text>
   <rect class="d-box" x="477" y="242" width="58" height="24" rx="4"/><text class="code center" x="506" y="254">D4</text>
   <rect class="d-box" x="539" y="242" width="58" height="24" rx="4"/><text class="code center" x="568" y="254">D4</text>
   <rect class="d-box" x="601" y="242" width="58" height="24" rx="4"/><text class="code center" x="630" y="254">D4</text>
@@ -81,7 +81,7 @@
 
   <!-- Panel 3: Chunked Prefill / Stall-Free -->
   <rect class="panel" x="20" y="302" width="840" height="120" rx="8"/>
-  <text class="head" x="34" y="324">③ 分块预填充 + 混合组批（Sarathi-Serve / vLLM V1）— 长 Prefill 拆块搭车 Decode，平滑 ITL</text>
+  <text class="head" x="34" y="324">③ 分块预填充 + 混合组批（Sarathi-Serve / vLLM V1）— 分块 Prefill 与 Decode 混批，平滑 ITL</text>
   <text class="code" x="28" y="354">Prefill 块</text>
   <text class="code" x="28" y="384">Decode</text>
 
@@ -97,14 +97,14 @@
 
   <rect class="p-box" x="115" y="370" width="58" height="24" rx="4"/><text class="code center" x="144" y="382">P4</text>
   <rect class="d-box" x="177" y="370" width="58" height="24" rx="4"/><text class="code center" x="206" y="382">D4+D1</text>
-  <rect class="d-box" x="241" y="370" width="76" height="24" rx="4"/><text class="code center" x="279" y="382">D4 (30ms)</text>
-  <rect class="d-box" x="321" y="370" width="76" height="24" rx="4"/><text class="code center" x="359" y="382">D4 (30ms)</text>
-  <rect class="d-box" x="401" y="370" width="76" height="24" rx="4"/><text class="code center" x="439" y="382">D4 (30ms)</text>
-  <rect class="d-box" x="481" y="370" width="80" height="24" rx="4"/><text class="code center" x="521" y="382">D4 (30ms)</text>
+  <rect class="d-box" x="241" y="370" width="76" height="24" rx="4"/><text class="code center" x="279" y="382">D4 (48ms)</text>
+  <rect class="d-box" x="321" y="370" width="76" height="24" rx="4"/><text class="code center" x="359" y="382">D4 (48ms)</text>
+  <rect class="d-box" x="401" y="370" width="76" height="24" rx="4"/><text class="code center" x="439" y="382">D4 (48ms)</text>
+  <rect class="d-box" x="481" y="370" width="80" height="24" rx="4"/><text class="code center" x="521" y="382">D4 (48ms)</text>
   <rect class="d-box" x="565" y="370" width="54" height="24" rx="4"/><text class="code center" x="592" y="382">D4</text>
   <rect class="d-box" x="623" y="370" width="54" height="24" rx="4"/><text class="code center" x="650" y="382">D4</text>
 
   <text class="green small" x="688" y="356">每步受 token 预算封顶</text>
-  <text class="small" x="688" y="376">权重只读一次，服务两端</text>
+  <text class="small" x="688" y="376">两阶段共享权重读取</text>
   <text class="small" x="688" y="396">代价：R5 TTFT 跨多步</text>
 </svg>

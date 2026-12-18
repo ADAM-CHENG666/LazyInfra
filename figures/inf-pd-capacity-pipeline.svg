@@ -30,7 +30,7 @@
 
   <!-- Outer Frame -->
   <rect x="1" y="1" width="878" height="418" rx="10" fill="#f4f8f3" stroke="#c7d6cc"/>
-  <text class="title" x="24" y="30">P/D 分离四步容量规划流程与三道核验门禁</text>
+  <text class="title" x="24" y="30">P/D 分离四步容量规划流程与三项容量约束</text>
 
   <!-- Top Row: 4 Sequential Steps (width=190, gap=27) -->
   <!-- Step 1 -->
