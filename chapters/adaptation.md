@@ -293,7 +293,7 @@ print("直接对半切的 rank 0", q[384, 0].item())
 
 先确认两路读到同一批数据，再比第二步的损失、学习率和更新后的权重。若只在更新后出现差异，可以试着单独丢掉优化器积累的[动量](#check-ch23-resume)，看能不能复现。
 
-下面是[第 24 章恢复实验](24-training-onboarding.md#连续运行与断点恢复)中的两层 Qwen3 CPU 算例，使用独立的 Qwen3 环境。当前分支没有这两个脚本。按[原命令所用版本](https://github.com/LazyAGI/LazyInfra/blob/b72a00e813a1f30e7c7af4631397a25fa0fbee55/chapters/24-training-onboarding.md#L642-L647)，在空目录下新建 `labs/`，把 [onboarding_qwen3.py](https://github.com/LazyAGI/LazyInfra/blob/b72a00e813a1f30e7c7af4631397a25fa0fbee55/labs/onboarding_qwen3.py) 和 [onboarding_qwen3_resume.py](https://github.com/LazyAGI/LazyInfra/blob/b72a00e813a1f30e7c7af4631397a25fa0fbee55/labs/onboarding_qwen3_resume.py) 的源码按原名存进去。装好 `uv` 后，在包含 `labs/` 的上一级目录运行。
+下面是[第 24 章恢复实验](24-training-onboarding.md#连续运行与断点恢复)中的两层 Qwen3 CPU 算例，使用独立的 Qwen3 环境。[恢复脚本](../labs/onboarding_qwen3_resume.py)会导入同目录的 [onboarding_qwen3.py](../labs/onboarding_qwen3.py)。装好 `uv` 后，在仓库根目录运行下面的命令。
 
 ```bash
 uv run --python 3.12 --with transformers==4.57.3 --with torch==2.9.1 python labs/onboarding_qwen3_resume.py
@@ -301,7 +301,7 @@ uv run --python 3.12 --with transformers==4.57.3 --with torch==2.9.1 python labs
 
 本次 CPU 运行中，`resume` 行的批次、损失、学习率、权重都一致。`no momentum` 行的前三项仍一致，最大权重误差却是 `2.546e-02`。
 
-比较速度时，固定设备、批量、精度和序列长度分布，先确认没有少算目标。预热后记录完整一步的时间和峰值显存，分开报处理的非填充词元数和参与计分的目标数。结合[第 21 章的时间线](performance.md#211-训练-baselinetrace-与关键路径)定位等待，每次只改一项，按[第 22 章](optimization.md#224-组合优化稳态交付与回退)复验。
+比较速度时，固定设备、批量、精度和序列长度分布，先确认没有少算目标。预热后记录完整一步的时间和峰值显存，分开报处理的非填充词元数和参与计分的目标数。结合[第 21 章的时间线](performance.md#211-训练调优的基本流程与关键路径)定位等待，每次只改一项，按[第 22 章](optimization.md#224-组合优化稳态交付与回退)复验。
 
 ### 问：两份 QKV 分片形状相同，本地第 384 行分别对应哪个头？
 
@@ -314,7 +314,7 @@ uv run --python 3.12 --with transformers==4.57.3 --with torch==2.9.1 python labs
 
 取首分量为 1、其余全为 0 的输入，两个本地投影输出的第 384 项保留六位小数后，就该分别得到这两个数。如果两份分片都读出第一个数，先查计算源行号时有没有加上前四组的偏移。
 
-只查这两个数，能证明其余通道都排对了吗？可以用[附录 A.1 的实验二](labs.md#实验二融合权重张量并行分片错位探针)试一试。在仓库根目录运行 [`python3 labs/fused_shard_probe.py`](../labs/fused_shard_probe.py)。这次切的是前馈层的门控和上投影。两种切法都能拼回原矩阵，再看 `divergent feature IDs`。第一次输入只暴露通道 0、2 的错误，换一个输入才发现通道 1、3 也错了。
+只查这两个数，能证明其余通道都排对了吗？可以用[附录 A.1 的实验二](labs.md#实验二融合权重的切分与通道配对)试一试。在仓库根目录运行 [`python3 labs/fused_shard_probe.py`](../labs/fused_shard_probe.py)。这次切的是前馈层的门控和上投影。两种切法都能拼回原矩阵，再看 `divergent feature IDs`。第一次输入只暴露通道 0、2 的错误，换一个输入才发现通道 1、3 也错了。
 
 ### 问：Q0 和 V0 的梯度接反了，为什么用全 1 的上游梯度查不出来？
 

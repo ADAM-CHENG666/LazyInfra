@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="388" viewBox="0 0 760 388" role="img" aria-labelledby="title desc">
+  <title id="title">提前准备 B，GPU 少等 2 毫秒</title>
+  <desc id="desc">两批计算各用 4 毫秒。等 A 算完再准备 B，GPU 从第 4 毫秒等到第 6 毫秒，总共用 10 毫秒。第 2 毫秒就开始准备 B，GPU 可以连续计算，总共用 8 毫秒。</desc>
+  <defs>
+    <pattern id="wait" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="8" height="8" fill="#fff4df"/>
+      <path d="M0 0V8" stroke="#ecd0a5" stroke-width="3"/>
+    </pattern>
+    <g id="grid" fill="none" stroke="#d9e1e5">
+      <path d="M112 0V100M232 0V100M352 0V100M472 0V100M592 0V100M712 0V100"/>
+      <path d="M112 44H712M112 100H712"/>
+    </g>
+  </defs>
+  <rect width="760" height="388" fill="#fff"/>
+  <g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" fill="#203341" font-size="21">
+    <g text-anchor="middle" font-size="18" fill="#506271">
+      <text x="54" y="28">毫秒</text>
+      <text x="112" y="28">0</text><text x="232" y="28">2</text>
+      <text x="352" y="28" font-weight="700" fill="#203341">4</text>
+      <text x="472" y="28">6</text><text x="592" y="28">8</text><text x="712" y="28">10</text>
+    </g>
+    <path d="M112 39H712" stroke="#85939b"/>
+    <use href="#grid" y="86"/><use href="#grid" y="258"/>
+    <path d="M352 39V369" stroke="#475969" stroke-width="1.7" stroke-dasharray="5 4"/>
+    <g font-weight="600">
+      <text x="20" y="73">算完 A 再准备 B</text>
+      <text x="712" y="73" text-anchor="end">共 10 毫秒</text>
+      <text x="20" y="245">算 A 时就准备 B</text>
+      <text x="712" y="245" text-anchor="end" fill="#145c52">共 8 毫秒</text>
+    </g>
+    <g text-anchor="end" font-size="19">
+      <text x="90" y="115">数据准备</text><text x="90" y="171">GPU</text>
+      <text x="90" y="287">数据准备</text><text x="90" y="343">GPU</text>
+    </g>
+    <g fill="#dbeaf6" stroke="#537ca0">
+      <rect x="352" y="86" width="120" height="44"/>
+      <rect x="232" y="258" width="120" height="44"/>
+    </g>
+    <g fill="#216b63">
+      <rect x="112" y="142" width="240" height="44"/>
+      <rect x="472" y="142" width="240" height="44"/>
+      <rect x="112" y="314" width="240" height="44"/>
+      <rect x="352" y="314" width="240" height="44"/>
+    </g>
+    <path d="M352 314V358" stroke="white" stroke-width="2.5"/>
+    <rect x="352" y="142" width="120" height="44" fill="url(#wait)" stroke="#b1884f"/>
+    <g text-anchor="middle" font-weight="600">
+      <text x="412" y="115">准备 B</text><text x="292" y="287">准备 B</text>
+      <text x="412" y="171" fill="#76421c">等 2 毫秒</text>
+      <g fill="white">
+        <text x="232" y="171">计算 A</text><text x="592" y="171">计算 B</text>
+        <text x="232" y="343">计算 A</text><text x="472" y="343">计算 B</text>
+      </g>
+    </g>
+  </g>
+</svg>

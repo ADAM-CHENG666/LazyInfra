@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="334" viewBox="0 0 1040 334" role="img" aria-labelledby="title desc">
+  <title id="title">同一层的前向和反向</title>
+  <desc id="desc">前向由 X 和 W 计算 Y 并暂存 X。反向从后续计算收到输出梯度 G。转置后的 X 与 G 相乘得到权重梯度 dW。</desc>
+  <style>text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif; text-anchor: middle }</style>
+  <rect width="1040" height="100%" fill="#fff"/>
+  <text x="68" y="69" font-size="28" fill="#17675f" font-weight="700">前向</text>
+  <text x="68" y="285" font-size="28" fill="#305c92" font-weight="700">反向</text>
+  <rect x="136" y="15" width="244" height="90" rx="8" fill="#e2f2ea"/>
+  <text x="258" y="54" font-size="26" fill="#17675f" font-weight="700">输入 X</text>
+  <text x="258" y="87" font-size="22" fill="#1e383b">每行一个位置</text>
+  <rect x="449" y="15" width="244" height="90" rx="8" fill="#e2f2ea"/>
+  <text x="571" y="54" font-size="26" fill="#17675f" font-weight="700">乘以权重 W</text>
+  <text x="571" y="87" font-size="22" fill="#1e383b">Y = XW</text>
+  <rect x="777" y="15" width="244" height="90" rx="8" fill="#e2f2ea"/>
+  <text x="899" y="54" font-size="26" fill="#17675f" font-weight="700">输出 Y</text>
+  <text x="899" y="87" font-size="22" fill="#1e383b">送到后面的层</text>
+  <path d="M390 60H430" stroke="#17675f" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M0 0l-12 -7v14Z" fill="#17675f" transform="translate(438 60) rotate(0)"/>
+  <path d="M704 60H759" stroke="#17675f" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M0 0l-12 -7v14Z" fill="#17675f" transform="translate(767 60) rotate(0)"/>
+  <path d="M258 105V155H571V218" stroke="#a04c12" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M0 0l-12 -7v14Z" fill="#a04c12" transform="translate(571 227) rotate(90)"/>
+  <rect x="322" y="131" width="183" height="48" rx="8" fill="#ffedd6"/>
+  <text x="413" y="163" font-size="23" fill="#a04c12" font-weight="700">暂存输入 X</text>
+  <path d="M899 106V217" stroke="#305c92" stroke-width="2.8" fill="none" stroke-linejoin="round" stroke-dasharray="5 5"/>
+  <path d="M0 0l-12 -7v14Z" fill="#305c92" transform="translate(899 226) rotate(90)"/>
+  <rect x="790" y="131" width="217" height="48" rx="8" fill="#fff"/>
+  <text x="899" y="163" font-size="22" fill="#52686c">后续计算与损失</text>
+  <rect x="777" y="233" width="244" height="90" rx="8" fill="#e6effb"/>
+  <text x="899" y="272" font-size="25" fill="#305c92" font-weight="700">传回的梯度 G</text>
+  <text x="899" y="305" font-size="22" fill="#1e383b">损失对 Y 的梯度</text>
+  <path d="M768 278H713" stroke="#305c92" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M0 0l-12 -7v14Z" fill="#305c92" transform="translate(705 278) rotate(180)"/>
+  <rect x="449" y="233" width="244" height="90" rx="8" fill="#e6effb"/>
+  <text x="571" y="272" font-size="25" fill="#305c92" font-weight="700">取出 X 并转置</text>
+  <text x="571" y="305" font-size="22" fill="#1e383b">Xᵀ 与 G 相乘</text>
+  <path d="M438 278H398" stroke="#305c92" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M0 0l-12 -7v14Z" fill="#305c92" transform="translate(390 278) rotate(180)"/>
+  <rect x="136" y="233" width="244" height="90" rx="8" fill="#e6effb"/>
+  <text x="258" y="272" font-size="25" fill="#305c92" font-weight="700">权重梯度</text>
+  <text x="258" y="305" font-size="22" fill="#1e383b">dW = XᵀG</text>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 246" role="img" aria-labelledby="t d">
+<title id="t">同一门控通道在转置前后的坐标</title>
+<desc id="d">门控权重从两行四列转置成四行两列。通道 2 的两个权重 −1、0 从第 2 列移到第 2 行，编号从 0 开始。</desc>
+<style>
+  text{font:16px system-ui,-apple-system,"PingFang SC",sans-serif;text-anchor:middle;fill:#173d35}
+  .label text{font-size:14px;fill:#47665e}
+  .head text,.selected text{font-weight:700}
+  .selected text{fill:#79490b}
+  .grid{fill:none;stroke:#96b7a9}
+</style>
+<rect width="760" height="246" rx="8" fill="#f7faf6"/>
+<g class="head"><text x="167" y="29">第 8 章 · 每列一个通道</text><text x="589" y="29">实验二 · 每行一个通道</text></g>
+<g transform="translate(47 99)">
+  <rect width="240" height="84" fill="#fff"/>
+  <rect x="120" width="60" height="84" fill="#fbe5b8"/>
+  <path class="grid" d="M0 0H240V84H0ZM60 0V84M120 0V84M180 0V84M0 42H240"/>
+  <g class="label"><text x="30" y="-12">0</text><text x="90" y="-12">1</text><text x="210" y="-12">3</text></g>
+  <text x="30" y="27">1</text><text x="90" y="27">0</text><text x="210" y="27">0</text>
+  <text x="30" y="69">0</text><text x="90" y="69">2</text><text x="210" y="69">−2</text>
+  <g class="selected"><text x="150" y="-12">2</text><text x="150" y="27">−1</text><text x="150" y="69">0</text></g>
+  <rect x="120" width="60" height="84" fill="none" stroke="#b07729" stroke-width="2"/>
+</g>
+<path d="M329 140H445M436 133L445 140L436 147" fill="none" stroke="#266859" stroke-width="2.3"/>
+<text x="387" y="126">转置</text>
+<g transform="translate(529 57)">
+  <rect width="120" height="168" fill="#fff"/>
+  <rect y="84" width="120" height="42" fill="#fbe5b8"/>
+  <path class="grid" d="M0 0H120V168H0ZM60 0V168M0 42H120M0 84H120M0 126H120"/>
+  <g class="label"><text x="-21" y="27">0</text><text x="-21" y="69">1</text><text x="-21" y="153">3</text></g>
+  <text x="30" y="27">1</text><text x="90" y="27">0</text>
+  <text x="30" y="69">0</text><text x="90" y="69">2</text>
+  <g class="selected"><text x="-21" y="111">2</text><text x="30" y="111">−1</text><text x="90" y="111">0</text></g>
+  <text x="30" y="153">0</text><text x="90" y="153">−2</text>
+  <rect y="84" width="120" height="42" fill="none" stroke="#b07729" stroke-width="2"/>
+</g>
+</svg>

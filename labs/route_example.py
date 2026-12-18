@@ -17,13 +17,20 @@ def dispatch(features, scores, scales):
         for slot, (expert, gate) in enumerate(routes(row)):
             inbox[expert % 2].append((expert, token, slot, gate, features[token]))
 
-    combined = [0.0] * len(features)
     for messages in inbox:
         # Sorting creates batches of the same expert; destinations travel with values.
         messages.sort()
+    return combine(inbox, scales, len(features)), inbox
+
+
+def combine(inbox, scales, token_count, *, swap_e1=False):
+    combined = [0.0] * token_count
+    for messages in inbox:
         for expert, token, slot, gate, value in messages:
-            combined[token] += gate * scales[expert] * value
-    return combined, inbox
+            # Negative control: swap only the two return addresses, not the inputs.
+            target = 1 - token if swap_e1 and expert == 1 and token in (0, 1) else token
+            combined[target] += gate * scales[expert] * value
+    return combined
 
 
 def backward(features, scores, scales, upstream, outputs):
@@ -48,6 +55,9 @@ def main():
     reference = [sum(g * scales[e] * feature for e, g in routes(row))
                  for feature, row in zip(x, scores)]
     assert all(isclose(a, b) for a, b in zip(outputs, reference))
+    swapped = combine(inbox, scales, len(x), swap_e1=True)
+    changed = [i for i, (a, b) in enumerate(zip(swapped, reference)) if not isclose(a, b)]
+    assert changed == [0, 1]
     dx, ds, dr = backward(x, scores, scales, upstream, outputs)
 
     def objective():
@@ -73,6 +83,7 @@ def main():
         check(row, grad_row)
     print("accepted routes per rank:", [len(mailbox) for mailbox in inbox])
     print("combined outputs:", [round(y, 6) for y in outputs])
+    print("E1 returns swapped:", [round(y, 6) for y in swapped])
     print("gradient of unused expert 3:", ds[3])
     print("19 input, expert and router gradients checked")
 

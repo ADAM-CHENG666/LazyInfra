@@ -1,1 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1060" role="img"><title>分开读两种时间尺度：二十步窗口与单步依赖</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs><rect width="1500" height="1060" fill="#f8faf8"/><g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif"><text x="50" y="62" font-size="34" fill="#183b3b" font-weight="bold" text-anchor="start">分开读两种时间尺度：二十步窗口与单步依赖</text><text x="50" y="112" font-size="23" fill="#183b3b" font-weight="normal" text-anchor="start">教学合成数据；八卡，每步 65,536 个有效 token。三个窗口分别从同一 checkpoint 恢复并预热。</text><text x="50" y="166" font-size="27" fill="#183b3b" font-weight="bold" text-anchor="start">① 无 profiler 的完整训练窗口</text><text x="50" y="241" font-size="25" fill="#183b3b" font-weight="normal" text-anchor="start">A · 原布局</text><rect x="310" y="210" width="770.0" height="44" rx="4" fill="#b27a19" stroke="#b27a19"/><text x="1120" y="241" font-size="25" fill="#183b3b" font-weight="normal" text-anchor="start">10.00 s / 20 步</text><text x="50" y="319" font-size="25" fill="#183b3b" font-weight="normal" text-anchor="start">B · 候选布局</text><rect x="310" y="288" width="739.1999999999999" height="44" rx="4" fill="#16766f" stroke="#16766f"/><text x="1120" y="319" font-size="25" fill="#183b3b" font-weight="normal" text-anchor="start">9.60 s / 20 步</text><text x="50" y="397" font-size="25" fill="#183b3b" font-weight="normal" text-anchor="start">A · 恢复原布局</text><rect x="310" y="366" width="773.0799999999999" height="44" rx="4" fill="#b27a19" stroke="#b27a19"/><text x="1120" y="397" font-size="25" fill="#183b3b" font-weight="normal" text-anchor="start">10.04 s / 20 步</text><text x="310" y="475" font-size="24" fill="#183b3b" font-weight="normal" text-anchor="start">B 相对初次 A：步时 −4%；吞吐 +4.17%。末次 A 用来检查漂移。</text><line x1="50" y1="515" x2="1450" y2="515" stroke="#c7d5cf" stroke-width="2"/><text x="50" y="570" font-size="27" fill="#183b3b" font-weight="bold" text-anchor="start">② 单步中的一个汇合点：矩阵乘需要布局输入和通信结果</text><text x="50" y="614" font-size="23" fill="#5d7470" font-weight="normal" text-anchor="start">仅画就绪依赖；毫秒与上方秒级窗口分别计量，以下不是实测时间线。</text><text x="65" y="687" font-size="28" fill="#183b3b" font-weight="bold" text-anchor="start">A</text><text x="120" y="687" font-size="23" fill="#183b3b" font-weight="normal" text-anchor="start">布局输入</text><text x="120" y="743" font-size="23" fill="#183b3b" font-weight="normal" text-anchor="start">通信结果</text><rect x="330" y="665" width="750" height="33" rx="3" fill="#e5c58b" stroke="#b27a19"/><text x="1075" y="656" font-size="22" fill="#b27a19" font-weight="normal" text-anchor="end">30 ms 就绪</text><rect x="330" y="719" width="250" height="33" rx="3" fill="#b7ddd4" stroke="#16766f"/><text x="592" y="743" font-size="23" fill="#183b3b" font-weight="normal" text-anchor="start">10 ms 就绪</text><line x1="1080" y1="753" x2="1080" y2="779" stroke="#183b3b" stroke-width="2" marker-end="url(#arrow)"/><text x="1092" y="782" font-size="23" fill="#183b3b" font-weight="bold" text-anchor="start">矩阵乘最早 30 ms 启动</text><text x="65" y="827" font-size="28" fill="#183b3b" font-weight="bold" text-anchor="start">B</text><text x="120" y="827" font-size="23" fill="#183b3b" font-weight="normal" text-anchor="start">布局输入</text><text x="120" y="883" font-size="23" fill="#183b3b" font-weight="normal" text-anchor="start">通信结果</text><line x1="330" y1="800" x2="330" y2="843" stroke="#16766f" stroke-width="4"/><text x="345" y="828" font-size="23" fill="#183b3b" font-weight="normal" text-anchor="start">省去拷贝，0 ms 就绪</text><rect x="330" y="859" width="250" height="33" rx="3" fill="#b7ddd4" stroke="#16766f"/><text x="592" y="883" font-size="23" fill="#183b3b" font-weight="normal" text-anchor="start">10 ms 就绪</text><line x1="580" y1="893" x2="580" y2="919" stroke="#183b3b" stroke-width="2" marker-end="url(#arrow)"/><text x="592" y="922" font-size="23" fill="#183b3b" font-weight="bold" text-anchor="start">矩阵乘最早 10 ms 启动</text><rect x="50" y="967" width="1400" height="62" rx="10" fill="#fff2cf" stroke="#d6c9a4"/><text x="75" y="1007" font-size="23" fill="#183b3b" font-weight="normal" text-anchor="start">局部汇合点提前 20 ms；整步是否同幅缩短，还须核对下游依赖并以无 profiler 窗口确认。</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 378" role="img" aria-labelledby="t d">
+<title id="t">两组独立的教学数据：整步窗口与局部等待</title>
+<desc id="d">三个二十步窗口依次耗时 10.00、9.60、10.04 秒。另一组在统一毫秒轴上比较省去 30 毫秒拷贝的影响。通信 10 毫秒时下游从 30 提前到 10 毫秒开算，通信 40 毫秒时两次都在 40 毫秒开算。</desc>
+<style>
+  text{font:15px system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35}
+  .bold text{font-weight:700;font-size:16px}
+  .axis text{font-size:14px;fill:#47665e;text-anchor:middle}
+  .copy{fill:#d2943c}
+  .comm{fill:#368d7f}
+  .ready{fill:#173d35;stroke:#fff;stroke-width:1.5}
+</style>
+<rect width="760" height="378" rx="8" fill="#f7faf6"/>
+<g class="bold">
+  <text x="22" y="36">① 整步 · 每窗 20 步</text>
+  <text x="222" y="36">A　10.00 s</text><text x="410" y="36">B　9.60 s</text><text x="590" y="36">A　10.04 s</text>
+  <text x="22" y="98">② 局部 · 独立算例</text>
+</g>
+<path d="M334 30H382M376 25L382 30L376 35M508 30H562M556 25L562 30L556 35" fill="none" stroke="#779b90" stroke-width="1.7"/>
+<path d="M22 62H738" stroke="#bfd1c8"/>
+<rect class="copy" x="232" y="86" width="26" height="10"/><text x="265" y="97">拷贝</text>
+<rect class="comm" x="349" y="86" width="26" height="10"/><text x="382" y="97">通信</text>
+<circle cx="481" cy="91" r="6" class="ready"/><text x="495" y="97">下游可开算</text>
+<g class="axis">
+  <text x="192" y="135">0</text><text x="292" y="135">10</text><text x="392" y="135">20</text>
+  <text x="492" y="135">30</text><text x="592" y="135">40 ms</text>
+</g>
+<path d="M192 145V353M292 145V353M392 145V353M492 145V353M592 145V353" stroke="#c4d6cf" stroke-dasharray="4 3"/>
+<path d="M22 249H738" stroke="#d4e1dc"/>
+<g transform="translate(0 170)">
+  <text x="22" y="24">通信 10 ms</text><text x="126" y="5">有拷贝</text><text x="126" y="48">无拷贝</text>
+  <rect class="copy" x="192" y="-11" width="300" height="10"/><rect class="comm" x="192" y="2" width="100" height="10"/>
+  <rect class="comm" x="192" y="38" width="100" height="10"/>
+  <path d="M492 0V43H303M312 37L303 43L312 49" stroke="#173d35" stroke-width="1.7" fill="none"/>
+  <circle class="ready" cx="492" r="6.5"/><circle class="ready" cx="292" cy="43" r="6.5"/>
+  <text x="622" y="26" style="font-weight:700;fill:#266859">提前 20 ms</text>
+</g>
+<g transform="translate(0 287)">
+  <text x="22" y="24">通信 40 ms</text><text x="126" y="5">有拷贝</text><text x="126" y="48">无拷贝</text>
+  <rect class="copy" x="192" y="-11" width="300" height="10"/><rect class="comm" x="192" y="2" width="400" height="10"/>
+  <rect class="comm" x="192" y="38" width="400" height="10"/>
+  <path d="M592 0V43" stroke="#173d35" stroke-width="1.7"/>
+  <circle class="ready" cx="592" r="6.5"/><circle class="ready" cx="592" cy="43" r="6.5"/>
+  <text x="622" y="26" style="font-weight:700">提前 0 ms</text>
+</g>
+</svg>

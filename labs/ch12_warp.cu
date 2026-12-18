@@ -14,9 +14,12 @@ __global__ void rms_norm_rows(const float* x, const float* gamma,
         const float value = x[row + col];
         square_sum += value * value;
     }
+    // 0xffffffffu 的 32 位全为 1，表示这个 warp 的 32 个线程都参与。
+    // offset 是向高编号 lane 取数的距离，依次为 16、8、4、2、1。
     for (int offset = 16; offset > 0; offset /= 2) {
         square_sum += __shfl_down_sync(0xffffffffu, square_sum, offset);
     }
+    // lane 0 已汇总整行平方和，再把它广播给所有 lane。
     const float total = __shfl_sync(0xffffffffu, square_sum, 0);
     const float r = rsqrtf(total / width + eps);
     if (lane == 0) inverse_rms[blockIdx.x] = r;

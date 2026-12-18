@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 146" role="img" aria-labelledby="t d">
+<title id="t">四栏实验记录与复查路径</title>
+<desc id="d">依次固定条件、改变一项、写下预期、运行并核对。结果不符时回到起点，复查条件、推导和实现。</desc>
+<style>
+  text{font:600 16px system-ui,-apple-system,"PingFang SC",sans-serif;text-anchor:middle;fill:#173d35}
+  .num text{fill:#fff}
+</style>
+<defs>
+  <path id="next" d="M0 0H144M137 -5L144 0L137 5" fill="none" stroke="#488574" stroke-width="2"/>
+</defs>
+<rect width="760" height="146" rx="8" fill="#f7faf6"/>
+<use href="#next" x="117" y="34"/><use href="#next" x="307" y="34"/><use href="#next" x="497" y="34"/>
+<g fill="#266859">
+  <circle cx="95" cy="34" r="17"/><circle cx="285" cy="34" r="17"/>
+  <circle cx="475" cy="34" r="17"/><circle cx="665" cy="34" r="17"/>
+</g>
+<g class="num">
+  <text x="95" y="40">1</text><text x="285" y="40">2</text><text x="475" y="40">3</text><text x="665" y="40">4</text>
+</g>
+<text x="95" y="78">固定条件</text><text x="285" y="78">只改一项</text>
+<text x="475" y="78">写下预期</text><text x="665" y="78">运行并核对</text>
+<path d="M665 91V102Q665 117 650 117H493M267 117H110Q95 117 95 102V91M90 98L95 91L100 98"
+  stroke="#ae702a" stroke-width="2" fill="none"/>
+<text x="380" y="122" style="fill:#855019;font-size:15px">不符时复查条件、推导和代码</text>
+</svg>

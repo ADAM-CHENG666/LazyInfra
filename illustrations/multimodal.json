@@ -97,6 +97,22 @@
   },
   {
     "section": "5.1",
+    "heading": "把视觉特征放进语言序列",
+    "file": "visual-gradient-path.svg",
+    "caption": "输出行 7、8 对齐目标位置 8、9。蓝色实线表示前向，橙色虚线表示视觉分支参与训练时的梯度回传。",
+    "alt": "输出行 7、8 分别预测目标位置 8、9；回答损失沿注意力向视觉分支回传梯度。",
+    "source": "",
+    "author": "Infra宝典",
+    "license": "本书原创示意图",
+    "license_url": "",
+    "method": "svg",
+    "reference": "",
+    "anchor_id": "fig-ch5-1-12",
+    "placement": "markdown",
+    "adaptation": "沿用十位置训练序列，对齐仅监督回答与 EOS 的两组预测，并区分视觉分支的前向依赖与反向梯度路径。图示视觉分支参与训练的情况。"
+  },
+  {
+    "section": "5.1",
     "heading": "图文序列的三轴位置编号",
     "file": "multimodal-positions.svg",
     "caption": "视觉段共用时间坐标，以行列坐标保留网格关系；物理下标与三轴编号各有用途。",
@@ -158,5 +174,21 @@
     "adaptation": "基于作者草稿中的 SVG 插图，沿用网格、序列与坐标算例。",
     "placement": "markdown",
     "alt": "行 Q 查询列 K：蓝色允许读取，灰色屏蔽。左侧图内双向，右侧按因果顺序读取；橙框标出四个视觉位置。"
+  },
+  {
+    "section": "5.1",
+    "heading": "问：训练输入已经包含“小猫”，模型会不会直接抄答案？",
+    "file": "answer-visibility.svg",
+    "caption": "蓝色路径汇总位置 0—7 的可读输入，绿色虚线仅提取位置 8 的监督标签；未来输入仍受因果掩码屏蔽。",
+    "alt": "位置 7 只读取位置 0—7；位置 8 的“小猫”用于监督这次预测，不属于它能读取的输入。",
+    "source": "",
+    "author": "Infra宝典",
+    "license": "本书原创示意图",
+    "license_url": "",
+    "method": "svg",
+    "reference": "",
+    "anchor_id": "fig-ch5-1-11",
+    "placement": "markdown",
+    "adaptation": "沿用十位置图文训练序列，以位置 7 的预测为例，区分因果掩码允许读取的输入与向后移位的监督标签。蓝色箭头从整个可读区域的中心出发，旁注明确位置 0—7；两路箭头分别与预测输出框、监督标签框居中对齐。"
   }
 ]

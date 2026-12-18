@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="468" viewBox="0 0 860 468" role="img" aria-labelledby="title desc">
+  <title id="title">卡 1 的调试保存如何推迟两张卡的更新</title>
+  <desc id="desc">横轴从第 40 毫秒开始。A 在反向前拷贝和写文件，合并在第 80 至 110 毫秒进行，更新于第 120 毫秒完成。B 关闭保存，合并在第 60 至 90 毫秒进行，更新于第 100 毫秒完成。</desc>
+  <defs>
+    <pattern id="wait" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#fff4e8"/>
+      <path d="M-1 1L1-1 M0 8L8 0 M7 9L9 7" stroke="#edceb0" stroke-width="1.4"/>
+    </pattern>
+    <g id="grid" stroke="#d8e0e4">
+      <path d="M110 0V142 M200 0V142 M290 0V142 M380 0V142 M470 0V142 M560 0V142 M650 0V142 M740 0V142 M830 0V142"/>
+      <path d="M560 0V142" stroke="#586a72" stroke-dasharray="4 3" stroke-width="1.7"/>
+    </g>
+    <g id="rows">
+      <use href="#grid"/>
+      <g text-anchor="end" fill="#263f52">
+        <text x="94" y="22">卡 0</text>
+        <text x="94" y="58">卡 1</text>
+        <text x="94" y="94">梯度合并</text>
+        <text x="94" y="130">参数更新</text>
+      </g>
+      <rect x="110" y="1" width="180" height="30" fill="#326b96"/>
+      <rect x="290" y="1" width="270" height="30" fill="#14766e"/>
+      <text x="200" y="22">反向 20</text>
+      <text x="425" y="22">其余计算 30</text>
+    </g>
+    <g id="ticks" fill="#364e60" font-size="17">
+      <text x="94" y="0" text-anchor="end">时刻 / ms</text>
+      <text x="110" y="0">40</text><text x="200" y="0">50</text>
+      <text x="290" y="0">60</text><text x="380" y="0">70</text>
+      <text x="470" y="0">80</text><text x="560" y="0" font-weight="bold">90</text>
+      <text x="650" y="0">100</text><text x="740" y="0">110</text><text x="830" y="0">120</text>
+    </g>
+  </defs>
+  <rect width="860" height="468" fill="white"/>
+  <g font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" text-anchor="middle" fill="white">
+    <g transform="translate(0 70)">
+      <text x="20" y="-43" fill="#1e3448" font-size="20" font-weight="600" text-anchor="start">A　卡 1 在反向前保存预测结果</text>
+      <text x="830" y="-43" fill="#1e3448" font-size="20" font-weight="600" text-anchor="end">步时 120 ms</text>
+      <use href="#ticks" y="-10"/>
+      <use href="#rows"/>
+      <rect x="110" y="37" width="18" height="30" fill="#8b4922"/>
+      <rect x="128" y="37" width="162" height="30" fill="#f4ce91"/>
+      <text x="209" y="58" fill="#59360f">写文件 18</text>
+      <path d="M119 67V88H139" fill="none" stroke="#8b4922" stroke-width="1.6"/>
+      <text x="146" y="94" text-anchor="start" fill="#753c15">拷回主机 2</text>
+      <rect x="290" y="37" width="180" height="30" fill="#326b96"/>
+      <text x="380" y="58">反向 20</text>
+      <rect x="470" y="73" width="270" height="30" fill="#a45119"/>
+      <text x="605" y="94">合并 30</text>
+      <rect x="560" y="109" width="180" height="30" fill="url(#wait)" stroke="#b86b32"/>
+      <text x="650" y="130" fill="#713410" font-weight="600">等待 20</text>
+      <rect x="740" y="109" width="90" height="30" fill="#725593"/>
+      <text x="785" y="130">更新 10</text>
+    </g>
+    <path d="M20 230H840" stroke="#c8d4db"/>
+    <g transform="translate(0 302)">
+      <text x="20" y="-43" fill="#1e3448" font-size="20" font-weight="600" text-anchor="start">B　卡 1 算完损失就开始反向</text>
+      <text x="830" y="-43" fill="#1e3448" font-size="20" font-weight="600" text-anchor="end">步时 100 ms</text>
+      <use href="#ticks" y="-10"/>
+      <use href="#rows"/>
+      <rect x="110" y="37" width="180" height="30" fill="#326b96"/>
+      <text x="200" y="58">反向 20</text>
+      <rect x="290" y="73" width="270" height="30" fill="#a45119"/>
+      <text x="425" y="94">合并 30</text>
+      <rect x="560" y="109" width="90" height="30" fill="#725593"/>
+      <text x="605" y="130">更新 10</text>
+      <path d="M650 111V137 M650 124H675 M805 124H830 M830 111V137" stroke="#14766e" fill="none" stroke-width="1.7"/>
+      <text x="740" y="130" fill="#116560" font-weight="600">省下 20 ms</text>
+    </g>
+  </g>
+</svg>

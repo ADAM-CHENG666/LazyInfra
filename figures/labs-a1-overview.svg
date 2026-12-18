@@ -1,76 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 286" role="img" aria-labelledby="t d">
-<title id="t">附录 A.1 五个零依赖对照实验与四栏记录法总览</title>
-<desc id="d">A.1 的五个零依赖 CPU 实验覆盖全书核心验证场景：上排三个验证数值与结构正确性（数据并行归约、融合权重分片、MoE 路由梯度），下排两个验证性能关键路径与异步链路去重；五者共用底部四栏实验记录法。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 268" role="img" aria-labelledby="t d">
+<title id="t">从前文章节选择一个验证实验</title>
+<desc id="d">第 7 章对应词元等权，第 8、23 章对应分片配对，第 3、9 章对应专家路由，第 21、22 章对应关键路径，第 20、25 章对应回执归属。</desc>
 <style>
-  text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}
-  text.left{text-anchor:start}
-  text.muted{fill:#47665e}
-  text.green{fill:#266859}
-  text.amber{fill:#7c4f13}
+  text{font:16px system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35}
+  .head text{font-size:14px;fill:#47665e}
+  .num text{font-weight:700;fill:white;text-anchor:middle}
+  .goal text{font-weight:600}
 </style>
 <defs>
-  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-    <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#266859" stroke-width="1.6"/>
-  </marker>
+  <g id="link" fill="none" stroke="#8dad9f" stroke-width="1.6">
+    <path d="M174 0H286M279 -5L286 0L279 5"/>
+  </g>
 </defs>
-<rect width="760" height="286" rx="8" fill="#f7faf6"/>
-
-<!-- Row 1: 3 Correctness Experiments -->
-<rect x="24" y="18" width="224" height="90" rx="8" fill="#fff" stroke="#266859" stroke-width="1.5"/>
-<rect x="36" y="29" width="60" height="20" rx="10" fill="#e2f0d6"/>
-<text class="green" x="66" y="43" font-size="11" font-weight="700">实验一</text>
-<text class="muted left" x="104" y="43" font-size="11">第 7 章 · 数据并行</text>
-<text class="green" x="136" y="70" font-size="13.5" font-weight="700">多卡梯度归约验证</text>
-<text class="muted" x="136" y="92" font-size="11.5">抓“按卡平均”静默算歪权重</text>
-
-<rect x="268" y="18" width="224" height="90" rx="8" fill="#fff" stroke="#266859" stroke-width="1.5"/>
-<rect x="280" y="29" width="60" height="20" rx="10" fill="#e2f0d6"/>
-<text class="green" x="310" y="43" font-size="11" font-weight="700">实验二</text>
-<text class="muted left" x="348" y="43" font-size="11">第 8/23 章 · 张量并行</text>
-<text class="green" x="380" y="70" font-size="13.5" font-weight="700">融合权重分片探针</text>
-<text class="muted" x="380" y="92" font-size="11.5">抓往返通过却切错通道的 Bug</text>
-
-<rect x="512" y="18" width="224" height="90" rx="8" fill="#fff" stroke="#266859" stroke-width="1.5"/>
-<rect x="524" y="29" width="60" height="20" rx="10" fill="#e2f0d6"/>
-<text class="green" x="554" y="43" font-size="11" font-weight="700">实验三</text>
-<text class="muted left" x="592" y="43" font-size="11">第 3/9 章 · MoE 路由</text>
-<text class="green" x="624" y="70" font-size="13.5" font-weight="700">Top-2 路由与梯度核对</text>
-<text class="muted" x="624" y="92" font-size="11.5">验跨卡派发、合并与零梯度</text>
-
-<!-- Row 2: 2 Performance & Async Link Experiments -->
-<rect x="24" y="122" width="346" height="82" rx="8" fill="#fff" stroke="#c7954a" stroke-width="1.5"/>
-<rect x="38" y="133" width="60" height="20" rx="10" fill="#f9ebd2"/>
-<text class="amber" x="68" y="147" font-size="11" font-weight="700">实验四</text>
-<text class="muted left" x="108" y="147" font-size="11">第 21/22 章 · 性能与关键路径</text>
-<text class="amber" x="197" y="172" font-size="13.5" font-weight="700">A/B/A 往返计时与关键路径遮挡</text>
-<text class="muted" x="197" y="192" font-size="11.5">检查基线漂移 · 区分局部等待和整步耗时</text>
-
-<rect x="390" y="122" width="346" height="82" rx="8" fill="#fff" stroke="#c7954a" stroke-width="1.5"/>
-<rect x="404" y="133" width="60" height="20" rx="10" fill="#f9ebd2"/>
-<text class="amber" x="434" y="147" font-size="11" font-weight="700">实验五</text>
-<text class="muted left" x="474" y="147" font-size="11">第 20/25 章 · Agent RL 异步链路</text>
-<text class="amber" x="563" y="172" font-size="13.5" font-weight="700">乱序工具回执与重复计票去重</text>
-<text class="muted" x="563" y="192" font-size="11.5">按 call_id 防串台 · 防重复回执拉偏 GRPO 组内优势</text>
-
-<!-- Bottom shared bar: 4-column experimental discipline -->
-<rect x="24" y="220" width="712" height="48" rx="8" fill="#eaf2ec" stroke="#6f9287" stroke-width="1.4"/>
-<text class="green" x="108" y="249" font-size="13" font-weight="700">共用四栏记录法</text>
-
-<rect x="196" y="230" width="110" height="28" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.2"/>
-<text x="251" y="248" font-size="12" font-weight="650">① 固定条件</text>
-
-<line x1="306" y1="244" x2="328" y2="244" stroke="#266859" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-<rect x="332" y="230" width="110" height="28" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.2"/>
-<text x="387" y="248" font-size="12" font-weight="650">② 单一改动</text>
-
-<line x1="442" y1="244" x2="464" y2="244" stroke="#266859" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-<rect x="468" y="230" width="110" height="28" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.2"/>
-<text x="523" y="248" font-size="12" font-weight="650">③ 先写预期</text>
-
-<line x1="578" y1="244" x2="600" y2="244" stroke="#266859" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-<rect x="604" y="230" width="116" height="28" rx="6" fill="#dbeedc" stroke="#266859" stroke-width="1.3"/>
-<text class="green" x="662" y="248" font-size="12" font-weight="700">④ 实测与边界</text>
+<rect width="760" height="268" rx="8" fill="#f7faf6"/>
+<g class="head">
+  <text x="48" y="28">读完哪一章</text><text x="299" y="28">选实验</text><text x="610" y="28">验证目标</text>
+</g>
+<path d="M26 41H734" stroke="#bfd1c8"/>
+<g transform="translate(0 67)">
+  <use href="#link"/><text x="48" y="6">第 7 章</text><text x="344" y="6">梯度归约</text>
+  <circle cx="314" r="15" fill="#266859"/><g class="num"><text x="314" y="6">一</text></g>
+</g>
+<g transform="translate(0 109)">
+  <use href="#link"/><text x="48" y="6">第 8、23 章</text><text x="344" y="6">融合权重</text>
+  <circle cx="314" r="15" fill="#266859"/><g class="num"><text x="314" y="6">二</text></g>
+</g>
+<g transform="translate(0 151)">
+  <use href="#link"/><text x="48" y="6">第 3、9 章</text><text x="344" y="6">专家路由</text>
+  <circle cx="314" r="15" fill="#266859"/><g class="num"><text x="314" y="6">三</text></g>
+</g>
+<g transform="translate(0 193)">
+  <use href="#link"/><text x="48" y="6">第 21、22 章</text><text x="344" y="6">关键路径</text>
+  <circle cx="314" r="15" fill="#916024"/><g class="num"><text x="314" y="6">四</text></g>
+</g>
+<g transform="translate(0 235)">
+  <use href="#link"/><text x="48" y="6">第 20、25 章</text><text x="344" y="6">异步回执</text>
+  <circle cx="314" r="15" fill="#385e88"/><g class="num"><text x="314" y="6">五</text></g>
+</g>
+<g fill="none" stroke-width="1.8">
+  <path d="M454 67H500Q512 67 512 79V139Q512 151 500 151H454M454 109H588M581 104L588 109L581 114" stroke="#266859"/>
+  <path d="M454 193H588M581 188L588 193L581 198" stroke="#916024"/>
+  <path d="M454 235H588M581 230L588 235L581 240" stroke="#385e88"/>
+</g>
+<g class="goal">
+  <text x="610" y="115" style="fill:#266859">算得对</text>
+  <text x="610" y="199" style="fill:#916024">跑得快</text>
+  <text x="610" y="241" style="fill:#385e88">传得准</text>
+</g>
 </svg>

@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="385" viewBox="0 0 1040 385" role="img" aria-labelledby="title desc">
+  <title id="title">从词元编号到词表分数</title>
+  <desc id="desc">两条序列各三个位置。词嵌入为每个位置查出 H 个特征，各层用注意力和前馈网络更新特征。词表投影把每个位置的 H 个特征变为 V 个原始分数。</desc>
+  <style>text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif; text-anchor: middle }</style>
+  <rect width="1040" height="100%" fill="#fff"/>
+  <text x="110" y="42" font-size="28" fill="#1e383b" font-weight="700">输入编号</text>
+  <text x="110" y="80" font-size="25" fill="#17675f" font-weight="700">[B, S]</text>
+  <text x="376" y="42" font-size="28" fill="#1e383b" font-weight="700">隐藏向量</text>
+  <text x="376" y="80" font-size="25" fill="#17675f" font-weight="700">[B, S, H]</text>
+  <text x="916" y="42" font-size="28" fill="#1e383b" font-weight="700">候选分数</text>
+  <text x="916" y="80" font-size="25" fill="#17675f" font-weight="700">[B, S, V]</text>
+  <!-- 同一个位置用深色标出 -->
+  <rect x="18" y="120" width="57" height="72" rx="4" fill="#17675f"/>
+  <text x="46" y="148" font-size="22" fill="white">天气</text>
+  <text x="46" y="180" font-size="24" fill="white" font-weight="700">17</text>
+  <rect x="81" y="120" width="57" height="72" rx="4" fill="#e2f2ea"/>
+  <text x="109" y="148" font-size="22" fill="#1e383b">很</text>
+  <text x="109" y="180" font-size="24" fill="#1e383b" font-weight="700">5</text>
+  <rect x="144" y="120" width="57" height="72" rx="4" fill="#e2f2ea"/>
+  <text x="172" y="148" font-size="22" fill="#1e383b">好</text>
+  <text x="172" y="180" font-size="24" fill="#1e383b" font-weight="700">23</text>
+  <rect x="18" y="197" width="57" height="72" rx="4" fill="#e2f2ea"/>
+  <text x="46" y="225" font-size="22" fill="#1e383b">天气</text>
+  <text x="46" y="257" font-size="24" fill="#1e383b" font-weight="700">17</text>
+  <rect x="81" y="197" width="57" height="72" rx="4" fill="#e2f2ea"/>
+  <text x="109" y="225" font-size="22" fill="#1e383b">冷</text>
+  <text x="109" y="257" font-size="24" fill="#1e383b" font-weight="700">9</text>
+  <rect x="144" y="197" width="57" height="72" rx="4" fill="#f1f4f4"/>
+  <text x="172" y="225" font-size="22" fill="#1e383b">补位</text>
+  <text x="172" y="257" font-size="24" fill="#1e383b" font-weight="700">0</text>
+  <path d="M210 198H271" stroke="#17675f" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M0 0l-12 -7v14Z" fill="#17675f" transform="translate(279 198) rotate(0)"/>
+  <text x="244" y="167" font-size="22" fill="#17675f" font-weight="700">查表</text>
+  <rect x="319" y="115" width="50" height="52" rx="3" fill="#83b8a9" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="373" y="115" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="427" y="115" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="319" y="171" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="373" y="171" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="427" y="171" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="308" y="126" width="50" height="52" rx="3" fill="#83b8a9" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="362" y="126" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="416" y="126" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="308" y="182" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="362" y="182" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="416" y="182" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="297" y="137" width="50" height="52" rx="3" fill="#83b8a9" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="351" y="137" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="405" y="137" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="297" y="193" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="351" y="193" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="405" y="193" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="286" y="148" width="50" height="52" rx="3" fill="#17675f" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="340" y="148" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="394" y="148" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="286" y="204" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="340" y="204" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <rect x="394" y="204" width="50" height="52" rx="3" fill="#e2f2ea" stroke="#43887c" stroke-width="1.5"/>
+  <path d="M484 198H524" stroke="#17675f" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M0 0l-12 -7v14Z" fill="#17675f" transform="translate(532 198) rotate(0)"/>
+  <rect x="540" y="94" width="225" height="187" rx="12" fill="#f1f4f4" stroke="#b6ceca" stroke-width="1.5"/>
+  <text x="652" y="128" font-size="24" fill="#1e383b" font-weight="700">Transformer 层</text>
+  <rect x="550" y="143" width="205" height="54" rx="5" fill="#e2f2ea"/>
+  <text x="652" y="178" font-size="22" fill="#17675f" font-weight="700">注意力 · 因果掩码</text>
+  <rect x="550" y="205" width="205" height="64" rx="5" fill="#e6effb"/>
+  <text x="652" y="230" font-size="21" fill="#305c92" font-weight="700">前馈网络 FFN</text>
+  <text x="652" y="258" font-size="21" fill="#305c92">线性与非线性变换</text>
+  <path d="M771 198H805" stroke="#17675f" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M0 0l-12 -7v14Z" fill="#17675f" transform="translate(813 198) rotate(0)"/>
+  <rect x="818" y="128" width="65" height="69" rx="5" fill="#ffedd6"/>
+  <path d="M822 167h57" stroke="#52686c" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+  <rect x="823" y="141" width="6" height="26" rx="1" fill="#a04c12"/>
+  <rect x="833" y="167" width="6" height="16" rx="1" fill="#a04c12"/>
+  <rect x="843" y="155" width="6" height="12" rx="1" fill="#a04c12"/>
+  <rect x="853" y="146" width="6" height="21" rx="1" fill="#a04c12"/>
+  <rect x="863" y="167" width="6" height="8" rx="1" fill="#a04c12"/>
+  <rect x="873" y="162" width="6" height="5" rx="1" fill="#a04c12"/>
+  <rect x="889" y="128" width="65" height="69" rx="5" fill="#f1f4f4"/>
+  <path d="M893 167h57" stroke="#52686c" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+  <rect x="894" y="152" width="6" height="15" rx="1" fill="#527687"/>
+  <rect x="904" y="160" width="6" height="7" rx="1" fill="#527687"/>
+  <rect x="914" y="167" width="6" height="19" rx="1" fill="#527687"/>
+  <rect x="924" y="142" width="6" height="25" rx="1" fill="#527687"/>
+  <rect x="934" y="159" width="6" height="8" rx="1" fill="#527687"/>
+  <rect x="944" y="167" width="6" height="13" rx="1" fill="#527687"/>
+  <rect x="960" y="128" width="65" height="69" rx="5" fill="#f1f4f4"/>
+  <path d="M964 167h57" stroke="#52686c" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+  <rect x="965" y="158" width="6" height="9" rx="1" fill="#527687"/>
+  <rect x="975" y="143" width="6" height="24" rx="1" fill="#527687"/>
+  <rect x="985" y="167" width="6" height="5" rx="1" fill="#527687"/>
+  <rect x="995" y="153" width="6" height="14" rx="1" fill="#527687"/>
+  <rect x="1005" y="167" width="6" height="16" rx="1" fill="#527687"/>
+  <rect x="1015" y="148" width="6" height="19" rx="1" fill="#527687"/>
+  <rect x="818" y="205" width="65" height="69" rx="5" fill="#f1f4f4"/>
+  <path d="M822 244h57" stroke="#52686c" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+  <rect x="823" y="218" width="6" height="26" rx="1" fill="#527687"/>
+  <rect x="833" y="244" width="6" height="16" rx="1" fill="#527687"/>
+  <rect x="843" y="232" width="6" height="12" rx="1" fill="#527687"/>
+  <rect x="853" y="223" width="6" height="21" rx="1" fill="#527687"/>
+  <rect x="863" y="244" width="6" height="8" rx="1" fill="#527687"/>
+  <rect x="873" y="239" width="6" height="5" rx="1" fill="#527687"/>
+  <rect x="889" y="205" width="65" height="69" rx="5" fill="#f1f4f4"/>
+  <path d="M893 244h57" stroke="#52686c" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+  <rect x="894" y="235" width="6" height="9" rx="1" fill="#527687"/>
+  <rect x="904" y="220" width="6" height="24" rx="1" fill="#527687"/>
+  <rect x="914" y="244" width="6" height="5" rx="1" fill="#527687"/>
+  <rect x="924" y="230" width="6" height="14" rx="1" fill="#527687"/>
+  <rect x="934" y="244" width="6" height="16" rx="1" fill="#527687"/>
+  <rect x="944" y="225" width="6" height="19" rx="1" fill="#527687"/>
+  <rect x="960" y="205" width="65" height="69" rx="5" fill="#f1f4f4"/>
+  <path d="M964 244h57" stroke="#52686c" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+  <rect x="965" y="218" width="6" height="26" rx="1" fill="#527687"/>
+  <rect x="975" y="244" width="6" height="16" rx="1" fill="#527687"/>
+  <rect x="985" y="232" width="6" height="12" rx="1" fill="#527687"/>
+  <rect x="995" y="223" width="6" height="21" rx="1" fill="#527687"/>
+  <rect x="1005" y="244" width="6" height="8" rx="1" fill="#527687"/>
+  <rect x="1015" y="239" width="6" height="5" rx="1" fill="#527687"/>
+  <text x="109" y="317" font-size="23" fill="#17675f" font-weight="700">每格一个编号</text>
+  <text x="109" y="353" font-size="21" fill="#52686c">示意编号</text>
+  <text x="378" y="317" font-size="23" fill="#17675f" font-weight="700">每格 H 个特征</text>
+  <text x="378" y="353" font-size="22" fill="#52686c">词嵌入</text>
+  <text x="652" y="317" font-size="23" fill="#1e383b" font-weight="700">每层更新特征</text>
+  <text x="652" y="353" font-size="22" fill="#52686c">输出  [B, S, H]</text>
+  <text x="917" y="317" font-size="23" fill="#a04c12" font-weight="700">每格 V 个分数</text>
+  <text x="917" y="353" font-size="22" fill="#52686c">词表投影  × [H, V]</text>
+</svg>
