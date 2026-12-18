@@ -1,40 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 451" width="560" height="451" role="img" aria-labelledby="title desc">
-  <title id="title">同组奖励乘十后的优势</title>
-  <desc id="desc">奖励乘十后，中心化偏差、总体标准差和样本标准差都乘十。忽略稳定项时，用同一标准差口径计算的优势不变。</desc>
-  <rect width="560" height="451" fill="#f6faf8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 488" width="640" height="488" role="img" aria-labelledby="title desc">
+  <title id="title">同组奖励乘十后的优势：常规情形与边界反例</title>
+  <desc id="desc">对比两种情形下同组两条奖励同乘十且稳定项不变时的样本标准化优势。常规情形 s 远大于 ε 时，优势绝对值维持约 0.707；边界反例 s 等于 ε（取 ε=0.01）时，优势绝对值从约 0.354 变为约 0.643，并非十倍。</desc>
+  <rect width="640" height="488" fill="#f6faf8"/>
   <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="500" text-anchor="middle" fill="#153c39">
-    <text x="17" y="36" font-size="22" font-weight="650" text-anchor="start">长答在前，短答在后</text>
-    <text x="102" y="87" font-size="21" font-weight="650">同一组</text>
-    <text x="286" y="87" font-size="21" font-weight="650">原奖励</text>
-    <text x="464" y="87" font-size="21" font-weight="650">全部乘 10</text>
-    <path d="M14 104 L546 104" fill="none" stroke="#cbdbd6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M17 151 L543 151" fill="none" stroke="#cbdbd6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="21" y="135" font-size="19" text-anchor="start" fill="#47615e">奖励</text>
-    <text x="286" y="135" font-size="20">[1.00, 1.02]</text>
-    <text x="464" y="135" font-size="20">[10.0, 10.2]</text>
-    <path d="M17 197 L543 197" fill="none" stroke="#cbdbd6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="21" y="181" font-size="19" text-anchor="start" fill="#47615e">均值</text>
-    <text x="286" y="181" font-size="20">1.01</text>
-    <text x="464" y="181" font-size="20">10.1</text>
-    <path d="M17 243 L543 243" fill="none" stroke="#cbdbd6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="21" y="227" font-size="19" text-anchor="start" fill="#47615e">中心化偏差</text>
-    <text x="286" y="227" font-size="20">[−0.01, +0.01]</text>
-    <text x="464" y="227" font-size="20">[−0.10, +0.10]</text>
-    <path d="M17 289 L543 289" fill="none" stroke="#cbdbd6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="21" y="273" font-size="19" text-anchor="start" fill="#47615e">总体标准差</text>
-    <text x="286" y="273" font-size="20">0.01</text>
-    <text x="464" y="273" font-size="20">0.10</text>
-    <rect x="12" y="290" width="536" height="44" rx="6" fill="#d9efe5"/>
-    <text x="21" y="319" font-size="19" font-weight="650" text-anchor="start" fill="#096856">总体标准化优势</text>
-    <text x="286" y="319" font-size="20" font-weight="600" fill="#096856">[−1, +1]</text>
-    <text x="464" y="319" font-size="20" font-weight="600" fill="#096856">[−1, +1]</text>
-    <path d="M17 381 L543 381" fill="none" stroke="#cbdbd6" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="21" y="365" font-size="19" text-anchor="start" fill="#47615e">样本标准差</text>
-    <text x="286" y="365" font-size="20">0.01 × √2</text>
-    <text x="464" y="365" font-size="20">0.10 × √2</text>
-    <rect x="12" y="382" width="536" height="44" rx="6" fill="#d9efe5"/>
-    <text x="21" y="411" font-size="19" font-weight="650" text-anchor="start" fill="#096856">样本标准化优势</text>
-    <text x="286" y="411" font-size="20" font-weight="600" fill="#096856">[−1/√2, +1/√2]</text>
-    <text x="464" y="411" font-size="20" font-weight="600" fill="#096856">[−1/√2, +1/√2]</text>
+    <text x="18" y="34" font-size="20" font-weight="650" text-anchor="start">两条回答同乘 10（稳定项 ε 不变）</text>
+    <text x="130" y="76" font-size="19" font-weight="650">情形与指标</text>
+    <text x="366" y="76" font-size="19" font-weight="650">原奖励</text>
+    <text x="540" y="76" font-size="19" font-weight="650">全部乘 10</text>
+    <path d="M14 90 L626 90" fill="none" stroke="#cbdbd6" stroke-width="1.6"/>
+
+    <text x="18" y="120" font-size="17" font-weight="650" text-anchor="start" fill="#096856">一、常规情形（s ≫ ε，如 ε = 10⁻⁶）</text>
+    <path d="M18 134 L622 134" fill="none" stroke="#dbe7e3" stroke-width="1"/>
+    <text x="22" y="160" font-size="18" text-anchor="start" fill="#47615e">奖励 [长答, 短答]</text>
+    <text x="366" y="160" font-size="19">[1.00, 1.02]</text>
+    <text x="540" y="160" font-size="19">[10.0, 10.2]</text>
+    <path d="M18 176 L622 176" fill="none" stroke="#dbe7e3" stroke-width="1"/>
+    <text x="22" y="202" font-size="18" text-anchor="start" fill="#47615e">样本标准差 s</text>
+    <text x="366" y="202" font-size="19">0.01√2 ≈ 0.0141</text>
+    <text x="540" y="202" font-size="19">0.10√2 ≈ 0.1414</text>
+    <rect x="14" y="214" width="612" height="42" rx="6" fill="#d9efe5"/>
+    <text x="22" y="241" font-size="18" font-weight="650" text-anchor="start" fill="#096856">样本标准化优势 |A|</text>
+    <text x="366" y="241" font-size="19" font-weight="600" fill="#096856">≈ 0.707（1/√2）</text>
+    <text x="540" y="241" font-size="19" font-weight="600" fill="#096856">≈ 0.707（几乎不变）</text>
+
+    <path d="M14 274 L626 274" fill="none" stroke="#cbdbd6" stroke-width="1.4" stroke-dasharray="4 4"/>
+
+    <text x="18" y="304" font-size="17" font-weight="650" text-anchor="start" fill="#965c25">二、边界反例（s = ε，设 ε = 0.01 不变）</text>
+    <path d="M18 318 L622 318" fill="none" stroke="#e5dfd3" stroke-width="1"/>
+    <text x="22" y="344" font-size="18" text-anchor="start" fill="#47615e">奖励 [长答, 短答]</text>
+    <text x="366" y="344" font-size="19">[1.0000, 1.01414]</text>
+    <text x="540" y="344" font-size="19">[10.000, 10.1414]</text>
+    <path d="M18 360 L622 360" fill="none" stroke="#e5dfd3" stroke-width="1"/>
+    <text x="22" y="386" font-size="18" text-anchor="start" fill="#47615e">样本标准差 s 与 ε</text>
+    <text x="366" y="386" font-size="19">s = 0.01 = ε</text>
+    <text x="540" y="386" font-size="19">s' = 0.10 = 10ε</text>
+    <rect x="14" y="398" width="612" height="42" rx="6" fill="#ffebcb"/>
+    <text x="22" y="425" font-size="18" font-weight="650" text-anchor="start" fill="#965c25">带 ε 的优势 |A|</text>
+    <text x="366" y="425" font-size="19" font-weight="600" fill="#965c25">≈ 0.354（1/(2√2)）</text>
+    <text x="540" y="425" font-size="19" font-weight="600" fill="#965c25">≈ 0.643（10/(11√2)）</text>
+
+    <text x="18" y="468" font-size="16" text-anchor="start" fill="#47615e">边界反例中优势放大约 1.82 倍而非 10 倍；实际参数更新还取决于裁剪、掩码、KL 与优化器。</text>
   </g>
 </svg>
