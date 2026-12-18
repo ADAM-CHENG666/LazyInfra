@@ -251,5 +251,5 @@
 
   <!-- Bottom summary strip -->
   <rect x="22" y="362" width="716" height="29" rx="8" fill="#deede7" stroke="#aecabd"/>
-  <text class="strip" x="380" y="380.5">排障分界：FlashAttention 分块只核对实现精度；历史压缩与线性递推须区分算子 bug 还是方案本身的压缩损失</text>
+  <text class="strip" x="380" y="380.5">排障分界：FlashAttention 分块先验掩码再比数值误差；历史压缩与线性递推还须区分算子 bug 与压缩损失</text>
 </svg>
