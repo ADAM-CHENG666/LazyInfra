@@ -28,6 +28,12 @@ def score(rows, window_ms, first_limit=100, mean_limit=20):
 
 
 def plans(instances, p_rate, batch, step_ms, output):
+    """output 为平均输出长度。只计计算容量，交付链路需另外核算。"""
+    if output < 1:
+        raise ValueError("output must be at least one token")
+    if output == 1:
+        yield instances, 0, instances * p_rate
+        return
     d_rate = 1000 * batch / step_ms / (output - 1)
     for p in range(1, instances):
         d = instances - p
@@ -45,6 +51,9 @@ if __name__ == "__main__":
         observed = score(rows, 1000)
         assert observed == expected
         print(f"gap={gap} replicas={replicas} P95/attainment/goodput={observed}")
+    assert list(plans(2, 20, 0, 0, 1)) == [(2, 0, 40)]
+    # 一条输出 1 个 token，另一条输出 3 个，平均需要 D 解码一步。
+    assert list(plans(2, 20, 1, 100, (1 + 3) / 2)) == [(1, 1, 10)]
     for name, args, best_p in [("A", (4, 48, 28, 128), 3), ("B", (31.25, 64, 21, 1024), 1)]:
         choices = list(plans(4, *args))
         assert max(choices, key=lambda row: row[-1])[0] == best_p
