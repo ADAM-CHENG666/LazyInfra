@@ -17,12 +17,14 @@
 }
 
 /* Native MathML can center every cell despite the alignment requested by aligned. */
+:is(.topic[id^="topic-16-"], .topic[id^="topic-18-"]) .math-display semantics > mtable[columnalign^="right left"] > mtr > mtd:nth-child(odd),
 .math-display mtable[width="100%"] mtable[columnalign^="right left"] > mtr > mtd:nth-child(odd) {
   text-align: right;
   justify-items: end;
   padding-inline-end: 0;
 }
 
+:is(.topic[id^="topic-16-"], .topic[id^="topic-18-"]) .math-display semantics > mtable[columnalign^="right left"] > mtr > mtd:nth-child(even),
 .math-display mtable[width="100%"] mtable[columnalign^="right left"] > mtr > mtd:nth-child(even) {
   text-align: left;
   padding-inline-start: 0;
