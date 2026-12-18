@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="333" viewBox="0 0 1040 333" role="img" aria-labelledby="title desc">
+  <title id="title">从每个位置的分数到三个有效标签的平均损失</title>
+  <desc id="desc">每个位置对词表分数做 softmax，对正确答案的概率取负对数。第一行有两个有效标签，第二行只有一个。按损失掩码选出三项，求和后除以三。</desc>
+  <style>text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif; text-anchor: middle }</style>
+  <rect width="1040" height="100%" fill="#fff"/>
+  <!-- 交叉熵的数学含义，取第一行第一个位置作示例 -->
+  <rect x="9" y="10" width="199" height="93" rx="8" fill="#e2f2ea"/>
+  <text x="108.5" y="50.5" font-size="25" fill="#17675f" font-weight="700">原始分数</text>
+  <text x="108.5" y="83.5" font-size="22" fill="#1e383b">[B, S, V]</text>
+  <path d="M214 57H242" stroke="#17675f" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M0 0l-12 -7v14Z" fill="#17675f" transform="translate(250 57) rotate(0)"/>
+  <rect x="259" y="10" width="196" height="93" rx="8" fill="#f1f4f4"/>
+  <text x="357" y="50.5" font-size="25" fill="#1e383b" font-weight="700">softmax</text>
+  <text x="357" y="83.5" font-size="22" fill="#1e383b">每个位置 V 个概率</text>
+  <path d="M461 57H489" stroke="#17675f" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M0 0l-12 -7v14Z" fill="#17675f" transform="translate(497 57) rotate(0)"/>
+  <rect x="504" y="10" width="256" height="93" rx="8" fill="#f1f4f4"/>
+  <text x="632" y="50.5" font-size="25" fill="#1e383b" font-weight="700">对照正确标签</text>
+  <text x="632" y="83.5" font-size="22" fill="#1e383b">如第一格取「很」的概率</text>
+  <path d="M766 57H794" stroke="#17675f" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M0 0l-12 -7v14Z" fill="#17675f" transform="translate(802 57) rotate(0)"/>
+  <rect x="807" y="10" width="222" height="93" rx="8" fill="#e6effb"/>
+  <text x="918" y="50.5" font-size="25" fill="#305c92" font-weight="700">取负对数</text>
+  <text x="918" y="83.5" font-size="22" fill="#1e383b">每题一份损失</text>
+  <path d="M918 111V135H133V159" stroke="#305c92" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
+  <path d="M0 0l-12 -7v14Z" fill="#305c92" transform="translate(133 168) rotate(90)"/>
+  <!-- 分别计两题和一题，横线表示没有有效标签 -->
+  <rect x="18" y="178" width="72" height="46" rx="5" fill="#e6effb"/>
+  <text x="54" y="209" font-size="22" fill="#305c92" font-weight="700">L(很)</text>
+  <rect x="97" y="178" width="72" height="46" rx="5" fill="#e6effb"/>
+  <text x="133" y="209" font-size="22" fill="#305c92" font-weight="700">L(好)</text>
+  <rect x="176" y="178" width="72" height="46" rx="5" fill="#f1f4f4"/>
+  <text x="212" y="209" font-size="22" fill="#52686c" font-weight="700">—</text>
+  <rect x="18" y="230" width="72" height="46" rx="5" fill="#e6effb"/>
+  <text x="54" y="261" font-size="22" fill="#305c92" font-weight="700">L(冷)</text>
+  <rect x="97" y="230" width="72" height="46" rx="5" fill="#f1f4f4"/>
+  <text x="133" y="261" font-size="22" fill="#52686c" font-weight="700">—</text>
+  <rect x="176" y="230" width="72" height="46" rx="5" fill="#f1f4f4"/>
+  <text x="212" y="261" font-size="22" fill="#52686c" font-weight="700">—</text>
+  <text x="133" y="313" font-size="23" fill="#305c92" font-weight="700">各位置损失  [B, S]</text>
+  <rect x="346" y="178" width="72" height="46" rx="5" fill="#ffedd6"/>
+  <text x="382" y="209" font-size="22" fill="#a04c12" font-weight="700">1</text>
+  <rect x="425" y="178" width="72" height="46" rx="5" fill="#ffedd6"/>
+  <text x="461" y="209" font-size="22" fill="#a04c12" font-weight="700">1</text>
+  <rect x="504" y="178" width="72" height="46" rx="5" fill="#f1f4f4"/>
+  <text x="540" y="209" font-size="22" fill="#52686c" font-weight="700">0</text>
+  <rect x="346" y="230" width="72" height="46" rx="5" fill="#ffedd6"/>
+  <text x="382" y="261" font-size="22" fill="#a04c12" font-weight="700">1</text>
+  <rect x="425" y="230" width="72" height="46" rx="5" fill="#f1f4f4"/>
+  <text x="461" y="261" font-size="22" fill="#52686c" font-weight="700">0</text>
+  <rect x="504" y="230" width="72" height="46" rx="5" fill="#f1f4f4"/>
+  <text x="540" y="261" font-size="22" fill="#52686c" font-weight="700">0</text>
+  <text x="461" y="313" font-size="23" fill="#a04c12" font-weight="700">损失掩码  [B, S]</text>
+  <text x="294" y="240" font-size="39" fill="#1e383b" font-weight="700">×</text>
+  <path d="M590 226H642" stroke="#17675f" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M0 0l-12 -7v14Z" fill="#17675f" transform="translate(650 226) rotate(0)"/>
+  <rect x="660" y="176" width="195" height="102" rx="8" fill="#ffedd6"/>
+  <text x="757.5" y="221" font-size="25" fill="#a04c12" font-weight="700">三项相加</text>
+  <text x="757.5" y="254" font-size="22" fill="#1e383b">除以 3</text>
+  <path d="M866 226H901" stroke="#17675f" stroke-width="3" fill="none" stroke-linejoin="round"/>
+  <path d="M0 0l-12 -7v14Z" fill="#17675f" transform="translate(909 226) rotate(0)"/>
+  <rect x="917" y="176" width="114" height="102" rx="8" fill="#e2f2ea"/>
+  <text x="974" y="221" font-size="25" fill="#17675f" font-weight="700">损失</text>
+  <text x="974" y="254" font-size="22" fill="#1e383b">标量</text>
+</svg>
