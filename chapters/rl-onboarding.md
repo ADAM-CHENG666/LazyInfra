@@ -149,7 +149,7 @@ raw = target[412].logprob
 
 `prompt_logprobs` 按目标位置存放，[第一个位置没有上文，保留空位](https://github.com/vllm-project/vllm/blob/db8f03fe87c8e7a28b0e019d75fc0bc2f22448d9/vllm/logprobs.py#L549-L554)。下标 3 对应 `412`。因果掩码保证模型给它打分时只能看到前三个 token。提示词评分也跳过了生成时的温度和截断。[vLLM 的分数定义](https://github.com/vllm-project/vllm/blob/db8f03fe87c8e7a28b0e019d75fc0bc2f22448d9/vllm/config/model.py#L309-L317)
 
-训练端重放同一条样本，取温度缩放前的第 2 行，计算 `log_softmax(logits[2], dim=-1)[412]`。这一步在完整词表上归一化，再与 `raw` 比较。两端都应得到约 −1.704748。若已经有偏差，先查输入、行号和权重版本。
+训练端重放同一条样本，取温度缩放前的第 2 行，计算 `log_softmax(logits[2], dim=-1)[412]`。这一步在完整词表上归一化，再与 `raw` 比较。在前面权重为 8、2、1 的三候选教学算例里，两端理论值都约为 −1.704748；真实模型即使用了相同的示例 ID 也没有这个固定数值，实测时用原请求的前缀和实际选中动作，比较训练端与评分端的 `raw logprob` 差值是否在容差内即可。若差值超限，先查输入、行号和权重版本。
 
 **摘录二（`processed_logprobs` + `return_sampling_mask=True` 模式）：核对采样时的行为分数。** 回到生成这份答案的原采样请求（请求设 `temperature=1`、`top_k=2`、`top_p=1`、`logprobs=1`），`outputs` 表示当时那次 `llm.generate(...)` 的返回值：
 
@@ -204,7 +204,7 @@ kept = mask.token_ids[0]
 
 **同批请求。** 固定 U、A₁、O，先单独给 A₂ 打分，再与长短不同的请求同批计算。确认批次确实改变，两次精度和缓存配置相同，且都重新计算了前缀。随机种子无法固定矩阵乘法的归约顺序。若同一引擎的分数已有变化，可在支持的模型和硬件上启用 `VLLM_BATCH_INVARIANT=1` 复测，再比较跨引擎误差。[批次影响推理结果的实验（2025）](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) · [vLLM 的适用范围](https://github.com/vllm-project/vllm/blob/db8f03fe87c8e7a28b0e019d75fc0bc2f22448d9/docs/features/batch_invariance.md)
 
-**专家路由。** 假设预测 A₂ 时，生成端在 O 位置选了专家 3 和 7，训练端却选了 3 和 12。先让训练端自行选专家，再用路由回放（R3）逐层沿用生成端的选择。若高分位误差明显下降，说明专家选择解释了部分差异。
+**专家路由。** 路由差异分两层。第一层是**选错专家**：假设预测 A₂ 时，生成端在 O 位置选了专家 3 和 7，训练端却选了 3 和 12。先让训练端自行选专家，再用路由回放（R3）逐层沿用生成端的专家编号；若高分位误差明显下降，说明专家选择解释了部分差异。第二层是**编号相同、权重不同**：即便两端都选了专家 3 和 7，若对应的合并权重分别是 `[0.6, 0.4]` 和 `[0.5, 0.5]`，当两位专家在同一维分别输出 1 和 3 时，合并结果就是 **1.8**（0.6×1+0.4×3）和 **2.0**（0.5×1+0.5×3）。只回放专家编号只能排除“挑到不同专家”的差异；编号对齐后若仍有偏差，还要按专家逐项核对门控权重与归一化口径。
 
 回放要求后端能导出路由记录。打包和分片后，仍要按样本、输入位置、层号和 top-k 槽位核对全局专家号。[R3 论文（2025）](https://arxiv.org/abs/2510.11370v3) · [veRL 的 R3 示例与后端要求](https://github.com/verl-project/verl/blob/781052063c338cdc911e585a6404e96cfeb04681/examples/router_replay/README.md)
 
