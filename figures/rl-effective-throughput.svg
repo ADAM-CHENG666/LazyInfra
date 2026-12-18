@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 226" role="img" aria-labelledby="t d">
-<title id="t">有效吞吐的短板瓶颈与沿途损耗</title>
-<desc id="d">在统一口径（训练行/秒）下，推理生成容量 40、独立评分容量 20、训练消费上限 25，系统稳态上限受最慢环节卡在 20 条/秒，再扣除实际失败率与过期拒收率。</desc>
+<title id="t">各阶段的处理能力与有效吞吐</title>
+<desc id="d">生成、评分和训练每秒分别能处理 40、20、25 行。评分最慢，将稳态有效吞吐限制在 20 行/秒以内。沙盒失败和版本过期等情况还可能降低实际吞吐。</desc>
 <style>
   text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}
   text.left{text-anchor:start}
@@ -19,12 +19,12 @@
 <rect width="760" height="226" rx="8" fill="#f7faf6"/>
 
 <!-- Unified unit header -->
-<text class="left muted" x="28" y="24" font-size="11.5">统一计数口径：训练行 / 秒（实际有效吞吐还须按失败率与过期率扣减）</text>
+<text class="left muted" x="28" y="24" font-size="12">每次尝试对应一行，有效吞吐按实际参与更新的不同训练行计数</text>
 
 <!-- Stage 1: Rollout -->
 <rect x="28" y="42" width="136" height="74" rx="8" fill="#fff" stroke="#9bb4a9" stroke-width="1.4"/>
 <text x="96" y="72" font-size="15" font-weight="700">推理生成</text>
-<text class="muted" x="96" y="96" font-size="13">容量 40 / 秒</text>
+<text class="muted" x="96" y="96" font-size="13">容量 40 行/秒</text>
 
 <line x1="164" y1="79" x2="210" y2="79" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
 
@@ -37,7 +37,7 @@
 <!-- Stage 2: Verifier (Bottleneck) -->
 <rect x="216" y="42" width="148" height="74" rx="8" fill="#f9ebd2" stroke="#c7954a" stroke-width="1.8"/>
 <text class="amber" x="290" y="72" font-size="15" font-weight="700">独立评分（瓶颈）</text>
-<text class="amber" x="290" y="96" font-size="13" font-weight="700">容量 20 / 秒</text>
+<text class="amber" x="290" y="96" font-size="13" font-weight="700">容量 20 行/秒</text>
 
 <line x1="364" y1="79" x2="410" y2="79" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
 
@@ -50,12 +50,12 @@
 <!-- Stage 3: Trainer -->
 <rect x="416" y="42" width="136" height="74" rx="8" fill="#fff" stroke="#9bb4a9" stroke-width="1.4"/>
 <text x="484" y="72" font-size="15" font-weight="700">训练消费</text>
-<text class="muted" x="484" y="96" font-size="13">上限 25 / 秒</text>
+<text class="muted" x="484" y="96" font-size="13">上限 25 行/秒</text>
 
 <line x1="552" y1="79" x2="594" y2="79" stroke="#266859" stroke-width="2" marker-end="url(#arrow)"/>
 
 <!-- Stage 4: Effective Throughput -->
 <rect x="600" y="42" width="132" height="74" rx="8" fill="#e2f0d6" stroke="#266859" stroke-width="1.6"/>
 <text class="green" x="666" y="72" font-size="15" font-weight="700">有效吞吐</text>
-<text class="green" x="666" y="96" font-size="13" font-weight="700">上限 ≤ 20 / 秒</text>
+<text class="green" x="666" y="96" font-size="13" font-weight="700">≤ 20 行/秒</text>
 </svg>
