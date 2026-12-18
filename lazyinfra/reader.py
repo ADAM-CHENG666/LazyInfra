@@ -132,7 +132,7 @@ class Reader:
                     questions[-1].append(heading + content)
                 continue
             # A fourth-level question can also sit under an ordinary heading.
-            if not is_question(label):
+            if not is_question(label) and label not in {"小结", "参考资料", "练习"}:
                 toc.append((level, f'<a href="#{quote(target)}">{escape(label)}</a>'))
             if level == 3 and (folded or section.startswith("R.")):
                 details_class = "reading-aside" if folded else "worked-example"
