@@ -1,69 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 226" role="img" aria-labelledby="t d">
-<title id="t">4 通道 SwiGLU 融合权重成对切分与平切错位对比</title>
-<desc id="d">左侧 4 通道 SwiGLU 融合矩阵含门控 G0..G3 与上投影 U0..U3 共 8 行。上路按通道成对切分，卡 0 得 G0..1+U0..1，卡 1 得 G2..3+U2..3，前向输出一致；下路直接平切，卡 0 得 G0..G3、卡 1 得 U0..U3，往返导出通过但前向通道 0、2 与 1、3 输出错乱。</desc>
-<style>
-  text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}
-  text.left{text-anchor:start}
-  text.muted{fill:#47665e}
-  text.green{fill:#266859}
-  text.amber{fill:#7c4f13}
-  text.red{fill:#b03a2e}
-</style>
-<defs>
-  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-    <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#266859" stroke-width="1.7"/>
-  </marker>
-  <marker id="arrow-red" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-    <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#b03a2e" stroke-width="1.7"/>
-  </marker>
-</defs>
-<rect width="760" height="226" rx="8" fill="#f7faf6"/>
-
-<!-- Left: 4-channel Fused Matrix (8 rows: G0..1, G2..3, U0..1, U2..3) -->
-<text x="102" y="34" font-size="13" font-weight="700">4 通道 SwiGLU 融合权重</text>
-<rect x="26" y="46" width="152" height="28" rx="4" fill="#e2f0d6" stroke="#266859" stroke-width="1.3"/>
-<text class="green" x="102" y="64" font-size="12" font-weight="700">门控 G0, G1</text>
-<rect x="26" y="78" width="152" height="28" rx="4" fill="#e2f0d6" stroke="#266859" stroke-width="1.3"/>
-<text class="green" x="102" y="96" font-size="12" font-weight="700">门控 G2, G3</text>
-<rect x="26" y="114" width="152" height="28" rx="4" fill="#f9ebd2" stroke="#c7954a" stroke-width="1.3"/>
-<text class="amber" x="102" y="132" font-size="12" font-weight="700">上投影 U0, U1</text>
-<rect x="26" y="146" width="152" height="28" rx="4" fill="#f9ebd2" stroke="#c7954a" stroke-width="1.3"/>
-<text class="amber" x="102" y="164" font-size="12" font-weight="700">上投影 U2, U3</text>
-<text class="muted" x="102" y="196" font-size="11">必须同号配对：Gi 与 Ui 相乘</text>
-
-<!-- Split arrows -->
-<path d="M182 92 H216 V60 H242" fill="none" stroke="#266859" stroke-width="1.8" marker-end="url(#arrow)"/>
-<path d="M182 134 H216 V164 H242" fill="none" stroke="#b03a2e" stroke-width="1.8" marker-end="url(#arrow-red)"/>
-
-<!-- Top branch: Correct paired shard -->
-<text class="green left" x="248" y="28" font-size="12.5" font-weight="700">① 正确：按通道成对切分</text>
-<rect x="248" y="38" width="118" height="46" rx="6" fill="#fff" stroke="#266859" stroke-width="1.4"/>
-<text class="muted" x="307" y="54" font-size="10.5">卡 0</text>
-<text class="green" x="307" y="74" font-size="12" font-weight="700">G0..1 + U0..1</text>
-
-<rect x="378" y="38" width="118" height="46" rx="6" fill="#fff" stroke="#266859" stroke-width="1.4"/>
-<text class="muted" x="437" y="54" font-size="10.5">卡 1</text>
-<text class="green" x="437" y="74" font-size="12" font-weight="700">G2..3 + U2..3</text>
-
-<line x1="496" y1="61" x2="530" y2="61" stroke="#266859" stroke-width="1.8" marker-end="url(#arrow)"/>
-
-<rect x="536" y="36" width="200" height="50" rx="7" fill="#e2f0d6" stroke="#266859" stroke-width="1.5"/>
-<text class="green" x="636" y="57" font-size="12.5" font-weight="700">往返导出 ✓ · 前向核对 ✓</text>
-<text class="muted" x="636" y="76" font-size="11">同号 Gi × Ui 配对一致</text>
-
-<!-- Bottom branch: Wrong flat shard -->
-<text class="red left" x="248" y="132" font-size="12.5" font-weight="700">② 错误：直接平切整张矩阵</text>
-<rect x="248" y="142" width="118" height="46" rx="6" fill="#fff" stroke="#b03a2e" stroke-width="1.4"/>
-<text class="muted" x="307" y="158" font-size="10.5">卡 0</text>
-<text class="red" x="307" y="178" font-size="12" font-weight="700">G0..G3（缺 U）</text>
-
-<rect x="378" y="142" width="118" height="46" rx="6" fill="#fff" stroke="#b03a2e" stroke-width="1.4"/>
-<text class="muted" x="437" y="158" font-size="10.5">卡 1</text>
-<text class="red" x="437" y="178" font-size="12" font-weight="700">U0..U3（缺 G）</text>
-
-<line x1="496" y1="165" x2="530" y2="165" stroke="#b03a2e" stroke-width="1.8" marker-end="url(#arrow-red)"/>
-
-<rect x="536" y="140" width="200" height="50" rx="7" fill="#fce8e6" stroke="#b03a2e" stroke-width="1.5"/>
-<text class="red" x="636" y="161" font-size="12.5" font-weight="700">往返导出 ✓ · 前向核对 ✗</text>
-<text class="red" x="636" y="180" font-size="11">通道 [0,2] / [1,3] 输出错乱</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 233" role="img" aria-labelledby="title desc">
+<title id="title">卡 0 上的通道配对</title>
+<desc id="desc">按通道切时，G0、G1 的门控结果分别与 U0、U1 的输出相乘。直接平切时，后两行却变成 G2、G3。</desc>
+<g font-family="system-ui, -apple-system, PingFang SC, sans-serif" text-anchor="middle">
+<rect x="0" y="0" width="760" height="233" rx="10" fill="#f7faf7" stroke="none"/>
+<path d="M380 20V224" fill="none" stroke="#c9d9d4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="190" y="34" font-size="21" fill="#176c5b" font-weight="700">按通道切</text>
+<text x="91" y="68" font-size="16" fill="#49655e" font-weight="500">前两行</text>
+<text x="289" y="68" font-size="16" fill="#49655e" font-weight="500">后两行</text>
+<rect x="39" y="87" width="104" height="46" rx="8" fill="#d9eee6" stroke="#176c5b"/>
+<text x="91" y="117" font-size="21" fill="#176c5b" font-weight="600">G0</text>
+<rect x="237" y="87" width="104" height="46" rx="8" fill="#d9eee6" stroke="#176c5b"/>
+<text x="289" y="117" font-size="21" fill="#176c5b" font-weight="600">U0</text>
+<path d="M143 110h29m36 0h29" fill="none" stroke="#176c5b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="190" y="117" font-size="24" fill="#176c5b" font-weight="700">×</text>
+<rect x="39" y="157" width="104" height="46" rx="8" fill="white" stroke="#8ba8a0"/>
+<text x="91" y="187" font-size="21" fill="#49655e" font-weight="600">G1</text>
+<rect x="237" y="157" width="104" height="46" rx="8" fill="white" stroke="#8ba8a0"/>
+<text x="289" y="187" font-size="21" fill="#49655e" font-weight="600">U1</text>
+<path d="M143 180h29m36 0h29" fill="none" stroke="#8ba8a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="190" y="187" font-size="24" fill="#49655e" font-weight="700">×</text>
+<text x="570" y="34" font-size="21" fill="#9b441e" font-weight="700">直接平切</text>
+<text x="471" y="68" font-size="16" fill="#49655e" font-weight="500">前两行</text>
+<text x="669" y="68" font-size="16" fill="#49655e" font-weight="500">后两行</text>
+<rect x="419" y="87" width="104" height="46" rx="8" fill="#fae5d5" stroke="#9b441e"/>
+<text x="471" y="117" font-size="21" fill="#9b441e" font-weight="600">G0</text>
+<rect x="617" y="87" width="104" height="46" rx="8" fill="#fae5d5" stroke="#9b441e"/>
+<text x="669" y="117" font-size="21" fill="#9b441e" font-weight="600">G2</text>
+<path d="M523 110h29m36 0h29" fill="none" stroke="#9b441e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="570" y="117" font-size="24" fill="#9b441e" font-weight="700">×</text>
+<rect x="419" y="157" width="104" height="46" rx="8" fill="white" stroke="#8ba8a0"/>
+<text x="471" y="187" font-size="21" fill="#49655e" font-weight="600">G1</text>
+<rect x="617" y="157" width="104" height="46" rx="8" fill="white" stroke="#8ba8a0"/>
+<text x="669" y="187" font-size="21" fill="#49655e" font-weight="600">G3</text>
+<path d="M523 180h29m36 0h29" fill="none" stroke="#8ba8a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="570" y="187" font-size="24" fill="#49655e" font-weight="700">×</text>
+</g>
 </svg>

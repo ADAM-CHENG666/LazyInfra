@@ -488,7 +488,7 @@ FA4 先用第一个可见块建立有限基准。若新最大分数与当前基�
 
 机制看懂后，还要判断自己的模型能否直接使用这份实现。核查的 LazyAttention 提交 `785b313b` 是实验算子，主要约束包括 **Hopper 架构（SM90）、BF16（16 位浮点）、batch=1、自注意力（Q、K、V 来自同一序列）、头宽 128、每个 KV 头对应 4 个 Q 头、正序列长且为 128 的倍数**。这个版本提供单独调用的反向实现，尚未接入框架的自动求导系统（autograd）。前面的微型算例用于检查机制，不代表这些小形状能直接交给该内核运行。其范围/索引表示改变的是寻址方式，掩码仍须保持相同，复用的映射和元数据（记录边界、位置等信息的辅助数据）也不能随意改动。[该版本 README](https://github.com/LazyAGI/LazyAttention/blob/785b313b5008d19c2d74f70f8c9f076ab4e0eed7/README.md)
 
-[XLM 项目的训练案例](labs.md)采用了 MoT（Mixture of Transformers）架构。模型把 token 分给理解分支（UND）和生成分支（GEN），各用一套参数。分支内集中存放数据，就可能出现图 13-6 那样的交错地址。[§5.2.6 的 U1](u1.md) 是另一个使用 MoT 的图文模型案例。它的文本解码和整图生成各有可见性规则，不能直接套用 A、B 两篇文档的掩码。
+[XLM 项目的训练案例](labs.md#a2-mot-案例卡)采用了 MoT（Mixture of Transformers）架构。模型把 token 分给理解分支（UND）和生成分支（GEN），各用一套参数。分支内集中存放数据，就可能出现图 13-6 那样的交错地址。[§5.2.6 的 U1](u1.md) 是另一个使用 MoT 的图文模型案例。它的文本解码和整图生成各有可见性规则，不能直接套用 A、B 两篇文档的掩码。
 
 下面用同一布局和掩码下的 MoT 历史记录对照内核时间和整步耗时。[LazyAttention 图解与审计](https://lazyagi.github.io/LazyAttention/tutorials/attention-kernel-walkthrough/)
 

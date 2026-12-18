@@ -1,59 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 222" role="img" aria-labelledby="t d">
-<title id="t">Top-2 MoE 跨卡派发、负载不均与未命中专家零梯度</title>
-<desc id="d">三个输入词元经 Top-2 路由器分别选中 E0/E1、E1/E2、E2/E0，按奇偶落卡派发：卡 0 的专家 E0 与 E2 各收 2 条（共 4 条），卡 1 的专家 E1 收 2 条、专家 E3 未被选中且反向梯度严格为 0.0。</desc>
-<style>
-  text{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;fill:#173d35;text-anchor:middle}
-  text.left{text-anchor:start}
-  text.muted{fill:#47665e}
-  text.dim{fill:#6b7570}
-  text.green{fill:#266859}
-  text.amber{fill:#7c4f13}
-</style>
-<defs>
-  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-    <path d="M0 0.5L6 3.5L0 6.5" fill="none" stroke="#266859" stroke-width="1.7"/>
-  </marker>
-</defs>
-<rect width="760" height="222" rx="8" fill="#f7faf6"/>
-
-<!-- Left: 3 Tokens with exact Top-2 routing from route_example.py -->
-<text x="86" y="30" font-size="12.5" font-weight="700">3 个词元的 Top-2 选择</text>
-<rect x="20" y="44" width="132" height="40" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.4"/>
-<text x="86" y="69" font-size="12.5" font-weight="650">T0 → E0, E1</text>
-<rect x="20" y="94" width="132" height="40" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.4"/>
-<text x="86" y="119" font-size="12.5" font-weight="650">T1 → E1, E2</text>
-<rect x="20" y="144" width="132" height="40" rx="6" fill="#fff" stroke="#9bb4a9" stroke-width="1.4"/>
-<text x="86" y="169" font-size="12.5" font-weight="650">T2 → E2, E0</text>
-
-<!-- Arrow to Router -->
-<line x1="152" y1="114" x2="188" y2="114" stroke="#266859" stroke-width="1.9" marker-end="url(#arrow)"/>
-
-<!-- Center: Top-2 Router -->
-<rect x="194" y="66" width="128" height="96" rx="8" fill="#e2f0d6" stroke="#266859" stroke-width="1.6"/>
-<text class="green" x="258" y="102" font-size="14" font-weight="700">按奇偶落卡</text>
-<text class="muted" x="258" y="123" font-size="11">偶数 E0,E2 → 卡 0</text>
-<text class="muted" x="258" y="141" font-size="11">奇数 E1,E3 → 卡 1</text>
-
-<!-- Clean orthogonal split arrows to Rank 0 & Rank 1 -->
-<path d="M322 96 H356 V64 H384" fill="none" stroke="#266859" stroke-width="1.8" marker-end="url(#arrow)"/>
-<text class="green" x="356" y="52" font-size="11.5" font-weight="700">4 条</text>
-
-<path d="M322 132 H356 V156 H384" fill="none" stroke="#266859" stroke-width="1.8" marker-end="url(#arrow)"/>
-<text class="amber" x="356" y="178" font-size="11.5" font-weight="700">2 条</text>
-
-<!-- Right Top: Rank 0 (E0, E2) -->
-<rect x="390" y="22" width="346" height="80" rx="8" fill="#fff" stroke="#266859" stroke-width="1.5"/>
-<text class="left green" x="406" y="43" font-size="12" font-weight="700">卡 0（偶数专家 · 共收到 4 条路由）</text>
-<rect x="406" y="52" width="150" height="38" rx="6" fill="#e2f0d6" stroke="#266859" stroke-width="1.3"/>
-<text class="green" x="481" y="76" font-size="12.5" font-weight="700">E0（收 T0, T2）</text>
-<rect x="570" y="52" width="150" height="38" rx="6" fill="#e2f0d6" stroke="#266859" stroke-width="1.3"/>
-<text class="green" x="645" y="76" font-size="12.5" font-weight="700">E2（收 T1, T2）</text>
-
-<!-- Right Bottom: Rank 1 (E1, E3) -->
-<rect x="390" y="116" width="346" height="80" rx="8" fill="#fff" stroke="#c7954a" stroke-width="1.5"/>
-<text class="left amber" x="406" y="137" font-size="12" font-weight="700">卡 1（奇数专家 · 共收到 2 条路由）</text>
-<rect x="406" y="146" width="150" height="38" rx="6" fill="#f9ebd2" stroke="#c7954a" stroke-width="1.3"/>
-<text class="amber" x="481" y="170" font-size="12.5" font-weight="700">E1（收 T0, T1）</text>
-<rect x="570" y="146" width="150" height="38" rx="6" fill="#eeeae0" stroke="#c5bfb1" stroke-width="1.3" stroke-dasharray="4 3"/>
-<text class="dim" x="645" y="170" font-size="12" font-weight="650">E3（0 命中 · grad=0）</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 358" role="img" aria-labelledby="title desc">
+<title id="title">Top-2 路由的派发和回传</title>
+<desc id="desc">T0 的两条高亮路线分别到卡 0 的 E0 和卡 1 的 E1，随后都回到 T0。T1 选 E1 和 E2，T2 选 E2 和 E0。E3 没有收到输入。</desc>
+<g font-family="system-ui, -apple-system, PingFang SC, sans-serif" text-anchor="middle">
+<rect x="0" y="0" width="760" height="358" rx="10" fill="#f7faf7" stroke="none"/>
+<text x="72" y="33" font-size="17" fill="#49655e" font-weight="650">输入词元</text>
+<text x="380" y="33" font-size="17" fill="#49655e" font-weight="650">按卡分组的六条路由</text>
+<text x="688" y="33" font-size="17" fill="#49655e" font-weight="650">合并位置</text>
+<rect x="263" y="49" width="234" height="184" rx="8" fill="#e4efea" stroke="none"/>
+<rect x="263" y="243" width="234" height="96" rx="8" fill="#e8edf2" stroke="none"/>
+<text x="303" y="147" font-size="19" fill="#163c34" font-weight="650">卡 0</text>
+<text x="303" y="298" font-size="19" fill="#163c34" font-weight="650">卡 1</text>
+<path d="M112 286C202 286 190 119 261 119 M497 119C570 119 558 286 646 286" fill="none" stroke="#f7faf7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 286C202 286 190 119 261 119 M497 119C570 119 558 286 646 286" fill="none" stroke="#809e96" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M254 114l7 5-7 5" fill="none" stroke="#809e96" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M639 281l7 5-7 5" fill="none" stroke="#809e96" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 185C202 185 190 162 261 162 M497 162C570 162 558 185 646 185" fill="none" stroke="#f7faf7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 185C202 185 190 162 261 162 M497 162C570 162 558 185 646 185" fill="none" stroke="#809e96" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M254 157l7 5-7 5" fill="none" stroke="#809e96" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M639 180l7 5-7 5" fill="none" stroke="#809e96" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 286C202 286 190 205 261 205 M497 205C570 205 558 286 646 286" fill="none" stroke="#f7faf7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 286C202 286 190 205 261 205 M497 205C570 205 558 286 646 286" fill="none" stroke="#809e96" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M254 200l7 5-7 5" fill="none" stroke="#809e96" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M639 281l7 5-7 5" fill="none" stroke="#809e96" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 201C202 201 190 313 261 313 M497 313C570 313 558 201 646 201" fill="none" stroke="#f7faf7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 201C202 201 190 313 261 313 M497 313C570 313 558 201 646 201" fill="none" stroke="#809e96" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M254 308l7 5-7 5" fill="none" stroke="#809e96" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M639 196l7 5-7 5" fill="none" stroke="#809e96" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 84C202 84 190 76 261 76 M497 76C570 76 558 84 646 84" fill="none" stroke="#f7faf7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 84C202 84 190 76 261 76 M497 76C570 76 558 84 646 84" fill="none" stroke="#176c5b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M254 71l7 5-7 5" fill="none" stroke="#176c5b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M639 79l7 5-7 5" fill="none" stroke="#176c5b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 100C202 100 190 270 261 270 M497 270C570 270 558 100 646 100" fill="none" stroke="#f7faf7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 100C202 100 190 270 261 270 M497 270C570 270 558 100 646 100" fill="none" stroke="#176c5b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M254 265l7 5-7 5" fill="none" stroke="#176c5b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M639 95l7 5-7 5" fill="none" stroke="#176c5b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="344" y="59" width="134" height="34" rx="8" fill="#176c5b" stroke="#176c5b"/>
+<text x="411" y="82" font-size="17" fill="white" font-weight="600">T0  →  E0</text>
+<rect x="344" y="102" width="134" height="34" rx="8" fill="white" stroke="#c6d8d2"/>
+<text x="411" y="125" font-size="17" fill="#163c34" font-weight="600">T2  →  E0</text>
+<rect x="344" y="145" width="134" height="34" rx="8" fill="white" stroke="#c6d8d2"/>
+<text x="411" y="168" font-size="17" fill="#163c34" font-weight="600">T1  →  E2</text>
+<rect x="344" y="188" width="134" height="34" rx="8" fill="white" stroke="#c6d8d2"/>
+<text x="411" y="211" font-size="17" fill="#163c34" font-weight="600">T2  →  E2</text>
+<rect x="344" y="253" width="134" height="34" rx="8" fill="#176c5b" stroke="#176c5b"/>
+<text x="411" y="276" font-size="17" fill="white" font-weight="600">T0  →  E1</text>
+<rect x="344" y="296" width="134" height="34" rx="8" fill="white" stroke="#c6d8d2"/>
+<text x="411" y="319" font-size="17" fill="#163c34" font-weight="600">T1  →  E1</text>
+<rect x="32" y="68" width="80" height="48" rx="8" fill="#d9eee6" stroke="#176c5b"/>
+<text x="72" y="99" font-size="21" fill="#176c5b" font-weight="700">T0</text>
+<rect x="648" y="68" width="80" height="48" rx="8" fill="#d9eee6" stroke="#176c5b"/>
+<text x="688" y="99" font-size="21" fill="#176c5b" font-weight="700">T0</text>
+<rect x="32" y="169" width="80" height="48" rx="8" fill="white" stroke="#8ba8a0"/>
+<text x="72" y="200" font-size="21" fill="#163c34" font-weight="700">T1</text>
+<rect x="648" y="169" width="80" height="48" rx="8" fill="white" stroke="#8ba8a0"/>
+<text x="688" y="200" font-size="21" fill="#163c34" font-weight="700">T1</text>
+<rect x="32" y="270" width="80" height="48" rx="8" fill="white" stroke="#8ba8a0"/>
+<text x="72" y="301" font-size="21" fill="#163c34" font-weight="700">T2</text>
+<rect x="648" y="270" width="80" height="48" rx="8" fill="white" stroke="#8ba8a0"/>
+<text x="688" y="301" font-size="21" fill="#163c34" font-weight="700">T2</text>
+</g>
 </svg>
