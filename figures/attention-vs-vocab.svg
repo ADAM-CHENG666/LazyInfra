@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 450" role="img" aria-labelledby="title desc">
+  <title id="title">注意力权重与词表概率的归一化对象</title>
+  <desc id="desc">上行在小猫、趴在、窗边三个可见位置之间分配注意力权重，按权重汇总各位置的 V，得到上下文向量。下行在六个词表候选之间分配预测概率，EOS 的示意概率为 0.60。两组概率对应不同的候选集合。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L7 3.5 L0 7 Z" fill="#507467"/>
+    </marker>
+  </defs>
+  <style>
+    text{font:21px system-ui,sans-serif;fill:#203d39;text-anchor:middle}
+    .label{font-size:22px;font-weight:600;text-anchor:start}
+    .value{font-size:25px;font-weight:600}
+    .note{font-size:19px;fill:#526964}
+  </style>
+  <rect width="760" height="450" fill="#FFFFFF"/>
+  <text x="20" y="35" class="label">注意力 Softmax：在可见位置之间分配权重</text>
+  <g fill="#e9f5ef" stroke="#6da18d" stroke-width="1.5">
+    <rect x="20" y="65" width="132" height="86" rx="9"/>
+    <rect x="170" y="65" width="132" height="86" rx="9"/>
+    <rect x="320" y="65" width="132" height="86" rx="9"/>
+    <rect x="552" y="65" width="188" height="86" rx="9"/>
+  </g>
+  <text x="86" y="99">小猫</text><text x="86" y="133" class="value">0.09</text>
+  <text x="236" y="99">趴在</text><text x="236" y="133" class="value">0.24</text>
+  <text x="386" y="99">窗边</text><text x="386" y="133" class="value">0.67</text>
+  <text x="646" y="100">加权汇总 V</text><text x="646" y="133">得到上下文向量</text>
+  <g fill="none" stroke="#507467" stroke-width="2">
+    <path d="M86 159 V176 H386 V159 M236 159 V176"/>
+    <path d="M386 176 H502 V108 H542" marker-end="url(#arrow)"/>
+  </g>
+  <text x="236" y="211" class="note">权重决定各位置的内容占多少</text>
+  <path d="M20 237 H740" stroke="#d8e1dc" stroke-width="1"/>
+  <text x="20" y="278" class="label">词表 Softmax：在候选 token 之间分配概率</text>
+  <g fill="#edf4fc" stroke="#7295bc" stroke-width="1.5">
+    <rect x="20" y="307" width="110" height="86" rx="9"/>
+    <rect x="142" y="307" width="110" height="86" rx="9"/>
+    <rect x="264" y="307" width="110" height="86" rx="9"/>
+    <rect x="386" y="307" width="110" height="86" rx="9"/>
+    <rect x="508" y="307" width="110" height="86" rx="9"/>
+  </g>
+  <rect x="630" y="307" width="110" height="86" rx="9" fill="#fff2dc" stroke="#c69042" stroke-width="1.5"/>
+  <text x="75" y="341">PAD</text><text x="75" y="377" class="value">0.05</text>
+  <text x="197" y="341">小猫</text><text x="197" y="377" class="value">0.10</text>
+  <text x="319" y="341">小狗</text><text x="319" y="377" class="value">0.05</text>
+  <text x="441" y="341">趴在</text><text x="441" y="377" class="value">0.10</text>
+  <text x="563" y="341">窗边</text><text x="563" y="377" class="value">0.10</text>
+  <text x="685" y="341">EOS</text><text x="685" y="377" class="value">0.60</text>
+  <text x="380" y="432" class="note">概率用于预测下一个 token，并与正确标签计算交叉熵</text>
+</svg>
