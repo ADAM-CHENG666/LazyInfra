@@ -94,13 +94,13 @@
     "section": "19.1",
     "heading": "",
     "file": "rl-7-1-opening.webp",
-    "caption": "顺着箭头看，模型先做出动作，环境返回反馈，训练器再更新权重。奖励可由外部程序给出，负责求导的是训练器。",
+    "caption": "从左上角的 Actor 出发，沿箭头读一圈。轨迹里记录了动作前的观察 s、动作 a、奖励 r 和动作后的观察 s′。左下角的 Optimizer 把权重从 w 更新为 w′。",
     "source": "",
     "author": "AI Infra 知识全解",
     "license": "本书原创 · AI 辅助绘制",
     "license_url": "",
     "method": "imagegen",
-    "anchor_text": "模型选择动作，环境执行并返回结果，判分器评价任务，训练器据此调整参数",
+    "anchor_text": "策略模型（Actor）选择动作，环境（Environment）执行动作",
     "anchor_id": "fig-7-1-1"
   },
   {
