@@ -33,14 +33,19 @@ $$40+(5-1)\times 15=100\ \text{毫秒}.$$
 
 | 指标 | 计算方法 | 乙的结果 |
 |---|---|---:|
-| 首 token 延迟（time to first token，TTFT） | $t_1-a$ | 120 毫秒 |
-| 相邻 token 的时间间隔（inter-token latency，ITL） | $t_i-t_{i-1}$，$i=2,\ldots,n$ | 4 个 15 毫秒 |
-| 第一个 token 之后平均每个输出 token 的用时（time per output token，TPOT） | $(t_n-t_1)/(n-1)$ | 15 毫秒 |
-| 端到端延迟（end-to-end latency，E2EL） | $t_n-a$ | 180 毫秒 |
+| 首 token 延迟（time to first token，**TTFT**） | $t_1-a$ | 120 毫秒 |
+| 相邻 token 的时间间隔（inter-token latency，**ITL**） | $t_i-t_{i-1}$，$i=2,\ldots,n$ | 4 个 15 毫秒 |
+| 第一个 token 之后平均每个输出 token 的用时（time per output token，**TPOT**） | $(t_n-t_1)/(n-1)$ | 15 毫秒 |
+| 端到端延迟（end-to-end latency，**E2EL**） | $t_n-a$ | 180 毫秒 |
 
 把一行中相邻时刻的差加起来，中间的时刻就都抵消了。因此我们有
 
-$$\mathrm{E2EL}=\mathrm{TTFT}+\sum_{i=2}^n \mathrm{ITL}_i =\mathrm{TTFT}+(n-1)\mathrm{TPOT}\qquad(n\ge 2).$$
+$$
+\begin{aligned}
+\mathrm{E2EL}&=\mathrm{TTFT}+\sum_{i=2}^n \mathrm{ITL}_i \\
+&=\mathrm{TTFT}+(n-1)\mathrm{TPOT}\quad(n\ge 2).
+\end{aligned}
+$$
 
 对于只输出一个 token 的请求，端到端延迟就是首 token 延迟。它没有相邻的输出 token，统计 TPOT 时应略去这一条。
 
@@ -111,7 +116,12 @@ for gap, replicas in [(100, 1), (20, 1), (20, 2)]:
 
 实际压测时，设在 $T$ 秒内发出的请求集合为 $\mathcal R$，其中成功完成的集合为 $\mathcal C$，同时满足各项 SLO 的成功请求集合为 $\mathcal G$。若每条请求 $i$ 生成了 $n_i$ 个 token，则按这批请求统计的四个量为
 
-$$R_{\mathrm{req}}=\frac{|\mathcal C|}{T},\quad R_{\mathrm{out}}=\frac{\sum_{i\in\mathcal C}n_i}{T},\quad P_{\mathrm{SLO}}=\frac{|\mathcal G|}{|\mathcal R|},\quad G=\frac{|\mathcal G|}{T}.$$
+$$
+\begin{gathered}
+R_{\mathrm{req}}=\frac{|\mathcal C|}{T},\quad R_{\mathrm{out}}=\frac{\sum_{i\in\mathcal C}n_i}{T}, \\
+P_{\mathrm{SLO}}=\frac{|\mathcal G|}{|\mathcal R|},\quad G=\frac{|\mathcal G|}{T}.
+\end{gathered}
+$$
 
 最后两项的分母分别是发出的请求数、发出这些请求所用的时间。超时请求仍在 $\mathcal R$ 中。若只统计成功返回的请求，系统甚至可以通过丢弃最慢的请求提高达标率。可以在仓库根目录运行 [`python labs/serving_capacity.py`](../labs/serving_capacity.py) 复现这三组结果。
 
@@ -123,11 +133,21 @@ $$R_{\mathrm{req}}=\frac{|\mathcal C|}{T},\quad R_{\mathrm{out}}=\frac{\sum_{i\i
 
 设线性层的权重为 $\mathbf W\in\mathbb R^{d\times h}$。解码时，$B$ 条请求各提供一个输入行向量 $\mathbf x_i\in\mathbb R^{1\times d}$。忽略偏置，逐条计算时有 $\mathbf y_i=\mathbf x_i\mathbf W$。把输入按行排列，得到
 
-$$\mathbf X=\begin{bmatrix}\mathbf x_1\\\vdots\\\mathbf x_B\end{bmatrix}\in\mathbb R^{B\times d},\qquad \mathbf Y=\mathbf X\mathbf W=\begin{bmatrix}\mathbf x_1\mathbf W\\\vdots\\\mathbf x_B\mathbf W\end{bmatrix}\in\mathbb R^{B\times h}.$$
+$$
+\begin{gathered}
+\mathbf X=\begin{bmatrix}\mathbf x_1\\\vdots\\\mathbf x_B\end{bmatrix}\in\mathbb R^{B\times d}, \\
+\mathbf Y=\mathbf X\mathbf W=\begin{bmatrix}\mathbf x_1\mathbf W\\\vdots\\\mathbf x_B\mathbf W\end{bmatrix}\in\mathbb R^{B\times h}.
+\end{gathered}
+$$
 
 两种算法都要算出 $Bh$ 个长度为 $d$ 的内积。将一次乘加计作两次浮点运算，计算量约为 $2Bdh$。区别在于，矩阵乘法可以让多行输入复用同一块权重。若每个权重占 $b_w$ 字节，整批只从显存读取一次权重，且其他读写量相对较小，则每传输一字节所做的浮点运算数，即***算术强度***，约为
 
-$$I\approx\frac{2Bdh}{dhb_w}=\frac{2B}{b_w},\qquad F\le\min(F_{\mathrm{peak}},\,I\,\mathrm{BW}_{\mathrm{HBM}}).$$
+$$
+\begin{gathered}
+I\approx\frac{2Bdh}{dhb_w}=\frac{2B}{b_w}, \\
+F\le\min(F_{\mathrm{peak}},\,I\,\mathrm{BW}_{\mathrm{HBM}}).
+\end{gathered}
+$$
 
 右式是屋顶线模型给出的性能上界。BF16 权重每个占 2 字节，批量从 1 增到 32，算术强度也从 1 增到约 32 FLOPs/B。图 16.3 中这两个点都在斜线上。进入水平段后，即使继续提高权重复用率，计算吞吐量也受峰值算力限制。
 
@@ -159,7 +179,7 @@ $$B_{\text{crit}}\approx\frac{b_w}{2}\cdot\frac{F_{\text{peak}}}{\text{BW}_{\tex
 
 在 $4\times 8=32$ 个位置中，只有 15 个产生了输出。即使能跳过空位置的计算，从第 4 轮起，也只剩丁一个请求来负担读取权重的开销。
 
-设第 $i$ 条请求生成 $L_i$ 个 token。固定组批为每条请求保留 $\max_i L_i$ 轮的位置，实际使用的位置数为 $\sum_i L_i$。因此槽位利用率为
+设第 $i$ 条请求生成 $L_i$ 个 token。***固定组批***为每条请求保留 $\max_i L_i$ 轮的位置，实际使用的位置数为 $\sum_i L_i$。因此槽位利用率为
 
 $$\eta_{\mathrm{static}}=\frac{\sum_{i=1}^B L_i}{B\max_i L_i}=\frac{2+3+2+8}{4\times8}=46.875\%.$$
 
@@ -210,7 +230,12 @@ $$\sum_i C_i\le N_{\mathrm{budget}}-B_D.$$
 
 **KV 显存池容量**。先在单卡上估算可用于 KV 的显存。将总显存乘以显存利用率上限（`gpu_memory_utilization`），再扣除模型权重、前向计算工作区和 CUDA Graph 占用的显存，得到
 
-$$M_{\text{KV,gpu}} \approx u_{\text{mem}} M_{\text{GPU}}-M_{\text{weight,gpu}}-M_{\text{act+graph}}.$$
+$$
+\begin{aligned}
+M_{\text{KV,gpu}} &\approx u_{\text{mem}} M_{\text{GPU}} \\
+&\quad - M_{\text{weight,gpu}}-M_{\text{act+graph}}.
+\end{aligned}
+$$
 
 输出长度事先未知，按最大长度为每条请求预留显存容易造成浪费。可以将这部分显存划分为固定大小的***页块***，每块存放若干个 token 的 KV。请求按需申请页块，结束后归还，供其他请求使用。若每块可存 $S_{\text{blk}}$ 个 token，每个 token 在单卡上的 KV 占 $b_{\text{tok,gpu}}$ 字节，则可容纳的完整页块数为
 
@@ -318,7 +343,12 @@ $$s=N h_{\mathrm{kv}}(d_k+d_v)b.$$
 
 这里计入的是未复制的 KV。采用 GQA 时，多个查询头共用同一份键和值，所以代入的是 KV 头数。以 70B 模型为例，80 层、8 个 KV 头、128 维的键与值、BF16 存储给出
 
-$$s=80\times8\times(128+128)\times2 =327\,680\ \text{字节}=320\ \mathrm{KiB}.$$
+$$
+\begin{aligned}
+s&=80\times8\times(128+128)\times2 \\
+&=327\,680\ \text{字节}=320\ \mathrm{KiB}.
+\end{aligned}
+$$
 
 采用 4 路张量并行（TP），把 8 个 KV 头均分给 4 张卡，每张卡保存 80 KiB。3072 个位置合计占 $3072\times320\ \mathrm{KiB}=960\ \mathrm{MiB}$，每张卡占 240 MiB。
 
@@ -367,7 +397,12 @@ $w$ 表示我们愿意用多少个活跃块的代价换取少算一个输入块�
 
 [Dynamo 的扩展评分](https://docs.nvidia.com/dynamo/knowledge-base/modular-components/router/routing-concepts)还计入排队中的预填充工作，并允许按活跃请求数增加代价。设已有预填充负载为 $Q_j$ 块，新输入占 $N$ 块，各级缓存合计抵扣 $H_j$ 个等效块。将已有解码块数 $D_j$ 与新请求预计增加的块数 $\Delta D_j$ 相加，得到
 
-$$C_j=w\max(0,Q_j+N-H_j)+(D_j+\Delta D_j)+a\,m_j.$$
+$$
+\begin{aligned}
+C_j&=w\max(0,Q_j+N-H_j) \\
+&\quad +(D_j+\Delta D_j)+a\,m_j.
+\end{aligned}
+$$
 
 $m_j$ 是已有活跃请求数，$a$ 是每条请求折算的块数，默认取零。当单步解码时间随批量明显增加时，可以用相同 KV 总量、不同序列数的批次来标定这一项。若 192 个命中块要从主机内存恢复，抵扣系数取 0.75，就只抵扣 144 块，剩余代价相当于预填充 112 块。
 
@@ -498,7 +533,7 @@ $$T_{\text{tail}}=s+(n-1)\max(0,s-p).$$
 
 目标是让至少 90% 的请求同时符合本行的两个要求。我们先选出值得压测的配置，再从估计的瓶颈服务率的 80% 开始试。这里，80% 用于选择初次实验的到达率，90% 用于判断实验结果是否合格。
 
-**第一步，统一服务率的单位。** 假设单个 P 实例依次做预填充，每条用 $t_P$ 秒。单个 D 实例在每步都有 $b$ 条序列时，每步用 $t_D$ 秒。P 每秒可以处理 $1/t_P$ 条请求。D 每秒可以生成 $b/t_D$ 个 token。为了比较两者，我们还要知道一条请求会用掉其中几个 token。
+**第一步，统一服务率的单位**。假设单个 P 实例依次做预填充，每条用 $t_P$ 秒。单个 D 实例在每步都有 $b$ 条序列时，每步用 $t_D$ 秒。P 每秒可以处理 $1/t_P$ 条请求。D 每秒可以生成 $b/t_D$ 个 token。为了比较两者，我们还要知道一条请求会用掉其中几个 token。
 
 第一个 token 已经由 P 算出，所以每条请求在 D 上要用 $O-1$ 个 token 的计算量。于是两个阶段的服务率，按每秒请求数计，分别为
 
@@ -513,9 +548,14 @@ $$\mu_P=\frac{1}{t_P},\qquad \mu_D=\frac{b}{(O-1)t_D}.$$
 
 用实测值代入时，若 P 在 $T$ 秒内完成 $n_P$ 条预填充，取 $\mu_P=n_P/T$。若 D 在同一时间内生成 $n_D$ 个 token，则稳定负载下 $\mu_D\approx(n_D/T)/\mathbb E[O-1]$。应使用同一组输入输出长度、缓存命中分布、并行配置测量。只输出一个 token 的请求无需进入 D，若在入口就分流，两池应分别统计到达率。
 
-**第二步，分配整数个实例。** 每条请求都要经过 P 和 D。若有 $p$ 个 P 实例、$d$ 个 D 实例，即使交接毫不费时，每秒持续完成的请求数也至多等于两个阶段总服务率中较小的一个。对到达率 $\lambda$，相应的负载与容量之比如下。
+**第二步，分配整数个实例**。每条请求都要经过 P 和 D。若有 $p$ 个 P 实例、$d$ 个 D 实例，即使交接毫不费时，每秒持续完成的请求数也至多等于两个阶段总服务率中较小的一个。对到达率 $\lambda$，相应的负载与容量之比如下。
 
-$$R=\min(p\mu_P,d\mu_D),\qquad \rho_P=\frac{\lambda}{p\mu_P},\qquad \rho_D=\frac{\lambda}{d\mu_D}.$$
+$$
+\begin{gathered}
+R=\min(p\mu_P,d\mu_D), \\
+\rho_P=\frac{\lambda}{p\mu_P},\qquad \rho_D=\frac{\lambda}{d\mu_D}.
+\end{gathered}
+$$
 
 给定利用率上限 $\rho_P^*,\rho_D^*$，令上式中两个比值分别不超过相应上限。实例数只能取整数，因此
 
@@ -535,7 +575,7 @@ $$\lambda_{\mathrm{test}}=\min(p\rho_P^*\mu_P,\,d\rho_D^*\mu_D).$$
 
 长输入时选 3P 加 1D，从每秒 $0.8\times12=9.6$ 条开始。此时 P 和 D 的负载与容量之比分别约为 80% 和 71%。短输入时选 1P 加 3D，从每秒约 7.15 条开始。此时 D 为 80%，P 只有 $7.15/31.25\approx23\%$。即便把 D 用满，P 也只需承担约 29% 的容量。我们还找不到更合适的整数分法，因为再减去一个 P，就没有实例做预填充了。
 
-**第三步，核验 D 的显存。** 每张卡有 34 GiB 可用于 KV，每个位置在每张卡上占 80 KiB。忽略页尾的零头，一张卡能容纳 $\lfloor 34\times2^{20}/80\rfloor=445\,644$ 个完整位置。每条序列的 KV 分散在 4 张卡上，所以这个数也是一个实例能容纳的位置数。
+**第三步，核验 D 的显存**。每张卡有 34 GiB 可用于 KV，每个位置在每张卡上占 80 KiB。忽略页尾的零头，一张卡能容纳 $\lfloor 34\times2^{20}/80\rfloor=445\,644$ 个完整位置。每条序列的 KV 分散在 4 张卡上，所以这个数也是一个实例能容纳的位置数。
 
 在长输入的实验起点，每秒有 9.6 条请求进入 D，每条连续解码 $127\times0.028=3.556$ 秒。任取一个时刻，过去这 3.556 秒进来的请求都还在解码，更早的已经离开。因此，平均约有 $9.6\times3.556=34.14$ 条请求正在解码。
 
@@ -580,7 +620,7 @@ $$t_D\ge\frac{M_W+s_{\mathrm{gpu}}\sum_{i=1}^b l_i}{\mathrm{BW}_{\mathrm{HBM}}}.
 
 例如，假设每张卡每步要读约 35 GB 权重，有效显存带宽为 2.4 TB/s。仅权重就要读约 14.6 毫秒。长输入一行，若 48 条序列都在最后一步，每张卡还要读约 $48\times4222\times80\ \mathrm{KiB}\approx16.6\ \mathrm{GB}$ 的历史 KV。两者合起来要约 21.5 毫秒。短输入一行同样算得约 17.9 毫秒。在这两项读取假设下，表中的 28 和 21 毫秒都留有余量。单凭这个估计还推不出实际步长，计算、卡间通信和其他读写也要花时间。
 
-**第四步，核验交接带宽。** 先用每秒请求数乘以每条的字节数，再把结果分到发送端和接收端。按前面的压测起点，假设各实例均分工作，P 和 D 跨机，每条只传一份。若每条平均传输 $\bar M$ 字节，总流量为 $\lambda\bar M$，每个 P 的平均发送速率与每个 D 的平均接收速率分别为
+**第四步，核验交接带宽**。先用每秒请求数乘以每条的字节数，再把结果分到发送端和接收端。按前面的压测起点，假设各实例均分工作，P 和 D 跨机，每条只传一份。若每条平均传输 $\bar M$ 字节，总流量为 $\lambda\bar M$，每个 P 的平均发送速率与每个 D 的平均接收速率分别为
 
 $$R_{\mathrm{send}}=\frac{\lambda\bar M}{p},\qquad R_{\mathrm{recv}}=\frac{\lambda\bar M}{d}.$$
 
@@ -688,9 +728,15 @@ $$\operatorname{KeepTopK}(\mathbf z,k)_i=\begin{cases}z_i,&i\in S,\\-\infty,&i\n
 
 对保留下来的分数归一化，得到门控向量 $G(\mathbf x)$。将专家 $E_i$ 的输出按对应分量相加，便得到完整的稀疏专家层
 
-$$\begin{aligned} G(\mathbf x)&=\operatorname{Softmax}(\operatorname{KeepTopK}(\mathbf x\mathbf W_g,k)),\\ \mathbf y&=\sum_{i=1}^{n}G(\mathbf x)_i E_i(\mathbf x)=\sum_{i\in S}\frac{\exp(z_i)}{\sum_{j\in S}\exp(z_j)}E_i(\mathbf x). \end{aligned}.$$
+$$
+\begin{aligned}
+G(\mathbf x)&=\operatorname{Softmax}(\operatorname{KeepTopK}(\mathbf x\mathbf W_g,k)), \\
+\mathbf y&=\sum_{i=1}^{n}G(\mathbf x)_i E_i(\mathbf x) \\
+&=\sum_{i\in S}\frac{\exp(z_i)}{\sum_{j\in S}\exp(z_j)}E_i(\mathbf x).
+\end{aligned}
+$$
 
-每个 $E_i(\mathbf x)$ 都是与输入等宽的行向量，$G(\mathbf x)_i$ 是标量。右式只有 $k$ 项，每一项的输入都是同一个 $\mathbf x$。这两个性质决定了通信时可以合并哪些数据。其他模型可能采用不同的门控归一化或另加共享专家分支，派发时仍须保留模型给出的专家编号与权重。
+每个 $E_i(\mathbf x)$ 都是与输入等宽的行向量，$G(\mathbf x)_i$ 是标量。最后一行的求和只有 $k$ 项，每一项的输入都是同一个 $\mathbf x$。这两个性质决定了通信时可以合并哪些数据。其他模型可能采用不同的门控归一化或另加共享专家分支，派发时仍须保留模型给出的专家编号与权重。
 
 假设选出 3 个专家，其中两个在同一个远端进程上，另一个在本地。要计算上式，应该往远端送几份 $\mathbf{x}$？
 
@@ -698,15 +744,20 @@ $$\begin{aligned} G(\mathbf x)&=\operatorname{Softmax}(\operatorname{KeepTopK}(\
 
 这就给出了专家并行（expert parallelism，EP）的一轮计算。
 
-1. **派发（dispatch）。** 把这批 token 按目标进程整理，记下各 token 的原位置，把隐藏向量和路由所需的信息发给专家所在的进程。上例按目标进程去掉了重复的输入。
-2. **专家计算。** 接收方把送给同一专家的向量排成矩阵。不同专家收到的行数可以不同，可以把这些大小不一的矩阵乘法放在一起执行，称为分组矩阵乘法。
-3. **合并（combine）。** 把结果送回来源进程，恢复 token 顺序，完成加权求和。权重可以在返回前乘入，也可以在送回各项后再乘，取决于哪些项已经在远端合并。
+1. **派发（dispatch）**。把这批 token 按目标进程整理，记下各 token 的原位置，把隐藏向量和路由所需的信息发给专家所在的进程。上例按目标进程去掉了重复的输入。
+2. **专家计算**。接收方把送给同一专家的向量排成矩阵。不同专家收到的行数可以不同，可以把这些大小不一的矩阵乘法放在一起执行，称为***分组矩阵乘法***。
+3. **合并（combine）**。把结果送回来源进程，恢复 token 顺序，完成加权求和。权重可以在返回前乘入，也可以在送回各项后再乘，取决于哪些项已经在远端合并。
 
 #### 分组矩阵乘法与负载不均衡
 
 设一批有 $B$ 个 token，每个 token 选择 $k$ 个专家，不丢弃任何分配。专家 $i$ 收到 $m_i$ 行输入，故 $\sum_i m_i=Bk$。以各专家的第一个线性层为例，分组矩阵乘法（Grouped GEMM）要完成一组形状不同的运算
 
-$$\mathbf U_i=\mathbf X_i\mathbf W_i,\qquad \mathbf X_i\in\mathbb R^{m_i\times h},\quad \mathbf W_i\in\mathbb R^{h\times f},\quad \mathbf U_i\in\mathbb R^{m_i\times f}.$$
+$$
+\begin{gathered}
+\mathbf U_i=\mathbf X_i\mathbf W_i, \\
+\mathbf X_i\in\mathbb R^{m_i\times h},\quad \mathbf W_i\in\mathbb R^{h\times f},\quad \mathbf U_i\in\mathbb R^{m_i\times f}.
+\end{gathered}
+$$
 
 接收端按专家编号重排行向量。同一份输入可以出现在不同的 $\mathbf X_i$ 中，因此接收的向量数与参与乘法的总行数可以不同。计算完成后，再利用原位置索引恢复 token 顺序。回传可以采用 BF16，按门控权重累加时可用 FP32。
 
@@ -762,7 +813,12 @@ $$3\left[1-\left(\frac34\right)^8\right]\approx2.70\ \text{份}.$$
 
 将机器数推广到 $m$，每个 token 选 $k$ 个专家。令 $I_j$ 表示是否有专家落在远端节点 $j$，则去重后发送的份数是 $\sum_{j\ne\mathrm{local}} I_j$。对各节点的命中概率求和，得到
 
-$$\mathbb E[K_{\mathrm{node}}]=(m-1)\left[1-\left(1-\frac1m\right)^k\right],\qquad \mathbb E[K_{\mathrm{direct}}]=k\left(1-\frac1m\right).$$
+$$
+\begin{gathered}
+\mathbb E[K_{\mathrm{node}}]=(m-1)\left[1-\left(1-\frac1m\right)^k\right], \\
+\mathbb E[K_{\mathrm{direct}}]=k\left(1-\frac1m\right).
+\end{gathered}
+$$
 
 前者按命中的远端节点数计，后者按远端专家数计。若从有限的专家集合中无放回地选择，两者中的节点命中概率需要按实际抽样方式计算。
 
@@ -790,15 +846,15 @@ $$\mathbb E[K_{\mathrm{node}}]=(m-1)\left[1-\left(1-\frac1m\right)^k\right],\qqu
 - P 处理一个问题的时间由 32 变成 33 毫秒，服务率由每秒 31.25 条降到 $1/0.033\approx30.30$ 条。
 - D 的一步由 21 变成 22 毫秒。若每轮都能入选，用户的 TPOT 就增加约 1 毫秒。做完 1023 步要多用 1.023 秒。3 个 D 实例合计的服务率由每秒 8.94 条降到 $3\times64/(1023\times0.022)\approx8.53$ 条。
 
-这里加的是相对于原步长*新增*的等待。若步长是从完整推理中测得的，原有通信已经包括在其中。对分块预填充也要注意，一条请求可能经过多轮前向计算，应按实际经过的轮数累计。
+这里加的是相对于原步长**新增**的等待。若步长是从完整推理中测得的，原有通信已经包括在其中。对分块预填充也要注意，一条请求可能经过多轮前向计算，应按实际经过的轮数累计。
 
 #### 多层通信与计算重叠
 
 下面换用 60 层模型，比较两条路径能否满足给定的延迟目标。每层有派发与合并两个逻辑阶段，一次前向共 120 个阶段。只把其中未与计算重叠、确实延长关键路径的部分计入额外耗时。
 
-**预填充。** 假设一批输入的预填充原本需要 160 ms。采用 Normal 路径后，每层仍有 0.6 ms 的通信和等待无法与计算重叠。60 层合计多用 36 ms，预填充时间增至 196 ms。每批处理的请求数不变时，服务率降至原来的 $160/196\approx81.6\%$。若目标到达率不变，就要按 §16.3 的方法重新核算 P 实例数。
+**预填充**。假设一批输入的预填充原本需要 160 ms。采用 Normal 路径后，每层仍有 0.6 ms 的通信和等待无法与计算重叠。60 层合计多用 36 ms，预填充时间增至 196 ms。每批处理的请求数不变时，服务率降至原来的 $160/196\approx81.6\%$。若目标到达率不变，就要按 §16.3 的方法重新核算 P 实例数。
 
-**解码。** 假设不计专家通信时每步需要 16 ms，批大小保持不变，目标 TPOT 为 25 ms。下表比较两种路径，假设每一步的耗时相同。
+**解码**。假设不计专家通信时每步需要 16 ms，批大小保持不变，目标 TPOT 为 25 ms。下表比较两种路径，假设每一步的耗时相同。
 
 | 耗时项目 | Normal | Low-Latency 与双微批重叠 |
 | --- | ---: | ---: |
