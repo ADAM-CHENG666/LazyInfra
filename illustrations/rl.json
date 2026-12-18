@@ -956,7 +956,7 @@
     "license": "本书原创确定性 SVG",
     "license_url": "",
     "method": "svg",
-    "anchor_text": "图里沿 a 这一列走，R0 自己算到的 3 还要加上 R1 算到的 1。ReduceScatter SUM 把结果 4 交还 R0，把 b 对应的 1 交还 R1。图中间的横条表示组内一起完成这次操作，不要求某张卡先存下整份总梯度。",
+    "anchor_text": "沿着表里 x₀ 这一列往下看",
     "anchor_id": "fig-R-2-4",
     "alt": "两列分别为 R0、R1。起点只有各自的一个标量，收集后各持完整向量；两份输出梯度按坐标求和并回到原输入分片，结果为 4 和 1。",
     "adaptation": "依据本节 AllGather 的独立损失算例与 CPU autograd 结果绘制，非多卡实测"
