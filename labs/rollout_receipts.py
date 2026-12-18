@@ -31,12 +31,14 @@ def normalized(rewards):
 def main():
     choices = {"A": 2, "B": 1}
     receipts = [("A", 2, 1), ("B", 1, 0), ("A", 1, 0), ("A", 2, 1)]
-    expected = [1, 0]
-    assert materialize(choices, receipts) == materialize(choices, reversed(receipts)) == expected
-    assert normalized(expected) == [1, -1]
+    scores = materialize(choices, receipts)
+    replayed = materialize(choices, reversed(receipts))
+    assert scores == replayed == [1, 0]
+    assert normalized(scores) == [1, -1]
     assert normalized([1, 1]) == [0.0, 0.0]
-    duplicates = [1, 0, 1]
-    print("Selected scores and advantages:", expected, normalized(expected))
+    duplicates = scores + [scores[0]]
+    print("Selected scores and advantages:", scores, normalized(scores))
+    print("Reversed scores and advantages:", replayed, normalized(replayed))
     print("A duplicated: scores and advantages:", duplicates,
           [round(x, 4) for x in normalized(duplicates)])
     for invalid in (receipts[:1], receipts + [("A", 2, 0)]):

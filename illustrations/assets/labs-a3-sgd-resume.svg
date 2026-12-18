@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" role="img" aria-labelledby="title desc">
+<title id="title">动量 SGD 的第 3 步更新</title>
+<desc id="desc">甲和乙的权重、梯度均为 1。乙在恢复后丢失旧动量。两条路径的旧动量分别为 2、0，更新方向为 2、1，更新后权重为 0.8、0.9。</desc>
+<g font-family="system-ui, -apple-system, PingFang SC, sans-serif" text-anchor="middle">
+<rect x="0" y="0" width="760" height="260" rx="10" fill="#f7faf7" stroke="none"/>
+<text x="159" y="33" font-size="18" fill="#49655e" font-weight="650">更新前</text>
+<text x="342" y="33" font-size="18" fill="#163c34" font-weight="700">旧动量</text>
+<text x="507" y="33" font-size="18" fill="#49655e" font-weight="650">更新方向</text>
+<text x="674" y="33" font-size="18" fill="#49655e" font-weight="650">新权重</text>
+<rect x="278" y="49" width="128" height="170" rx="8" fill="#f2ead7" stroke="none"/>
+<rect x="98" y="66" width="122" height="136" rx="8" fill="white" stroke="#8ba8a0"/>
+<text x="159" y="121" font-size="19" fill="#163c34" font-weight="650">权重  1</text>
+<text x="159" y="159" font-size="19" fill="#163c34" font-weight="650">梯度  1</text>
+<text x="51" y="101" font-size="17" fill="#176c5b" font-weight="650">甲 · 连续</text>
+<path d="M221 95H286" fill="none" stroke="#176c5b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M279 90l7 5-7 5" fill="none" stroke="#176c5b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M395 95H451" fill="none" stroke="#176c5b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M444 90l7 5-7 5" fill="none" stroke="#176c5b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M560 95H618" fill="none" stroke="#176c5b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M611 90l7 5-7 5" fill="none" stroke="#176c5b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="290" y="70.5" width="104" height="49" rx="8" fill="#176c5b" stroke="#176c5b"/>
+<text x="342" y="102" font-size="21" fill="white" font-weight="700">2</text>
+<rect x="455" y="70.5" width="104" height="49" rx="8" fill="white" stroke="#176c5b"/>
+<text x="507" y="102" font-size="21" fill="#176c5b" font-weight="700">2</text>
+<rect x="622" y="70.5" width="104" height="49" rx="8" fill="#d9eee6" stroke="#176c5b"/>
+<text x="674" y="102" font-size="21" fill="#176c5b" font-weight="700">0.8</text>
+<text x="51" y="179" font-size="17" fill="#9b441e" font-weight="650">乙 · 恢复</text>
+<path d="M221 173H286" fill="none" stroke="#9b441e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M279 168l7 5-7 5" fill="none" stroke="#9b441e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M395 173H451" fill="none" stroke="#9b441e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M444 168l7 5-7 5" fill="none" stroke="#9b441e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M560 173H618" fill="none" stroke="#9b441e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M611 168l7 5-7 5" fill="none" stroke="#9b441e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="290" y="148.5" width="104" height="49" rx="8" fill="#9b441e" stroke="#9b441e"/>
+<text x="342" y="180" font-size="21" fill="white" font-weight="700">0</text>
+<rect x="455" y="148.5" width="104" height="49" rx="8" fill="white" stroke="#9b441e"/>
+<text x="507" y="180" font-size="21" fill="#9b441e" font-weight="700">1</text>
+<rect x="622" y="148.5" width="104" height="49" rx="8" fill="#fae5d5" stroke="#9b441e"/>
+<text x="674" y="180" font-size="21" fill="#9b441e" font-weight="700">0.9</text>
+<text x="342" y="242" font-size="16" fill="#865917" font-weight="650">首次分叉</text>
+</g>
+</svg>
