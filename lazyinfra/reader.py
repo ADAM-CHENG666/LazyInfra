@@ -122,8 +122,6 @@ class Reader:
                 content = content.replace(marker, marker + self.output.render("step-trace"))
             if section == "21.3" and label == "一条长通信记录的三种成因":
                 content = self.output.render("collective-trace") + content
-            if section == "21.3" and 'id="h800-profiler-lab"' in content:
-                content += self.output.render("h800-exercises")
             if section == "16.3" and label == "P:D 容量规划":
                 content += self.output.render("pd-capacity")
             heading = f'<h{level} id="{escape(target)}">{escape(label)}</h{level}>'

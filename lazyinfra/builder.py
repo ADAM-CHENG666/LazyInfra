@@ -31,21 +31,6 @@ def build_site(root, destination):
     validation = "const validationSteps = " + json.dumps(steps, allow_nan=False) + ";\n"
     output.add_asset("validation-steps.js", validation.encode("utf-8"))
 
-    # The short overview plots work offline without loading the full traces.
-    plots = {key: {} for key in "ABCDE"}
-    with (root / "labs" / "h800_busy.csv").open(encoding="utf-8", newline="") as source:
-        for row in csv.DictReader(source):
-            lane = plots[row["case"]].setdefault(row["lane"], [])
-            lane.append([float(row["start_ms"]), float(row["end_ms"]),
-                         float(row["gpu_busy_pct"]), int(row["kernel_count_by_start"])])
-    with (root / "labs" / "h800_host.csv").open(encoding="utf-8", newline="") as source:
-        for row in csv.DictReader(source):
-            step = int(row["step"])
-            plots["C"].setdefault(row["rank"], []).append(
-                [step - 1, step, float(row["wall_ms"]), float(row["forward_ms"])])
-    series = "const h800Plots = " + json.dumps(plots, allow_nan=False) + ";\n"
-    output.add_asset("h800-plots.js", series.encode("utf-8"))
-
     with create_renderer(root) as parser:
         markdown = MarkdownRenderer(parser, catalog.source_links)
         reader = Reader(catalog, illustrations, markdown, output)
@@ -70,9 +55,7 @@ def build_site(root, destination):
     illustrations.install(destination, catalog.legacy_plates)
     for folder in ("figures", "labs"):
         for asset in (root / folder).iterdir():
-            if asset.suffix in {".svg", ".webp", ".py", ".csv", ".cu"} or (
-                folder == "labs" and asset.name.endswith(".trace.json.gz")
-            ):
+            if asset.suffix in {".svg", ".webp", ".py", ".csv", ".cu"}:
                 copy_asset(asset, output_path(destination, asset.name))
     nojekyll = output_path(destination, ".nojekyll")
     if not nojekyll.is_file():

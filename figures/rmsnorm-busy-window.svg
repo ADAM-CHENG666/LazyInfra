@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="476" viewBox="0 0 880 476" role="img" aria-labelledby="title desc">
+  <title id="title">RMSNorm 融合示意与单卡 H800 两步计时对照</title>
+  <desc id="desc">融合可省去平方结果写回显存和重新读入。相同时间刻度下，设备活动减少约 38.36 毫秒，空白增加约 2.50 毫秒，两步用时仍减少约 35.86 毫秒。条形按活动类型汇总，不表示执行顺序。</desc>
+  <defs>
+    <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#516171"/></marker>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#f6ead6"/>
+      <path d="M0 8L8 0" stroke="#e3ceb0" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="880" height="476" fill="#fff"/>
+  <g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif" font-size="18" fill="#203341">
+    <g font-size="21" font-weight="600">
+      <text x="24" y="34">a　计算一行平方值的均值</text>
+      <text x="24" y="223">b　整步用时分解</text>
+    </g>
+    <g text-anchor="end" font-size="16" fill="#52616c">
+      <text x="852" y="34">局部计算示意　·　4,096 个 FP32 数</text>
+      <text x="852" y="223">H800 实测　·　第 8、9 步合计　·　单位 ms</text>
+    </g>
+    <g fill="#eef3f7" stroke="#8ea3b2">
+      <rect x="106" y="54" width="160" height="48"/>
+      <rect x="598" y="54" width="150" height="48"/>
+    </g>
+    <rect x="306" y="54" width="252" height="48" fill="#fcf3e4" stroke="#b38b5a"/>
+    <rect x="106" y="121" width="642" height="48" fill="#e2f2ee" stroke="#277369"/>
+    <g fill="none" stroke="#516171" stroke-width="1.6" marker-end="url(#tip)">
+      <path d="M266 78H302"/><path d="M558 78H594"/><path d="M748 78H783"/><path d="M748 145H783"/>
+    </g>
+    <text x="24" y="85">分开</text><text x="24" y="152">融合</text>
+    <g text-anchor="middle">
+      <text x="186" y="85">逐元素平方</text>
+      <text x="432" y="85" fill="#76442f">写回 16 KiB，再读 16 KiB</text>
+      <text x="673" y="85">累加后求均值</text>
+      <text x="427" y="152" fill="#155b52">在同一个内核中边平方边累加，省去中间结果的写回与重读</text>
+      <text x="824" y="85">均值</text><text x="824" y="152">均值</text>
+    </g>
+    <path d="M24 190H856" stroke="#d4dce0"/>
+    <g font-size="16">
+      <rect x="106" y="243" width="17" height="15" fill="#226d66"/>
+      <text x="132" y="256">设备活动</text>
+      <rect x="242" y="243" width="17" height="15" fill="url(#hatch)" stroke="#bb955b"/>
+      <text x="268" y="256">未记录到设备活动（空白）</text>
+      <text x="728" y="256" text-anchor="middle">合计</text>
+      <text x="821" y="256" text-anchor="middle">空白占比</text>
+    </g>
+    <!-- Shared linear scale, 1.8 px/ms. Independent rounding in the source table. -->
+    <path d="M106 268V391M286 268V391M466 268V391M646 268V391" stroke="#b1bdc6" stroke-dasharray="3 4"/>
+    <text x="24" y="302">原版</text><text x="24" y="370">融合后</text>
+    <rect x="106" y="273" width="360.144" height="44" fill="#226d66"/>
+    <rect x="466.144" y="273" width="185.85" height="44" fill="url(#hatch)"/>
+    <rect x="106" y="341" width="291.096" height="44" fill="#226d66"/>
+    <rect x="397.096" y="341" width="190.368" height="44" fill="url(#hatch)"/>
+    <g text-anchor="middle" font-size="20" font-weight="600">
+      <g fill="white"><text x="286" y="302">200.08</text><text x="252" y="370">161.72</text></g>
+      <g fill="#714224"><text x="559" y="302">103.25</text><text x="492" y="370">105.76</text></g>
+      <text x="728" y="302">303.34</text><text x="728" y="370">267.48</text>
+      <text x="821" y="302">34.04%</text><text x="821" y="370">39.54%</text>
+    </g>
+    <g font-size="16" fill="#52616c" text-anchor="middle">
+      <text x="106" y="411">0</text><text x="286" y="411">100</text><text x="466" y="411">200</text><text x="646" y="411">300</text>
+    </g>
+    <path d="M24 426H856" stroke="#d4dce0"/>
+    <g font-weight="600" text-anchor="middle" font-size="19">
+      <text x="440" y="458"><tspan fill="#155b52">设备活动减少 38.36 ms</tspan>　−　<tspan fill="#76442f">空白增加 2.50 ms</tspan>　＝　两步节省 35.86 ms</text>
+    </g>
+  </g>
+</svg>
