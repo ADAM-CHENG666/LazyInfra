@@ -26,7 +26,7 @@ def unique_keys(pairs):
 def grade(raw, expected):
     try:
         obj = json.loads(raw, object_pairs_hook=unique_keys)
-    except ValueError:
+    except (ValueError, RecursionError):
         return "parse"
     if not valid_schema(obj):
         return "schema"
