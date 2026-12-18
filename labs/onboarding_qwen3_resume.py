@@ -39,6 +39,8 @@ def verify(drop_momentum):
             "scheduler": sched.state_dict(),
             "rng": torch.get_rng_state(),
         }, path)
+        expected_lr = sched.get_last_lr()
+        expected_epoch = sched.last_epoch
         expected_ids, expected_loss = train_step(model, opt, sched)
 
         restored, restored_opt, restored_sched = make_training()
@@ -51,7 +53,9 @@ def verify(drop_momentum):
         if drop_momentum:
             for slot in restored_opt.state.values():
                 slot.pop("momentum_buffer", None)
-        assert restored_opt.param_groups[0]["lr"] == 0.05
+        assert restored_sched.last_epoch == expected_epoch == state["step"]
+        assert restored_sched.get_last_lr() == expected_lr == [0.05]
+        assert [g["lr"] for g in restored_opt.param_groups] == expected_lr
         actual_ids, actual_loss = train_step(restored, restored_opt, restored_sched)
 
         assert torch.equal(actual_ids, expected_ids)

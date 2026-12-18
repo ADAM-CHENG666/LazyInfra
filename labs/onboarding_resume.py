@@ -16,7 +16,7 @@ def setup():
 
 def update(w, opt, schedule, cursor):
     data = w.new_tensor([[1, 2], [3, -1], [1, -2], [-2, 1]])
-    x = data[cursor] + 0.1 * torch.randn_like(w)
+    x = data[cursor % len(data)] + 0.1 * torch.randn_like(w)
     before = w.detach().clone()
     opt.zero_grad(set_to_none=True)
     loss = (w @ x - 1).square() / 2
@@ -36,7 +36,7 @@ def continuous(folder):
     # 先写盘再继续，防止第四步原地更新改变内存中的 state_dict。
     torch.save({"w": w.detach(), "opt": opt.state_dict(), "schedule": schedule.state_dict(),
                 "rng": torch.get_rng_state(), "cursor": 3}, folder / "step3.pt")
-    torch.save(update(w, opt, schedule, 3), folder / "reference.pt")
+    torch.save([update(w, opt, schedule, i) for i in range(3, 6)], folder / "reference.pt")
 
 
 def resume(folder, fault):
@@ -48,26 +48,38 @@ def resume(folder, fault):
     opt.load_state_dict(state["opt"])
     torch.set_rng_state(state["rng"])
     cursor = state["cursor"]
+    if fault == "lr":
+        opt.param_groups[0]["lr"] *= 0.5
     if fault == "step":
         opt.state[w]["step"].zero_()
     if fault == "rng":
         torch.manual_seed(0)
     if fault == "cursor":
         cursor -= 1
-    return update(w, opt, schedule, cursor)
+    return [update(w, opt, schedule, cursor + i) for i in range(3 if fault == "none" else 1)]
 
 
 def verify(folder):
-    ref = torch.load(folder / "reference.pt", weights_only=True)
-    for fault, expected in [("none", None), ("step", "delta"), ("rng", "x"), ("cursor", "batch")]:
-        got = resume(folder, fault)
+    reference = torch.load(folder / "reference.pt", weights_only=True)
+    ref = reference[0]
+    cases = [("none", None), ("step", "delta"), ("rng", "x"), ("cursor", "batch"), ("lr", "lr")]
+    for fault, expected in cases:
+        replay = resume(folder, fault)
+        if fault == "none":
+            torch.testing.assert_close(replay, reference, rtol=0, atol=0)
+            print("continuous 6 vs resume 3+3: steps 4-6 OK")
+        got = replay[0]
         first = next((k for k in ref if not torch.equal(torch.as_tensor(got[k]),
                                                       torch.as_tensor(ref[k]))), None)
         assert first == expected, (fault, first)
+        if fault == "lr":
+            assert got["lr"] == ref["lr"] / 2 == 0.0125
+            torch.testing.assert_close(got["grad"], ref["grad"], rtol=0, atol=0)
+            torch.testing.assert_close(got["delta"], ref["delta"] / 2, rtol=1e-12, atol=1e-15)
         error = (got["delta"] - ref["delta"]).abs().max()
         assert (error.item() == 0) == (fault == "none")
         print(f"{fault:6} batch={got['batch']} loss={got['loss']:.8f} "
-              f"first={str(first):5} max_update_diff={error:.8f}")
+              f"lr={got['lr']:.4f} first={str(first):5} max_update_diff={error:.8f}")
 
 
 if __name__ == "__main__":

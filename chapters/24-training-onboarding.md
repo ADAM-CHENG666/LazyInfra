@@ -65,11 +65,11 @@ for labels in (pt_labels, sft_labels):
 
 以上两条样本各占一行，注意力自然不会跨行。若为了减少填充，把这八个位置放到同一行，段与段之间的边界就得显式给出。保持每个目标的预测位置不变，可以把两种布局作为彼此的对照。
 
-沿用 [§18.1 的监督定义](finetuning.md#181-监督目标)，第 $t$ 行的 `logits[t]` 预测 `input_ids[t+1]`。因此，计算损失之前，标签需要相对于输入左移一次。这个操作可以在数据侧或模型内部完成。[图 24.2](#fig-24-2) 展示的是移位后的结果。
+沿用 [§18.1 的监督定义](finetuning.md#181-监督目标)，第 $t$ 行的 `logits[t]` 预测 `input_ids[t+1]`。因此，计算损失之前，标签需要相对于输入左移一次。这个操作可以在数据侧或模型内部完成。[图 24.1](#fig-24-1) 展示的是移位后的结果。
 
-<span id="fig-24-2"></span>
+<span id="fig-24-1"></span>
 
-[![图 24.2　两条各含 4 个 token 的独立样本打包后，PT/CPT 有 6 个有效预测目标。SFT 仅监督回答和结束符，共 4 个目标。](../figures/onb-pt-sft-packing-mask.svg)](../figures/onb-pt-sft-packing-mask.svg)
+[![图 24.1　两条各含 4 个 token 的独立样本打包后，PT/CPT 有 6 个有效预测目标。SFT 仅监督回答和结束符，共 4 个目标。](../figures/onb-pt-sft-packing-mask.svg)](../figures/onb-pt-sft-packing-mask.svg)
 
 本书绘制 · SVG · [查看大图](../figures/onb-pt-sft-packing-mask.svg)
 
@@ -102,24 +102,21 @@ print(pairs)
 # [(1, 42), (2, 2), (5, 88), (6, 2)]
 ```
 
+[Qwen3 实验](../labs/onboarding_qwen3.py)把两条样本分成两行，逐项核对移位后的标签。SFT 应得到 `[[-100, 42, 2], [-100, 88, 2]]`。若把第一条改成 `[12, -100, 2]`，目标数仍是 4，却把回答换成了助手标记。
+
 第一对 `(1, 42)` 表示模型根据截至位置 1 的前缀预测位置 2 的回答，第二对 `(2, 2)` 表示根据回答预测结束符。若直接枚举未移位的 `labels`，目标总数仍是 4，第一对却变成了 `(2, 42)`。此时第 2 行已经可以读取答案本身。
 
 在仓库根目录运行 [`python labs/onboarding_tp.py`](../labs/onboarding_tp.py)。脚本按各段起止位置独立生成预测行与目标 ID 的配对，再与上面的 SFT 结果逐项比较。实际接入时，可在损失函数入口记录样本编号、预测行和目标 ID，检查标签是否恰好移位一次。
 
 #### 跨微批和数据并行副本的损失归约
 
-即使每一行的目标正确，汇总损失时仍可能改变各个 token 的权重。另取两个回答长度不同的样本，分别分给两个数据并行（DP）副本。第一个副本有 1 个有效目标，损失和为 2，第二个有 3 个，损失和为 3。
+两张卡分别报告平均损失 2 和 1，训练日志显示 1.50。若第一张卡只有 1 个有效目标，第二张卡有 3 个，这个值符合全局 token 等权的约定吗？
 
-- 让每个目标等权，平均损失为 $(2+3)/(1+3)=1.25$。
-- 先在副本内求均值再平均，结果为 $(2/1+3/3)/2=1.50$。此时第一个副本的单个目标获得了更大的权重。
-
-如果训练目标是全局 token 等权，分母应包含本次更新中所有微批和副本的有效目标。假设梯度通信对两个副本求平均，且框架没有额外的微批缩放，则每个副本将局部损失和乘以 $2/4$ 后反向传播。通信再除以 2，每个目标的梯度权重就是 $1/4$。
-
-一般地，设数据副本数为 $D$，全局有效目标数为 $N$。在没有其他缩放的条件下，梯度通信求平均时，局部损失和乘以 $D/N$。通信只求和时，乘以 $1/N$ 即可。若训练器或通信层已经做了缩放，要把这些系数一起计入。推导见[第 1 章](foundations.md#两-rank两-microbatch-的全局-token-mean)。
+两张卡的损失和分别是 2 和 3。直接平均两个局部均值会得到 1.50，按目标计数应得 $(2+3)/(1+3)=1.25$。排查时先打印各卡在本次更新中累计的损失和与目标数，再核对[梯度同步方式](data-parallel.md#从平均损失推导梯度同步)和[训练器的额外缩放](finetuning.md#183-损失归一化)。
 
 ### 训练栈职责与调用入口
 
-输入、标签、文档边界都已确定。把实验迁移到生产框架时，若分词后的 ID 已经不同，应先检查模板。若 ID 和标签相同，第一层输出仍然不同，就要检查配置映射和权重布局。
+要确认生产框架也给出了这些目标，先从同一段文本出发，分别走一遍预训练和微调入口。对照两个入口送入模型的 token ID 和标签，就能看出模板添加了哪些位置、哪些位置参与了损失计算。
 
 在 Megatron-SWIFT 中，可把下面两行分别保存到预训练和 SFT 的 JSONL 文件中，分别交给 `megatron pt` 和 `megatron sft`。预训练入口使用生成模板。SFT 需要再检查所选对话模板和 loss 配置怎样处理 assistant 内容及结束标记。单条记录适合检查编码，24.4 节的两步试跑需要准备足够的样本。[Megatron-SWIFT 4.2 Quick Start](https://swift.readthedocs.io/en/v4.2/Megatron-SWIFT/Quick-start.html) · [ms-swift 自定义数据集](https://github.com/modelscope/ms-swift/blob/main/docs/source_en/Customization/Custom-dataset.md) · [Mcore-Bridge](https://github.com/modelscope/ms-swift/blob/main/docs/source_en/Megatron-SWIFT/Mcore-Bridge.md)
 
@@ -128,11 +125,11 @@ print(pairs)
 {"messages":[{"role":"user","content":"月亮绕什么运行？"},{"role":"assistant","content":"月亮绕地球运行。"}]}
 ```
 
-[图 24.1](#fig-24-1) 展示了从原始样本到并行计算的三个环节。训练前端 `ms-swift` 负责准备数据，桥接层 `mcore-bridge` 根据配置构建模型并转换权重，Megatron Core 负责执行并行计算。出现偏差时，先找出哪一项中间结果与参考值不同，再检查生成它的代码。
+[图 24.2](#fig-24-2) 展示了从原始样本到并行计算的三个环节。训练前端 `ms-swift` 负责准备数据，桥接层 `mcore-bridge` 根据配置构建模型并转换权重，Megatron Core 负责执行并行计算。出现偏差时，先找出哪一项中间结果与参考值不同，再检查生成它的代码。
 
-<span id="fig-24-1"></span>
+<span id="fig-24-2"></span>
 
-[![图 24.1　GLM-5.3-Flash 接入训练栈 A 时的职责划分。样本编码、权重映射和并行计算分别由哪些模块完成，以及各阶段需要对照的结果。](../figures/onb-three-repo-chain.svg)](../figures/onb-three-repo-chain.svg)
+[![图 24.2　GLM-5.3-Flash 接入训练栈 A 时的职责划分。样本编码、权重映射和并行计算分别由哪些模块完成，以及各阶段需要对照的结果。](../figures/onb-three-repo-chain.svg)](../figures/onb-three-repo-chain.svg)
 
 本书绘制 · SVG · [查看大图](../figures/onb-three-repo-chain.svg)
 
@@ -149,12 +146,15 @@ print(pairs)
 在每个节点的训练进程内检查 Python 解释器和三个模块的加载路径。若输出指向旧安装包，修改工作目录中的源码就不会生效。把实际加载的版本与启动命令、固定样本、参考输出一同保存。
 
 ```python
+from importlib.metadata import version
 import sys
 import swift
 import mcore_bridge
 import megatron.core
 
-print(sys.executable)
+print(sys.executable, sys.version)
+for package in ("ms-swift", "mcore-bridge", "megatron-core", "transformers", "torch"):
+    print(package, version(package))
 for module in (swift, mcore_bridge, megatron.core):
     print(module.__name__, module.__file__)
 ```
@@ -167,15 +167,30 @@ for module in (swift, mcore_bridge, megatron.core):
 [Bridge 的 GLM 对照测试](https://github.com/modelscope/mcore-bridge/blob/89633e213fdc9e03175f2c67a5b681bb880c1096/tests/test_glm5_next.py#L699-L742)用小模型分别检查权重导出和梯度。前者能发现导出时遗漏的参数，后者能发现前向结果接近时仍存在的导数偏差。两个测试都没有使用 SFT 的回答掩码，仍需单独检查真实训练样本的监督范围。
 
 :::fold Lab · 在 mcore-bridge 中复核 GLM 的两项 CUDA 测试
-以下命令在 `mcore-bridge` 仓库的 `89633e2` 版本根目录执行。需要支持 BF16 的 CUDA 设备、NCCL、包含 `glm5_next` 的 Transformers，以及具备混合层接口并应用了配套补丁的 Megatron-LM。可对照 [Bridge 的依赖检查](https://github.com/modelscope/mcore-bridge/blob/89633e213fdc9e03175f2c67a5b681bb880c1096/src/mcore_bridge/model/mm_gpts/glm5_next.py#L57-L82) 区分缺少接口与缺少补丁两类错误。使用单进程环境，保持 `GLM5_PARALLEL_TEST` 未设置。
+请在独立的 GPU 环境中使用 [Bridge 的 `89633e2` 版本](https://github.com/modelscope/mcore-bridge/tree/89633e213fdc9e03175f2c67a5b681bb880c1096)。[补丁说明](https://github.com/modelscope/mcore-bridge/blob/89633e213fdc9e03175f2c67a5b681bb880c1096/src/mcore_bridge/tools/apply_megatron_patch.py)指定的 Megatron-LM 基线是 `c4220af3a`。另需安装 TileLang，Transformers 需要包含 [GLM-5.3 支持](https://github.com/huggingface/transformers/pull/48342)（合入提交 `eb4d9e2a`）。这些是上游源码的版本依据。前面 CPU 实验的 Transformers 4.57.3 不适用于此测试。
+
+在已安装上述源码的环境中，先用 `python -m mcore_bridge.tools.apply_megatron_patch --check` 检查补丁能否应用。若尚未打补丁且检查成功，去掉 `--check` 执行一次。然后在 Bridge 仓库根目录用单进程运行下面的预检和测试。
 
 ```bash
+set -e
+unset GLM5_PARALLEL_TEST
+python - <<'CHECK'
+import torch
+import tilelang
+from transformers.models.glm5_next import configuration_glm5_next
+from mcore_bridge.model.mm_gpts.glm5_next import require_glm5_hybrid
+
+require_glm5_hybrid()
+assert torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+assert torch.distributed.is_nccl_available()
+print(torch.__version__, torch.version.cuda, torch.cuda.get_device_name())
+CHECK
 python -m pytest -q -rs \
   tests/test_glm5_next.py::test_glm5_cuda_forward_and_checkpoint_parity \
   tests/test_glm5_next.py::test_glm5_bf16_forward_and_gradient_parity
 ```
 
-第一项检查 logits 和权重导出，第二项检查梯度。查看 pytest 的通过数和跳过数，确认两项测试都实际执行了。
+第一项检查 logits 和权重导出，第二项检查梯度。验收要求为两项通过、零跳过。若有跳过，按 `-rs` 列出的原因补齐环境。没有 CUDA 设备时可以运行[CPU 标签配对检查](24-training-onboarding.md#标签移位与有效监督位置验证)，它只验证预测行与目标 ID 的对应关系。
 :::
 
 #### 模型注册与权重映射流程
@@ -207,7 +222,7 @@ python -m pytest -q -rs \
 
 ### 问：去掉第二条样本的结束标记监督，移位前后分别要改哪个位置？
 
-保持图 24.2 的八个输入不变，把 B 的结束标记从监督中去掉。分别列出未移位标签和已移位掩码要改的下标。改变 A 的末词还会影响 B 吗？
+保持图 24.1 的八个输入不变，把 B 的结束标记从监督中去掉。分别列出未移位标签和已移位掩码要改的下标。改变 A 的末词还会影响 B 吗？
 
 改 `labels[7]` 或 `loss_mask[6]`，按接口二选一。有效目标剩三个。只改 A 的末词时，段间隔离正确的 B 不应变化。若预测有变，检查注意力边界及跨段持久状态。
 
@@ -268,9 +283,11 @@ swapped: round_trip=OK first_mlp_max_error=5.449e-04
 
 ***进程组***限定一次通信有哪些 rank 参加。实验只有一组 TP，默认组恰好满足条件。再加上***数据并行***（DP）时，各模型副本分别读取不同样本。设 TP=2、DP=2，取 TP 组 `{0,1}` 和 `{2,3}`，DP 组 `{0,2}` 和 `{1,3}`。此时需要在各自的 TP 组内合成 MLP 输出，跨 DP 副本同步的是同一参数分片的梯度。沿用全局组会把不同样本的 MLP 输出相加。生产实现从框架取得 TP 组和组内 rank，并把同一个组传给切片逻辑与通信算子。
 
-将局部计算写成 $\mathbf y_r=f_r(\mathbf x)$。由 $\mathbf y=\sum_r\mathbf y_r$，传给每一片的梯度都是同一个 $\mathbf g=\nabla_{\mathbf y}\mathcal L$。将梯度按列向量表示，若 $\mathbf J_r$ 为 $f_r$ 对输入的雅可比矩阵，链式法则给出
+设第 $r$ 个分片读入同一个向量 $\mathbf x$，产生局部输出 $\mathbf y_r=f_r(\mathbf x)$。最终输出为 $\mathbf y=\sum_r\mathbf y_r$。任一分片的第 $i$ 个分量增加一点，最终输出的第 $i$ 个分量就增加同样多。因此，每个分片收到的上游梯度都是损失 $\mathcal L$ 对输出的梯度 $\mathbf g=\nabla_{\mathbf y}\mathcal L$。
 
-$$\nabla_{\mathbf y_r}\mathcal L=\mathbf g,\qquad \nabla_{\mathbf x}\mathcal L=\sum_r \mathbf J_r^\top\mathbf g.$$
+反过来，输入的第 $j$ 个分量会影响多个输出。把每个输出分量对每个输入分量的偏导数排成矩阵，得到***雅可比矩阵*** $\mathbf D_r$。它的第 $i$ 行、第 $j$ 列是 $\partial (\mathbf y_r)_i/\partial x_j$。按列向量表示梯度时，先把每一行乘以对应的 $g_i$ 再逐行相加，就得到这个分片对输入梯度的贡献 $\mathbf D_r^\top\mathbf g$。最后对分片求和。
+
+$$\nabla_{\mathbf y_r}\mathcal L=\mathbf g,\qquad \nabla_{\mathbf x}\mathcal L=\sum_r \mathbf D_r^\top\mathbf g.$$
 
 因此在双进程分支中，`SumFromTP` 只在前向归约，`CopyToTP` 只在反向归约。两者都使用同一组进程。
 
@@ -375,6 +392,8 @@ broken=True roundtrip=True y[0]=4116.2451 dx[0]=8236.8485
 | 0 | 0、1 | 0 | `[0:16]` | `[0:8]` |
 | 1 | 2、3 | 1 | `[16:32]` | `[8:16]` |
 
+图 24.4B 用一行代表一个头，所以每卡画了 4 行。本例每头实际占 8 行，两个查询头、一个键头、一个值头合计 $(2+1+1)\times8=32$ 行。
+
 假如先按 `[Q 的全部行, K 的全部行, V 的全部行]` 拼接，再平均切成两块，第一块的 32 行全是 Q。这个错误和 gate、up 交换一样，能通过形状检查。目标算子若要求每组内部按 `[Q 组, K 头, V 头]` 排列，应先依据上表取出各组，再按目标布局拼接。输出投影 `o_proj` 的列也跟着对应的查询头走。
 
 此处给出了检查注意力分片的办法，脚本仍执行 Transformers 的注意力。真正替换时，先在固定输入上对照分头后的 Q、K、V，再检查 Q/K 归一化、RoPE 及输出投影。更高的 TP 度数下，键值头数可能少于 TP rank 数，须核对目标实现的支持条件及其键值头共享规则。[Transformers v4.57.3 的 Qwen3Attention](https://github.com/huggingface/transformers/blob/v4.57.3/src/transformers/models/qwen3/modeling_qwen3.py)
@@ -419,7 +438,7 @@ broken=True roundtrip=True y[0]=4116.2451 dx[0]=8236.8485
 
 先逐头比较有效目标数和损失，再比较加权总损失。若同一文档横跨两个 CP 分片，分片末尾的辅助头可能需要从相邻进程取得目标和掩码。
 
-现在将两条样本打包，仍然要求主头和辅助头的预测都不跨越文档边界。图 24.5 用同一组全局下标标出了两路监督。
+这里把前面两条各含 4 个 token 的 SFT 样本换成两篇短文档，长度分别为 3 和 2。打包后的 5 个位置中，主头和辅助头的预测都不能跨越文档边界。图 24.5 用同一组全局下标标出了两路监督。
 
 <span id="fig-24-5"></span>
 
@@ -517,7 +536,7 @@ SFT step=2 targets=4 loss=4.085986 logits/grad/weights=OK
 
 ***数值对齐***应记录第一个超出容差的量。若 logits 已经不同，比较中间激活。若只有 loss 不同，检查目标移位、有效目标数和归一化。比如两个 microbatch 分别有 1 个、3 个有效目标，就应把它们的损失和相加后除以 4，分别求平均再等权相加会把第一批的单个目标算重。若前向结果全部对齐，梯度从某一层起变成 2 倍，可以回看哪次归约重复累加了相同的上游量。若梯度也对齐，参数更新才出现差异，检查更新步、学习率、梯度裁剪、优化器状态。CPU FP32 容差直接服务于本实验。切换 BF16 或融合算子后，再用固定样本和高精度对照确定新条件的容差。
 
-上面的断言按每个参数的逻辑分片比较。脚本中的 `rtol=1e-4` 和 `atol=1e-6` 用于本实验的 FP32 对照。不同平台上末位数字可能变化。迁移到 BF16 或更大的模型时，怎样区分正常舍入与权重映射错误？
+上面的断言按每个参数的逻辑分片比较。脚本中的 `rtol=1e-4` 和 `atol=1e-6` 用于本实验的 FP32 对照。不同平台上末位数字可能变化。迁移到 BF16 或更大的模型时，怎样区分正常舍入与权重映射错误？下面先逐级扩大实验规模，找出首次出现差异的配置，再用同一配置的重复测量校准容差。
 
 ### 逐级验收与容差校准
 
@@ -536,6 +555,8 @@ SFT step=2 targets=4 loss=4.085986 logits/grad/weights=OK
 1. 本应有限的张量中出现 `NaN` 或 `Inf` 时，记录第一个异常位置，停止对该张量计算汇总误差。
 2. token ID、位置编号、损失掩码、权重行号应逐元素一致。对于 MoE，若输入的路由分数和并列处理规则相同，Top-k 索引也应一致。若两端分别计算路由分数，接近并列的候选可能因舍入而交换次序，应同时记录分数、索引和最终输出的变化。
 3. 对浮点张量同时记录最大绝对误差和相对 $L_2$ 误差。前者检查误差最大的单个元素，后者衡量整个张量相对于参考值的偏差。
+
+以图 24.6 为例，$R$ 表示参考输出，$C$ 表示待测输出。若 $R=[3,4]$、$C=[3,4.01]$，最大绝对误差为 0.01。差向量的长度为 0.01，参考向量的长度为 $\sqrt{3^2+4^2}=5$，所以相对 $L_2$ 误差为 $0.01/5=0.2\%$。这只是本次测得的误差。
 
 确定容差时，先固定精度、输入和随机状态，让两个实现各自重复运行，记录同一实现的波动。再比较改变归约顺序前后的误差。FP64、BF16 和 FP8 的舍入误差不同，应分别校准。保留最大误差所在的全局下标，才能从异常元素追到对应的进程和权重行。
 
@@ -585,7 +606,7 @@ PyTorch 的 `Linear.weight` 存储的是 $W^\top$。以学习率 0.1 执行一�
 
 在 GLM-5.3-Flash 的 SFT 任务中开启 MTP 后，开发者发现梯度异常，而日志中的辅助损失却很小。[问题报告 #10686](https://github.com/modelscope/ms-swift/issues/10686) 和[修复记录 #10687](https://github.com/modelscope/ms-swift/pull/10687#experiment-results) 描述了两个独立问题。
 
-1. **反向传播使用了错误的监督范围**。调用 `process_mtp_loss` 时漏传了 `loss_mask`，辅助头使用了全 1 掩码。回忆 §24.2 的词表并行交叉熵示例。对于有效目标，交叉熵对 logits 的梯度为 $p-y$，其中 $p$ 是预测概率，$y$ 是目标的独热向量。在这条实现路径中，忽略位置没有进程扣除目标项。若再缺少损失掩码，该位置就会保留整个概率向量 $p$ 作为梯度，而预期梯度应为零。提问和填充位置因而也可能影响主干更新。
+1. **反向传播使用了错误的监督范围**。调用 `process_mtp_loss` 时漏传了 `loss_mask`，辅助头使用了全 1 掩码。参照[附录 R.3 的分片词表算例](reference.md#手算分片词表的损失梯度与标签归属)，只有持有目标 ID 的进程会从对应分量扣除 1。对于有效目标，交叉熵对 logits 的梯度为 $p-y$，其中 $p$ 是预测概率，$y$ 是目标的独热向量。在这条实现路径中，标签 `-100` 不属于任何词表分片，因而没有进程执行这次扣减。若再缺少损失掩码，该位置就会保留整个概率向量 $p$ 作为梯度，而预期梯度应为零。提问和填充位置因而也可能影响主干更新。
 2. **日志额外缩小了损失值**。统计代码将已按 token 平均的辅助损失又除以 `num_microbatches * n_steps`。只修复日志，仍无法纠正反向传播中的错误。
 
 修复同时补传了掩码并移除了多余的除法。公开记录包含故障日志和修复后的单元测试。若要验证完整 GPU 训练，还需固定同一批 SFT 样本，分别开关 MTP，检查每个位置的梯度贡献和多步训练结果。
@@ -648,6 +669,8 @@ no momentum: batch/loss/lr=OK max_weight_error=2.546e-02
 
 两行都读到了相同的第二批数据。设两步梯度为 $\mathbf g_1,\mathbf g_2$，动量系数为 0.9。连续训练时第二步的更新方向为 $0.9\mathbf g_1+\mathbf g_2$。若只丢掉动量，更新方向就变成 $\mathbf g_2$。两次更新后的权重相差 $0.05\times0.9\mathbf g_1$，虽然更新前的损失完全相同。
 
+第二步更新前，脚本同时检查调度器的 `last_epoch=1`、`get_last_lr()=[0.05]` 和优化器参数组的学习率。只恢复优化器也能读到 0.05，却可能让调度器从错误的步数继续运行。
+
 构造新模型会消耗随机数，所以在重建对象、加载状态后恢复 RNG。第二步的 loss 在更新前计算。即使忘了加载动量，恢复分支也能用同一批数据得到相同的 loss，差异要到参数更新后才看得出来。
 
 使用 [Megatron-SWIFT 4.2](https://swift.readthedocs.io/en/v4.2/Megatron-SWIFT/Command-line-parameters.html#megatron-parameters) 续训时，保存优化器和随机数状态，用 `--mcore_model` 指定检查点，设置 `--finetune false --no_load_optim false --no_load_rng false`。该版本的流式数据集无法自动跳过已消费的数据，需要单独检查恢复后的首批样本。
@@ -674,8 +697,8 @@ no momentum: batch/loss/lr=OK max_weight_error=2.546e-02
 
 完整恢复时，第 4 步的参数增量与连续训练完全一致。若只将 AdamW 的步数清零，第 4 步的损失仍为 1.88136739，参数增量的最大绝对差却达到 0.01247308。
 
-:::fold Lab · 比较三种恢复错误最早出现的位置
-在仓库根目录运行 [`python labs/onboarding_resume.py`](../labs/onboarding_resume.py)。脚本在第 3 次优化器和学习率调度器更新后、读取第 4 批之前保存检查点。原进程继续完成第 4 步，另一个进程从同一份文件重建训练状态。每次只改变一项。下表给出 CPU、FP64 下的一次结果，随机数和末位小数可能随环境变化。
+:::fold Lab · 比较四种恢复错误最早出现的位置
+在仓库根目录运行 [`python labs/onboarding_resume.py`](../labs/onboarding_resume.py)。脚本在第 3 次优化器和学习率调度器更新后、读取第 4 批之前保存检查点。原进程连续训练 6 步，另一个进程从第 3 步的检查点恢复，再训练 3 步。四条数据循环使用。正常组逐步核对第 4～6 步的输入、损失、梯度、学习率和参数增量。故障组只比较恢复后的第 1 次更新。每次只改变一项。下表给出 CPU、FP64 下的一次结果，随机数和末位小数可能随环境变化。
 
 脚本从 `[0.25, -0.5]` 开始训练，初始学习率为 0.05，每两次更新后减半。第 3 步结束时，保存的 `cursor=3` 指向下标为 3 的第 4 批。正确恢复后，加噪前的向量为 `[-2, 1]`，本次更新使用的学习率为 0.025。先核对这两个值，再比较加噪后的输入、梯度和参数增量。
 
@@ -685,6 +708,7 @@ no momentum: batch/loss/lr=OK max_weight_error=2.546e-02
 | 只把 AdamW 步数清零 | 4 | 1.88136739 | 参数增量 | 0.01247308 |
 | 换随机种子 | 4 | 1.91683589 | 加噪后的输入 | 0.00062373 |
 | 游标退一格 | 3 | 0.01626053 | 样本编号 | 0.01243860 |
+| 只将学习率减半 | 4 | 1.88136739 | 学习率 | 0.00870186 |
 :::
 
 若只把 AdamW 步数清零，输入、损失和梯度仍然相同，差异出现在偏差校正。取 $\beta_1=0.9$，第 4 步一阶矩的校正分母应为 $1-0.9^4=0.3439$，清零后却用了第 1 步的 $0.1$。若把游标退一格，损失反而降到 0.0163，因为模型又读了一遍刚学过的样本。
@@ -703,7 +727,7 @@ no momentum: batch/loss/lr=OK max_weight_error=2.546e-02
 
 ### 问：只把优化器里的学习率减半，调度器的日志能反映这次变化吗？
 
-在恢复脚本里只把优化器参数组的学习率减半，调度器状态保持不动。日志里的损失、梯度、学习率、参数增量中，哪一项最早暴露问题？
+运行 `python labs/onboarding_resume.py`，查看 `lr` 组。它在 `opt.load_state_dict` 之后只把优化器参数组的学习率从 0.025 减到 0.0125，调度器状态保持不动。日志里的损失、梯度、学习率、参数增量中，哪一项最早暴露问题？
 
 更新前读取参数组就能看到学习率不符。相同输入的损失和梯度仍一样。固定其他状态，AdamW 当次的梯度更新和解耦权重衰减都随学习率减半。只打印调度器缓存的上一次学习率可能漏掉这个差异。
 
@@ -883,15 +907,11 @@ R1 sync=async first=[33.0, 44.0] second=[3300.0, 4400.0]
 
 ### 有效吞吐量的统计范围
 
-同一个 token 可能被多张卡处理，也可能只提供上下文。要比较训练速度，先区分读入了多少内容、其中有多少预测参与了训练。
+假设一次四卡 SFT 实验用了 16 秒，日志显示每卡每秒处理 9.375 个目标。倒推得到 $9.375\times16\times4=600$ 个目标。可是，图 24.1 的两条样本各有 2 个监督目标，重复 100 次应该只有 400 个。多出的 200 个来自哪里？
 
-完成模型加载和预热后，在固定时间窗口内统计单位时间完成的训练量，得到***稳态吞吐量***。下面用 $P$ 表示整个训练作业在窗口内读入的非 padding token 数，$S$ 表示其中参与主损失的有效目标数，$T$ 表示从窗口起点到最慢 rank 完成所有测量步的耗时。分别报告 $P/T$ 与 $S/T$。SFT 的提示增加模型工作量，回答的监督范围决定有效目标数，所以不能用同一个计数替代这两项。窗口内的每一步以一次完整优化器更新为单位，包括它的所有 microbatch。
+先检查送入损失函数的目标 ID。若每条样本都多预测了一个助手标记 `12`，训练就从每条 2 个目标变成了 3 个。若每条只预测回答和结束符，则要检查日志是否误用了预训练的计数掩码。此时正确读数是 $400/(16\times4)=6.25$ 个目标/秒/卡。
 
-**计时范围**。依据编译日志、显存占用和步时序列判断预热何时结束。若第 1 步耗时 10 秒，后面 9 步各耗时 1 秒，包含首次编译和优化器状态创建的整体平均步时为 1.9 秒，稳态步时则为 1 秒。这两个指标应分别报告。
-
-正式计时时关闭性能分析器，让所有进程从同一起点开始，连续运行完整的稳态窗口，等待设备任务和最慢进程完成后再停止计时。各配置都应计入数据加载等待。
-
-例如，4 张 GPU 使用 `DP=2, TP=2`，两个数据副本各处理一条含 4 个 token 的样本。每个 TP 组内的两张卡计算同一条样本，因此全局共有 8 个内容 token。若窗口用时 2 秒，全局吞吐为每秒 4 个 token，再除以 4 张卡，得到每卡吞吐量（Tokens per GPU per Second，TGS）为 1 token/s/GPU。
+按[§21.1 的计时方法](performance.md#建立可复现的训练基准)，预热后连续测量完整的更新步，计算***稳态吞吐量***。用最慢进程的耗时 $T$ 作分母，分别报告全局非填充输入吞吐量 $P/T$ 和有效目标吞吐量 $S/T$。在 `DP=2, TP=2` 时，每个副本各读一条长 4 的样本，TP 组内只计一次，两条样本合计 8 个输入、6 个 PT 目标或 4 个 SFT 目标。
 
 #### GPU 计时与全局计数
 
@@ -945,7 +965,7 @@ CUDA 的工作是异步提交的。窗口末尾的同步等待 GPU 实际完成�
 
 按[§21.1 的 A/B/A 方法](performance.md#建立可复现的训练基准)，在同一组独占节点上依次测量原实现 A、候选实现 B、原实现 A。每轮从同一检查点恢复模型、优化器、调度器、随机状态、数据游标，先用少量步骤验证数值一致性，再测稳态吞吐。
 
-仍用图 24.2 的两条样本。假设每个测量窗口重复这对样本 100 次，四卡共处理 800 个非填充 token。SFT 计入 400 个目标，有效监督占比为 400/800 = 50%。文档式训练计入 600 个，占 75%。下表的时间为教学假设。
+仍用图 24.1 的两条样本。假设每个测量窗口重复这对样本 100 次，四卡共处理 800 个非填充 token。SFT 计入 400 个目标，有效监督占比为 400/800 = 50%。文档式训练计入 600 个，占 75%。下表的时间为教学假设。
 
 | 窗口 | 秒数 | 内容 token/秒/卡 | SFT 目标/秒/卡 |
 | --- | ---: | ---: | ---: |
@@ -957,7 +977,7 @@ CUDA 的工作是异步提交的。窗口末尾的同步等待 GPU 实际完成�
 
 再看 A₂。恢复原实现后，同样的工作却用了 22 秒。把两个基线窗口合在一起，每处理 800 个 token 平均需要 21 秒。以此为参照，B 节省了 $5/21\approx23.81\%$ 的时间，吞吐量增幅为 $21/16-1=31.25\%$。两次基线测量相差 2 秒，还需重复实验，估计系统波动对结论的影响。
 
-若 B 的日志显示每卡每秒处理 9.375 个监督目标，反推得到 $9.375\times16\times4=600$ 个目标，恰好与文档式训练相同。此时应比较预测行和目标 ID，判断是候选实现改变了监督范围，还是日志使用了错误的计数掩码。
+候选 B 的 6.25 个目标/秒/卡与本节开头核对出的 SFT 计数一致。只有训练目标和统计口径都一致，才能将吞吐量的变化归因于执行效率。
 
 ### 执行时间线与跨进程到达偏差
 

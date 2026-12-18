@@ -140,6 +140,11 @@ def run(distributed):
         labels = ids.clone()
         if task == "SFT":
             labels[:, :2] = -100
+        expected_targets = {
+            "PT": [[12, 42, 2], [12, 88, 2]],
+            "SFT": [[-100, 42, 2], [-100, 88, 2]],
+        }
+        torch.testing.assert_close(labels[:, 1:], ids.new_tensor(expected_targets[task]))
         count = int((labels[:, 1:] != -100).sum())
         assert count == (6 if task == "PT" else 4)
         check_parameters(a, b, gradients=False)
