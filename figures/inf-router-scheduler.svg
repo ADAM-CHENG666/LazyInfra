@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 360" role="img" aria-labelledby="title desc">
+  <title id="title">多实例路由与实例内调度</title>
+  <desc id="desc">路由器把新请求 R 发给实例 A。A 的调度器根据本轮 token 预算和空闲 KV 页，安排已有请求解码并为 R 预填充。实例 B 独立调度自己的请求。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#225d4e"/>
+    </marker>
+  </defs>
+  <style>
+    text { font: 17px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #17372f; text-anchor: middle }
+    .head { font-size: 20px; font-weight: 700 }
+    .note { font-size: 16px; fill: #49645b }
+    .route { fill: none; stroke: #225d4e; stroke-width: 2.5; marker-end: url(#arrow) }
+  </style>
+  <rect width="820" height="360" rx="12" fill="#fbfaf6"/>
+  <text class="head" x="192" y="36">① 选择实例</text>
+  <text class="head" x="610" y="36">② 安排本轮计算</text>
+  <rect x="16" y="153" width="104" height="54" rx="8" fill="#f7ebdb" stroke="#bd9162"/>
+  <text x="68" y="186">新请求 R</text>
+  <path class="route" d="M120 180H155"/>
+  <rect x="158" y="119" width="166" height="122" rx="10" fill="#225d4e"/>
+  <g style="fill:white">
+    <text x="241" y="154" class="head" style="fill:white">路由器</text>
+    <text x="241" y="186" style="fill:white">比较各实例负载</text>
+    <text x="241" y="212" style="fill:white">与前缀命中情况</text>
+  </g>
+  <path class="route" d="M324 180H361V112H404"/>
+  <text x="382" y="99" style="font-weight:bold">R</text>
+  <path d="M361 180V264H406" fill="none" stroke="#879b9e" stroke-width="2" stroke-dasharray="6 5"/>
+  <rect x="407" y="55" width="397" height="130" rx="10" fill="#e5f1ea" stroke="#397762" stroke-width="1.5"/>
+  <text x="605" y="85" class="head">实例 A</text>
+  <text x="485" y="119">本地队列含 R</text>
+  <path class="route" d="M542 112H578"/>
+  <text x="626" y="119" style="font-weight:700">调度器</text>
+  <path class="route" d="M666 112H696"/>
+  <text x="746" y="119">本轮批次</text>
+  <text x="605" y="160" class="note">已有请求解码，R 开始预填充</text>
+  <rect x="407" y="207" width="397" height="130" rx="10" fill="#edf2f4" stroke="#90a7b2"/>
+  <text x="605" y="237" class="head">实例 B</text>
+  <text x="485" y="271">本地队列</text>
+  <path class="route" d="M542 264H578"/>
+  <text x="626" y="271" style="font-weight:700">调度器</text>
+  <path class="route" d="M666 264H696"/>
+  <text x="746" y="271">本轮批次</text>
+  <text x="605" y="312" class="note">独立安排本实例的请求</text>
+  <path d="M39 291H83" stroke="#225d4e" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="170" y="297" class="note">R 的实际路径</text>
+  <path d="M39 321H83" stroke="#879b9e" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="170" y="327" class="note">未选中的路径</text>
+</svg>
