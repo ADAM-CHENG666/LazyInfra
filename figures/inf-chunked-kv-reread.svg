@@ -83,7 +83,7 @@
 
   <!-- Single kernel box -->
   <rect x="598" y="88" width="246" height="66" rx="6" fill="#fcfaf6" stroke="#d9c6a7"/>
-  <text class="small" x="610" y="106">单次 Attention 内核一次扫完：</text>
+  <text class="small" x="610" y="106">整段按一次逻辑访问计：</text>
   <rect class="calc" x="610" y="116" width="54" height="26" rx="4"/><text class="code amber center" x="637" y="129">C1</text>
   <rect class="calc" x="666" y="116" width="54" height="26" rx="4"/><text class="code amber center" x="693" y="129">C2</text>
   <rect class="calc" x="722" y="116" width="54" height="26" rx="4"/><text class="code amber center" x="749" y="129">C3</text>
@@ -108,5 +108,5 @@
   <text class="code green center" x="721" y="311">(k+1)/2：k=4→2.5×｜k=8→4.5×｜k=16→8.5×</text>
 
   <!-- Footer Note -->
-  <text class="small" x="24" y="366">每步重启 Attention 内核都须从 HBM 重读前 m-1 块历史 KV；分块过小不仅拉长 TTFT，还会把长上下文 Prefill 拖入 HBM 带宽瓶颈。</text>
+  <text class="small" x="24" y="366">第 m 步访问前 m−1 块历史 KV。实际 HBM 读取量取决于内核分块与缓存命中情况。</text>
 </svg>
