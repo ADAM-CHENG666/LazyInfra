@@ -314,7 +314,7 @@ $$A_i = \frac{r_i - \mu}{\sigma}$$
 | 第 7、20、21 章 | [appendix_experiments.py](../labs/appendix_experiments.py) | [实验一](labs.md#实验一数据并行下的多卡梯度归约验证) `update`、[实验四](labs.md#实验四局部算子优化与整步关键路径计时) `timing`、[实验五](labs.md#实验五异步工具回执对齐与重复计票去重) `tools` |
 | 第 8、23 章 | [fused_shard_probe.py](../labs/fused_shard_probe.py) | [实验二](labs.md#实验二融合权重的切分与通道配对)的融合权重配对 |
 | 第 12 章 | [ch12_softmax_check.py](../labs/ch12_softmax_check.py) | Softmax 数值核对 |
-| [第 16 章](16-inference-systems.md#均匀流量与突发流量下的推理延迟) | [serving_capacity.py](../labs/serving_capacity.py) | 请求间隔固定为 20 ms，实例从 1 个增到 2 个，核对首个词元延迟的第 95 百分位是否从 760 ms 降到 280 ms |
+| [第 16 章](16-inference-systems.md#请求到达模式与达标吞吐量) | [serving_capacity.py](../labs/serving_capacity.py) | 请求间隔固定为 20 ms，实例从 1 个增到 2 个，核对首个词元延迟的第 95 百分位是否从 760 ms 降到 280 ms |
 | 第 21 章 | [device_intervals.py](../labs/device_intervals.py)、[read_trace_gap.py](../labs/read_trace_gap.py) | 设备区间求并集、导出五个事件的时间线。重跑 `read_trace_gap.py` 时用 `--output 新文件名.json` 指定未占用的文件名 |
 | 第 22 章 | [bucket_readiness.py](../labs/bucket_readiness.py) | 梯度桶的就绪时间与通信顺序 |
 | 第 21、22 章 | [paired_throughput.py](../labs/paired_throughput.py)、[paired_windows.csv](../labs/paired_windows.csv)、[gdn_h800_windows.csv](../labs/gdn_h800_windows.csv) | 用 Python 3.10+ 运行实验四的配对命令，换用第二份 CSV 可复算 H800 窗口 |
