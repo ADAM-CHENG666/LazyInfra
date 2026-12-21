@@ -1,0 +1,123 @@
+/* Small marginal actions use the reader's paper and ink in both themes. */
+.ask-trigger, #ask-dialog button, .ask-code-tools button, #ask-provider {
+  display:inline-flex;align-items:center;justify-content:center;gap:.38rem;
+  background:transparent;color:var(--ink);cursor:pointer;
+  border:1px solid var(--line);border-radius:.42rem;
+  font:550 .88rem/1.4 var(--sans);padding:.5rem .8rem;white-space:nowrap;
+}
+.ask-trigger svg,#ask-dialog svg{
+  width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;flex:none;
+}
+.ask-trigger::after{content:attr(data-label)}
+.ask-trigger,.ask-code-tools .ask-trigger{
+  font-size:.76rem;line-height:1.25;gap:.2rem;padding:.24rem .38rem;vertical-align:middle;
+  letter-spacing:0;color:var(--accent);user-select:none;
+}
+.article-head>.ask-trigger{float:right;padding:.36rem .64rem;gap:.3rem;font-size:.84rem;background:var(--tint)}
+.reader :is(h2,h3,summary):has(.ask-trigger){text-wrap:balance}
+.reader :is(h2,h3)>.ask-trigger{margin-inline-start:.55rem}
+.reader :is(h3,figcaption)>.ask-trigger{border-color:transparent;color:var(--muted)}
+.reader figcaption:has(>.ask-trigger){display:flow-root}
+.reader figcaption>.ask-trigger{float:right;margin-inline-start:.5rem}
+.reader .math-display:has(>.ask-trigger){
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.65rem;align-items:center;
+}
+.reader .math-display>.katex{overflow-x:auto;padding-block:.18rem}
+.ask-code{margin:1em 0}
+.ask-code-tools{
+  display:flex;align-items:center;gap:.4rem;padding:.38rem .6rem;
+  color:var(--muted);font:500 .8rem var(--sans);border:1px solid var(--line);border-bottom:0;
+}
+.ask-code-tools .ask-trigger{margin-left:auto}
+.ask-code-tools button:last-child{border-color:transparent;color:var(--muted);font-size:.8rem;padding:.2rem .4rem}
+.reader .ask-code pre{margin:0}
+
+/* The whole block owns hover, including the gap to its button. Keep the
+   button in the layout and tab order, without moving the text on reveal. */
+@media (hover:hover) and (pointer:fine){
+  .reader :where(h2,h3,.math-display,.ask-code,figure) .ask-trigger{
+    opacity:0;pointer-events:none;transition:opacity .1s ease .18s;
+  }
+  .reader :where(h2,h3,summary,.math-display,.ask-code,figure):hover .ask-trigger,
+  .reader .ask-trigger:focus-visible{
+    opacity:1;pointer-events:auto;transition-delay:0s;
+  }
+}
+@media (hover:none), (pointer:coarse){
+  .reader :is(h2,h3,.math-display,.ask-code,figure) .ask-trigger{
+    width:2.5rem;height:2.25rem;margin-block:-.25rem;padding:0;border-color:transparent;color:var(--accent);
+  }
+  .reader :is(h2,h3,.math-display,.ask-code,figure) .ask-trigger::after{display:none}
+  .reader :is(h2,h3,.math-display,.ask-code,figure) .ask-trigger svg{width:1.18rem;height:1.18rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .reader .ask-trigger{transition:none}
+}
+#ask-selection{
+  position:fixed;z-index:5;background:var(--ink);color:var(--paper);
+  border:none;font-size:.88rem;gap:.35rem;padding:.58rem .8rem;
+  box-shadow:0 .25rem 1rem #271e1933;
+}
+#ask-selection:hover{background:var(--accent)}
+#ask-dialog{
+  width:min(36rem,calc(100vw - 1.6rem));max-height:92dvh;overscroll-behavior:contain;
+  padding:0;font:400 .92rem/1.55 var(--sans);box-shadow:0 1rem 5rem #21181030;
+  --input:var(--panel,#fffefa);--gap:1.4rem;
+}
+#ask-dialog::backdrop{background:rgba(26,24,21,.45)}
+html:has(#ask-dialog[open]){overflow:hidden}
+#ask-dialog header{padding:1.1rem var(--gap) 0}
+#ask-title{font:700 1.44rem/1.4 var(--serif);margin:0}
+#ask-dialog #ask-close{float:right;width:2rem;height:2rem;padding:0;margin:-2rem -.25rem 0 0;font:1.45rem/1 var(--sans);border:0;color:var(--muted)}
+#ask-location{margin:.3rem 1.7rem 0 0;color:var(--muted);font-size:.83rem;overflow-wrap:anywhere}
+.ask-fields{padding:1rem var(--gap)}
+.ask-line{display:flex;gap:.6rem;justify-content:space-between;align-items:center}
+#ask-source{font-weight:650;font-size:.86rem}
+#ask-with-context{display:inline-flex;align-items:center;gap:.35rem;color:var(--muted);cursor:pointer;font-size:.82rem}
+#ask-with-context input{margin:0;accent-color:var(--accent);width:.9rem;height:.9rem}
+#ask-dialog textarea,#ask-custom{
+  display:block;width:100%;font:inherit;color:inherit;background:var(--input);
+  border:1px solid var(--line);border-radius:.45rem;padding:.6rem .75rem;resize:vertical;
+}
+#ask-dialog #ask-quote{
+  margin-top:.38rem;border-left:.2rem solid var(--accent);border-radius:0 .4rem .4rem 0;
+  background:var(--tint);font-family:var(--serif);font-size:.96rem;
+}
+#ask-dialog #ask-quote.literal{font: .86rem/1.55 ui-monospace,Consolas,monospace;tab-size:4}
+#ask-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;margin:.95rem 0}
+#ask-modes button{font-size:.86rem;padding:.42rem .1rem;font-weight:450}
+#ask-dialog button:enabled:hover,.reader .ask-trigger:hover,.ask-code-tools button:hover,
+#ask-modes button[aria-pressed="true"]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
+#ask-modes button[aria-pressed="true"]{font-weight:650;box-shadow:inset 0 0 0 .5px var(--accent)}
+#ask-preview{margin-top:.75rem;font-size:.83rem;color:var(--muted)}
+#ask-preview summary{cursor:pointer;color:var(--accent)}
+#ask-count{margin-left:.22rem;color:var(--muted);font-size:.79rem}
+#ask-dialog #ask-prompt{margin-top:.45rem}
+#ask-dialog footer{padding:1rem var(--gap);border-top:1px solid var(--line)}
+#ask-provider{min-width:0;flex:1;background:var(--input);padding-inline:.6rem}
+#ask-provider,#ask-dialog footer button{height:2.55rem}
+#ask-dialog #ask-open,#ask-dialog .ask-line:has(#ask-open[hidden]) #ask-copy{
+  background:var(--accent);border-color:var(--accent);color:var(--paper);
+}
+#ask-dialog #ask-open:hover:enabled{filter:brightness(1.12)}
+#ask-hint,#ask-status{font-size:.8rem;margin:.55rem 0 0;color:var(--muted);overflow-wrap:anywhere}
+#ask-status{color:var(--accent)}
+#ask-status:empty{display:none}
+#ask-custom{margin-top:.7rem}
+#ask-dialog button:disabled{opacity:.5;cursor:default}
+#ask-dialog :focus-visible,.ask-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#ask-dialog [hidden],#ask-selection[hidden]{display:none}
+@media(max-width:540px){
+  #ask-dialog{--gap:1rem;max-height:94dvh}
+  #ask-dialog :is(textarea,#ask-custom,#ask-provider){font-size:1rem}
+  #ask-modes{gap:.35rem}
+  #ask-modes button{font-size:clamp(.76rem,3.5vw,.88rem);padding-block:.54rem}
+  #ask-dialog footer .ask-line{flex-wrap:wrap}
+  #ask-provider{flex-basis:100%}
+  #ask-dialog footer button{flex:1}
+  .article-head>.ask-trigger{margin-left:.4rem}
+}
+@media print{
+  .ask-trigger,#ask-selection,.ask-code-tools,#ask-dialog{display:none}
+}

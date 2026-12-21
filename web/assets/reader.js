@@ -298,7 +298,7 @@ document.querySelectorAll(".chips button").forEach(button => button.addEventList
   query.focus();
 }));
 document.addEventListener("keydown", event => {
-  if (event.key === "/" && !event.metaKey && !event.ctrlKey &&
+  if (event.key === "/" && !event.metaKey && !event.ctrlKey && !document.querySelector("dialog[open]") &&
       !event.target.closest?.("input,textarea,[contenteditable]")) {
     event.preventDefault();
     openIndex();
