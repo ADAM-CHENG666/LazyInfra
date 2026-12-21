@@ -4,6 +4,11 @@
   const field = id => panel.querySelector("#ask-" + id);
   const quote = field("quote");
   const question = field("question");
+  const presets = [...document.getElementById("ask-presets").content.children];
+  const suggestions = field("suggestions");
+  const toggle = field("toggle");
+  const more = field("more");
+  const shortScreen = matchMedia("(max-width: 540px) and (max-height: 779px)");
   const provider = field("provider");
   const custom = field("custom");
   const includeContext = field("with-context").querySelector("input");
@@ -25,16 +30,20 @@
     图解说明: "结合图注和上下文，说明从哪里看起、怎样跟踪一个对象、能得出什么结论。若看不到图，请说明。",
   };
   let source, mode, destination;
+  let choices = [], offset = 0, selectedPreset;
 
   function buildPrompt() {
+    const topic = selectedPreset && !source.topic && document.getElementById(selectedPreset.dataset.topic);
+    const titles = topic ? [...source.titles, topic.querySelector("h2").textContent] : source.titles;
+    const page = topic ? source.page.split("#")[0] + "#" + topic.id : source.page;
     const parts = [
       "我在学习《Infra宝典》（LazyInfra），请用中文为初学者讲解。" + modes[mode],
       question.value.trim() && "我的问题\n" + question.value.trim(),
-      source.titles.join(" / "),
+      titles.join(" / "),
       includeContext.checked && source.before && "上文\n" + source.before,
       quote.value.trim() && source.label + "\n" + quote.value,
       includeContext.checked && source.after && "下文\n" + source.after,
-      "阅读页 " + source.page + "\nMarkdown " + source.markdown,
+      "阅读页 " + page + "\nMarkdown " + source.markdown,
     ];
     return parts.filter(Boolean).join("\n\n");
   }
@@ -80,6 +89,60 @@
     update();
   }
 
+  function displayChoices() {
+    const count = Math.min(shortScreen.matches ? 1 : 2, choices.length);
+    const group = Array.from({ length: count }, (_, i) => choices[(offset + i) % choices.length]);
+    suggestions.replaceChildren(...group);
+    more.hidden = suggestions.hidden || choices.length <= count;
+  }
+
+  function prepareChoices() {
+    selectedPreset?.setAttribute("aria-pressed", "false");
+    selectedPreset = null;
+    choices = source.topic ? presets.filter(button => button.dataset.topic === source.topic) : presets;
+    field("ideas").hidden = !choices.length;
+    suggestions.classList.toggle("single-topic", Boolean(source.topic));
+    const scope = source.topic && choices.length ? choices[0].querySelector("small").textContent : "本章";
+    field("scope").textContent = scope + " · " + choices.length + " 题";
+    offset = 0;
+    displayChoices();
+  }
+
+  toggle.addEventListener("click", () => {
+    suggestions.hidden = !suggestions.hidden;
+    toggle.setAttribute("aria-expanded", !suggestions.hidden);
+    displayChoices();
+  });
+  more.addEventListener("click", () => {
+    offset = (offset + suggestions.childElementCount) % choices.length;
+    displayChoices();
+  });
+  shortScreen.addEventListener("change", displayChoices);
+
+  function presetText(button) {
+    return button.querySelector("span").textContent;
+  }
+  for (const button of presets) {
+    button.addEventListener("click", () => {
+      // Replace just the previous preset. Keep any notes the reader added.
+      const notes = selectedPreset
+        ? question.value.slice(presetText(selectedPreset).length).replace(/^\n/, "")
+        : question.value;
+      selectedPreset?.setAttribute("aria-pressed", "false");
+      selectedPreset = selectedPreset === button ? null : button;
+      selectedPreset?.setAttribute("aria-pressed", "true");
+      question.value = selectedPreset ? [presetText(button), notes].filter(Boolean).join("\n") : notes;
+      choose(selectedPreset ? "自由提问" : source.mode);
+    });
+  }
+  question.addEventListener("input", () => {
+    // An edited preset has become the reader's own draft.
+    if (selectedPreset && !question.value.startsWith(presetText(selectedPreset))) {
+      selectedPreset.setAttribute("aria-pressed", "false");
+      selectedPreset = null;
+    }
+  });
+
   function show(info) {
     // Another chapter or tab may have changed the choice since this page loaded.
     restoreProvider();
@@ -90,6 +153,7 @@
     quote.value = info.quote;
     quote.classList.toggle("literal", ["代码解析", "公式推导"].includes(info.mode));
     question.value = "";
+    prepareChoices();
     field("with-context").hidden = !info.before && !info.after;
     includeContext.checked = true;
     preview.open = false;

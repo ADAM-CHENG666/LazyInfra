@@ -1,0 +1,20 @@
+{
+  "23.1": [
+    {"text": "拿到一个新模型，怎样判断现有训练栈能直接支持它，还是只认得模型名字却跑不对？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/21#discussion_r4854504093", "https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404246"]},
+    {"text": "从发布目录里的配置和权重名开始，怎样定位它与已支持模型的第一处计算图差异？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404252", "https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404266", "https://github.com/LazyAGI/LazyInfra/pull/21#discussion_r4854504118"]},
+    {"text": "同一句问答按两种标签约定交给模型，怎样逐格核对实际计分的位置相同？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404263", "https://github.com/LazyAGI/LazyInfra/pull/21#discussion_r4854504138"]},
+    {"text": "模型状态装不下，序列又很长，怎样用显存预算判断先上 ZeRO-2、张量并行还是上下文并行？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404276", "https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404286", "https://github.com/LazyAGI/LazyInfra/pull/21#discussion_r4868110166"]}
+  ],
+  "23.2": [
+    {"text": "QKV 分片错了也能原样拼回，为什么？应该抽查两张卡的哪些行和本地投影结果？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/21#pullrequestreview-6274580493", "https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404291", "https://github.com/LazyAGI/LazyInfra/pull/98#issuecomment-7837851305"]},
+    {"text": "漏掉 SGD 动量后，为什么恢复后第一批的损失还能对上，更新出的参数却不同？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/56#issuecomment-7835751904"]},
+    {"text": "转换权重时，怎样用一组固定输入和人为指定的上游梯度，分别验证前向和反向？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404297", "https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404310"]},
+    {"text": "单卡能对上参考实现，多卡第一步却偏了，按什么顺序查样本、分片、算子和归约？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404302", "https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404314", "https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404318"]}
+  ],
+  "23.3": [
+    {"text": "只做小模型 LoRA 和改造带新算子的多卡模型，该怎么选训练栈？各要改哪层代码？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404324", "https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404329"]},
+    {"text": "Swift 给出的掩码正确，交给 TorchTitan 后平均损失仍然不对，怎样核对跨微批的有效标签数？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404334", "https://github.com/LazyAGI/LazyInfra/pull/21#discussion_r4868110183"]},
+    {"text": "在本章 Swift 和 Megatron 的组合里，把 TP 从 1 改为 2 时，还要核对哪些序列并行约束？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/21#discussion_r4868110178"]},
+    {"text": "能以 Qwen3 为例，从下载模型到训练两步再恢复，逐步列出每一步该看到什么结果吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/56#discussion_r4941404348"]}
+  ]
+}

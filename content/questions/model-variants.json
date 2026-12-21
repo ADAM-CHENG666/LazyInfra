@@ -1,0 +1,13 @@
+{
+  "5.1": [
+    {"text": "视觉位置不直接计算文字损失，训练时梯度怎么传回图像编码器？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/75#discussion_r4974982452"]},
+    {"text": "图片左上角的输出仍对应左上角，它为什么也能包含右下角的信息？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/30#discussion_r4869304193"]},
+    {"text": "一张猫的图片和一句提问各自怎样变成一行行向量？拼接后该数多少个位置？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/65#discussion_r4943240079", "https://github.com/LazyAGI/LazyInfra/pull/65#discussion_r4943240094"]},
+    {"text": "从左上角分别向右、向下移动一格，三轴坐标的哪一项变了？它怎样改变 Q 和 K 的点积？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/65#discussion_r4943012442", "https://github.com/LazyAGI/LazyInfra/pull/30#discussion_r4869372249"]},
+    {"text": "预测第一个答案词时，如何从可见性矩阵里看出它能读到哪些图像块和文字？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/75#discussion_r4973911306"]}
+  ],
+  "5.2": [
+    {"text": "拿两个不同家族的模型对照，怎样区分 MoE 节省的专家计算和注意力变体节省的缓存？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/65#pullrequestreview-6367852582"]},
+    {"text": "比较两个模型处理同一张图片的成本，除了参数量，还需要知道哪些输入和架构信息？"}
+  ]
+}

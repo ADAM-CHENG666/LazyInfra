@@ -1,0 +1,25 @@
+{
+  "25.1": [
+    {"text": "都选中了输出为 1 和 3 的两位专家，合并权重从 [0.6,0.4] 变成 [0.5,0.5]，结果差多少？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/78#discussion_r4975107019"]},
+    {"text": "固定同一个动作，怎样用权重为 8、2、1 的三个候选核对原始概率和实际采样概率？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/13#discussion_r4882222267", "https://github.com/LazyAGI/LazyInfra/pull/78#discussion_r4975107011"]},
+    {"text": "换成 FP8 后训推两端概率对不上，怎样区分权重转换误差、计算精度和批次变化的影响？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/13#issuecomment-7543720301", "https://github.com/LazyAGI/LazyInfra/pull/13#discussion_r4882222267"]},
+    {"text": "生成的文字一模一样，能说明训推对齐了吗？逐个动作比较时，为什么要先固定输入和权重？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/62#discussion_r4943292758", "https://github.com/LazyAGI/LazyInfra/pull/13#discussion_r4882222267"]}
+  ],
+  "25.2": [
+    {"text": "发布新权重后，如何用同一个动作的概率检查每个推理副本？新旧版本的容差区间重叠时怎么办？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/13#pullrequestreview-6281250827", "https://github.com/LazyAGI/LazyInfra/pull/84#discussion_r4972549462"]},
+    {"text": "第二轮只换了模型权重，输入前缀没变，能复用第一轮的 KV 吗？怎样设计对照实验？"}
+  ],
+  "25.3": [
+    {"text": "评分超时后补采一次，原来的回执又迟到了，怎样避免重复计分，同时检查补采有没有偏向短任务？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568070", "https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568101"]},
+    {"text": "月报任务成功率突然下降，怎样沿模型请求、工具执行、评分和接纳四个阶段定位第一处损失？"}
+  ],
+  "25.4": [
+    {"text": "工具返回后上下文被压缩，为什么不能把整段聊天重新分词当成一条训练样本？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568051", "https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568060"]},
+    {"text": "两条轨迹共享一段采样前缀，后来人工修改了其中一条，哪些动作该训练、哪些只能作上下文？"}
+  ],
+  "25.5": [
+    {"text": "同一组的回答全对，为什么加上长度奖励后仍有正负优势？能用两条不同长度的回答验算吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/13#pullrequestreview-6281250827"]},
+    {"text": "组内优势全为零，参数还可能变化吗？怎样分别检查梯度、优化器历史和权重衰减？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/13#pullrequestreview-6281250827"]},
+    {"text": "奖励分数提高，独立测试的正确率却没变，怎样判断模型是在学任务还是在迎合评分规则？"}
+  ]
+}

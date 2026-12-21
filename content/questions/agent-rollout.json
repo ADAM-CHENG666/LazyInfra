@@ -1,0 +1,29 @@
+{
+  "20.1": [
+    {"text": "月报数字答对了，怎样用工具执行日志区分真的查过表和碰巧猜对？谁负责记录和核验？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/63#discussion_r4939760470", "https://github.com/LazyAGI/LazyInfra/pull/63#discussion_r4943701487"]},
+    {"text": "给每次尝试创建单独的临时目录，能隔离哪些东西？怎样让评分器独立核对结果？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568038"]},
+    {"text": "一轮里交替出现用户、助手和工具消息，哪些词元能被读取，哪些要计入动作损失？重分词会改变什么？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568051", "https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568060"]},
+    {"text": "同一道月报题为什么要收集四份回答？其中一次得零分，它对更新一定没有贡献吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568065", "https://github.com/LazyAGI/LazyInfra/pull/63#discussion_r4942323484"]},
+    {"text": "同一个工具请求超时后重试，怎样区分原来的候选、重新发起的请求和最终用于训练的行？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568070"]},
+    {"text": "工具运行期间穿插其他请求，为什么能更快收齐一组？把工具返回后的第二次推理加回来，时间线怎样画？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568078", "https://github.com/LazyAGI/LazyInfra/pull/63#discussion_r4939760483"]}
+  ],
+  "20.2": [
+    {"text": "采集一批用 4 秒，训练用 2 秒，两批从同步改成异步能省多久？如果共用 GPU 呢？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568086", "https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4882221831"]},
+    {"text": "只落后一个权重版本，动作概率也可能差很多吗？按版本丢弃样本会不会偏向短任务？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568090", "https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4882221835"]},
+    {"text": "温度和 top-p 改变了实际抽样概率，训练时应该记录过滤前还是过滤后的 logprob？能用两个候选算一次吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568045", "https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4854445074", "https://github.com/LazyAGI/LazyInfra/pull/63#discussion_r4939760488"]},
+    {"text": "PPO 的更新比值和采样校正权重各用哪个分母？怎样识别同一份偏差被校正了两次？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568096", "https://github.com/LazyAGI/LazyInfra/pull/63#discussion_r4939760498", "https://github.com/LazyAGI/LazyInfra/pull/74#discussion_r4975106100"]},
+    {"text": "只校正最后一个动作，为什么不能还原前缀的出现概率？能用连续两步都选 A 的例子说明吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568096"]},
+    {"text": "采集、评分、训练各能处理每秒 40、20、25 条，先扩哪一段？算上过期与重试后，有效吞吐怎么算？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568101"]}
+  ],
+  "20.3": [
+    {"text": "提交清单只到第 12 步，领取日志已记到第 14 步，重启时怎样确定哪些记录应该重放？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568113", "https://github.com/LazyAGI/LazyInfra/pull/63#discussion_r4939760503", "https://github.com/LazyAGI/LazyInfra/pull/63#discussion_r4943701502", "https://github.com/LazyAGI/LazyInfra/pull/74#discussion_r4975106109"]},
+    {"text": "用同一个初始随机种子重新启动，为什么不一定能复现中断前的采样？还要存哪些状态？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568108"]},
+    {"text": "四个候选已收齐三个就断电，恢复后怎样只补缺的那个？什么时候才允许推理副本接新任务？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568119", "https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4854445090"]}
+  ],
+  "20.4": [
+    {"text": "月报查对了却算错增幅，怎样给具体动作反馈？中途改写了上下文，教师还能一次前向评完整条轨迹吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568125", "https://github.com/LazyAGI/LazyInfra/pull/63#discussion_r4942345893"]},
+    {"text": "教师分别返回完整分布、前 k 项或只有已选动作的概率时，能计算哪些损失？哪种情况会缺少尾部信息？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568129", "https://github.com/LazyAGI/LazyInfra/pull/63#pullrequestreview-6363646510"]},
+    {"text": "教师认为学生选的动作更好，怎样把两者的对数概率差变成一次实际的参数更新？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/63#discussion_r4939760510"]},
+    {"text": "DPO、离线蒸馏和在策略蒸馏各由谁生成训练前缀？训练器最终读到的监督信号有什么区别？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568121"]}
+  ]
+}

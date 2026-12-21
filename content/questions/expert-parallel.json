@@ -1,0 +1,16 @@
+{
+  "9.1": [
+    {"text": "把不同专家放在不同卡上，和把同一个专家拆到两张卡上，一行输入分别要送到哪里？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/15#issuecomment-7545866964", "https://github.com/LazyAGI/LazyInfra/pull/15#issuecomment-7573817935"]},
+    {"text": "让两张卡共同计算 E3，上投影、门控投影和下投影各怎么切？哪一步要把结果相加？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/15#issuecomment-7573817935", "https://github.com/LazyAGI/LazyInfra/pull/38#discussion_r4942142404"]}
+  ],
+  "9.2": [
+    {"text": "两个专家传回的梯度加起来是 3.6，为什么这还可能不是输入的全部梯度？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/15#issuecomment-7573817935"]},
+    {"text": "两位专家在同一张远端卡上，输入只发一份，为什么回传还可能发两份？能先在远端合并吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/71#discussion_r4974969298"]},
+    {"text": "路由器的 z-loss 和负载均衡损失各管什么？一个专家太忙时看哪一个更有用？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/38#issuecomment-7761443243", "https://github.com/LazyAGI/LazyInfra/pull/15#issuecomment-7573817935"]},
+    {"text": "同一词元被发给两个专家，经过排序和跨卡传输后，如何保证两份结果加回正确的位置？"}
+  ],
+  "9.3": [
+    {"text": "移动 E3 后，为什么跨卡传输量可能仍是 32 KiB？哪些输入已经在新卡上了？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/15#issuecomment-7573817935"]},
+    {"text": "热门专家拖慢整步时，该增加副本、切分专家，还是在执行位置临时重建权重？要比较哪些代价？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/15#issuecomment-7545866964", "https://github.com/LazyAGI/LazyInfra/pull/38#issuecomment-7761443243"]}
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "17.1": [
+    {"text": "两篇文档拼在一起，屏蔽跨界标签以后，第二篇的开头还能偷看第一篇吗？怎样验证？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/31#issuecomment-7579623325", "https://github.com/LazyAGI/LazyInfra/pull/66#discussion_r4943167556"]},
+    {"text": "给定训练算力和时间，怎么在模型大小、训练词元数与上下文长度之间取舍？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/31#discussion_r4871125736", "https://github.com/LazyAGI/LazyInfra/pull/31#pullrequestreview-6273188640"]},
+    {"text": "学习率预热按步数设置时，改变全局批量会让模型在预热阶段多看多少数据？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/31#pullrequestreview-6273188640"]}
+  ],
+  "17.2": [
+    {"text": "恢复后权重完全一样，为什么下一步损失仍可能变？怎样核对读取的第一批数据？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/31#issuecomment-7579623325"]},
+    {"text": "训练快照在后台写盘，怎样保证模型权重和数据进度来自同一步？崩溃后能选哪个检查点？"}
+  ],
+  "17.3": [
+    {"text": "让模型多读代码后，它能补全函数却不按指令改错，怎样判断还需要持续预训练还是监督微调？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/66#discussion_r4942197654", "https://github.com/LazyAGI/LazyInfra/pull/66#discussion_r4943167571"]},
+    {"text": "想让已有模型学会新知识，怎样把新旧语料混合，并单独检查旧能力有没有退化？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/66#discussion_r4942197666", "https://github.com/LazyAGI/LazyInfra/pull/31#discussion_r4871339035"]},
+    {"text": "如果代码里很多词都被拆成小片段，扩充词表会怎样改变训练预算和评估可比性？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/31#pullrequestreview-6273188640"]},
+    {"text": "同一批小语料重复多次，训练损失持续下降，怎样判断模型是在泛化还是在记答案？"}
+  ]
+}

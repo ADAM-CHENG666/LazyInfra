@@ -8,6 +8,9 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c1 6 2 8 8 9-6 1-7 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9Z"/><path d="M19 2v6m-3-3h6"/></svg>
   </button>
 </template>
+<template id="ask-presets">
+@@QUESTIONS@@
+</template>
 <dialog id="ask-dialog" data-chapter="@@SLUG@@" aria-labelledby="ask-title" aria-describedby="ask-location">
   <header>
     <h2 id="ask-title">向 AI 提问</h2>
@@ -21,6 +24,19 @@
     </div>
     <textarea id="ask-quote" rows="3" spellcheck="false"></textarea>
     <div id="ask-modes" role="group" aria-label="提问方式"></div>
+    <div id="ask-ideas" hidden>
+      <div class="ask-line">
+        <button type="button" id="ask-toggle" aria-expanded="true" aria-controls="ask-suggestions">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          可以这样问 <small id="ask-scope"></small>
+        </button>
+        <button type="button" id="ask-more" aria-controls="ask-suggestions">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-3L4 10m0-5v5h5M4 14a8 8 0 0 0 14 3l2-3m0 5v-5h-5"/></svg>
+          换一组
+        </button>
+      </div>
+      <div id="ask-suggestions" role="group" aria-label="选择问题填入下方输入框" aria-live="polite"></div>
+    </div>
     <textarea id="ask-question" aria-label="你的问题" rows="2" placeholder="补充你的疑问（可选）"></textarea>
     <details id="ask-preview">
       <summary>预览完整提问 <small id="ask-count"></small></summary>

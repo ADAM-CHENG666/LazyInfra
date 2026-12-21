@@ -1,0 +1,20 @@
+{
+  "16.1": [
+    {"text": "长提示和正在逐词生成的短请求挤在一个实例里，怎样切分预填充才能兼顾首词延迟和出词间隔？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#issuecomment-7544236964", "https://github.com/LazyAGI/LazyInfra/pull/44#discussion_r4942364520"]},
+    {"text": "还有计算预算却没有空闲 KV 页块，调度器如何决定让新请求等、回收缓存还是暂停旧请求？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/44#discussion_r4942538231", "https://github.com/LazyAGI/LazyInfra/pull/16#issuecomment-7544236964"]}
+  ],
+  "16.2": [
+    {"text": "一条请求先由路由器选实例，再由实例安排执行，这两次选择各自知道什么？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/89#discussion_r4974394869"]},
+    {"text": "一台实例队伍短，另一台命中了大段前缀缓存，怎样估计发给谁能更早收到首词？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/44#discussion_r4942553091", "https://github.com/LazyAGI/LazyInfra/pull/89#discussion_r4974394869"]},
+    {"text": "路由器看到的队列长度落后几毫秒，为什么可能把一批请求都发给同一个实例？如何纠正？"}
+  ],
+  "16.3": [
+    {"text": "怎样从每秒完成的请求数和平均停留时间估算在途请求数？队列不断增长时还能这样算吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/44#discussion_r4942665958"]},
+    {"text": "KV 头数减半，跨机交接一定快一倍吗？怎样把传输量、链路带宽和固定开销放到一起算？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/44#discussion_r4942565332", "https://github.com/LazyAGI/LazyInfra/pull/44#discussion_r4942647673"]},
+    {"text": "预填充和解码各自都能达到目标吞吐，为什么合起来仍可能不达标？如何用请求回放验证配比？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/44#discussion_r4942558848"]}
+  ],
+  "16.4": [
+    {"text": "一次只选少数专家，为什么 MoE 推理仍可能慢在通信上？怎样找出拖慢整批请求的卡？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/89#discussion_r4974437934"]},
+    {"text": "预填充和逐词解码各自更在乎传输带宽还是单次延迟？这会怎样影响专家通信路径的选择？"}
+  ]
+}
