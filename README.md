@@ -65,7 +65,7 @@ python labs/first_update.py
 | 求出梯度 | 0 | 梯度为 −0.5，权重还没变 |
 | 更新后再预测 | 0.1 | 「很」的概率升到 52.5%，损失从 0.6931 降到 0.6444 |
 
-**求梯度和改权重是两个步骤。** 对照[第 1 章的推导](chapters/foundations.md)，用学习率 0.2 手算一次，就能核对 `0 − 0.2 × (−0.5) = 0.1`。接下来可以用[附录 A 的对照实验](chapters/labs.md)检验同一批样本分到两张卡后，更新结果是否一致。
+**求梯度和改权重是两个步骤。** 对照[第 1 章的推导](chapters/01-foundations.md)，用学习率 0.2 手算一次，就能核对 `0 − 0.2 × (−0.5) = 0.1`。接下来可以用[附录 A 的对照实验](chapters/a-labs.md)检验同一批样本分到两张卡后，更新结果是否一致。
 
 ## 本地阅读与构建
 
@@ -79,16 +79,18 @@ python build.py
 
 构建后双击 **`dist/index.html`** 即可阅读，公式、搜索和速查都能离线使用。修改章节后重新运行 `python build.py`，再刷新页面。复制站点时请保留整个 `dist/` 目录，Git 会忽略这个目录。
 
-构建还会生成 `dist/llms.txt` 章节索引、`dist/llms-full.txt` 全文和与阅读页同名的 `.md` 文件。GitHub Pages 上的提问引用当前站点的章节和 Markdown。本地预览时使用公开教程链接，避免把本机文件路径带进提问。
+构建还会生成 `dist/llms.txt` 章节索引、`dist/llms-full.txt` 全文和按源文件命名的 Markdown。已发布的阅读页地址和旧版 Markdown 地址仍可使用。GitHub Pages 上的提问引用当前站点的章节和 Markdown。本地预览时使用公开教程链接，避免把本机文件路径带进提问。
 
 **开发预览包**对应各次构建的 `dev` 分支，内容和功能可能落后于 `main`。需要查看开发版时，登录 GitHub，在 [dev 预览工作流](https://github.com/LazyAGI/LazyInfra/actions/workflows/pages-preview.yml)中选择一次仍有附件的成功构建，下载并解压 `lazyinfra-dev-preview`，打开其中的 `index.html`。
 
 ## 维护指南
 
+章节文件以两位章号开头，如 [01-foundations.md](chapters/01-foundations.md)。模型案例按完整小节号命名，如 [05-02-01-deepseek.md](chapters/05-02-01-deepseek.md) 对应 §5.2.1。附录用 `a-` 和 `r-`。改名时请同步更新目录、正文和术语表中的链接，以及 `content/questions/` 下的同名题库。
+
 | 要修改的内容 | 对应文件 |
 | --- | --- |
 | 课程简介、篇章顺序、案例归属 | [contents.md](contents.md)，封面和全书目录共用 |
-| 章节、模型案例与附录 | [chapters/](chapters/)，每页一份 Markdown，含[附录 A](chapters/labs.md) 和[附录 R](chapters/reference.md) |
+| 章节、模型案例与附录 | [chapters/](chapters/)，每页一份 Markdown，含[附录 A](chapters/a-labs.md) 和[附录 R](chapters/r-reference.md) |
 | 术语和算子计算量 | [术语表](content/glossary.md) · [算子计算量表](content/operator-reference.md) |
 | 插图、图注与许可 | [figures/](figures/) 存放直接引用的插图，[illustrations/](illustrations/) 存放插图资源和配置 |
 | 实验脚本与数据 | [labs/](labs/) |
@@ -96,13 +98,13 @@ python build.py
 | 构建、公式渲染与旧书签 | [构建入口](build.py) · [构建模块](lazyinfra/) · [旧链接映射](web/legacy-links.json) |
 | 页面布局、样式与交互 | [页面模板](web/templates/) · [样式与脚本](web/assets/) |
 | 向 AI 提问 | [应用与跳转方式](web/assets/ask-ai-providers.js) · [原文与上下文](web/assets/ask-ai-context.js) · [提问模板与交互](web/assets/ask-ai.js) |
-| 预置问题 | [按文章单独维护](content/questions)，例如[第 11 章](content/questions/hardware.json)。文件与章节 Markdown 同名，以小节号分组。`text` 是可编辑的问题，`sources` 记录启发这道题的 PR 评审链接。根据正文补写的问题可省略 `sources`。构建时只将当前文章的问题和小节信息写入阅读页。 |
+| 预置问题 | [按文章单独维护](content/questions)，例如[第 11 章](content/questions/11-hardware.json)。文件与章节 Markdown 同名，以小节号分组。`text` 是可编辑的问题，`sources` 记录启发这道题的 PR 评审链接。根据正文补写的问题可省略 `sources`。构建时只将当前文章的问题和小节信息写入阅读页。 |
 | 构建与发布 | [main 发布正式站点](.github/workflows/pages.yml) · [dev 生成预览包](.github/workflows/pages-preview.yml) |
 
 <details>
 <summary>如何在正文指定位置插入带编号的图？</summary>
 
-以[第 17 章](chapters/pretraining.md)为例，将图片放到 `figures/`，在章节的目标段落后引用一次。
+以[第 17 章](chapters/17-pretraining.md)为例，将图片放到 `figures/`，在章节的目标段落后引用一次。
 
 ```markdown
 [![预训练与持续预训练的流程](../figures/training-workflow.svg)](../figures/training-workflow.svg)
@@ -110,6 +112,6 @@ python build.py
 
 在[对应的插图配置](illustrations/pretraining.json)中填写章节、文件名、图注、来源和锚点，设置 `"placement": "markdown"` 和 `"directory": "figures"`。构建时会在引用位置生成编号插图。引用图片的来源与许可汇总在 [illustration-notices.txt](https://lazyagi.github.io/LazyInfra/illustration-notices.txt)。
 
-[§5.1](chapters/model-variants.md) 的配图保留在 `illustrations/assets/`，Markdown 引用路径为 `../illustrations/assets/name.svg`（或 `.png`）。对应配置同样使用 `"placement": "markdown"`，资源目录采用默认值 `illustrations/assets`；图注、来源、图片锚点和编号仍由插图配置生成。
+[§5.1](chapters/05-model-variants.md) 的配图保留在 `illustrations/assets/`，Markdown 引用路径为 `../illustrations/assets/name.svg`（或 `.png`）。对应配置同样使用 `"placement": "markdown"`，资源目录采用默认值 `illustrations/assets`；图注、来源、图片锚点和编号仍由插图配置生成。
 
 </details>

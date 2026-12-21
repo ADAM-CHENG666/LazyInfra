@@ -3,12 +3,12 @@
 const askContext = (() => {
   const article = document.querySelector("article.reader");
   const chapter = article.querySelector("h1").textContent;
-  const slug = document.querySelector("#ask-dialog").dataset.chapter;
+  const { chapter: slug, markdown: filename } = document.querySelector("#ask-dialog").dataset;
   // Keep local paths, query parameters and preview hosts out of shared questions.
   const published = location.protocol === "https:" && location.hostname.endsWith(".github.io");
   const base = published ? new URL(".", location.href) : new URL("https://lazyagi.github.io/LazyInfra/");
-  const markdown = published ? new URL(slug + ".md", base).href
-    : "https://raw.githubusercontent.com/LazyAGI/LazyInfra/main/chapters/" + slug + ".md";
+  const markdown = published ? new URL(filename, base).href
+    : "https://raw.githubusercontent.com/LazyAGI/LazyInfra/main/chapters/" + filename;
 
   function read(fragment) {
     const ignored = "button,script,style,select,svg,.ask-code-tools,[hidden],details:not([open]) > :not(summary)";

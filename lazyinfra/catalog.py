@@ -34,11 +34,19 @@ class Part:
         return self.short_title.partition(" · ")[2]
 
 
+def page_slug(stem):
+    """Keep the published URLs, including the two that already carried numbers."""
+    if stem in {"16-inference-systems", "24-training-onboarding"}:
+        return stem
+    return re.sub(r"^(?:[ar]-|(?:\d{2}-)+)", "", stem)
+
+
 def read_contents(root):
     raw = (root / "contents.md").read_text(encoding="utf-8")
     intro, *blocks = re.split(r"^## (?=(?:Part \d+|附录 [AR]) · )", raw, flags=re.M)
     title, _, intro = intro.removeprefix("# ").partition("\n")
     parts = []
+    files = {}
     for block in blocks:
         part_title, _, body = block.partition("\n")
         prefix = part_title.split(" · ", 1)[0]
@@ -48,12 +56,14 @@ def read_contents(root):
             raise ValueError(f"Expected a chapter link in {part_title}")
         chapters = []
         for link in links:
+            slug = page_slug(link[2])
+            files[slug] = root / "chapters" / f"{link[2]}.md"
             if link[1]:
-                chapters[-1].cases.append(link[2])
+                chapters[-1].cases.append(slug)
             else:
-                chapters.append(Chapter(link[2]))
+                chapters.append(Chapter(slug))
         parts.append(Part(part_id, part_title, body[:links[0].start()], chapters))
-    return title, intro.strip(), parts
+    return title, intro.strip(), parts, files
 
 
 def markdown_anchor(title):
@@ -182,23 +192,26 @@ def chapter_questions(path, sections):
 
 class Catalog:
     def __init__(self, root, illustrations):
-        self.title, self.intro, self.parts = read_contents(root)
+        self.title, self.intro, self.parts, self.files = read_contents(root)
         pages = [(slug, part, chapter) for part in self.parts for chapter in part.chapters
                  for slug in (chapter.slug, *chapter.cases)]
         self.reading_order = tuple(slug for slug, _, _ in pages)
         self.locations = {slug: (part, chapter) for slug, part, chapter in pages}
-        chapter_dir = root / "chapters"
-        files = {path.stem: path for path in chapter_dir.glob("*.md")}
-        if len(self.reading_order) != len(files) or set(self.reading_order) != files.keys():
+        stems = {path.stem for path in (root / "chapters").glob("*.md")}
+        if len(self.reading_order) != len(self.files) or stems != {path.stem for path in self.files.values()}:
             raise ValueError("Every chapter and family case must appear exactly once in contents.md")
-        self.sources = {slug: chapter_source(files[slug]) for slug in self.reading_order}
+        self.sources = {slug: chapter_source(path) for slug, path in self.files.items()}
         self.titles = {slug: source.splitlines()[0].removeprefix("# ") for slug, source in self.sources.items()}
         self.sections = {slug: list(indexed_sections(source)) for slug, source in self.sources.items()}
-        self.questions = {slug: chapter_questions(root / "content" / "questions" / f"{slug}.json", sections)
-                          for slug, sections in self.sections.items()}
         self.chapter_numbers = self._validate_numbering()
+        question_dir = root / "content" / "questions"
+        orphans = {path.stem for path in question_dir.glob("*.json")} - stems
+        if orphans:
+            raise ValueError(f"Question files without matching chapters: {sorted(orphans)}")
+        self.questions = {slug: chapter_questions(question_dir / f"{path.stem}.json", self.sections[slug])
+                          for slug, path in self.files.items()}
         self.index = []
-        self.source_links = {slug + ".md": slug + ".html" for slug in self.sources}
+        self.source_links = {path.name: slug + ".html" for slug, path in self.files.items()}
         targets = self._index_headings()
         self._index_figures(targets, illustrations)
         self.legacy_pages, self.redirects, self.old_urls, self.legacy_plates = legacy_links(
@@ -206,6 +219,11 @@ class Catalog:
         )
 
     def _validate_numbering(self):
+        def check_filename(slug, code):
+            prefix = "-".join(part.zfill(2) if part.isdigit() else part.lower() for part in code.split("."))
+            if not self.files[slug].stem.startswith(prefix + "-"):
+                raise ValueError(f"Expected filename prefix {prefix}- for {self.files[slug].name}")
+
         chapter_numbers = {}
         for part in self.parts:
             for chapter in part.chapters:
@@ -214,6 +232,7 @@ class Catalog:
                 if not match:
                     raise ValueError(f"Missing chapter number: {title}")
                 prefix = match[1] or match[2]
+                check_filename(chapter.slug, prefix)
                 if match[1]:
                     number = int(prefix)
                     if number != len(chapter_numbers) + 1:
@@ -226,11 +245,13 @@ class Catalog:
                     codes = [number for number, *_ in self.sections[slug]]
                     if len(codes) != 1 or codes[0].rpartition(".")[0] not in numbers or not codes[0].endswith(f".{index}"):
                         raise ValueError(f"Expected a numbered family case in {slug}: {codes}")
+                    check_filename(slug, codes[0])
         return chapter_numbers
 
     def _index_headings(self):
         targets = {}
         for slug, raw in self.sources.items():
+            filename = self.files[slug].name
             github_counts = Counter()
 
             def register(number, anchor, title, body, source_title):
@@ -245,7 +266,7 @@ class Catalog:
                 github_counts[source] += 1
                 if repeat:
                     source += f"-{repeat}"
-                self.source_links[f"{slug}.md#{source}"] = url
+                self.source_links[f"{filename}#{source}"] = url
 
             for number, title, anchor, body in self.sections[slug]:
                 register(number, anchor, title, body, f"{number} {title}")
@@ -254,7 +275,7 @@ class Catalog:
             for anchor in re.findall(r'<span id="([a-z][\w-]*)"></span>', raw):
                 url = f"{slug}.html#{quote(anchor)}"
                 targets[quote(anchor)] = url
-                self.source_links[f"{slug}.md#{anchor}"] = url
+                self.source_links[f"{filename}#{anchor}"] = url
         return targets
 
     def _index_figures(self, targets, illustrations):
@@ -265,7 +286,8 @@ class Catalog:
                 anchor = plate["anchor_id"]
                 url = page + "#" + quote(anchor)
                 targets[quote(anchor)] = url
-                self.source_links[page.removesuffix(".html") + ".md#" + anchor] = url
+                filename = self.files[page.removesuffix(".html")].name
+                self.source_links[f"{filename}#{anchor}"] = url
                 for alias in plate.get("anchor_aliases", []):
                     targets[quote(alias)] = url
 
@@ -275,4 +297,4 @@ class Catalog:
             page = url.split("#", 1)[0].removesuffix(".html")
             for anchor in [plate["anchor_id"], *plate.get("anchor_aliases", [])]:
                 targets[quote(anchor)] = url
-                self.source_links[f"{page}.md#{anchor}"] = url
+                self.source_links[f"{self.files[page].name}#{anchor}"] = url
