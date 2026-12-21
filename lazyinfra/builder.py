@@ -2,6 +2,8 @@
 import csv
 from html import escape
 import json
+import re
+from urllib.parse import unquote
 
 from .catalog import Catalog
 from .cover import cover_page
@@ -13,10 +15,31 @@ from .quick_reference import operator_reference, reference_data
 from .reader import Reader
 
 
+def add_reading_sources(catalog, output):
+    """Keep the Markdown edition and its links portable under any Pages prefix."""
+    index = ["# Infra宝典", "", f"> {catalog.intro}", "", "## 章节原文", ""]
+    chapters = []
+    for slug in catalog.reading_order:
+        # The built site puts chapters, labs and drawings next to the HTML files.
+        source = (catalog.sources[slug].replace("](../figures/", "](")
+                  .replace("](../labs/", "](").replace("](../illustrations/assets/", "](plates/"))
+        # Section bookmarks (including renamed chapters) are resolved by the HTML reader.
+        source = re.sub(r"(?<=\]\()[a-z0-9-]+\.md#[^)\n]+(?=\))",
+                        lambda match: catalog.source_links[unquote(match[0])], source)
+        output.add_page(f"{slug}.md", source)
+        chapters.append(source.rstrip())
+        sections = "、".join(title for _, title, _, _ in catalog.sections[slug])
+        index.append(f"- [{catalog.titles[slug]}]({slug}.md) — {sections}")
+    index.extend(["", "## 全书", "", "- [完整 Markdown](llms-full.txt)"])
+    output.add_page("llms.txt", "\n".join(index) + "\n")
+    output.add_page("llms-full.txt", "\n\n---\n\n".join(chapters) + "\n")
+
+
 def build_site(root, destination):
     illustrations = PlateLibrary(root)
     catalog = Catalog(root, illustrations)
     output = SiteOutput(root / "web")
+    add_reading_sources(catalog, output)
     index_script = (
         "const atlasIndex = " + json.dumps(catalog.index, ensure_ascii=False) + ";\n"
         "const atlasRedirects = " + json.dumps(catalog.redirects) + ";\n"
