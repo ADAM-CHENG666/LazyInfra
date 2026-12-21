@@ -6,7 +6,7 @@
 
 这两个概率来自一个手算例子。假设只有两个候选，另一个的得分固定为 0。参考模型给 `2` 打了 2.20 分，新模型给了 0.04 分。把分数 $s$ 代入 $1/(1+e^{-s})$，就得到上面的两个近似值。两次都是 `2` 胜出，第二次却只比另一个候选高了一点。
 
-实际要接的模型是 Qwen4，后面会用它的公开代码重现漏掉一步计算的情形。Transformers 已经能运行它，为什么还要再接一次？团队想用自己的问答数据做[监督微调](finetuning.md#181-监督目标)，还要沿用现有的多卡训练程序。两边读同一份 [Qwen/Qwen4-35B-A3B 公开权重](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/c93e56b88723044caa5fb44d752795e41f7a0cc8)。我们用 Transformers 作参考，目标端由 ms-swift 处理样本，ModelScope Mcore-Bridge（下文简称 Bridge）建层、装权重，Megatron Core 执行训练。
+实际要接的模型是 Qwen4，后面会用它的公开代码重现漏掉一步计算的情形。Transformers 已经能运行它，为什么还要再接一次？团队想用自己的问答数据做[监督微调](18-finetuning.md#181-监督目标)，还要沿用现有的多卡训练程序。两边读同一份 [Qwen/Qwen4-35B-A3B 公开权重](https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/c93e56b88723044caa5fb44d752795e41f7a0cc8)。我们用 Transformers 作参考，目标端由 ms-swift 处理样本，ModelScope Mcore-Bridge（下文简称 Bridge）建层、装权重，Megatron Core 执行训练。
 
 这次要交付的是**纯文本训练**。训练时，给标准答案的概率越低，算出的损失就越大。带着两份不同的分数开始学，第一步就可能把权重改出两个版本。我们会追到第二层，选里面一份应当参与训练的权重，看它怎样影响这次回答，再看这次回答怎样改变它。
 
@@ -33,7 +33,7 @@ messages = [
 <|im_start|>assistant\n<think></think>2<|im_end|>\n
 ```
 
-按[同一版本的分词规则](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/README-tokenizer.md)把文本切成[词元](foundations.md#从输入文本到预测标签)，每个词元换成一个编号。这条样本共 30 个词元。从 0 数起，最后五格是下面这样。
+按[同一版本的分词规则](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/README-tokenizer.md)把文本切成[词元](01-foundations.md#从输入文本到预测标签)，每个词元换成一个编号。这条样本共 30 个词元。从 0 数起，最后五格是下面这样。
 
 ```text
 位置       25        26        27     28           29
@@ -52,7 +52,7 @@ messages = [
 
 为什么一边取下一格，一边取本行？编码时，每个位置都配一个**标签**。要考的词元填自己的编号，其余位置填 `-100`，表示忽略。第 26 到 29 格的标签是 `[-100, 17, 248046, -100]`。
 
-[Transformers 的损失函数](https://github.com/huggingface/transformers/blob/v5.27.0/src/transformers/loss/loss_utils.py#L53-L74)在计分时才把标签跟[前一行预测配对](architectures.md#预测行与标签对齐)。[Swift 送入 Core 之前](https://github.com/modelscope/ms-swift/blob/93e0f54f4866bc09569d69e2901989f675ffce25/swift/megatron/trainers/utils.py#L20-L31)就把标签左移了，末四格变成 `[17, 248046, -100, -100]`，最后一格来自第 0 格的 `-100`。两边各做一次[移位](finetuning.md#标签移位与忽略索引)，最终的配对应当相同。
+[Transformers 的损失函数](https://github.com/huggingface/transformers/blob/v5.27.0/src/transformers/loss/loss_utils.py#L53-L74)在计分时才把标签跟[前一行预测配对](02-architectures.md#预测行与标签对齐)。[Swift 送入 Core 之前](https://github.com/modelscope/ms-swift/blob/93e0f54f4866bc09569d69e2901989f675ffce25/swift/megatron/trainers/utils.py#L20-L31)就把标签左移了，末四格变成 `[17, 248046, -100, -100]`，最后一格来自第 0 格的 `-100`。两边各做一次[移位](18-finetuning.md#标签移位与忽略索引)，最终的配对应当相同。
 
 若还打印出 `(28, 198)`，这边连结束符后面的换行也考了。保留输入里的换行，把它在移位前的标签改成 `-100`，重新计分。此时两边都应只剩下两对「预测行、目标编号」，即 `[(26, 17), (27, 248046)]`。换行在第 26 行的可见范围之外，若这一行的原始分数仍不同，就得去查生成这行分数的计算。
 
@@ -91,13 +91,13 @@ messages = [
 ### 从显存瓶颈选择并行方案
 <!-- fold -->
 
-能在一台设备上做小实验，就先别拆。放不下时，把一次送入的样本数降到 1，先用短输入，再只增加长度。记录装载、前向、反向、更新各自的[显存峰值](foundations.md#13-显存账本按张量存活时间计算峰值)，从最早超限的地方选分支。训练除了存权重，还要存每个参数的变化率（梯度），以及负责更新权重的优化器留下的历史。
+能在一台设备上做小实验，就先别拆。放不下时，把一次送入的样本数降到 1，先用短输入，再只增加长度。记录装载、前向、反向、更新各自的[显存峰值](01-foundations.md#13-显存账本按张量存活时间计算峰值)，从最早超限的地方选分支。训练除了存权重，还要存每个参数的变化率（梯度），以及负责更新权重的优化器留下的历史。
 
-- **短输入也装不下。** 若权重、梯度和优化器历史常驻占得多，先用 [ZeRO 或全分片数据并行（FSDP）](data-parallel.md#72-zero-与-fsdp-的状态切分)让处理不同样本的设备分摊状态。如果聚合一个大矩阵就超限，要用支持该矩阵布局的张量并行（TP）拆开计算。单层放得下、层数太多时，再用流水线并行（PP）分放层段。
-- **主要是专家层占满。** [混合专家模型（MoE）](moe.md#31-从-dense-到-moe共享专家top-k-与活跃参数)为每个词元选择部分子网络。用[专家并行（EP）](expert-parallel.md#91-ep-与-etp-的切分逻辑)分放专家。单个专家仍太大，再考虑切分它内部的矩阵。分走专家不会自动分走 PLE 表。
+- **短输入也装不下。** 若权重、梯度和优化器历史常驻占得多，先用 [ZeRO 或全分片数据并行（FSDP）](07-data-parallel.md#72-zero-与-fsdp-的状态切分)让处理不同样本的设备分摊状态。如果聚合一个大矩阵就超限，要用支持该矩阵布局的张量并行（TP）拆开计算。单层放得下、层数太多时，再用流水线并行（PP）分放层段。
+- **主要是专家层占满。** [混合专家模型（MoE）](03-moe.md#31-从-dense-到-moe共享专家top-k-与活跃参数)为每个词元选择部分子网络。用[专家并行（EP）](09-expert-parallel.md#91-ep-与-etp-的切分逻辑)分放专家。单个专家仍太大，再考虑切分它内部的矩阵。分走专家不会自动分走 PLE 表。
 - **只有长输入在反向时超限。** 先少存中间结果，反向时重算。仍超限再考虑上下文并行（CP），分段处理长序列。除了注意力能读到的历史，还要查跨段时 PLE 能否拿到前段末尾的编号和卷积所需的历史。
 
-每次只改一种切分，记下[各进程和通信组](communication.md#61-集群中的-gpu进程与通信组)，重新核对一次完整更新。[第 8 章](model-parallel.md)展开这些切分方式。
+每次只改一种切分，记下[各进程和通信组](06-communication.md#61-集群中的-gpu进程与通信组)，重新核对一次完整更新。[第 8 章](08-model-parallel.md)展开这些切分方式。
 
 :::fold 两张 8 GB 卡上试全参数更新的预算
 这是 Qwen3-0.6B 的独立算例。当前布局是两份数据副本、TP=1，检查常驻状态和完整更新。先看这个版本的发布目录，参数都在一个文件里。
@@ -117,7 +117,7 @@ messages = [
 
 ### 问：第 15 格标签填了 -100，为什么训练时还要用第 15 行预测答案？
 
-这道题提前用[第 23.3 节](adaptation.md#233-三种训练栈的职责划分与接入案例)的 Qwen3-0.6B 编码。第 15 格是答案前的换行，答案和结束符在第 16、17 格。换回本节 Qwen4，相应的三个位置是 26、27、28。
+这道题提前用[第 23.3 节](23-adaptation.md#233-三种训练栈的职责划分与接入案例)的 Qwen3-0.6B 编码。第 15 格是答案前的换行，答案和结束符在第 16、17 格。换回本节 Qwen4，相应的三个位置是 26、27、28。
 
 **第 15 格的 `-100` 略过了第 14 行对换行的预测。** 第 15 行要预测的是下一格的答案。把未移位的标签往前对齐一行，就能看到哪两行要计分。
 
@@ -160,7 +160,7 @@ model.language_model.layers.1.ple.key_proj.weight
 → model-00032-of-00033.safetensors
 ```
 
-[文件头](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00032-of-00033.safetensors)给出的矩阵是 [BF16](precision.md#141-bf16fp8fp4-的数据表示量化尺度与累加精度)，8192 行、2048 列。[装载代码](https://github.com/modelscope/mcore-bridge/blob/d1831f60c480a557a341dc80f25f5b94c7140a7b/src/mcore_bridge/model/gpts/qwen4_exp.py#L596-L634)里的 `_set_layer_state` 去掉截至 `layers.1.` 的前缀，`_set_layer_ple` 再把 `ple.key_proj.weight` 写到本层 `ple` 模块里的 `key_proj.weight`。装完后，按原来的行列顺序读回矩阵，和源文件逐项比。它对上了，只能说明这一份装对了。还要核对整张参数清单，查漏装、重复装入和没有来源的参数。
+[文件头](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00032-of-00033.safetensors)给出的矩阵是 [BF16](14-precision.md#141-bf16fp8fp4-的数据表示量化尺度与累加精度)，8192 行、2048 列。[装载代码](https://github.com/modelscope/mcore-bridge/blob/d1831f60c480a557a341dc80f25f5b94c7140a7b/src/mcore_bridge/model/gpts/qwen4_exp.py#L596-L634)里的 `_set_layer_state` 去掉截至 `layers.1.` 的前缀，`_set_layer_ple` 再把 `ple.key_proj.weight` 写到本层 `ple` 模块里的 `key_proj.weight`。装完后，按原来的行列顺序读回矩阵，和源文件逐项比。它对上了，只能说明这一份装对了。还要核对整张参数清单，查漏装、重复装入和没有来源的参数。
 
 **最后让模块拿到编号。** [参考端的调用](https://github.com/huggingface/transformers/blob/v5.27.0/src/transformers/models/qwen4_moe/modeling_qwen4_moe.py#L1525-L1554)给出了加法的位置。顺着目标端往回找，[模型入口](https://github.com/modelscope/mcore-bridge/blob/d1831f60c480a557a341dc80f25f5b94c7140a7b/src/mcore_bridge/model/gpt_model.py#L332-L349)把原始 `input_ids` 放进 `extra_block_kwargs`，让[第二层](https://github.com/modelscope/mcore-bridge/blob/d1831f60c480a557a341dc80f25f5b94c7140a7b/src/mcore_bridge/model/gpts/qwen4_exp.py#L82-L102)在注意力之前还能取到它。下面的伪代码只保留和这次修补有关的几行，`attention_path` 代表原有的后续计算。
 
@@ -204,7 +204,7 @@ def forward(layer, h, ids):
 
 刚装进第二层的 `key_proj.weight` 已经用来算答案了。现在让两套程序各学一遍这条问答。按约定，这份权重应该参与训练。假如参考端确实改了它，目标端却原封不动地把它存了回去，刚才的答题测试能发现吗？
 
-答题发生在更新之前，看不出来。把检查点放在程序改权重之前，看看两边有没有算出相同的调整依据，也就是这份权重的[梯度](foundations.md#11-数据流全景前向反向与优化器更新)。它告诉我们，轻微改变权重里的某个数，会让这次损失怎么变。
+答题发生在更新之前，看不出来。把检查点放在程序改权重之前，看看两边有没有算出相同的调整依据，也就是这份权重的[梯度](01-foundations.md#11-数据流全景前向反向与优化器更新)。它告诉我们，轻微改变权重里的某个数，会让这次损失怎么变。
 
 :::fold 选读 · 一行代码让分数照旧，权重却收不到梯度
 把 `h + delta` 写成 `h + delta.detach()`。[两层 CPU 脚本](../labs/adaptation_ple.py)的这次对照用同样的输入，给两个位置的输出分别传回 1 和 2。前向值逐项相同，`h` 的梯度变了，这条路径上的 `key_proj.weight` 梯度变成 `None`。
@@ -220,7 +220,7 @@ def forward(layer, h, ids):
 
 **第一次对照，只测补上的运算。** 从参考端取同一份 `h`、编号和权重，分别交给两种实现。先比 `delta`，再给两份输出传回同样的数，模拟后续计算传来的梯度。若 `h` 的梯度和投影权重的梯度也都对得上，说明在这组输入和上游梯度下，两边的算法给出了相同结果。刚才传回去的数是我们给的，训练程序自己算出来的还没比。
 
-**第二次对照，让两边各自从消息开始算。** 先按相同词表顺序比第 26、27 行的全部原始分数。目标端若[传了标签只返回损失](https://github.com/modelscope/mcore-bridge/blob/d1831f60c480a557a341dc80f25f5b94c7140a7b/src/mcore_bridge/model/gpt_model.py#L589-L594)，就在计分前保存分数。取正确目标的概率 $p$，这一次预测的[损失](architectures.md#23-损失函数与反向梯度的起点标签移位与单卡交叉熵手算)是 $-\ln p$。把 `2` 和结束符的损失分开比，再比两项之和与有效目标数。只看总和，前一项多算、后一项少算，恰好抵消也看不出来。
+**第二次对照，让两边各自从消息开始算。** 先按相同词表顺序比第 26、27 行的全部原始分数。目标端若[传了标签只返回损失](https://github.com/modelscope/mcore-bridge/blob/d1831f60c480a557a341dc80f25f5b94c7140a7b/src/mcore_bridge/model/gpt_model.py#L589-L594)，就在计分前保存分数。取正确目标的概率 $p$，这一次预测的[损失](02-architectures.md#23-损失函数与反向梯度的起点标签移位与单卡交叉熵手算)是 $-\ln p$。把 `2` 和结束符的损失分开比，再比两项之和与有效目标数。只看总和，前一项多算、后一项少算，恰好抵消也看不出来。
 
 编号、位置和计数要完全相同。分数、损失和梯度是浮点数，比较前用同精度重复运行和更高精度的小样本估计[舍入与累加误差](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html)，分别约定绝对和相对容差。按计算顺序记下首个超差的层、位置、分量和两边的值。若逐项都对，只有整批的平均损失不对，下一步就查分母。
 
@@ -244,7 +244,7 @@ def forward(layer, h, ids):
 
 换一个例子，专门练习发现「形状对、行序错」。这一段用第 23.3 节组合 C 的 Qwen3-0.6B，假设要为它另接一个按头分组的 TP=2 后端。检查对象是**每个进程的本地投影**。第 23.1 节选读中的两卡 ZeRO-2 预算用 TP=1，那里两卡各有完整投影。
 
-[注意力](architectures.md#单行查询的-kv-读取与汇总)把输入投影成查询 Q、键 K、值 V。[分组查询](model-parallel.md#分组查询注意力的按头切分)让几个查询头共用 K、V。先缩成 4 个 Q 头和 2 组 K/V，每头一行，输入取 1，输出就等于权重。Q 依次是 10、11、12、13，K 是 20、21，V 是 30、31。约定每组按两个 Q、一个 K、一个 V 放置，进程 rank 0 应拿 `Q0,Q1,K0,V0`，rank 1 拿 `Q2,Q3,K1,V1`。
+[注意力](02-architectures.md#单行查询的-kv-读取与汇总)把输入投影成查询 Q、键 K、值 V。[分组查询](08-model-parallel.md#分组查询注意力的按头切分)让几个查询头共用 K、V。先缩成 4 个 Q 头和 2 组 K/V，每头一行，输入取 1，输出就等于权重。Q 依次是 10、11、12、13，K 是 20、21，V 是 30、31。约定每组按两个 Q、一个 K、一个 V 放置，进程 rank 0 应拿 `Q0,Q1,K0,V0`，rank 1 拿 `Q2,Q3,K1,V1`。
 
 看图中框出的最后一格。按组切分得到 V0 的 30，把全部 Q、K、V 直接拼起来对半切却得到 Q3 的 13。后者按原顺序拼回去也能还原源矩阵，所以得绕过转换器，按全局头号从源权重独立取行。
 
@@ -280,16 +280,16 @@ print("直接对半切的 rank 0", q[384, 0].item())
 
 两张卡的预期首值并排看，**rank 0 约为 `0.012146`，rank 1 约为 `0.034180`**。第三行是错误切法，约为 `-0.011230`。
 
-若投影相同、注意力仍不同，检查 Q、K 各自按头归一化的权重和 `rms_norm_eps=1e-6`，再核对[旋转位置编码](architectures.md#rope)的顺序和位置。V 不走这两步。[参考前向](https://github.com/huggingface/transformers/blob/1fe05da6d47fbdaf044c2eb33a1c86f3980eea9e/src/transformers/models/qwen3/modeling_qwen3.py#L208-L249) · [第 24 章的分片算例](24-training-onboarding.md#权重分片与本地行号)
+若投影相同、注意力仍不同，检查 Q、K 各自按头归一化的权重和 `rms_norm_eps=1e-6`，再核对[旋转位置编码](02-architectures.md#rope)的顺序和位置。V 不走这两步。[参考前向](https://github.com/huggingface/transformers/blob/1fe05da6d47fbdaf044c2eb33a1c86f3980eea9e/src/transformers/models/qwen3/modeling_qwen3.py#L208-L249) · [第 24 章的分片算例](24-training-onboarding.md#权重分片与本地行号)
 
-若换成[低精度格式](precision.md#从一个点积理解-fp8-的缩放与误差)，还要检查每片的缩放范围、舍入和累加精度，记录反向实际读取的值。上面的数只针对这里的 BF16 权重。
+若换成[低精度格式](14-precision.md#从一个点积理解-fp8-的缩放与误差)，还要检查每片的缩放范围、舍入和累加精度，记录反向实际读取的值。上面的数只针对这里的 BF16 权重。
 
 ### 所有组合都按同一顺序验收
 <!-- fold -->
 
-第一次扩到多卡，保持整批样本不变。先按全局坐标还原分片，再比各位置的分数、[整步的目标数](#check-ch23-global-loss)、梯度和更新。只在[拼接样本](finetuning.md#184-序列打包packing)时出错，就固定后一条、改前一条，查后一条能否读到前一条的内容。用缩小的配置验证过的更新，还要在有足够容量的设备上用完整模型复验。[第 24 章的逐级验收](24-training-onboarding.md#逐级验收与容差校准)给出了具体操作。
+第一次扩到多卡，保持整批样本不变。先按全局坐标还原分片，再比各位置的分数、[整步的目标数](#check-ch23-global-loss)、梯度和更新。只在[拼接样本](18-finetuning.md#184-序列打包packing)时出错，就固定后一条、改前一条，查后一条能否读到前一条的内容。用缩小的配置验证过的更新，还要在有足够容量的设备上用完整模型复验。[第 24 章的逐级验收](24-training-onboarding.md#逐级验收与容差校准)给出了具体操作。
 
-第一次[保存训练进度](pretraining.md#172-检查点保存与训练恢复)时，留一条连续运行的路径作对照。两路都完成第一步，保存模型、优化器、学习率调度器、随机状态、精度状态和下一批数据的位置。图中上路连续运行，下路从存档重启。
+第一次[保存训练进度](17-pretraining.md#172-检查点保存与训练恢复)时，留一条连续运行的路径作对照。两路都完成第一步，保存模型、优化器、学习率调度器、随机状态、精度状态和下一批数据的位置。图中上路连续运行，下路从存档重启。
 
 先确认两路读到同一批数据，再比第二步的损失、学习率和更新后的权重。若只在更新后出现差异，可以试着单独丢掉优化器积累的[动量](#check-ch23-resume)，看能不能复现。
 
@@ -301,7 +301,7 @@ uv run --python 3.12 --with transformers==4.57.3 --with torch==2.9.1 python labs
 
 本次 CPU 运行中，`resume` 行的批次、损失、学习率、权重都一致。`no momentum` 行的前三项仍一致，最大权重误差却是 `2.546e-02`。
 
-比较速度时，固定设备、批量、精度和序列长度分布，先确认没有少算目标。预热后记录完整一步的时间和峰值显存，分开报处理的非填充词元数和参与计分的目标数。结合[第 21 章的时间线](performance.md#211-训练调优的基本流程与关键路径)定位等待，每次只改一项，按[第 22 章](optimization.md#224-组合优化稳态交付与回退)复验。
+比较速度时，固定设备、批量、精度和序列长度分布，先确认没有少算目标。预热后记录完整一步的时间和峰值显存，分开报处理的非填充词元数和参与计分的目标数。结合[第 21 章的时间线](21-performance.md#211-训练调优的基本流程与关键路径)定位等待，每次只改一项，按[第 22 章](22-optimization.md#224-组合优化稳态交付与回退)复验。
 
 ### 问：两份 QKV 分片形状相同，本地第 384 行分别对应哪个头？
 
@@ -314,7 +314,7 @@ uv run --python 3.12 --with transformers==4.57.3 --with torch==2.9.1 python labs
 
 取首分量为 1、其余全为 0 的输入，两个本地投影输出的第 384 项保留六位小数后，就该分别得到这两个数。如果两份分片都读出第一个数，先查计算源行号时有没有加上前四组的偏移。
 
-只查这两个数，能证明其余通道都排对了吗？可以用[附录 A.1 的实验二](labs.md#实验二融合权重的切分与通道配对)试一试。在仓库根目录运行 [`python3 labs/fused_shard_probe.py`](../labs/fused_shard_probe.py)。这次切的是前馈层的门控和上投影。两种切法都能拼回原矩阵，再看 `divergent feature IDs`。第一次输入只暴露通道 0、2 的错误，换一个输入才发现通道 1、3 也错了。
+只查这两个数，能证明其余通道都排对了吗？可以用[附录 A.1 的实验二](a-labs.md#实验二融合权重的切分与通道配对)试一试。在仓库根目录运行 [`python3 labs/fused_shard_probe.py`](../labs/fused_shard_probe.py)。这次切的是前馈层的门控和上投影。两种切法都能拼回原矩阵，再看 `divergent feature IDs`。第一次输入只暴露通道 0、2 的错误，换一个输入才发现通道 1、3 也错了。
 
 ### 问：Q0 和 V0 的梯度接反了，为什么用全 1 的上游梯度查不出来？
 
@@ -368,7 +368,7 @@ $$
 
 ### 组合 A：Qwen3-Next 接入 Swift、Bridge 与 Megatron Core
 
-沿用章首的训练程序，把模型换成 Qwen3-Next-80B-A3B-Instruct。把前四层平分给两段流水线。假如第二段打印出来的两个模块都是[门控增量网络（GDN）](qwen.md#qwen3-next-的-gated-deltanet-状态更新与分块手算)，该回去看哪条建层规则？
+沿用章首的训练程序，把模型换成 Qwen3-Next-80B-A3B-Instruct。把前四层平分给两段流水线。假如第二段打印出来的两个模块都是[门控增量网络（GDN）](05-02-02-qwen.md#qwen3-next-的-gated-deltanet-状态更新与分块手算)，该回去看哪条建层规则？
 
 [配置](https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct/blob/9c7f2fbe84465e40164a94cc16cd30b6999b0cc7/config.json)写着 `full_attention_interval=4`，每四层的最后一层用全注意力。第二段的本地第 2 层已经是**全局第 4 层**。在 [Bridge 选层处](https://github.com/modelscope/mcore-bridge/blob/d1831f60c480a557a341dc80f25f5b94c7140a7b/src/mcore_bridge/model/gpts/qwen3_next_gdn.py#L123-L154)打印全局层号，再看[加载器](https://github.com/modelscope/mcore-bridge/blob/d1831f60c480a557a341dc80f25f5b94c7140a7b/src/mcore_bridge/model/gpts/qwen3_next_gdn.py#L28-L81)找的权重前缀。这一段应先找 `linear_attn.`，再找 `self_attn.`。只跑第一段，哪怕代码每段都从 1 重新数，也发现不了。
 
@@ -403,16 +403,16 @@ $$
 在助手区间里找到结束符，把它后面的换行标签改成 `-100`，再交给负责移位的损失函数。复查实际取分的行，只剩第 15 行预测 `2`、第 16 行预测结束符。按结束符找边界，回答变长了也能用。
 
 :::fold 选读 · 三种组合的启动与交付边界
-A 中，[所引版本的 Core](https://github.com/NVIDIA/Megatron-LM/blob/core_v0.18.0/megatron/core/transformer/moe/moe_layer.py#L620-L624) 在 MoE 训练使用多路注意力 TP 时要求启用[序列并行](model-parallel.md#序列并行的激活布局与通信量)。原生存档续训用 `--mcore_model` 指定存档，设 `--finetune false`，复核第一批样本。详见[第 24 章的调用入口](24-training-onboarding.md#训练栈职责与调用入口)。
+A 中，[所引版本的 Core](https://github.com/NVIDIA/Megatron-LM/blob/core_v0.18.0/megatron/core/transformer/moe/moe_layer.py#L620-L624) 在 MoE 训练使用多路注意力 TP 时要求启用[序列并行](08-model-parallel.md#序列并行的激活布局与通信量)。原生存档续训用 `--mcore_model` 指定存档，设 `--finetune false`，复核第一批样本。详见[第 24 章的调用入口](24-training-onboarding.md#训练栈职责与调用入口)。
 
 B 中，两边靠自写的数据适配器衔接。[训练器](https://github.com/pytorch/torchtitan/blob/109ca3d51057961d6cf78da9d86460a6fb95ea2c/torchtitan/trainer.py#L359-L407)汇总本步有效目标数。上例假设每个目标等权。若样本还有逐词权重，须随标签一起移位并另行约定分母。
 
-C 中，若用 PEFT 只训练[低秩适配器](finetuning.md#186-lora-与-qlora)，重载时用同一份基座。若通过 DeepSpeed 训练全量权重，另按实际布局核算显存。两种做法都要复核模板选中的范围。
+C 中，若用 PEFT 只训练[低秩适配器](18-finetuning.md#186-lora-与-qlora)，重载时用同一份基座。若通过 DeepSpeed 训练全量权重，另按实际布局核算显存。两种做法都要复核模板选中的范围。
 :::
 
 <span id="topic-23-3-从发布目录到恢复训练"></span>
 
-[第 24 章](24-training-onboarding.md#241-训练入口与样本契约)接着把训练跑起来，检查扩卡和恢复。[第 25 章](rl-onboarding.md#251-训练端与生成端的数值对齐)还要把同一行分数拿去和生成端比，确认[更新后的权重](rl-onboarding.md#252-两轮训练与权重发布闭环)真的用上了。
+[第 24 章](24-training-onboarding.md#241-训练入口与样本契约)接着把训练跑起来，检查扩卡和恢复。[第 25 章](25-rl-onboarding.md#251-训练端与生成端的数值对齐)还要把同一行分数拿去和生成端比，确认[更新后的权重](25-rl-onboarding.md#252-两轮训练与权重发布闭环)真的用上了。
 
 下次拿到一个陌生模型，从配置里找出第一处不同的层，对照参考端的 `forward` 和权重索引，挑一条会走到新代码的样本。只验答案，漏了加法也能答对。只数目标，移错一格也能数对。留下这条测试之前，问自己一句。
 
@@ -437,7 +437,7 @@ C 中，若用 PEFT 只训练[低秩适配器](finetuning.md#186-lora-与-qlora)
 
 <span id="check-ch23-global-loss"></span>
 
-**微批等权时，短回答里的每个目标占比更大。** 把答案 `2` 和结束符记作对话 A 的两个目标。对话 B 的答案 `4。` 多一个句号，共三个目标。若希望每个目标占同样的权重，就要按[第 7 章的全局归一化方法](data-parallel.md#微批累积与有效-token-归一化)分别累加整步的损失和目标数。
+**微批等权时，短回答里的每个目标占比更大。** 把答案 `2` 和结束符记作对话 A 的两个目标。对话 B 的答案 `4。` 多一个句号，共三个目标。若希望每个目标占同样的权重，就要按[第 7 章的全局归一化方法](07-data-parallel.md#微批累积与有效-token-归一化)分别累加整步的损失和目标数。
 
 数据并行（DP）组中，rank 0 送 A、A，本地计数 $2+2=4$。rank 1 送 A、B，计数 $2+3=5$。训练器在 DP 组内求和，整步分母为 $4+5=9$。
 

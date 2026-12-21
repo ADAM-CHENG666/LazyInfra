@@ -211,7 +211,8 @@ class Reader:
         )
         if slug == "foundations":
             body += self.output.render("training-step")
-        body += self.output.render("ask-ai", slug=slug, questions=self.question_buttons(slug))
+        body += self.output.render("ask-ai", slug=slug, markdown=self.catalog.files[slug].name,
+                                   questions=self.question_buttons(slug))
         return self.shell(page_title, body, slug, toc)
 
     def contents(self):

@@ -26,10 +26,14 @@ def add_reading_sources(catalog, output):
         # Section bookmarks (including renamed chapters) are resolved by the HTML reader.
         source = re.sub(r"(?<=\]\()[a-z0-9-]+\.md#[^)\n]+(?=\))",
                         lambda match: catalog.source_links[unquote(match[0])], source)
-        output.add_page(f"{slug}.md", source)
+        filename = catalog.files[slug].name
+        output.add_page(filename, source)
+        # Questions shared before source numbering still link to the old Markdown URL.
+        if filename != f"{slug}.md":
+            output.add_page(f"{slug}.md", source)
         chapters.append(source.rstrip())
         sections = "、".join(title for _, title, _, _ in catalog.sections[slug])
-        index.append(f"- [{catalog.titles[slug]}]({slug}.md) — {sections}")
+        index.append(f"- [{catalog.titles[slug]}]({filename}) — {sections}")
     index.extend(["", "## 全书", "", "- [完整 Markdown](llms-full.txt)"])
     output.add_page("llms.txt", "\n".join(index) + "\n")
     output.add_page("llms-full.txt", "\n\n---\n\n".join(chapters) + "\n")

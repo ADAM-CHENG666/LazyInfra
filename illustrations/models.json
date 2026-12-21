@@ -616,7 +616,7 @@
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://arxiv.org/html/2606.19348v1#S2.SS3.SSS3",
-    "anchor_text": "槽号回绕，文档中的位置继续递增",
+    "placement": "markdown",
     "anchor_id": "fig-4-3-15",
     "anchor_aliases": [
       "fig-4-3-34"
@@ -664,7 +664,7 @@
     "license": "本书原创示意图",
     "license_url": "",
     "reference": "https://arxiv.org/abs/2606.19348",
-    "anchor_text": "将两行分在不同 rank",
+    "placement": "markdown",
     "anchor_id": "fig-4-3-18",
     "anchor_aliases": [
       "fig-4-3-38"

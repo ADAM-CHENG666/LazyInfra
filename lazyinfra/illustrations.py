@@ -171,6 +171,8 @@ class PlateLibrary:
             for row in group:
                 if row["file"] in direct_images:
                     source = source.replace(direct_images[row["file"]], "", 1)
+                    # The generated figure takes over the Markdown image's bookmark.
+                    source = source.replace(f'<span id="{row["anchor_id"]}"></span>', "", 1)
             passage = render_prose(source).rstrip()
             if end in answer_ends:
                 if not passage.endswith("</details>"):
