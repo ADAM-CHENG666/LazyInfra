@@ -1,0 +1,17 @@
+{
+  "21.1": [
+    {"text": "一张卡上只有通信在跑的区间合计 1.06 秒，为什么不能直接断定优化通信能省 1.06 秒？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/1#issuecomment-7538127553"]},
+    {"text": "两次测速处理了相同样本和词元，怎样先排除候选实现漏算梯度、只是假快的可能？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/1#issuecomment-7538127553"]},
+    {"text": "从两张卡分到的八条样本开始，怎样顺着梯度就绪和更新时刻，找到具体省下的 20 ms？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/87#discussion_r4973582889", "https://github.com/LazyAGI/LazyInfra/pull/87#discussion_r4973621203"]}
+  ],
+  "21.2": [
+    {"text": "整个窗口吞吐提高了 0.93%，拆成两段却一快一慢，怎样判断收益能不能复现？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/1#issuecomment-7538127553"]},
+    {"text": "两次训练词元数相同，为什么注意力计算量仍可能不同？稠密和稀疏各该数哪些位置对？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/61#discussion_r4941527206", "https://github.com/LazyAGI/LazyInfra/pull/1#issuecomment-7538127553"]},
+    {"text": "看到大量逐元素乘法后，凭什么优先尝试融合 RMSNorm？怎样证明减少了显存读写或启动开销？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/61#discussion_r4941583052"]},
+    {"text": "两份设备轨迹的结束时间不同，怎样选择共同的采样窗口，避免把没采到的时间当成空闲？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/87#issuecomment-7835745114"]}
+  ],
+  "21.3": [
+    {"text": "组装输出为什么会拖慢训练？怎样分清是张量视图变了，还是实际发生了大块复制？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/61#discussion_r4941551983"]},
+    {"text": "一条通信记录很长，怎样区分链路慢、其他卡晚到和计算争用？各用什么对照实验验证？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/1#issuecomment-7538127553"]}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "15.1": [
+    {"text": "收到第一个生成词时，它的 KV 已经写入缓存了吗？为什么缓存里找不到下一个词的词表分数？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026250", "https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026415"]},
+    {"text": "先算每条请求的平均出词间隔再取 P95，和把所有间隔放一起取 P95，为什么会得出不同的达标结论？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/101#issuecomment-7836635421"]},
+    {"text": "为什么预填充往往更吃算力，逐词解码却常在等数据？把多条请求合批省了哪部分读取？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026279", "https://github.com/LazyAGI/LazyInfra/pull/101#issuecomment-7836635421"]},
+    {"text": "请求到达得比服务完成得快，吞吐量看着还很稳定，为什么首词延迟会越来越长？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026214", "https://github.com/LazyAGI/LazyInfra/pull/101#issuecomment-7836884718"]},
+    {"text": "同一条回复晚 4 ms 才发出首词，会怎样改变 TTFT 和第一个出词间隔？用户总共多等了多久？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026295", "https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026441"]},
+    {"text": "两张压测表里小模型反而更慢，先要核对哪些硬件、请求分布和统计口径，才能比较结果？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026309", "https://github.com/LazyAGI/LazyInfra/pull/101#issuecomment-7836635421"]}
+  ],
+  "15.2": [
+    {"text": "两段输入只有中间一个词不同，为什么后面完全相同的一块 KV 也不能复用？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026352", "https://github.com/LazyAGI/LazyInfra/pull/101#issuecomment-7836635421"]},
+    {"text": "共享前缀从 3072 缩短到 3071 个词元，为什么三条请求反而多占两个块？这个结果依赖哪些假设？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/101#issuecomment-7836884718", "https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026331"]},
+    {"text": "显存块池用满时，引擎先回收哪些块？请求结束后，为什么监控里的显存可能没降？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#issuecomment-7544236964", "https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026364"]},
+    {"text": "远端已经有一份 8 MiB 的 KV，怎样判断能否复用，以及传过来和本地重算哪个更快？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026373", "https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026386", "https://github.com/LazyAGI/LazyInfra/pull/101#issuecomment-7836884718"]},
+    {"text": "首词已经发给客户端，KV 却只传到一半就中断了，怎样恢复才能既不漏词也不重复发送？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026400"]},
+    {"text": "把一条请求的历史分到多张卡后，每卡缓存能省多少？合并各卡结果要增加什么通信？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026323", "https://github.com/LazyAGI/LazyInfra/pull/26#pullrequestreview-6275100768"]},
+    {"text": "两次请求的首词延迟不同，怎么通过预热和前缀命中计数，判断究竟是不是缓存复用带来的收益？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026427"]}
+  ]
+}

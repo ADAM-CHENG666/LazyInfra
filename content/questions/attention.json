@@ -1,0 +1,19 @@
+{
+  "13.1": [
+    {"text": "新块出现更大的分数时，为什么把旧分子和分母同时缩放，就不必重读之前的键和值？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383419"]},
+    {"text": "注意力概率之和是 1，手算表里的权重之和为什么能是 4？归一化发生在哪一步？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383407"]},
+    {"text": "分块时已经有最大值和指数和，前向结束为什么只保存每行的 LSE？怎样恢复其中一个概率？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383426", "https://github.com/LazyAGI/LazyInfra/pull/51#issuecomment-7757606542"]},
+    {"text": "为什么上游梯度和输出做一次点积，就能替代反向里对整行概率的求和？能用两个键验算吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383437", "https://github.com/LazyAGI/LazyInfra/pull/51#issuecomment-7757606542"]},
+    {"text": "有 dropout 时如何让反向复用前向的随机选择，又不用保存整张随机掩码？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383453"]},
+    {"text": "两张卡各有一份局部输出和 LSE，该怎样合并？和单卡分块用的三个中间量怎样对应？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383463", "https://github.com/LazyAGI/LazyInfra/pull/26#pullrequestreview-6275100768"]}
+  ],
+  "13.2": [
+    {"text": "从第一代到第四代 FlashAttention，上一次优化后，瓶颈分别移到了哪里？哪项指标能验证这个判断？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383472"]},
+    {"text": "图里两个流水阶段可以并行，怎样从实际时间线判断它们是否真的重叠了？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/94#discussion_r4973878144"]}
+  ],
+  "13.3": [
+    {"text": "一个 4×4 的注意力块只有一对位置可见，为什么内核还可能算满 16 项？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/94#discussion_r4973878157"]},
+    {"text": "图像和文字交错排列时，逻辑上的相邻词元为什么在显存里可能不相邻？怎样核对地址映射？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383481", "https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383486"]},
+    {"text": "只有每次内核计时和调用次数，能推算整步节省了多少时间吗？还缺哪些正确性和性能证据？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383497", "https://github.com/LazyAGI/LazyInfra/pull/26#discussion_r4868535616"]}
+  ]
+}

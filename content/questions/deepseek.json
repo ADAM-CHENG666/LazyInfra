@@ -1,0 +1,10 @@
+{
+  "5.2.1": [
+    {"text": "用一个二维例子，怎样把每个位置的 K、V 压缩成潜向量，再算出同样的注意力结果？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/28#issuecomment-7581020827"]},
+    {"text": "MTP 一次猜出多个词元，主模型怎么逐个验收？中间猜错一个，后面的草稿怎么办？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/28#issuecomment-7581020827"]},
+    {"text": "在 DualPipe 中，为什么可以先算出并发送输入梯度 dX，把权重梯度 dW 留到后面算？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/47#discussion_r4943152288"]},
+    {"text": "两篇文档拼到同一行，只有因果掩码时，后一篇能读到前一篇吗？怎样验证隔离？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/47#discussion_r4943135474"]},
+    {"text": "用两条残差流手算一次 mHC，读入、混合和写回各改变了什么？怎样检查混合矩阵的行和与列和？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/28#discussion_r4866761253", "https://github.com/LazyAGI/LazyInfra/pull/47#discussion_r4943159405"]},
+    {"text": "DeepSeek V4 处理一个新词元时，局部窗口和压缩历史如何配合？分别保留什么、读取什么？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/85#issuecomment-7835386805"]}
+  ]
+}

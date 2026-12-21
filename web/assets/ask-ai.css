@@ -90,6 +90,27 @@ html:has(#ask-dialog[open]){overflow:hidden}
 #ask-dialog button:enabled:hover,.reader .ask-trigger:hover,.ask-code-tools button:hover,
 #ask-modes button[aria-pressed="true"]{background:var(--tint);border-color:var(--accent);color:var(--accent)}
 #ask-modes button[aria-pressed="true"]{font-weight:650;box-shadow:inset 0 0 0 .5px var(--accent)}
+#ask-ideas{margin:-.28rem 0 .75rem}
+#ask-ideas .ask-line button{
+  padding:.28rem .2rem;gap:.26rem;border:0;font-size:.82rem;line-height:1.4;
+}
+#ask-ideas #ask-toggle{font-weight:650}
+#ask-toggle[aria-expanded="false"] svg{transform:rotate(-90deg)}
+#ask-scope{margin-left:.2rem;font-size:.77rem;color:var(--muted);font-weight:400}
+#ask-ideas #ask-more{color:var(--accent)}
+#ask-suggestions{margin-top:.2rem;border-radius:.46rem;background:var(--tint);padding:0 .36rem}
+#ask-suggestions button{
+  display:flex;width:100%;padding:.48rem .44rem;align-items:baseline;justify-content:flex-start;
+  gap:.62rem;white-space:normal;text-align:left;overflow-wrap:anywhere;
+  font:400 .87rem/1.5 var(--sans);border:0;border-radius:.28rem;
+}
+#ask-suggestions small{flex:none;font-size:.78rem;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+#ask-suggestions.single-topic small{display:none}
+#ask-suggestions button+button{border-top:1px solid var(--line);border-radius:0}
+#ask-suggestions button::after{content:"↙";margin-left:auto;color:var(--accent);align-self:center}
+#ask-suggestions [aria-pressed="true"]::after{content:"✓"}
+#ask-dialog #ask-suggestions button:is(:hover,[aria-pressed="true"]){background:var(--input);color:var(--accent)}
+#ask-question{field-sizing:content;min-height:4.25rem;max-height:9rem}
 #ask-preview{margin-top:.75rem;font-size:.83rem;color:var(--muted)}
 #ask-preview summary{cursor:pointer;color:var(--accent)}
 #ask-count{margin-left:.22rem;color:var(--muted);font-size:.79rem}
@@ -108,8 +129,19 @@ html:has(#ask-dialog[open]){overflow:hidden}
 #ask-dialog button:disabled{opacity:.5;cursor:default}
 #ask-dialog :focus-visible,.ask-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #ask-dialog [hidden],#ask-selection[hidden]{display:none}
+@media(max-height:785px), (max-width:540px){
+  #ask-dialog header{padding-top:.8rem}
+  .ask-fields,#ask-dialog footer{padding-block:.72rem}
+  #ask-dialog #ask-quote{height:4.45rem}
+  #ask-modes{margin-block:.72rem}
+  #ask-preview{margin-top:.54rem}
+}
 @media(max-width:540px){
   #ask-dialog{--gap:1rem;max-height:94dvh}
+  #ask-ideas{margin-bottom:.5rem}
+  #ask-ideas .ask-line button{padding-block:.42rem}
+  #ask-suggestions button{gap:.38rem;padding:.42rem .28rem}
+  #ask-dialog button{-webkit-tap-highlight-color:transparent}
   #ask-dialog :is(textarea,#ask-custom,#ask-provider){font-size:1rem}
   #ask-modes{gap:.35rem}
   #ask-modes button{font-size:clamp(.76rem,3.5vw,.88rem);padding-block:.54rem}

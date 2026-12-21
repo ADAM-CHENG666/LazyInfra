@@ -1,0 +1,9 @@
+{
+  "5.2.6": [
+    {"text": "把红围巾换成蓝色，参考图、带噪图和蓝围巾答案图各从哪里来？推理时能用哪几张？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/12#issuecomment-7550319105", "https://github.com/LazyAGI/LazyInfra/pull/80#discussion_r4975302795"]},
+    {"text": "2×2 的图像网格为什么排成四行预测？一轮生成时是逐个位置更新还是一起更新？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/64#discussion_r4942125434"]},
+    {"text": "为什么生成中的图片不能读自己的干净副本，后面的文字却可以读？怎样在掩码矩阵里核对这两格？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/12#issuecomment-7550319105", "https://github.com/LazyAGI/LazyInfra/pull/64#discussion_r4942309581"]},
+    {"text": "图片生成完再写描述，为什么要让理解分支重新读图？怎样找到原图和副本的边界？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/64#discussion_r4942190766", "https://github.com/LazyAGI/LazyInfra/pull/64#discussion_r4942309581"]},
+    {"text": "文字输出头给出一组候选分数后，谁决定下一个词元？这个步骤和生成图片有什么不同？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/64#discussion_r4942102805"]}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "5.2.5": [
+    {"text": "「小林住在杭州」读完后，MLA 和 KDA 分别留下几份记录？问到住址时它们怎样找回信息？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/7#issuecomment-7546266086"]},
+    {"text": "旧状态记的是 1，想写入 3，为什么要先读旧值再写差额？只写一半差额会得到多少？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/48#issuecomment-7761556627"]},
+    {"text": "当前查询只选了四个位置中的两个，为什么另外两个位置还不能从缓存里删掉？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/7#issuecomment-7546266086"]},
+    {"text": "上下文从 128K 翻到 256K，混合模型里哪些缓存会翻倍，哪些状态大小保持不变？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/7#issuecomment-7546266086", "https://github.com/LazyAGI/LazyInfra/pull/48#issuecomment-7761556627"]},
+    {"text": "Kimi K3 末尾两层连续做全局注意力有什么作用？按层号每四层分一组会漏掉什么？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/86#issuecomment-7829239845"]},
+    {"text": "如何设计一个必须用到前一块历史的测试，同时检查跨块前向结果和梯度？为什么要留数值容差？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/86#discussion_r4973674671"]},
+    {"text": "困惑度降低能说明模型在长文本里找得更准吗？怎样单独测试精确检索能力？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/48#discussion_r4941778706"]}
+  ]
+}

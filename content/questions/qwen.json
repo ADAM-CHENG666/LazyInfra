@@ -1,0 +1,10 @@
+{
+  "5.2.2": [
+    {"text": "10 个位置、两组 KV、每个向量 8 个 BF16 数，为什么缓存是 640 字节？换成四个查询头会翻倍吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/64#discussion_r4943304650"]},
+    {"text": "QSA 选了六个位置后，Softmax 作用在哪六个数上？怎样用它们算出最终输出？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/12#issuecomment-7550319105"]},
+    {"text": "四个查询头如何分给两组键值头？注意力输出门关小后，哪部分信号会变弱？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/64#discussion_r4943218519", "https://github.com/LazyAGI/LazyInfra/pull/64#discussion_r4943242200"]},
+    {"text": "第二个序列块的开头就算错了，和前向完全正确但第一块梯度为零，排查顺序有什么不同？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/12#issuecomment-7550319105"]},
+    {"text": "对跨块传递的状态做 detach，为什么第二块的前向值不变，第一块却可能学不到东西？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/12#issuecomment-7545151356", "https://github.com/LazyAGI/LazyInfra/pull/12#issuecomment-7550319105"]},
+    {"text": "同一段视频用两种帧率采样，如果只看帧编号，模型会怎样误判两帧之间的时间？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/30#issuecomment-7573613869"]}
+  ]
+}

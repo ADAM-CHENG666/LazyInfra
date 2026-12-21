@@ -1,0 +1,21 @@
+{
+  "8.1": [
+    {"text": "为什么按列切矩阵得到的结果可以直接拼接，按行切却要相加？能用同一个 2×2 矩阵算一遍吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/10#discussion_r4866584444"]},
+    {"text": "词表分到两张卡后，为什么不能各算一次交叉熵再求平均？要跨卡合并哪些量？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/37#discussion_r4940334849"]},
+    {"text": "从 MHA 换到 GQA 后，查询头还能均分，但 KV 头不够分时该怎么办？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/37#discussion_r4940431987"]},
+    {"text": "权重已经分片，训练仍然爆显存，怎样判断序列并行能不能解决这个问题？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/10#discussion_r4871664273"]},
+    {"text": "序列并行和上下文并行都把词元分到不同卡上，做注意力时各卡实际拿到的序列有什么区别？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/10#discussion_r4866718450"]}
+  ],
+  "8.2": [
+    {"text": "两张卡分别算前半段和后半段的注意力，为什么不能直接平均输出？要一起传哪些统计量？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/10#discussion_r4871822416"]},
+    {"text": "同样每卡分一半词元，为什么前后连续切分比首尾配对更容易让一张卡空等？"}
+  ],
+  "8.3": [
+    {"text": "为什么输入梯度算完就可以传给上一段，权重梯度却能推迟？这种调度还要留住哪些激活？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/37#discussion_r4940413749", "https://github.com/LazyAGI/LazyInfra/pull/37#discussion_r4943613084"]},
+    {"text": "把一个批次切成更多微批，流水线空闲时间和同时存活的激活会怎样变化？"}
+  ],
+  "8.4": [
+    {"text": "一块 8 MiB 的激活不再保存，为什么实测峰值未必恰好少 8 MiB？该看哪些同时存在的张量？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/10#discussion_r4871991799"]},
+    {"text": "只重算注意力的一部分，怎样验证输出、输入梯度和权重梯度仍然一致？"}
+  ]
+}

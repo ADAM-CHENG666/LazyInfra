@@ -157,6 +157,29 @@ def indexed_sections(raw):
         yield number, title, anchor, raw[heading.end():end]
 
 
+def chapter_questions(path, sections):
+    """Read one article's prompts. Keep review links in the source file only."""
+    if not path.exists():
+        return {}
+    groups = json.loads(path.read_text(encoding="utf-8"))
+    numbers = {number for number, *_ in sections}
+    if not isinstance(groups, dict) or groups.keys() - numbers:
+        raise ValueError(f"Expected section numbers from {path.stem}.md in {path}")
+    questions = {}
+    seen = set()
+    for number, entries in groups.items():
+        if not isinstance(entries, list) or not entries:
+            raise ValueError(f"Expected questions in {path} §{number}")
+        questions[number] = []
+        for entry in entries:
+            text = entry.get("text") if isinstance(entry, dict) else None
+            if not isinstance(text, str) or not text.strip() or text.strip() in seen:
+                raise ValueError(f"Empty or duplicate question in {path} §{number}")
+            seen.add(text.strip())
+            questions[number].append(text.strip())
+    return questions
+
+
 class Catalog:
     def __init__(self, root, illustrations):
         self.title, self.intro, self.parts = read_contents(root)
@@ -171,6 +194,8 @@ class Catalog:
         self.sources = {slug: chapter_source(files[slug]) for slug in self.reading_order}
         self.titles = {slug: source.splitlines()[0].removeprefix("# ") for slug, source in self.sources.items()}
         self.sections = {slug: list(indexed_sections(source)) for slug, source in self.sources.items()}
+        self.questions = {slug: chapter_questions(root / "content" / "questions" / f"{slug}.json", sections)
+                          for slug, sections in self.sections.items()}
         self.chapter_numbers = self._validate_numbering()
         self.index = []
         self.source_links = {slug + ".md": slug + ".html" for slug in self.sources}

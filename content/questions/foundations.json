@@ -1,0 +1,22 @@
+{
+  "1.1": [
+    {"text": "只把答案位置的损失设成零，模型还能偷看后面的词吗？因果掩码又管哪一步？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/42#discussion_r4940085910"]},
+    {"text": "前向结束后为什么还要保留输入？能用一次乘法算出反向要用的值吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/3#discussion_r4882609181", "https://github.com/LazyAGI/LazyInfra/pull/82#issuecomment-7828692424"]},
+    {"text": "把「很」和「冷」的分数设为 w 和 0，为什么更新一次 w 后，同一句话的预测会变？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/42#discussion_r4940090123", "https://github.com/LazyAGI/LazyInfra/pull/42#discussion_r4943277128", "https://github.com/LazyAGI/LazyInfra/pull/3#discussion_r4882609228"]},
+    {"text": "一个训练步拆成四个小批后，什么时候清零、同步、裁剪梯度和更新权重？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/3#issuecomment-7579838836", "https://github.com/LazyAGI/LazyInfra/pull/82#discussion_r4972523714", "https://github.com/LazyAGI/LazyInfra/pull/82#discussion_r4972525276"]},
+    {"text": "从输入编号到词表分数，张量的每一维代表什么？哪些中间结果要留到反向？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/82#issuecomment-7828692424"]},
+    {"text": "手算得到的梯度是正确答案的概率减 1，怎样用自动求导核对？这里把单个权重当分数省略了哪些计算？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/3#issuecomment-7579838836"]}
+  ],
+  "1.2": [
+    {"text": "两张卡各有 1536 和 1024 个有效标签，平均损失为 1 和 3，为什么全局平均是 1.8？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/82#discussion_r4972527079", "https://github.com/LazyAGI/LazyInfra/pull/42#discussion_r4940098750"]},
+    {"text": "一张卡有输入却没有有效标签，它能跳过反向吗？新建一个值为零的张量会怎样？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/3#discussion_r4882609207", "https://github.com/LazyAGI/LazyInfra/pull/3#issuecomment-7579838836"]},
+    {"text": "两卡共有 2560 个有效标签，什么时候每卡的损失之和要乘 2/2560？能从损失值直接算出梯度吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/3#discussion_r4882609191", "https://github.com/LazyAGI/LazyInfra/pull/3#discussion_r4882609198", "https://github.com/LazyAGI/LazyInfra/pull/3#issuecomment-7579838836"]},
+    {"text": "同步完梯度后，两张卡各自更新权重，什么条件下它们会保持一致？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/82#discussion_r4972526477"]},
+    {"text": "八张卡中每两张合作处理同一份输入，算全局批量时该乘 8 还是 4？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/42#discussion_r4940101720", "https://github.com/LazyAGI/LazyInfra/pull/3#issuecomment-7579838836"]},
+    {"text": "补齐、激活重算和长序列注意力分别增加了哪些计算？它们会怎样影响 MFU 和 HFU？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/3#discussion_r4882609214", "https://github.com/LazyAGI/LazyInfra/pull/3#discussion_r4882609219", "https://github.com/LazyAGI/LazyInfra/pull/82#discussion_r4972526675"]}
+  ],
+  "1.3": [
+    {"text": "已经有 BF16 权重，为什么有的训练配置还要留一份 FP32 主权重？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/3#issuecomment-7579838836"]},
+    {"text": "一份激活只有 16 MiB，为什么总量能达到几 GiB？怎样按张量同时存活的时间估算峰值？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/3#issuecomment-7579838836", "https://github.com/LazyAGI/LazyInfra/pull/82#issuecomment-7828692424"]}
+  ]
+}

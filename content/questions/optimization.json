@@ -1,0 +1,30 @@
+{
+  "22.1": [
+    {"text": "梯度桶变小让通信更早开始，为什么更新反而可能更晚？第一位使用结果的算子要等多久？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/1#issuecomment-7574189932"]},
+    {"text": "两种输出拼接方式在短序列和长序列上的收益不同，怎样从复制次数和数据量解释？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/61#discussion_r4941551983"]}
+  ],
+  "22.2": [
+    {"text": "哪些前向结果要一直留到反向？怎样从形状、精度和存活时间算出最值得重算的那一份？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/88#discussion_r4975031480"]},
+    {"text": "把激活卸载到 CPU 后，最晚什么时候必须传回？如果回传赶不上反向，怎样重新选方案？"}
+  ],
+  "22.3": [
+    {"text": "已知 16、384 和 512 张卡的步时，怎样分别计算吞吐倍率和扩展效率？为什么不能把倍率当成步时预测？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/1#issuecomment-7574189932"]},
+    {"text": "机内通信时间不变，节点数增加后共享出口却变慢，怎样给跨机通信留出合理预算？"}
+  ],
+  "22.4": [
+    {"text": "换了优化器实现后吞吐提高，梯度范数却偏离了 116%，怎样找到第一个出现差异的更新？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/1#issuecomment-7574189932"]},
+    {"text": "两个单独有效的改动叠加后变慢，怎样用最少的对照组查清它们是否争用同一资源？"}
+  ],
+  "22.5": [
+    {"text": "把同一批样本分到八张卡，改动数据并行度以后，怎样调微批大小和累积次数才能保持全局批量不变？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/60#discussion_r4955795868"]},
+    {"text": "流水线改成一次前向接一次反向，与先做完全部前向相比，同时保留的激活会少多少？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/60#discussion_r4942693894"]}
+  ],
+  "22.6": [
+    {"text": "从训练循环里看到一处转置，怎样追到真正触发复制的算子？如何验证改写后梯度没变？"},
+    {"text": "把逐步记录指标改成批量汇总，怎样判断省掉的是设备同步时间还是实际计算时间？"}
+  ],
+  "22.7": [
+    {"text": "前几十步都一致，到第 94 步梯度才偏离，怎样从检查点缩小复现范围并决定回退哪项优化？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/60#discussion_r4942718983"]},
+    {"text": "一项优化只快了 1%，重复基线的波动却更大，应该怎样安排下一轮实验？"}
+  ]
+}

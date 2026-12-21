@@ -1,0 +1,18 @@
+{
+  "2.1": [
+    {"text": "「窗边」经过多层解码器后仍是四维向量，它在哪里体现了前面的「小猫趴在」？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/57#issuecomment-7757026727"]},
+    {"text": "同一个解码器块有两次残差相加，每次加回的是哪一份输入？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/29#discussion_r4882356872"]},
+    {"text": "把四个词元编号组成一个批次，形状怎样从 [4] 变成 [1,4,4]？哪一步增加了特征维？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/57#issuecomment-7757026727"]},
+    {"text": "在 SwiGLU 里，门分支和 up 分支各算什么？能用两个标量走一遍相乘过程吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/29#discussion_r4882356880"]},
+    {"text": "一个输入同时影响两个输出，反向时为什么要把两条路径传回的梯度相加？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/57#discussion_r4943163379"]}
+  ],
+  "2.2": [
+    {"text": "基础 RoPE 的频率公式能直接复现 Llama 3.1 吗？按波长缩放会改变哪些通道？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/57#issuecomment-7757026727"]},
+    {"text": "用两个词元手算一次注意力，为什么修改一个键会改变另一个位置分到的权重？"}
+  ],
+  "2.3": [
+    {"text": "标签移位后，如果忽略「窗边」这个目标，究竟哪一行词表分数的梯度会变成零？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/73#discussion_r4960652889", "https://github.com/LazyAGI/LazyInfra/pull/57#issuecomment-7757026727"]},
+    {"text": "四个输入位置只有三个预测目标，交叉熵、梯度和吞吐量各按哪个数量计算？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/29#discussion_r4882356885", "https://github.com/LazyAGI/LazyInfra/pull/29#discussion_r4882356892"]},
+    {"text": "梯度的方向告诉我们权重变化会怎样影响损失？多个微批的梯度在哪里汇合？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/29#discussion_r4882356864", "https://github.com/LazyAGI/LazyInfra/pull/29#discussion_r4882356876"]}
+  ]
+}

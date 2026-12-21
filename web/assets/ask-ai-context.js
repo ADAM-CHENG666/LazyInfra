@@ -59,7 +59,7 @@ const askContext = (() => {
     const anchor = node.closest("figure[id]")?.id || heading?.id || topic?.id;
     const page = new URL(slug + ".html", base).href + (anchor ? "#" + anchor : "");
     const titles = [chapter, section && text(section), heading && text(heading)].filter(Boolean);
-    return { titles, page, markdown };
+    return { titles, page, markdown, topic: topic?.id };
   }
 
   // Limit surrounding prose to the selection's own block and its immediate

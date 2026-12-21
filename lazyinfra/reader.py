@@ -168,6 +168,17 @@ class Reader:
             self.quick_bodies[section, label] = number_figures(content)
         return number_figures(rendered), toc
 
+    def question_buttons(self, slug):
+        # At chapter level, offer one question from each section before its second.
+        rows = []
+        for number, _, anchor, _ in self.catalog.sections[slug]:
+            for index, text in enumerate(self.catalog.questions[slug].get(number, [])):
+                button = (f'<button type="button" data-topic="{anchor}" aria-pressed="false">'
+                          f'<small>§{number}</small><span>{escape(text)}</span></button>')
+                rows.append((index, button))
+        rows.sort(key=lambda row: row[0])
+        return "\n".join(button for _, button in rows)
+
     def article(self, slug):
         raw = self.catalog.sources[slug]
         page_title = self.catalog.titles[slug]
@@ -200,7 +211,7 @@ class Reader:
         )
         if slug == "foundations":
             body += self.output.render("training-step")
-        body += self.output.render("ask-ai", slug=slug)
+        body += self.output.render("ask-ai", slug=slug, questions=self.question_buttons(slug))
         return self.shell(page_title, body, slug, toc)
 
     def contents(self):
