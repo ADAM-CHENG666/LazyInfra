@@ -5,6 +5,9 @@
     {"text": "从 2055 个位置中选出 2048 个，为什么不能据此断定显存只读取了 2048 份 KV？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/54#issuecomment-7757030585"]},
     {"text": "历史从 3 个词元增到 4 个、5 个时，哪些位置归入完整池？尾部位置怎样参与计算？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/19#issuecomment-7538413475"]},
     {"text": "怎样给前五个词元分别做整段预填和逐词解码，对比第 5 步的状态矩阵、短卷积窗口和输出？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/54#issuecomment-7757030585"]},
-    {"text": "两个请求交换了索引历史，为什么短输入仍然测不出错？怎样设计一定能区分它们的长输入？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/54#issuecomment-7757030585", "https://github.com/LazyAGI/LazyInfra/pull/96#discussion_r4976312021"]}
+    {"text": "两个请求交换了索引历史，为什么短输入仍然测不出错？怎样设计一定能区分它们的长输入？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/54#issuecomment-7757030585", "https://github.com/LazyAGI/LazyInfra/pull/96#discussion_r4976312021"]},
+    {"text": "初代 GLM 先填右边的空，再填左边的空。填左边时能看到右边刚写好的词吗？这算不算提前看到了答案？"},
+    {"text": "GLM-5.3-Flash 的第 4 层没选中「周一」所在的块，能据此断定「周一」对当前位置的输出没有影响吗？"},
+    {"text": "初代 GLM 补写「天晴 适合」时，明明已经看到了右边的「散步」，为什么还叫自回归生成？"}
   ]
 }

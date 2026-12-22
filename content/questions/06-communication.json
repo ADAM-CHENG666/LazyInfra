@@ -2,24 +2,30 @@
   "6.1": [
     {"text": "四个进程各有 1、2、3、4 张照片，为什么同样做求和可能得到 4 或 10？怎样选对通信组？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/68#discussion_r4976310982"]},
     {"text": "在全局进程 0 和 2 组成的小组里，组内编号 1 对应谁？它和本机 GPU 编号有什么关系？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/35#issuecomment-7757028969"]},
-    {"text": "指定了 CUDA_VISIBLE_DEVICES=1，为什么程序中看到的是 0 号卡？怎样用 UUID 核实实际设备？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/35#issuecomment-7757028969"]}
+    {"text": "指定了 CUDA_VISIBLE_DEVICES=1，为什么程序中看到的是 0 号卡？怎样用 UUID 核实实际设备？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/35#issuecomment-7757028969"]},
+    {"text": "两批图片的特征形状和数据类型都一样，发送顺序弄反了，程序为什么还能跑完？怎样查出哪批图片配错了问题？"},
+    {"text": "一张 GPU 只能对应一个训练进程吗？看到 world size 是 2，就能确定两个进程用的是两张不同的卡吗？"}
   ],
   "6.2": [
     {"text": "同一台机器里两张 GPU 到网卡的距离不同，数据出机前各会经过哪些链路？怎样从拓扑图读出来？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/5#issuecomment-7578074005"]},
     {"text": "InfiniBand 和 RoCEv2 分别怎样承载跨机传输？哪一种走以太网？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/5#issuecomment-7578074005"]},
-    {"text": "两台机器各有两张卡，机内先求和再跨机，能少传多少字节？什么情况下收益很小？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/35#discussion_r4942749514"]}
+    {"text": "两台机器各有两张卡，机内先求和再跨机，能少传多少字节？什么情况下收益很小？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/35#discussion_r4942749514"]},
+    {"text": "A、B、C、D 依次相连，每个方向带宽都是 10 GB/s。A 给 C、B 给 D 同时各发 10 GB，把第二路改成 D 给 B，耗时下界会变吗？"}
   ],
   "6.3": [
     {"text": "看到两张卡上各有四个数，怎样判断它们是完整副本、不同分片还是待求和的部分结果？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/35#discussion_r4942749519"]},
-    {"text": "AllGather 之后只有一张卡用到了结果，另一张卡为什么还要参加反向？该怎么提交零梯度？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/68#issuecomment-7836570885"]}
+    {"text": "AllGather 之后只有一张卡用到了结果，另一张卡为什么还要参加反向？该怎么提交零梯度？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/68#issuecomment-7836570885"]},
+    {"text": "四张卡做 AllReduce，为什么先做 ReduceScatter 再做 AllGather，比先收齐再求和少发了一半数据？"}
   ],
   "6.4": [
     {"text": "四张卡做环形归约，跟着一块数据走，为什么求和和收集各需要三轮？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]},
     {"text": "单测跨机通信很快，为什么和反向计算一起跑时，更新前仍可能等很久？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/35#discussion_r4942749514", "https://github.com/LazyAGI/LazyInfra/pull/35#issuecomment-7757028969"]},
-    {"text": "计算和通信在时间线上重叠了，为什么两者的持续时间却都变长？怎样验证是否在争用带宽？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/35#issuecomment-7757028969"]}
+    {"text": "计算和通信在时间线上重叠了，为什么两者的持续时间却都变长？怎样验证是否在争用带宽？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/35#issuecomment-7757028969"]},
+    {"text": "四卡 Tree 平均每张卡发送 1.5 份完整张量，可图里每次都发一整份。这个 1.5 是怎么算出来的？"}
   ],
   "6.5": [
     {"text": "让四张卡各给另外三张发不同的行，AllToAll 和 AllGather 得到的结果有什么不同？"},
-    {"text": "两个进程互发的行数不同，接收方怎么确定每段从哪里开始、到哪里结束？"}
+    {"text": "两个进程互发的行数不同，接收方怎么确定每段从哪里开始、到哪里结束？"},
+    {"text": "三张卡做变长 AllToAll，每张卡都向外发了两行，收到的却分别是 4、2、0 行。这说明通信出错了吗？能还原一种可能的发送方式吗？"}
   ]
 }
