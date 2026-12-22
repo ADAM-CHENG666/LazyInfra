@@ -5,15 +5,22 @@
     {"text": "分块时已经有最大值和指数和，前向结束为什么只保存每行的 LSE？怎样恢复其中一个概率？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383426", "https://github.com/LazyAGI/LazyInfra/pull/51#issuecomment-7757606542"]},
     {"text": "为什么上游梯度和输出做一次点积，就能替代反向里对整行概率的求和？能用两个键验算吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383437", "https://github.com/LazyAGI/LazyInfra/pull/51#issuecomment-7757606542"]},
     {"text": "有 dropout 时如何让反向复用前向的随机选择，又不用保存整张随机掩码？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383453"]},
-    {"text": "两张卡各有一份局部输出和 LSE，该怎样合并？和单卡分块用的三个中间量怎样对应？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383463", "https://github.com/LazyAGI/LazyInfra/pull/26#pullrequestreview-6275100768"]}
+    {"text": "两张卡各有一份局部输出和 LSE，该怎样合并？和单卡分块用的三个中间量怎样对应？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383463", "https://github.com/LazyAGI/LazyInfra/pull/26#pullrequestreview-6275100768"]},
+    {"text": "注意力层里还有 Q、K、V 和输出 O，为什么序列一拉长先撑爆显存的是分数表 S 和概率表 P？而且算完概率表 P 后，不能直接覆盖分数表 S 只维护一份吗？"},
+    {"text": "在线 Softmax 每读一块都要拿缩放因子 α 乘一次旧分子和旧分母，长序列连续缩放几十上百次后，和不分块一次性算出来的浮点结果会有明显偏差吗？"},
+    {"text": "两键算例算出来的分数梯度 G_S 是 [-3/4, 3/4]，加起来正好是 0，这是巧合还是每一行 Softmax 反向的分数梯度之和都恒为 0？"}
   ],
   "13.2": [
     {"text": "从第一代到第四代 FlashAttention，上一次优化后，瓶颈分别移到了哪里？哪项指标能验证这个判断？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383472"]},
-    {"text": "图里两个流水阶段可以并行，怎样从实际时间线判断它们是否真的重叠了？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/94#discussion_r4973878144"]}
+    {"text": "图里两个流水阶段可以并行，怎样从实际时间线判断它们是否真的重叠了？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/94#discussion_r4973878144"]},
+    {"text": "正文说要把 FA4 的「条件重缩放」和「近似指数」分开看，它们对数值误差的影响有什么不同？为什么验收要专门测分数跨度大、梯度大的行？"}
   ],
   "13.3": [
     {"text": "一个 4×4 的注意力块只有一对位置可见，为什么内核还可能算满 16 项？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/94#discussion_r4973878157"]},
     {"text": "图像和文字交错排列时，逻辑上的相邻词元为什么在显存里可能不相邻？怎样核对地址映射？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383481", "https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383486"]},
-    {"text": "只有每次内核计时和调用次数，能推算整步节省了多少时间吗？还缺哪些正确性和性能证据？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383497", "https://github.com/LazyAGI/LazyInfra/pull/26#discussion_r4868535616"]}
+    {"text": "只有每次内核计时和调用次数，能推算整步节省了多少时间吗？还缺哪些正确性和性能证据？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/51#discussion_r4928383497", "https://github.com/LazyAGI/LazyInfra/pull/26#discussion_r4868535616"]},
+    {"text": "常驻线程块（persistent CTA）让一批 CTA 做完一块再领下一块，除了缓解各查询块数不均，为什么领任务的顺序还会影响 L2 缓存命中率？"},
+    {"text": "前向注意力按查询行分工不用跨任务合并，反向为什么常常改成按 KV 块分工？这样虽然 G_K、G_V 不冲突了，但 G_Q 跨任务合并不是又多出开销了吗？"},
+    {"text": "U1 这类 MoT 图文模型里，文本解码和整图生成的注意力规则有什么不同，为什么不能直接套用多篇打包文档的因果掩码？"}
   ]
 }
