@@ -4,16 +4,15 @@
     {"text": "固定同一个动作，怎样用权重为 8、2、1 的三个候选核对原始概率和实际采样概率？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/13#discussion_r4882222267", "https://github.com/LazyAGI/LazyInfra/pull/78#discussion_r4975107011"]},
     {"text": "换成 FP8 后训推两端概率对不上，怎样区分权重转换误差、计算精度和批次变化的影响？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/13#issuecomment-7543720301", "https://github.com/LazyAGI/LazyInfra/pull/13#discussion_r4882222267"]},
     {"text": "生成的文字一模一样，能说明训推对齐了吗？逐个动作比较时，为什么要先固定输入和权重？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/62#discussion_r4943292758", "https://github.com/LazyAGI/LazyInfra/pull/13#discussion_r4882222267"]},
-    {"text": "在月报例子里，怎样才算一次完整的 rollout？它包含几次模型请求，训练端要拿到哪些记录？"},
-    {"text": "动作 412 在下标 3，为什么要用 logits[2] 打分？怎样从这一行算出和生成端可比的 logprob？"},
-    {"text": "BF16 / FP8 表示哪一端启用了 FP8？全部权重都量化了吗？怎样查清哪些层仍保留 BF16？"}
+    {"text": "RL 训练里的 rollout 是什么意思？"},
+    {"text": "FP8 权重转换是把模型的所有参数都量化了吗？"},
+    {"text": "veRL 和 vLLM 做概率对齐时，对齐的是 logits 吗？实际怎么对齐？"}
   ],
   "25.2": [
     {"text": "发布新权重后，如何用同一个动作的概率检查每个推理副本？新旧版本的容差区间重叠时怎么办？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/13#pullrequestreview-6281250827", "https://github.com/LazyAGI/LazyInfra/pull/84#discussion_r4972549462"]},
     {"text": "第二轮只换了模型权重，输入前缀没变，能复用第一轮的 KV 吗？怎样设计对照实验？"},
-    {"text": "训练端已更新到 v2，为什么副本 A 能用 v2 接单，B 却还在用 v1？发布后各副本还要等什么？"},
-    {"text": "请求用 v1 开始生成，v2 发布后才答完。这份回答能用来验收 v2 吗？如果保留它做训练，该记录哪一版的行为概率？"},
-    {"text": "采样时只留第一名，训练时也只在这个固定候选集里归一化。为什么优势为正，策略梯度仍为零？换成全词表归一化呢？"}
+    {"text": "为什么有的推理副本已经用上了新权重，有的还在用旧版本？"},
+    {"text": "模型已经更新了，让旧版本继续答题还有什么意义？旧版本生成的回答怎么处理？"}
   ],
   "25.3": [
     {"text": "评分超时后补采一次，原来的回执又迟到了，怎样避免重复计分，同时检查补采有没有偏向短任务？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568070", "https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568101"]},
@@ -21,13 +20,11 @@
   ],
   "25.4": [
     {"text": "工具返回后上下文被压缩，为什么不能把整段聊天重新分词当成一条训练样本？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568051", "https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568060"]},
-    {"text": "两条轨迹共享一段采样前缀，后来人工修改了其中一条，哪些动作该训练、哪些只能作上下文？"},
-    {"text": "两条轨迹共享动作 a，只计一次和各计一半的损失分母怎么算？屏蔽一个 a 再给另一个减半会怎样？"}
+    {"text": "两条轨迹共享一段采样前缀，后来人工修改了其中一条，哪些动作该训练、哪些只能作上下文？"}
   ],
   "25.5": [
     {"text": "同一组的回答全对，为什么加上长度奖励后仍有正负优势？能用两条不同长度的回答验算吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/13#pullrequestreview-6281250827"]},
     {"text": "组内优势全为零，参数还可能变化吗？怎样分别检查梯度、优化器历史和权重衰减？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/13#pullrequestreview-6281250827"]},
-    {"text": "奖励分数提高，独立测试的正确率却没变，怎样判断模型是在学任务还是在迎合评分规则？"},
-    {"text": "关掉长度奖后四组回答全被筛掉了。怎样分开验证长度奖对策略梯度的影响和对样本筛选的影响？"}
+    {"text": "奖励分数提高，独立测试的正确率却没变，怎样判断模型是在学任务还是在迎合评分规则？"}
   ]
 }

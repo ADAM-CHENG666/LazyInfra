@@ -6,9 +6,9 @@
     {"text": "请求到达得比服务完成得快，吞吐量看着还很稳定，为什么首词延迟会越来越长？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026214", "https://github.com/LazyAGI/LazyInfra/pull/101#issuecomment-7836884718"]},
     {"text": "同一条回复晚 4 ms 才发出首词，会怎样改变 TTFT 和第一个出词间隔？用户总共多等了多久？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026295", "https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026441"]},
     {"text": "两张压测表里小模型反而更慢，先要核对哪些硬件、请求分布和统计口径，才能比较结果？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026309", "https://github.com/LazyAGI/LazyInfra/pull/101#issuecomment-7836635421"]},
-    {"text": "系统提示、历史问答和本轮问题，哪些要做 Prefill？如果只命中了系统提示的缓存呢？"},
-    {"text": "「小猫」「蹲在」「窗边」各占一个词元。预填充时，每个头只算一次「小猫」的键和值，为什么分数矩阵仍是 3×3？"},
-    {"text": "按本节 A、B、C 的例子，每轮仍能算 4 个词元，并发上限从 3 降为 2，C 要多等几轮才能收到首词？"}
+    {"text": "Prefill 处理的是什么？只处理 system prompt 吗？"},
+    {"text": "用 3 个 token 做 Prefill 时，3×3 的矩阵是干什么用的？"},
+    {"text": "「喜欢」这个词的 Q、K、V，和它前面「猫」的 Q、K、V 有关系吗？"}
   ],
   "15.2": [
     {"text": "两段输入只有中间一个词不同，为什么后面完全相同的一块 KV 也不能复用？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026352", "https://github.com/LazyAGI/LazyInfra/pull/101#issuecomment-7836635421"]},
@@ -17,8 +17,6 @@
     {"text": "远端已经有一份 8 MiB 的 KV，怎样判断能否复用，以及传过来和本地重算哪个更快？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026373", "https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026386", "https://github.com/LazyAGI/LazyInfra/pull/101#issuecomment-7836884718"]},
     {"text": "首词已经发给客户端，KV 却只传到一半就中断了，怎样恢复才能既不漏词也不重复发送？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026400"]},
     {"text": "把一条请求的历史分到多张卡后，每卡缓存能省多少？合并各卡结果要增加什么通信？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026323", "https://github.com/LazyAGI/LazyInfra/pull/26#pullrequestreview-6275100768"]},
-    {"text": "两次请求的首词延迟不同，怎么通过预热和前缀命中计数，判断究竟是不是缓存复用带来的收益？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026427"]},
-    {"text": "A、B 共享 3 个 KV 块，A 另占 2 块。暂停 A 并释放它的引用能腾出几块？LRU 能决定暂停谁吗？"},
-    {"text": "请求已发出 10 个词元，随后被抢占，KV 全部释放。恢复时要重算哪些 KV？还要重新采样这 10 个词元吗？"}
+    {"text": "两次请求的首词延迟不同，怎么通过预热和前缀命中计数，判断究竟是不是缓存复用带来的收益？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/16#discussion_r4871026427"]}
   ]
 }
