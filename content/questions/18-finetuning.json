@@ -21,7 +21,8 @@
   ],
   "18.6": [
     {"text": "基座权重 W 已冻结，为什么反向时还要用它计算输入梯度？能先用 y=wx 解释吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/45#discussion_r4942837552"]},
-    {"text": "LoRA 的缩放系数已经吸收到一个矩阵里，转换到显式缩放的实现时，怎样避免把系数乘两遍？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/90#discussion_r4973621041"]}
+    {"text": "LoRA 的缩放系数已经吸收到一个矩阵里，转换到显式缩放的实现时，怎样避免把系数乘两遍？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/90#discussion_r4973621041"]},
+    {"text": "如果 LoRA 的 A 和 B 都初始化为零，初始输出与只把 B 置零时一样，但第一步两个因子的梯度分别怎样？为什么只把 B 置零后仍能开始学习？"}
   ],
   "18.7": [
     {"text": "输出中有无法解析的 JSON，准确率分母该用哪批样本？一条嵌套过深的结果该怎样计分？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/45#discussion_r4942839187", "https://github.com/LazyAGI/LazyInfra/pull/90#discussion_r4972719341"]},
