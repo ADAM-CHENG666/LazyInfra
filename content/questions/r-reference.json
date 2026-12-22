@@ -2,7 +2,8 @@
   "R.1": [
     {"text": "为什么全局编号 0、4、8、12 能组成同一个数据并行组？它们的权重和输入样本分别是否相同？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/59#discussion_r4940200428", "https://github.com/LazyAGI/LazyInfra/pull/59#discussion_r4943543989", "https://github.com/LazyAGI/LazyInfra/pull/84#discussion_r4972527468"]},
     {"text": "ZeRO-2 已经切分了哪些状态？为什么峰值仍可能超过按常驻状态算出的预算？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/59#discussion_r4940203027"]},
-    {"text": "模型的单层太大、序列太长和专家太多，分别应该沿哪个维度切？多种并行能怎样组合？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/22#issuecomment-7585166139"]}
+    {"text": "模型的单层太大、序列太长和专家太多，分别应该沿哪个维度切？多种并行能怎样组合？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/22#issuecomment-7585166139"]},
+    {"text": "同一时刻，PyTorch 的张量用了 6 GiB 显存，分配器保留了 8 GiB，整张卡用了 10 GiB。为什么不能把三个数相加？8−6 和 10−8 算出的两个差值分别代表什么？"}
   ],
   "R.2": [
     {"text": "两张卡各算独立损失，和两张卡保留同一损失的副本，AllGather 的反向能直接照搬吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/22#issuecomment-7585166139", "https://github.com/LazyAGI/LazyInfra/pull/84#discussion_r4972538235"]},
@@ -12,11 +13,13 @@
     {"text": "两条样本一样长，为什么有效标签数还可能不同？把两个平均损失直接相加会偏向谁？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/59#discussion_r4940209567"]},
     {"text": "两个候选的分数是 0 和 ln 3，正确答案是第二个，它的概率、交叉熵和分数梯度分别是多少？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/84#discussion_r4972541384"]},
     {"text": "位置编号为 2 就一定旋转 90° 吗？换一对 RoPE 通道，旋转角和反向梯度怎样变化？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/84#discussion_r4972540924"]},
-    {"text": "PPO、GRPO 和 DPO 里的奖励、优势和参考策略分别起什么作用？哪些量在更新时保持固定？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/22#issuecomment-7585166139"]}
+    {"text": "PPO、GRPO 和 DPO 里的奖励、优势和参考策略分别起什么作用？哪些量在更新时保持固定？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/22#issuecomment-7585166139"]},
+    {"text": "用 GRPO 训练时，甲题的三次回答得了 2、4、6 分，乙题的三次回答得了 6、8、10 分。同样是 6 分，分别比本组平均分高还是低？对应的优势是正还是负？"}
   ],
   "R.4": [
     {"text": "传输下界是 6.711 ms，为什么不能保证被 8 ms 的计算完全盖住？实际传了 10 ms 要等多久？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/59#discussion_r4940216884", "https://github.com/LazyAGI/LazyInfra/pull/84#discussion_r4972544403", "https://github.com/LazyAGI/LazyInfra/pull/84#discussion_r4975527799"]},
-    {"text": "同一份训练预算里，为什么有时写每参数 12 字节，有时是 16 字节？梯度换成 FP32 后怎么算？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/84#discussion_r4972543913", "https://github.com/LazyAGI/LazyInfra/pull/22#issuecomment-7585166139"]}
+    {"text": "同一份训练预算里，为什么有时写每参数 12 字节，有时是 16 字节？梯度换成 FP32 后怎么算？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/84#discussion_r4972543913", "https://github.com/LazyAGI/LazyInfra/pull/22#issuecomment-7585166139"]},
+    {"text": "两个网口的发送带宽各为 20 GB/s，共用一条 25 GB/s 的上行链路。两边同时各发 100 MB，只考虑带宽，最快多少毫秒能发完？上行带宽翻倍，时间也能减半吗？"}
   ],
   "R.5": [
     {"text": "同步后的梯度预期是 4，实际读到 8，怎样判断是多归约了一次还是少除了一个分母？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/84#discussion_r4972547288"]},

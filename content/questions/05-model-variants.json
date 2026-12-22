@@ -4,7 +4,11 @@
     {"text": "图片左上角的输出仍对应左上角，它为什么也能包含右下角的信息？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/30#discussion_r4869304193"]},
     {"text": "一张猫的图片和一句提问各自怎样变成一行行向量？拼接后该数多少个位置？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/65#discussion_r4943240079", "https://github.com/LazyAGI/LazyInfra/pull/65#discussion_r4943240094"]},
     {"text": "从左上角分别向右、向下移动一格，三轴坐标的哪一项变了？它怎样改变 Q 和 K 的点积？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/65#discussion_r4943012442", "https://github.com/LazyAGI/LazyInfra/pull/30#discussion_r4869372249"]},
-    {"text": "预测第一个答案词时，如何从可见性矩阵里看出它能读到哪些图像块和文字？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/75#discussion_r4973911306"]}
+    {"text": "预测第一个答案词时，如何从可见性矩阵里看出它能读到哪些图像块和文字？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/75#discussion_r4973911306"]},
+    {"text": "给 Qwen2-VL 看同一张照片，分别问「图中是什么动物」和「小猫在哪里」。换个问题，视觉编码器提取的特征会变吗？图像和文字在哪一步开始相互作用？"},
+    {"text": "同一张图切成 4 块或 16 块，经过 ViT 编码后，只有后者需要合并成 4 个视觉 token。在 ViT 的全注意力层里，每个头分别要算多少个图像块之间的匹配分数？"},
+    {"text": "在 Qwen2-VL 的例子里，位置 0 和 1 是文字，接着是 4 个视觉 token。把它们从 2×2 改排成 1×4，图片后第一个文本 token 的序列下标和三轴坐标各会怎样变化？"},
+    {"text": "小猫只在照片右下角。先遮住小猫再让 ViT 看图，和让 ViT 看完图再屏蔽右下角的视觉 token，效果一样吗？哪种做法还可能保留小猫的线索？"}
   ],
   "5.2": [
     {"text": "拿两个不同家族的模型对照，怎样区分 MoE 节省的专家计算和注意力变体节省的缓存？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/65#pullrequestreview-6367852582"]},
