@@ -7,6 +7,10 @@
     {"text": "Kimi K3 末尾两层连续做全局注意力有什么作用？按层号每四层分一组会漏掉什么？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/86#issuecomment-7829239845"]},
     {"text": "如何设计一个必须用到前一块历史的测试，同时检查跨块前向结果和梯度？为什么要留数值容差？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/86#discussion_r4973674671"]},
     {"text": "困惑度降低能说明模型在长文本里找得更准吗？怎样单独测试精确检索能力？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/48#discussion_r4941778706"]},
-    {"text": "在相同训练 FLOPs 下，把 KDA 与 MLA 的层数配比从 3:1 改成 7:1 或 15:1，历史 KV 缓存和困惑度分别如何变化？这体现了什么取舍？"}
+    {"text": "在相同训练 FLOPs 下，把 KDA 与 MLA 的层数配比从 3:1 改成 7:1 或 15:1，历史 KV 缓存和困惑度分别如何变化？这体现了什么取舍？"},
+    {"text": "MHA 不也是从同一份原始输入 X 中提取不同的 K 和 V 吗？为什么不能只保存 X，用的时候再提取？这和 MLA 的本质区别是什么？"},
+    {"text": "MLA 解决的是存储问题，DSA 解决的是读取问题，这两个不是可以同时用吗？那为什么 Kimi 从 K3 到 K3.1 Pro 要把全局层的 Gated MLA 换成 Gated DSA？"},
+    {"text": "为什么 DeepSeek-V3.2 没有像 Kimi 一样引入 KDA，把历史信息内化到一个固定大小的状态矩阵里？这两种技术路线本质上的取舍是什么？"},
+    {"text": "GDN 和 KDA 在遗忘机制上的区别具体是什么？能不能用同一个状态矩阵分别算一遍，看看两种方式最后保留的信息有什么不同？"}
   ]
 }

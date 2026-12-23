@@ -7,12 +7,14 @@
   "6.2": [
     {"text": "同一台机器里两张 GPU 到网卡的距离不同，数据出机前各会经过哪些链路？怎样从拓扑图读出来？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/5#issuecomment-7578074005"]},
     {"text": "InfiniBand 和 RoCEv2 分别怎样承载跨机传输？哪一种走以太网？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/5#issuecomment-7578074005"]},
-    {"text": "两台机器各有两张卡，机内先求和再跨机，能少传多少字节？什么情况下收益很小？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/35#discussion_r4942749514"]}
+    {"text": "两台机器各有两张卡，机内先求和再跨机，能少传多少字节？什么情况下收益很小？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/35#discussion_r4942749514"]},
+    {"text": "机内路径和跨机路径的概念我大概理解了，但是这些知识在实际训练中是怎么用的？为什么需要了解 GPU 和网卡之间具体是怎么连接的？"}
   ],
   "6.3": [
     {"text": "看到两张卡上各有四个数，怎样判断它们是完整副本、不同分片还是待求和的部分结果？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/35#discussion_r4942749519"]},
     {"text": "AllGather 之后只有一张卡用到了结果，另一张卡为什么还要参加反向？该怎么提交零梯度？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/68#issuecomment-7836570885"]},
-    {"text": "如果两张卡对 AllGather 拼出的结果各算一次相同的损失，反向求和后，rank 1 原来收到的 [3, 4] 会变成多少？怎样让这份损失只算一次？"}
+    {"text": "如果两张卡对 AllGather 拼出的结果各算一次相同的损失，反向求和后，rank 1 原来收到的 [3, 4] 会变成多少？怎样让这份损失只算一次？"},
+    {"text": "在实际的模型训练过程中，什么情况下会产生副本、分片和部分和这三种状态？能不能用一个具体的训练案例把它们串起来讲一下？为什么有的结果直接拼起来就可以了，有的需要求和，有的又需要取平均？"}
   ],
   "6.4": [
     {"text": "四张卡做环形归约，跟着一块数据走，为什么求和和收集各需要三轮？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]},
