@@ -6,6 +6,7 @@
     {"text": "上下文从 128K 翻到 256K，混合模型里哪些缓存会翻倍，哪些状态大小保持不变？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/7#issuecomment-7546266086", "https://github.com/LazyAGI/LazyInfra/pull/48#issuecomment-7761556627"]},
     {"text": "Kimi K3 末尾两层连续做全局注意力有什么作用？按层号每四层分一组会漏掉什么？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/86#issuecomment-7829239845"]},
     {"text": "如何设计一个必须用到前一块历史的测试，同时检查跨块前向结果和梯度？为什么要留数值容差？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/86#discussion_r4973674671"]},
-    {"text": "困惑度降低能说明模型在长文本里找得更准吗？怎样单独测试精确检索能力？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/48#discussion_r4941778706"]}
+    {"text": "困惑度降低能说明模型在长文本里找得更准吗？怎样单独测试精确检索能力？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/48#discussion_r4941778706"]},
+    {"text": "在相同训练 FLOPs 下，把 KDA 与 MLA 的层数配比从 3:1 改成 7:1 或 15:1，历史 KV 缓存和困惑度分别如何变化？这体现了什么取舍？"}
   ]
 }
