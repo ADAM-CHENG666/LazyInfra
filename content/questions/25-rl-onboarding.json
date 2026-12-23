@@ -6,25 +6,30 @@
     {"text": "生成的文字一模一样，能说明训推对齐了吗？逐个动作比较时，为什么要先固定输入和权重？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/62#discussion_r4943292758", "https://github.com/LazyAGI/LazyInfra/pull/13#discussion_r4882222267"]},
     {"text": "RL 训练里的 rollout 是什么意思？"},
     {"text": "FP8 权重转换是把模型的所有参数都量化了吗？"},
-    {"text": "veRL 和 vLLM 做概率对齐时，对齐的是 logits 吗？实际怎么对齐？"}
+    {"text": "veRL 和 vLLM 做概率对齐时，对齐的是 logits 吗？实际怎么对齐？"},
+    {"text": "同一份权重、同一段前缀，生成端两次都选了同一个词元，原始 logprob 却不同。怎样先测出生成端自己的波动，再判断训推差距？"}
   ],
   "25.2": [
     {"text": "发布新权重后，如何用同一个动作的概率检查每个推理副本？新旧版本的容差区间重叠时怎么办？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/13#pullrequestreview-6281250827", "https://github.com/LazyAGI/LazyInfra/pull/84#discussion_r4972549462"]},
     {"text": "第二轮只换了模型权重，输入前缀没变，能复用第一轮的 KV 吗？怎样设计对照实验？"},
     {"text": "为什么有的推理副本已经用上了新权重，有的还在用旧版本？"},
-    {"text": "模型已经更新了，让旧版本继续答题还有什么意义？旧版本生成的回答怎么处理？"}
+    {"text": "模型已经更新了，让旧版本继续答题还有什么意义？旧版本生成的回答怎么处理？"},
+    {"text": "同一段前缀已经预热过，打开 prompt_logprobs 后，缓存命中数却是 0。怎么区分缓存失效和为了给提示词打分而重新计算前缀？"}
   ],
   "25.3": [
     {"text": "评分超时后补采一次，原来的回执又迟到了，怎样避免重复计分，同时检查补采有没有偏向短任务？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568070", "https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568101"]},
-    {"text": "月报任务成功率突然下降，怎样沿模型请求、工具执行、评分和接纳四个阶段定位第一处损失？"}
+    {"text": "月报任务成功率突然下降，怎样沿模型请求、工具执行、评分和接纳四个阶段定位第一处损失？"},
+    {"text": "一分钟内有 8 道月报题各收齐 4 份有效评分，为什么还不能说训练器每分钟用到了 32 份回答？还要查哪些记录？"}
   ],
   "25.4": [
     {"text": "工具返回后上下文被压缩，为什么不能把整段聊天重新分词当成一条训练样本？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568051", "https://github.com/LazyAGI/LazyInfra/pull/14#discussion_r4852568060"]},
-    {"text": "两条轨迹共享一段采样前缀，后来人工修改了其中一条，哪些动作该训练、哪些只能作上下文？"}
+    {"text": "两条轨迹共享一段采样前缀，后来人工修改了其中一条，哪些动作该训练、哪些只能作上下文？"},
+    {"text": "共享动作 a 的优势是 0，多算它一次，为什么另外两个动作的梯度绝对值会从 1/6 降到 1/8？"}
   ],
   "25.5": [
     {"text": "同一组的回答全对，为什么加上长度奖励后仍有正负优势？能用两条不同长度的回答验算吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/13#pullrequestreview-6281250827"]},
     {"text": "组内优势全为零，参数还可能变化吗？怎样分别检查梯度、优化器历史和权重衰减？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/13#pullrequestreview-6281250827"]},
-    {"text": "奖励分数提高，独立测试的正确率却没变，怎样判断模型是在学任务还是在迎合评分规则？"}
+    {"text": "奖励分数提高，独立测试的正确率却没变，怎样判断模型是在学任务还是在迎合评分规则？"},
+    {"text": "两份回答的奖励和学习率都没变，只把总体标准差换成样本标准差，为什么一步更新后短答概率从约 0.525 变成了约 0.518？"}
   ]
 }

@@ -5,20 +5,23 @@
     {"text": "四个词元都选了 E0，为什么它的命中率能是 100%，却只占一半的专家调用？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/58#discussion_r4943720289", "https://github.com/LazyAGI/LazyInfra/pull/58#discussion_r4939996518"]},
     {"text": "把路由表里的概率直接当成原始分数交给程序，选中的专家和合并权重还会一样吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/83#discussion_r4975106415"]},
     {"text": "固定入选的两位专家，改变落选专家的分数，会改变重新归一化后的门控权重吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/58#discussion_r4943720306"]},
-    {"text": "两个 MoE 层的活跃参数量一样，为什么实际耗时会不同？怎样把补齐行、跨卡派发和矩阵形状算进去？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/11#discussion_r4867991453", "https://github.com/LazyAGI/LazyInfra/pull/83#issuecomment-7832603000"]}
+    {"text": "两个 MoE 层的活跃参数量一样，为什么实际耗时会不同？怎样把补齐行、跨卡派发和矩阵形状算进去？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/11#discussion_r4867991453", "https://github.com/LazyAGI/LazyInfra/pull/83#issuecomment-7832603000"]},
+    {"text": "如果 E0 和 E1 都输出 1，合并时把 T₀ 的两路结果接反，能看出来吗？把测试值换成 4 和 −2 再算一次呢？"}
   ],
   "3.2": [
     {"text": "路由偏置改变了专家排序，为什么合并时仍用原来的概率？能用一个偏置不为零的例子算一遍吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/58#discussion_r4939996528", "https://github.com/LazyAGI/LazyInfra/pull/58#discussion_r4939996522"]},
     {"text": "四个词元都选了 E0，没被选中的 E3 为什么还能从辅助损失得到路由梯度？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/83#discussion_r4975106425", "https://github.com/LazyAGI/LazyInfra/pull/11#discussion_r4867991470"]},
     {"text": "热门专家越来越忙，路由偏置和辅助损失分别靠什么打破这个循环？推理时还要做哪些步骤？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/11#discussion_r4867991460", "https://github.com/LazyAGI/LazyInfra/pull/83#issuecomment-7832603000"]},
     {"text": "交换两位专家的位置后，最忙的卡少算了几行，跨卡传输也一定会减少吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/58#discussion_r4943720319", "https://github.com/LazyAGI/LazyInfra/pull/11#discussion_r4867991506"]},
-    {"text": "为什么不能直接对每位专家接到的词元数求导？辅助损失里的平均概率如何传递梯度？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/83#issuecomment-7832603000"]}
+    {"text": "为什么不能直接对每位专家接到的词元数求导？辅助损失里的平均概率如何传递梯度？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/83#issuecomment-7832603000"]},
+    {"text": "把 E0 的路由偏置改成 −0.18，按表里的数算，T₂ 对 E0 和 E3 的排序分都是 0.20。Top-2 的第二个名额给谁？"}
   ],
   "3.3": [
     {"text": "专家满了以后，为什么不能把溢出的调用直接转给还有空位的专家？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/58#discussion_r4939996540", "https://github.com/LazyAGI/LazyInfra/pull/11#discussion_r4867991486"]},
     {"text": "四个词元从 Top-1 换成 Top-2，容量因子不变时，每位专家要预留多少个槽位？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/11#discussion_r4867991477", "https://github.com/LazyAGI/LazyInfra/pull/58#discussion_r4939996547"]},
     {"text": "Top-2 里有一路被丢弃，保留原权重和重新归一化会得到怎样不同的输出？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/11#discussion_r4867991493", "https://github.com/LazyAGI/LazyInfra/pull/58#discussion_r4939996532"]},
     {"text": "权重和输入都没变，为什么仅仅换一批同伴，就可能让同一个词元得到不同的输出？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/83#issuecomment-7832603000"]},
-    {"text": "固定槽位、补齐和不丢词元的分组矩阵乘法各会多算多少行？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/11#discussion_r4867991499", "https://github.com/LazyAGI/LazyInfra/pull/83#issuecomment-7832603000"]}
+    {"text": "固定槽位、补齐和不丢词元的分组矩阵乘法各会多算多少行？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/11#discussion_r4867991499", "https://github.com/LazyAGI/LazyInfra/pull/83#issuecomment-7832603000"]},
+    {"text": "E0 只能接两次调用。T₁ 给它的概率是 0.42，T₃ 只有 0.38，为什么按门控权重截断时反而留下了 T₃？"}
   ]
 }
