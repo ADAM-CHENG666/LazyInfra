@@ -5,6 +5,7 @@
     {"text": "四个查询头如何分给两组键值头？注意力输出门关小后，哪部分信号会变弱？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/64#discussion_r4943218519", "https://github.com/LazyAGI/LazyInfra/pull/64#discussion_r4943242200"]},
     {"text": "第二个序列块的开头就算错了，和前向完全正确但第一块梯度为零，排查顺序有什么不同？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/12#issuecomment-7550319105"]},
     {"text": "对跨块传递的状态做 detach，为什么第二块的前向值不变，第一块却可能学不到东西？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/12#issuecomment-7545151356", "https://github.com/LazyAGI/LazyInfra/pull/12#issuecomment-7550319105"]},
-    {"text": "同一段视频用两种帧率采样，如果只看帧编号，模型会怎样误判两帧之间的时间？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/30#issuecomment-7573613869"]}
+    {"text": "同一段视频用两种帧率采样，如果只看帧编号，模型会怎样误判两帧之间的时间？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/30#issuecomment-7573613869"]},
+    {"text": "GQA 和 QSA 能在同一层里一起用吗？"}
   ]
 }
