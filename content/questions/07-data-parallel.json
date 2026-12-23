@@ -3,7 +3,10 @@
     {"text": "7B 模型的 BF16 权重约占 14 GB，为什么一份训练状态能到 112 GB？每份额外数据有什么用？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/9#issuecomment-7547058676"]},
     {"text": "两张卡各算一半样本，怎样从全局平均损失推出梯度的合并方式？有效词元不等时该怎么改？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]},
     {"text": "同样处理八条样本，增加数据副本和在一张卡上累积微批，哪些张量的峰值会变？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#discussion_r4941921007", "https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]},
-    {"text": "多张卡各自打乱样本顺序，会不会有人读重、有人漏读？分布式采样器在每轮开始时做什么？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]}
+    {"text": "多张卡各自打乱样本顺序，会不会有人读重、有人漏读？分布式采样器在每轮开始时做什么？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]},
+    {"text": "最后一轮某张卡没有分到有效样本时，为什么仍必须参与梯度归约而不能直接跳过？全组有效词元数为零又该怎么处理？"},
+    {"text": "如果模型层里用到了整批样本的均值或方差，把 16 条样本拆给两张卡后，合并梯度还能和单卡完全等价吗？"},
+    {"text": "DDP 训练时两张卡打印出的本地损失不一致，能说明梯度没有同步吗？应该按什么顺序排查两卡权重是否出现分歧？"}
   ],
   "7.2": [
     {"text": "一张卡只存一半权重，拿到完整样本后，怎样算完第一层再接着算第二层？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/9#issuecomment-7547058676"]},
@@ -11,12 +14,17 @@
     {"text": "使用 FP16 时如果只有一张卡检测到溢出，为什么所有分片都要一起决定是否更新？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#discussion_r4941933578", "https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]},
     {"text": "ZeRO-3 和 FSDP 的共同原理是什么？混合分片又怎样多占一点显存来减少跨机通信？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]},
     {"text": "ZeRO-1 和 ZeRO-2 都能用归约分片，为什么显存峰值还会不同？一桶梯度什么时候才能释放？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851", "https://github.com/LazyAGI/LazyInfra/pull/9#issuecomment-7513031070"]},
-    {"text": "先切分哪几份训练状态最省显存？以 7B 模型为例，换掉 Adam 后这个判断还成立吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]}
+    {"text": "先切分哪几份训练状态最省显存？以 7B 模型为例，换掉 Adam 后这个判断还成立吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]},
+    {"text": "在带损失缩放的混合精度分片训练里，如果先做梯度裁剪再做反缩放，梯度范数会错成什么样？"},
+    {"text": "两台机器做混合分片时，为什么只需在单台机器的分片组内合计平方和来算全局范数，把两台机器全加起来会有什么后果？"},
+    {"text": "把优化器状态卸载到 CPU 主存甚至 NVMe 后，每卡显存省下来了，但 PCIe 往返和主存带宽会在哪几个环节拖慢整步？"}
   ],
   "7.3": [
     {"text": "明明分片后能装下模型，为什么初始化时就可能显存不足？延迟分配改变了哪个时刻的峰值？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]},
     {"text": "提前把下一层权重取回来，什么时候能缩短等待，什么时候反而会耗尽显存？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]},
     {"text": "每个微批都归约梯度和攒到最后才归约，各需要多少次通信？哪种方式多保留了什么？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]},
-    {"text": "每个参数梯度一算好就发出去，为什么可能比等一整桶算完再发更慢？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]}
+    {"text": "每个参数梯度一算好就发出去，为什么可能比等一整桶算完再发更慢？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/36#issuecomment-7762043851"]},
+    {"text": "全分片训练算权重梯度只需要输入和输出梯度，为什么反向传播时往往还要再做一次 AllGather 把该层权重拼回来？"},
+    {"text": "为什么全分片训练能顺利跑完第一次前向和反向，却在第一次优化器更新时突然显存不足？"}
   ]
 }

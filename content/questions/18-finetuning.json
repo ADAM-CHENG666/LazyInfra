@@ -1,27 +1,44 @@
 {
   "18.1": [
     {"text": "问题和示范回答一起喂给模型，为什么预测时看不到答案？哪些位置真正计入损失？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/45#discussion_r4942821542", "https://github.com/LazyAGI/LazyInfra/pull/6#pullrequestreview-6237090151"]},
-    {"text": "读到助手标记后，模型给正确答案「小鱼干」的概率只有 10%，这一格的损失和梯度怎样算？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/6#pullrequestreview-6237090151"]}
+    {"text": "读到助手标记后，模型给正确答案「小鱼干」的概率只有 10%，这一格的损失和梯度怎样算？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/6#pullrequestreview-6237090151"]},
+    {"text": "SFT 算损失时，除了用户的问题，其他内容都要作为标签参与计算吗？"},
+    {"text": "第 t 行预测的是第 t+1 个词元，怎么由此推导出带损失掩码的求和公式？"},
+    {"text": "P(2 | 前文) 是指模型还没看到「2」时，预测下一个词元是「2」的概率吗？"},
+    {"text": "预测下一个词元时，交叉熵是怎么算的？为什么公式里要取负对数？"},
+    {"text": "标签一定是 one-hot 吗？用软标签时，损失函数该选 KL 散度还是交叉熵？"},
+    {"text": "能用矩阵举例，看看 GPU 怎么用同一份权重并行算出各位置的预测概率，再合成一个损失吗？"},
+    {"text": "预训练时，为什么有了下三角掩码，一次前向就能算出各个位置的损失？"},
+    {"text": "预训练时会用 KV Cache 吗？给长度为 1、2、3 的前缀分别算损失，第一个词元的 KV 会算三遍吗？"}
   ],
   "18.2": [
     {"text": "同一条工单有时要自然语言、有时要 JSON，训练样本里怎样告诉模型这次该输出哪种？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/45#discussion_r4942823078"]},
-    {"text": "多轮对话中，用户消息的结束符和助手起始标记分别放在哪？漏掉一个会让哪一行预测错位？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/45#discussion_r4942829192"]}
+    {"text": "多轮对话中，用户消息的结束符和助手起始标记分别放在哪？漏掉一个会让哪一行预测错位？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/45#discussion_r4942829192"]},
+    {"text": "SFT 的损失掩码是在什么时候生成的？"}
   ],
   "18.3": [
     {"text": "一条样本含三轮助手回答，另一条只有一轮，按样本、回答或词元等权分别会让谁影响更大？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/45#discussion_r4942830954"]},
-    {"text": "两个微批有效标签数相差十倍，怎样累积梯度才能和合成一个大批次训练等价？"}
+    {"text": "两个微批有效标签数相差十倍，怎样累积梯度才能和合成一个大批次训练等价？"},
+    {"text": "同一批回答有长有短，是先把每条回答的交叉熵取平均再相加，还是对整批有效词元一起取平均？"}
   ],
   "18.4": [
     {"text": "只改打包后的第一条工单，为什么要观察第二条的预测和梯度？怎样判断发生了跨样本串读？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/90#discussion_r4973618300", "https://github.com/LazyAGI/LazyInfra/pull/45#discussion_r4942833875"]},
-    {"text": "两条长短不同的对话拼接后，注意力掩码、损失掩码和位置编号各应怎样设置？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/6#issuecomment-7548399101"]}
+    {"text": "两条长短不同的对话拼接后，注意力掩码、损失掩码和位置编号各应怎样设置？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/6#issuecomment-7548399101"]},
+    {"text": "长度分桶、Padding-Free 和 BFD 打包是 SFT 用的，还是预训练也会用？"},
+    {"text": "SFT 怎么把长短不同的样本拼成一个 batch？模型拿到这批数据后，也是按 [B,S,D] 并行计算吗？"},
+    {"text": "把两条问答拼成一行，模型一次前向得到一个输出还是两个？注意力掩码还是普通的下三角吗？"},
+    {"text": "预训练时，输入在预处理阶段就要从 [B,S] 扩成 [B,S,S] 吗？注意力掩码是什么形状？"},
+    {"text": "同一个 batch 里，每条样本的注意力矩阵都一样吗？长度不同、加了 padding 之后怎么算？"}
   ],
   "18.5": [
     {"text": "一份全量训练状态要 104.31 GiB，四卡分片后为什么单卡峰值仍能到 58.2 GiB？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/45#discussion_r4942844329"]},
-    {"text": "同一条问答分别做全量微调和 LoRA，哪些权重会更新，哪些中间结果两种方式都要保留？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/6#pullrequestreview-6237090151"]}
+    {"text": "同一条问答分别做全量微调和 LoRA，哪些权重会更新，哪些中间结果两种方式都要保留？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/6#pullrequestreview-6237090151"]},
+    {"text": "把一个 batch 拆成多个微批，是为了减少中间激活占用的显存吗？保存激活和保存梯度有什么区别？"}
   ],
   "18.6": [
     {"text": "基座权重 W 已冻结，为什么反向时还要用它计算输入梯度？能先用 y=wx 解释吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/45#discussion_r4942837552"]},
-    {"text": "LoRA 的缩放系数已经吸收到一个矩阵里，转换到显式缩放的实现时，怎样避免把系数乘两遍？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/90#discussion_r4973621041"]}
+    {"text": "LoRA 的缩放系数已经吸收到一个矩阵里，转换到显式缩放的实现时，怎样避免把系数乘两遍？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/90#discussion_r4973621041"]},
+    {"text": "如果 LoRA 的 A 和 B 都初始化为零，初始输出与只把 B 置零时一样，但第一步两个因子的梯度分别怎样？为什么只把 B 置零后仍能开始学习？"}
   ],
   "18.7": [
     {"text": "输出中有无法解析的 JSON，准确率分母该用哪批样本？一条嵌套过深的结果该怎样计分？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/45#discussion_r4942839187", "https://github.com/LazyAGI/LazyInfra/pull/90#discussion_r4972719341"]},
