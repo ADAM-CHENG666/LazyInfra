@@ -5,6 +5,10 @@
     {"text": "四个查询头如何分给两组键值头？注意力输出门关小后，哪部分信号会变弱？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/64#discussion_r4943218519", "https://github.com/LazyAGI/LazyInfra/pull/64#discussion_r4943242200"]},
     {"text": "第二个序列块的开头就算错了，和前向完全正确但第一块梯度为零，排查顺序有什么不同？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/12#issuecomment-7550319105"]},
     {"text": "对跨块传递的状态做 detach，为什么第二块的前向值不变，第一块却可能学不到东西？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/12#issuecomment-7545151356", "https://github.com/LazyAGI/LazyInfra/pull/12#issuecomment-7550319105"]},
-    {"text": "同一段视频用两种帧率采样，如果只看帧编号，模型会怎样误判两帧之间的时间？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/30#issuecomment-7573613869"]}
+    {"text": "同一段视频用两种帧率采样，如果只看帧编号，模型会怎样误判两帧之间的时间？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/30#issuecomment-7573613869"]},
+    {"text": "GQA 和 QSA 能在同一层里一起用吗？"},
+    {"text": "两个查询头的向量分别是 (3, 4) 和 (0, 10)。只把第二个改成 (0, 100)，第一个头单独做 RMSNorm 的结果会变吗？把两个向量拼起来做 RMSNorm 呢？"},
+    {"text": "模型先猜了 a、b、c 三个 token，验证时只接受了 a 和 b。如果 c 已经写入 GDN 的状态，只删掉 c 的 KV 缓存够吗？继续生成前还要恢复哪些信息？"},
+    {"text": "「她」和「拿起」这两个相邻的 token 在句中出现了两次。按编号查 n-gram 表，两次会查到同一行吗？换掉其中一个 token，行号就一定会变吗？"}
   ]
 }

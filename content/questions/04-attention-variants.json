@@ -5,17 +5,20 @@
     {"text": "MQA 和 MLA 每个位置都占 64 B 需要哪些条件？换个维度或存储精度后，32 层、128K 上下文要多少显存？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/53#discussion_r4939877944", "https://github.com/LazyAGI/LazyInfra/pull/53#discussion_r4943535383", "https://github.com/LazyAGI/LazyInfra/pull/81#discussion_r4975106747"]},
     {"text": "GQA 在训练和推理中分别共享什么？多个查询头共用同一个键时，反向梯度怎样合并？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/8#discussion_r4853797869", "https://github.com/LazyAGI/LazyInfra/pull/81#issuecomment-7835790966"]},
     {"text": "为什么训练时通常不用逐步追加的 KV Cache，却仍要保留或重算 K 和 V？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/8#discussion_r4882221428", "https://github.com/LazyAGI/LazyInfra/pull/81#issuecomment-7835790966"]},
-    {"text": "解码时 Q、K、V 都要用，为什么通常只缓存 K 和 V？下一步还会用到上一步的查询吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/8#discussion_r4853797788", "https://github.com/LazyAGI/LazyInfra/pull/8#discussion_r4853797852"]}
+    {"text": "解码时 Q、K、V 都要用，为什么通常只缓存 K 和 V？下一步还会用到上一步的查询吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/8#discussion_r4853797788", "https://github.com/LazyAGI/LazyInfra/pull/8#discussion_r4853797852"]},
+    {"text": "全量注意力已缓存 100 个词元，再逐个送入 3 个新词元，每次都算上当前位置，一个查询头一共要算多少个注意力分数？"}
   ],
   "4.2": [
     {"text": "窗口宽度为 4 且包含当前位置，堆两层后最远能看到前面第几个词元？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/53#discussion_r4939877961"]},
     {"text": "如果同时用 MLA 和滑动窗口，它们分别改变了每条记录的大小、保留条数还是访问方式？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/8#discussion_r4853797889", "https://github.com/LazyAGI/LazyInfra/pull/8#discussion_r4853797907"]},
     {"text": "每步只精算 k 个历史位置，为什么还不能用 S×k 直接估算总耗时？选出这 k 个位置要花什么代价？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/53#discussion_r4939877949", "https://github.com/LazyAGI/LazyInfra/pull/53#discussion_r4943535391"]},
     {"text": "追踪同一个早期词元，在滑窗、索引稀疏、历史压缩和递推状态下，还能单独找回它吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/53#discussion_r4939877953", "https://github.com/LazyAGI/LazyInfra/pull/8#discussion_r4853797907"]},
-    {"text": "分块注意力结果有偏差，怎样用一个未来位置区分因果掩码错位和浮点误差？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/81#discussion_r4975106757"]}
+    {"text": "分块注意力结果有偏差，怎样用一个未来位置区分因果掩码错位和浮点误差？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/81#discussion_r4975106757"]},
+    {"text": "索引器要选 3 个位置，但这一行只有 2 个位置可见。把补位的 V 设成零，为什么还可能算错注意力输出？"}
   ],
   "4.3": [
     {"text": "一对旋转通道的点积从负变正，为什么还不能断定这个位置的注意力权重很高？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/81#discussion_r4975106767"]},
-    {"text": "让高频和低频通道旋转相同的位置间隔，缩放以后，近距离分辨率和长距离外推各会怎样变化？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/53#discussion_r4943535411"]}
+    {"text": "让高频和低频通道旋转相同的位置间隔，缩放以后，近距离分辨率和长距离外推各会怎样变化？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/53#discussion_r4943535411"]},
+    {"text": "位置 12 的词元写进了环形缓存的第 0 槽。给查询做 RoPE 时该用 0 还是 12？它和位置 11 的键之间的相位差会怎样变？"}
   ]
 }

@@ -2,26 +2,35 @@
   "24.1": [
     {"text": "有效标签总数没变，却把一个回答词换成了提示词，怎样逐位置发现这个错误？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/91#discussion_r4973888107"]},
     {"text": "两篇文档拼接后，要屏蔽上一行的预测还是下一行的标签？怎样避免误删对 EOS 的监督？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/32#issuecomment-7584594294"]},
-    {"text": "词表并行里已经处理了目标归属，为什么只把标签设成 -100 仍可能产生非零梯度？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/32#issuecomment-7573301434", "https://github.com/LazyAGI/LazyInfra/pull/91#discussion_r4973887667"]}
+    {"text": "词表并行里已经处理了目标归属，为什么只把标签设成 -100 仍可能产生非零梯度？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/32#issuecomment-7573301434", "https://github.com/LazyAGI/LazyInfra/pull/91#discussion_r4973887667"]},
+    {"text": "如果分词器用同一个 ID 表示 EOS 和补齐位置，直接把所有等于这个 ID 的标签设为 -100，会误删哪些监督？应该根据什么区分真实句尾和补齐位置？"},
+    {"text": "在 SFT 训练中，提示词对应的标签已经被设置为 -100，为什么模型仍然需要读取这些提示词？如果同时用注意力掩码屏蔽这些位置，会对回答的预测产生什么影响？"},
+    {"text": "修改了本地训练框架的源码，重新启动训练后结果却没有任何变化。怎样确认每个节点实际使用的是哪个 Python 环境、哪个版本的框架以及哪一份源码？"}
   ],
   "24.2": [
     {"text": "一个头实际占 8 行，切成两份后，全局头号怎样映射到每张卡的本地行号？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/32#issuecomment-7584594294", "https://github.com/LazyAGI/LazyInfra/pull/91#discussion_r4973885472"]},
     {"text": "两张卡各自算完 SwiGLU 门控后，怎样经过下投影形成局部和？哪两条通道必须配对？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/32#issuecomment-7584594294"]},
     {"text": "主任务和多词元预测的有效标签数不同，两个损失各按什么归一化，再怎么加权？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/32#issuecomment-7584594294"]},
-    {"text": "前向通道顺序变了，反向为什么也要按相反方向换回来？能用两行输入画出导数矩阵吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/91#discussion_r4973885022", "https://github.com/LazyAGI/LazyInfra/pull/91#discussion_r4974109355"]}
+    {"text": "前向通道顺序变了，反向为什么也要按相反方向换回来？能用两行输入画出导数矩阵吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/91#discussion_r4973885022", "https://github.com/LazyAGI/LazyInfra/pull/91#discussion_r4974109355"]},
+    {"text": "一层 GQA 有 8 个查询头、2 个 KV 头，改用 TP=4 后，每个 KV 头还怎么分？如果框架选择复制 KV 头，怎样检查查询头的归属和反向梯度的归并？"},
+    {"text": "在双卡张量并行中，两个分片的输出相加得到最终结果。为什么反向传播时，每个分片可以直接使用相同的上游梯度，而两个分片计算出的输入梯度却需要相加？如果把上游梯度也相加，会发生什么？"}
   ],
   "24.3": [
     {"text": "恢复后优化器里的学习率看起来正确，为什么调度器仍可能错了一步？应该在更新前后分别查什么？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/91#discussion_r4973888537"]},
     {"text": "遮住一个位置来查跨文档串读，为什么要关掉 dropout，并在门控和输出投影之前检查单头结果？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/46#discussion_r4942478085"]},
-    {"text": "参考值很接近零时，为什么只看相对误差会误判？怎样用一组数确定绝对和相对容差？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/91#discussion_r4973887259"]}
+    {"text": "参考值很接近零时，为什么只看相对误差会误判？怎样用一组数确定绝对和相对容差？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/91#discussion_r4973887259"]},
+    {"text": "两套实现的 MoE 路由分数非常接近，但第二、第三名互换，让 Top-2 选了不同专家。怎样用固定路由的对照，分辨是边界舍入触发了换路，还是专家计算本身有偏差？"},
+    {"text": "将模型从 FP32 切换到 BF16 后，两个实现为同一个 token 选择了不同的 MoE 专家。怎样判断这是浮点舍入改变了专家排名，还是专家选择逻辑出现了错误？"}
   ],
   "24.4": [
     {"text": "损失在第 100 步突增，能把第 100 批数据直接喂给第 90 步的检查点来复现吗？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/46#discussion_r4942470064"]},
     {"text": "回退数据游标后损失下降，是重复看到了样本，还是随机噪声变了？怎样分别验证？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/46#discussion_r4942482704"]},
-    {"text": "双进程各自能启动，第一次集合通信却挂起，怎样定位谁没到、谁进错了组？"}
+    {"text": "双进程各自能启动，第一次集合通信却挂起，怎样定位谁没到、谁进错了组？"},
+    {"text": "梯度归约完成后，每张卡都出现了 NaN。如果只有一张卡最先算出了异常值，应该在哪些位置记录什么，才能找到最早出问题的 rank 和参数？"}
   ],
   "24.5": [
     {"text": "时间线上通信耗时最长的进程，为什么可能只是最早到达的那个？怎样测出真正的传输时间？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/46#discussion_r4942507484"]},
-    {"text": "两个配置每秒处理的总词元数相同，有效训练吞吐为什么可能相差很大？该排除哪些位置和时间段？"}
+    {"text": "两个配置每秒处理的总词元数相同，有效训练吞吐为什么可能相差很大？该排除哪些位置和时间段？"},
+    {"text": "新内核只在长序列上更快，短序列上还略慢。如果两次测试的长短样本占比也不同，怎样设计对照，判断真实训练数据能获得多少收益？"}
   ]
 }
