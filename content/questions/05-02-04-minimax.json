@@ -4,6 +4,7 @@
     {"text": "两份状态在同一个查询下都输出 8，换一个只读第一列的查询，怎样证明两份状态不同？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/55#discussion_r4955896763"]},
     {"text": "为什么能用固定大小的状态压缩长历史？如果要精确找回「周一」的原值，会遇到什么限制？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/55#discussion_r4955904172", "https://github.com/LazyAGI/LazyInfra/pull/20#discussion_r4881916498"]},
     {"text": "同一段日记续写，为什么补齐一个空行可能让结果从 10.5 变成 8.25？多做了哪次衰减？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/97#discussion_r4975170930"]},
-    {"text": "两组查询合起来选中了全部历史块，让每个头都读全部块，结果还会相同吗？"}
+    {"text": "两组查询合起来选中了全部历史块，让每个头都读全部块，结果还会相同吗？"},
+    {"text": "Lightning Attention 已经能用固定大小的状态记住前文了，MiniMax 为什么还要留几层全量注意力？"}
   ]
 }

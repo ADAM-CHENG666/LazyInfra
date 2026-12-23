@@ -3,12 +3,20 @@
     {"text": "NVFP4 已经有分块尺度，为什么还要全局尺度？算式里的 448 和 6 各限制哪个量？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/52#issuecomment-7764384339", "https://github.com/LazyAGI/LazyInfra/pull/27#issuecomment-7578203399"]},
     {"text": "把两个 FP4 数打包进一个字节，先读高四位还是低四位？怎样用 0x54 检查顺序有没有反？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/27#issuecomment-7578203399"]},
     {"text": "BF16 权重的一次小更新被舍入掉了，保留 FP32 主权重后，连续几步会有什么不同？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/27#issuecomment-7581255385"]},
-    {"text": "矩阵乘法沿 K 维切开以后，各块的量化尺度该在哪一步乘回去？双缓冲能隐藏哪段等待？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/52#discussion_r4942424416"]}
+    {"text": "矩阵乘法沿 K 维切开以后，各块的量化尺度该在哪一步乘回去？双缓冲能隐藏哪段等待？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/52#discussion_r4942424416"]},
+    {"text": "FP8 采用 delayed scaling 时，历史峰值突然变小或变大分别会引发什么问题？为什么只看存下来的码值是否等于 448 不能判断原值有没有越界饱和？"},
+    {"text": "反向计算需要把前向矩阵转置，为什么 NVFP4 的一维分块不能只转置码值并复用旧尺度，而 16×16 二维权重方块却能保留每组成员不变？"},
+    {"text": "NVFP4 训练引入随机舍入和随机 Hadamard 变换分别缓解哪类误差？为什么变换矩阵放在矩阵乘两侧时，不计量化就能恰好抵消？"},
+    {"text": "软件块稀疏里为什么不能把任意位图（bitmap）直接交给硬件稀疏 MMA 指令？同样算出零的块，为什么只有权重全为零的块才能跳过？"}
   ],
   "14.2": [
     {"text": "跟着一个权重走完前向、反向和更新，哪些步骤能降精度，哪些步骤还要留高精度？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/27#issuecomment-7581255385", "https://github.com/LazyAGI/LazyInfra/pull/52#issuecomment-7764384339", "https://github.com/LazyAGI/LazyInfra/pull/95#issuecomment-7832078071"]},
     {"text": "怎样从一次运行的记录确认前向、输入梯度和权重梯度三次矩阵乘法各自用了什么精度？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/95#discussion_r4974807803"]},
     {"text": "小梯度已经在 FP16 里变成零，为什么这时再放大也没用？损失缩放应该放在哪里？"},
-    {"text": "低精度矩阵乘法更快了，怎样把量化、尺度同步和额外搬运都算进整步收益？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/52#issuecomment-7764384339"]}
+    {"text": "低精度矩阵乘法更快了，怎样把量化、尺度同步和额外搬运都算进整步收益？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/52#issuecomment-7764384339"]},
+    {"text": "FP8 点积因为离群值把同组小值编码成了零，把矩阵乘内部改成 FP32 累加能找回丢失的结果吗？缩小尺度分组粒度为什么能解决？"},
+    {"text": "Transformer Engine 的混合配方为什么给上游梯度 dY 选范围更宽的 E5M2，而 DeepSeek-V3 为什么三条 GEMM 输入都能用 E4M3？"},
+    {"text": "多卡分片权重做 FP8/NVFP4 量化 AllGather 时，各卡各自算尺度还是先跨卡同步 amax？如果开启了激活重算，反向重放前向时要注意历史尺度统计的什么坑？"},
+    {"text": "低精度训练结果和 BF16 基线偏离时，怎样通过「原始高精度—解码后高精度—设备低精度」三组对照，把输入量化误差和内核执行错误分开？"}
   ]
 }
