@@ -25,7 +25,6 @@
     {"text": "Top-2 里有一路被丢弃，保留原权重和重新归一化会得到怎样不同的输出？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/11#discussion_r4867991493", "https://github.com/LazyAGI/LazyInfra/pull/58#discussion_r4939996532"]},
     {"text": "权重和输入都没变，为什么仅仅换一批同伴，就可能让同一个词元得到不同的输出？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/83#issuecomment-7832603000"]},
     {"text": "固定槽位、补齐和不丢词元的分组矩阵乘法各会多算多少行？", "sources": ["https://github.com/LazyAGI/LazyInfra/pull/11#discussion_r4867991499", "https://github.com/LazyAGI/LazyInfra/pull/83#issuecomment-7832603000"]},
-    {"text": "E0 只能接两次调用。T₁ 给它的概率是 0.42，T₃ 只有 0.38，为什么按门控权重截断时反而留下了 T₃？"},
-    {"text": "专家容量溢出触发的 Drop，丢弃的是一整个词元还是单次专家调用？如果训练时截断而推理时保留全部调用，会带来什么问题？"}
+    {"text": "E0 只能接两次调用。T₁ 给它的概率是 0.42，T₃ 只有 0.38，为什么按门控权重截断时反而留下了 T₃？"}
   ]
 }
